@@ -1,21 +1,42 @@
 
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
-type ContinueItem = {
+type HistoryItem = {
   id: string
-  title: string
-  cover?: string | null
-  chapter?: number
-  slug: string
+  chapterId: string
+  series: {
+    title: string
+    slug: string
+    cover?: string | null
+  }
+  chapter: {
+    chapterNumber: number
+    title?: string | null
+  }
 }
 
-export default function ContinueReading({
-  items = [],
-}: {
-  items?: ContinueItem[]
-}) {
+export default function ContinueReading() {
+  const [items, setItems] = useState<HistoryItem[]>([])
+
+  useEffect(() => {
+    fetch('/api/history?limit=10')
+      .then((res) => {
+        if (!res.ok) return null
+        return res.json()
+      })
+      .then((data) => {
+        if (data?.success) {
+          setItems(data.data)
+        }
+      })
+      .catch((error) => {
+        console.error('Gagal memuat riwayat:', error)
+      })
+  }, [])
+
   if (items.length === 0) return null
 
   return (
@@ -45,14 +66,14 @@ export default function ContinueReading({
           {items.map((item) => (
             <Link
               key={item.id}
-              href={`/reader/${item.slug}/${item.id}`}
+              href={`/reader/${item.series.slug}/${item.chapterId}`}
               className="group w-32 shrink-0"
             >
-              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-violet-300/15 bg-white/[0.04] shadow-lg shadow-black/20 transition duration-300 group-hover:-translate-y-1 group-hover:border-violet-300/40">
-                {item.cover ? (
+              <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-violet-300/15 bg-white/[0.04] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:border-violet-300/40">
+                {item.series.cover ? (
                   <img
-                    src={item.cover}
-                    alt={item.title}
+                    src={item.series.cover}
+                    alt={item.series.title}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (
@@ -61,17 +82,13 @@ export default function ContinueReading({
                   </div>
                 )}
 
-                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
-
-                {item.chapter !== undefined && (
-                  <span className="absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/45 px-2 py-1 text-[9px] font-medium text-violet-100 backdrop-blur-md">
-                    Chapter {item.chapter}
-                  </span>
-                )}
+                <span className="absolute bottom-2 left-2 rounded-full border border-white/15 bg-black/50 px-2 py-1 text-[9px] font-medium text-violet-100 backdrop-blur-md">
+                  Chapter {item.chapter.chapterNumber}
+                </span>
               </div>
 
-              <p className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 transition group-hover:text-violet-200">
-                {item.title}
+              <p className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-violet-200">
+                {item.series.title}
               </p>
             </Link>
           ))}
@@ -79,4 +96,4 @@ export default function ContinueReading({
       </div>
     </section>
   )
-      }
+}
