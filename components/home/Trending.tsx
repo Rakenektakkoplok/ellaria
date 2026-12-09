@@ -1,3 +1,6 @@
+
+import Link from 'next/link'
+
 type TrendingItem = {
   id: string
   title: string
@@ -12,71 +15,79 @@ export default function Trending({
   items?: TrendingItem[]
 }) {
   return (
-    <section className="px-4 py-5 relative">
-      {/* Subtle Blue Aurora Glow di background section */}
-      <div className="absolute left-10 top-1/2 -translate-y-1/2 w-48 h-48 bg-[#42A5F5]/5 rounded-full blur-3xl pointer-events-none"></div>
+    <section className="relative overflow-hidden px-4 py-7">
+      <div className="pointer-events-none absolute -left-20 top-10 h-56 w-56 rounded-full bg-violet-600/10 blur-3xl" />
 
-      <div className="mx-auto max-w-7xl relative z-10">
-
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            <span className="w-1.5 h-5 bg-[#42A5F5] rounded-full"></span>
-            Trending
-          </h2>
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-violet-300/70">
+              Most popular
+            </p>
+            <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+              <span className="h-6 w-1 rounded-full bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.6)]" />
+              Trending
+            </h2>
+          </div>
+          <span className="rounded-full border border-violet-300/15 bg-white/[0.04] px-3 py-1 text-[10px] text-violet-200/70 backdrop-blur-xl">
+            Populer
+          </span>
         </div>
 
         {items.length === 0 ? (
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gray-950/60 backdrop-blur-md p-8 text-center shadow-xl">
-            <div className="absolute -right-10 -bottom-10 w-32 h-32 bg-[#42A5F5]/10 rounded-full blur-2xl pointer-events-none"></div>
-            <p className="text-sm font-medium text-gray-300">Belum ada data trending saat ini.</p>
-            <p className="text-xs text-gray-500 mt-1">Daftar series populer akan otomatis muncul di sini setelah tersedia.</p>
+          <div className="rounded-2xl border border-violet-300/15 bg-white/[0.04] p-8 text-center shadow-xl backdrop-blur-2xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-400/10 text-2xl">
+              ✦
+            </div>
+            <p className="text-sm font-semibold text-white/80">
+              Belum ada komik trending
+            </p>
+            <p className="mt-1 text-xs text-white/40">
+              Komik populer akan muncul di sini setelah tersedia.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-
             {items.map((item, index) => (
-              <a
+              <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
-                className="group block"
+                className="group min-w-0"
               >
-                <div className="relative aspect-[3/4] sm:aspect-video overflow-hidden rounded-xl border border-white/10 bg-gray-900/80 shadow-md transition-all duration-300 group-hover:border-[#42A5F5]/40">
-
+                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-violet-300/15 bg-[#171024]/70 shadow-lg backdrop-blur-xl transition duration-300 group-hover:-translate-y-1 group-hover:border-violet-300/40 group-hover:shadow-[0_12px_35px_rgba(109,40,217,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
                       alt={item.title}
+                      loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center bg-gray-950 text-gray-600 text-xs">
+                    <div className="flex h-full items-center justify-center text-xs text-white/30">
                       No Cover
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#090611]/90 via-transparent to-black/10" />
 
-                  <span className="absolute left-2 top-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 px-2.5 py-1 text-xs font-bold text-[#42A5F5] shadow-sm">
+                  <span className="absolute left-2 top-2 rounded-lg border border-violet-200/20 bg-[#171024]/75 px-2.5 py-1 text-xs font-bold text-violet-200 shadow-lg backdrop-blur-xl">
                     #{index + 1}
                   </span>
 
+                  {item.type && (
+                    <span className="absolute bottom-2 left-2 rounded-md border border-white/15 bg-black/40 px-2 py-1 text-[9px] uppercase tracking-wider text-white/80 backdrop-blur-md">
+                      {item.type}
+                    </span>
+                  )}
                 </div>
 
-                <p className="mt-2.5 line-clamp-2 text-xs sm:text-sm font-semibold text-gray-200 group-hover:text-[#42A5F5] transition-colors">
+                <p className="mt-2.5 line-clamp-2 text-xs font-semibold text-white/85 transition-colors group-hover:text-violet-200 sm:text-sm">
                   {item.title}
                 </p>
-
-                {item.type && (
-                  <p className="mt-1 text-[10px] uppercase tracking-wider text-gray-500 font-medium">
-                    {item.type}
-                  </p>
-                )}
-              </a>
+              </Link>
             ))}
-
           </div>
         )}
-
       </div>
     </section>
   )
