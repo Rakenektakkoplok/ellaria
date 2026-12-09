@@ -673,40 +673,35 @@ export default function SearchContent() {
           </p>
         </section>
 
-        {/* SEARCH BAR */}
-        <section className="mb-5">
-          <form
-            onSubmit={handleSearch}
-            className="flex flex-col gap-2.5 sm:flex-row"
-          >
-            <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/30" />
+        
+{/* SEARCH BAR */}
+<div className="mb-7">
+  <form
+    onSubmit={handleSearch}
+    className="flex flex-col gap-3 sm:flex-row"
+  >
+    <div className="group relative flex-1">
+      <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-violet-300/50 transition group-focus-within:text-violet-300" />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Cari komik, author, translator..."
+        className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.045] pl-14 pr-5 text-sm text-white shadow-[0_8px_32px_rgba(0,0,0,0.18)] outline-none backdrop-blur-2xl transition duration-300 placeholder:text-white/30 hover:border-violet-300/25 focus:border-violet-300/50 focus:bg-violet-300/[0.07] focus:shadow-[0_0_25px_rgba(167,139,250,0.10)]"
+      />
+    </div>
 
-              <input
-                type="search"
-                value={query}
-                onChange={(event) =>
-                  setQuery(
-                    event.target.value
-                  )
-                }
-                placeholder="Cari series, translator, creator, user..."
-                className="h-12 w-full rounded-2xl border border-white/10 bg-[#0a1019]/90 pl-12 pr-4 text-sm text-white shadow-sm outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/50 focus:ring-2 focus:ring-[#A78BFA]/10 sm:h-13"
-              />
-            </div>
+    <button
+      type="submit"
+      disabled={isLoading}
+      className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-violet-300/30 bg-violet-400/15 px-7 text-sm font-semibold text-violet-100 shadow-[0_4px_24px_rgba(167,139,250,0.12)] backdrop-blur-xl transition hover:border-violet-300/50 hover:bg-violet-400/25 disabled:cursor-wait disabled:opacity-50"
+    >
+      <Search className="h-4 w-4" />
+      Cari
+    </button>
+  </form>
+</div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#A78BFA] px-6 text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90 disabled:cursor-wait disabled:opacity-60 sm:h-13 sm:w-auto"
-            >
-              <Search className="h-4 w-4" />
-              <span>
-                Cari
-              </span>
-            </button>
-          </form>
-        </section>
 
         {/* SEARCH TABS */}
         <section className="mb-5">
