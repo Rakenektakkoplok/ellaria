@@ -26,7 +26,7 @@ export default function LatestRelease({
           </h2>
 
           <a
-            href="/search"
+            href="/new-update"
             className="text-xs sm:text-sm text-[#42A5F5] hover:underline font-medium transition-colors"
           >
             Lihat semua
