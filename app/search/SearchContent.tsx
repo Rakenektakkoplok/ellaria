@@ -736,7 +736,7 @@ export default function SearchContent() {
 
 
         {/* FILTERS */}
-        <section className="mb-7 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18]/80 shadow-sm">
+        <section className="mb-7 overflow-hidden rounded-3xl border border-white/[0.10] bg-white/[0.035] shadow-[0_12px_40px_rgba(0,0,0,0.20)] backdrop-blur-2xl">
           <div className="p-3 sm:p-4">
             <div className="flex flex-wrap items-center gap-2">
 
@@ -768,7 +768,7 @@ export default function SearchContent() {
                   />
 
                   {/* GENRE */}
-                  <div className="w-full rounded-2xl border border-white/[0.08] bg-[#0c131d] p-3 sm:p-4">
+                  <div className="w-full rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 shadow-inner backdrop-blur-xl sm:p-5">
                     <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <div className="flex items-center gap-2">
@@ -803,7 +803,7 @@ export default function SearchContent() {
                               setGenreSearch(event.target.value)
                             }
                             placeholder="Cari genre..."
-                            className="h-10 w-full rounded-xl border border-white/10 bg-[#080d14] pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/40"
+                            className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-10 pr-3 text-sm text-white outline-none backdrop-blur-xl transition placeholder:text-white/25 hover:border-violet-300/20 focus:border-violet-300/50 focus:bg-violet-300/[0.06]"
                           />
                         </div>
 
