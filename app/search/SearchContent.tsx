@@ -703,47 +703,37 @@ export default function SearchContent() {
 </div>
 
 
-        {/* SEARCH TABS */}
-        <section className="mb-5">
-          <div className="-mx-4 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
-            <div className="flex min-w-max gap-2">
-              {tabs.map((tab) => {
-                const Icon =
-                  tab.icon
+        
+{/* SEARCH TABS */}
+<section className="mb-6">
+  <div className="-mx-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:px-0">
+    <div className="flex min-w-max gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.15)] backdrop-blur-2xl">
+      {tabs.map((tab) => {
+        const Icon = tab.icon
+        const active = type === tab.value
 
-                const active =
-                  type ===
-                  tab.value
+        return (
+          <button
+            key={tab.value}
+            type="button"
+            onClick={() => handleTabChange(tab.value)}
+            className={[
+              'relative flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-all duration-300',
+              active
+                ? 'border border-violet-300/25 bg-violet-400/15 text-violet-200 shadow-[0_0_20px_rgba(167,139,250,0.10)]'
+                : 'border border-transparent text-white/45 hover:border-white/10 hover:bg-white/[0.05] hover:text-white/85',
+            ].join(' ')}
+          >
+            <Icon className="h-4 w-4" />
+            {tab.label}
+          </button>
+        )
+      })}
+    </div>
+  </div>
+</section>
 
-                return (
-                  <button
-                    key={
-                      tab.value
-                    }
-                    type="button"
-                    onClick={() =>
-                      handleTabChange(
-                        tab.value
-                      )
-                    }
-                    className={[
-                      'flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium transition',
-                      active
-                        ? 'bg-[#A78BFA]/15 text-[#A78BFA] ring-1 ring-[#A78BFA]/20'
-                        : 'bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white',
-                    ].join(
-                      ' '
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
 
-                    {tab.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </section>
 
         {/* FILTERS */}
         <section className="mb-7 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18]/80 shadow-sm">
