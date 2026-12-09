@@ -658,7 +658,7 @@ export default function SearchContent() {
         {/* HEADER */}
         <section className="mb-6 sm:mb-8">
           <div className="mb-2 flex items-center gap-3">
-            <div className="h-7 w-1 rounded-full bg-[#42A5F5] sm:h-8" />
+            <div className="h-7 w-1 rounded-full bg-[#A78BFA] sm:h-8" />
 
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Pencarian
@@ -691,14 +691,14 @@ export default function SearchContent() {
                   )
                 }
                 placeholder="Cari series, translator, creator, user..."
-                className="h-12 w-full rounded-2xl border border-white/10 bg-[#0a1019]/90 pl-12 pr-4 text-sm text-white shadow-sm outline-none transition placeholder:text-white/25 focus:border-[#42A5F5]/50 focus:ring-2 focus:ring-[#42A5F5]/10 sm:h-13"
+                className="h-12 w-full rounded-2xl border border-white/10 bg-[#0a1019]/90 pl-12 pr-4 text-sm text-white shadow-sm outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/50 focus:ring-2 focus:ring-[#A78BFA]/10 sm:h-13"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#42A5F5] px-6 text-sm font-semibold text-black transition hover:bg-[#42A5F5]/90 disabled:cursor-wait disabled:opacity-60 sm:h-13 sm:w-auto"
+              className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#A78BFA] px-6 text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90 disabled:cursor-wait disabled:opacity-60 sm:h-13 sm:w-auto"
             >
               <Search className="h-4 w-4" />
               <span>
@@ -734,7 +734,7 @@ export default function SearchContent() {
                     className={[
                       'flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium transition',
                       active
-                        ? 'bg-[#42A5F5]/15 text-[#42A5F5] ring-1 ring-[#42A5F5]/20'
+                        ? 'bg-[#A78BFA]/15 text-[#A78BFA] ring-1 ring-[#A78BFA]/20'
                         : 'bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white',
                     ].join(
                       ' '
@@ -787,7 +787,7 @@ export default function SearchContent() {
                     <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4 text-[#42A5F5]" />
+                          <BookOpen className="h-4 w-4 text-[#A78BFA]" />
                           <h3 className="text-sm font-semibold text-white">
                             Genre
                           </h3>
@@ -818,7 +818,7 @@ export default function SearchContent() {
                               setGenreSearch(event.target.value)
                             }
                             placeholder="Cari genre..."
-                            className="h-10 w-full rounded-xl border border-white/10 bg-[#080d14] pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#42A5F5]/40"
+                            className="h-10 w-full rounded-xl border border-white/10 bg-[#080d14] pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/40"
                           />
                         </div>
 
@@ -832,7 +832,7 @@ export default function SearchContent() {
                               className={[
                                 'rounded-xl px-3 py-2 text-xs font-medium transition',
                                 genre.length === 0
-                                  ? 'bg-[#42A5F5] text-black shadow-[0_0_18px_rgba(66,165,245,0.15)]'
+                                  ? 'bg-[#A78BFA] text-black shadow-[0_0_18px_rgba(167,139,250,0.15)]'
                                   : 'border border-white/10 bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white',
                               ].join(' ')}
                             >
@@ -861,8 +861,8 @@ export default function SearchContent() {
                                     className={[
                                       'rounded-xl px-3 py-2 text-xs font-medium transition',
                                       active
-                                        ? 'bg-[#42A5F5] text-black shadow-[0_0_18px_rgba(66,165,245,0.15)]'
-                                        : 'border border-white/10 bg-white/[0.04] text-white/55 hover:border-[#42A5F5]/30 hover:bg-[#42A5F5]/10 hover:text-[#42A5F5]',
+                                        ? 'bg-[#A78BFA] text-black shadow-[0_0_18px_rgba(167,139,250,0.15)]'
+                                        : 'border border-white/10 bg-white/[0.04] text-white/55 hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10 hover:text-[#A78BFA]',
                                     ].join(' ')}
                                   >
                                     {item.name}
@@ -889,7 +889,7 @@ export default function SearchContent() {
                                   key={slug}
                                   type="button"
                                   onClick={() => toggleGenre(slug)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#42A5F5]/10 px-2.5 py-1.5 text-xs font-medium text-[#42A5F5]"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#A78BFA]/10 px-2.5 py-1.5 text-xs font-medium text-[#A78BFA]"
                                 >
                                   {selectedGenre?.name || slug}
                                   <X className="h-3 w-3" />
@@ -1060,7 +1060,7 @@ export default function SearchContent() {
         {/* LOADING */}
         {loading && (
           <div className="rounded-2xl border border-white/[0.08] bg-[#090f18]/70 py-20 text-center">
-            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#42A5F5]/20 border-t-[#42A5F5]" />
+            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#A78BFA]/20 border-t-[#A78BFA]" />
 
             <p className="text-sm text-white/40">
               Mencari...
@@ -1072,8 +1072,8 @@ export default function SearchContent() {
         {!loading &&
           !hasResults && (
             <div className="rounded-2xl border border-white/[0.08] bg-[#090f18]/70 px-5 py-16 text-center sm:py-20">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#42A5F5]/10">
-                <Search className="h-6 w-6 text-[#42A5F5]/60" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A78BFA]/10">
+                <Search className="h-6 w-6 text-[#A78BFA]/60" />
               </div>
 
               <h2 className="text-base font-semibold text-white sm:text-lg">
@@ -1300,9 +1300,9 @@ export default function SearchContent() {
                 Sebelumnya
               </button>
 
-              <div className="flex h-10 items-center rounded-xl bg-[#42A5F5]/10 px-4 text-sm font-medium text-[#42A5F5]">
+              <div className="flex h-10 items-center rounded-xl bg-[#A78BFA]/10 px-4 text-sm font-medium text-[#A78BFA]">
                 {page}
-                <span className="mx-1.5 text-[#42A5F5]/40">
+                <span className="mx-1.5 text-[#A78BFA]/40">
                   /
                 </span>
                 {totalPages}
@@ -1353,7 +1353,7 @@ function FilterSelect({
             event.target.value
           )
         }
-        className="h-10 max-w-full appearance-none rounded-xl border border-white/10 bg-[#111820] px-3 pr-9 text-sm text-white outline-none transition focus:border-[#42A5F5]/50"
+        className="h-10 max-w-full appearance-none rounded-xl border border-white/10 bg-[#111820] px-3 pr-9 text-sm text-white outline-none transition focus:border-[#A78BFA]/50"
       >
         {options.map(
           (option) => (
@@ -1391,7 +1391,7 @@ function ResultSection({
     <section>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-6 w-1 rounded-full bg-[#42A5F5] sm:h-7" />
+          <div className="h-6 w-1 rounded-full bg-[#A78BFA] sm:h-7" />
 
           <h2 className="text-lg font-bold text-white sm:text-xl">
             {title}
@@ -1418,7 +1418,7 @@ function SeriesCard({
       href={`/series/${item.slug}`}
       className="group min-w-0"
     >
-      <article className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] transition duration-200 hover:-translate-y-0.5 hover:border-[#42A5F5]/25 hover:bg-[#0b121d]">
+      <article className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] transition duration-200 hover:-translate-y-0.5 hover:border-[#A78BFA]/25 hover:bg-[#0b121d]">
 
         {/* COVER */}
         <div className="relative aspect-[16/10] overflow-hidden bg-[#111820]">
@@ -1462,7 +1462,7 @@ function SeriesCard({
 
         {/* INFO */}
         <div className="p-3">
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-white transition group-hover:text-[#42A5F5]">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-white transition group-hover:text-[#A78BFA]">
             {item.title}
           </h3>
 
@@ -1568,9 +1568,9 @@ function PersonCard({
       href={href}
       className="group"
     >
-      <article className="flex min-h-[88px] items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3 transition hover:border-[#42A5F5]/25 hover:bg-[#0b121d] sm:p-4">
+      <article className="flex min-h-[88px] items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3 transition hover:border-[#A78BFA]/25 hover:bg-[#0b121d] sm:p-4">
 
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#42A5F5]/10">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#A78BFA]/10">
           {avatar ? (
             <img
               src={avatar}
@@ -1579,12 +1579,12 @@ function PersonCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <User className="h-5 w-5 text-[#42A5F5]/60" />
+            <User className="h-5 w-5 text-[#A78BFA]/60" />
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-white group-hover:text-[#42A5F5]">
+          <h3 className="truncate text-sm font-semibold text-white group-hover:text-[#A78BFA]">
             {name}
           </h3>
 
@@ -1601,7 +1601,7 @@ function PersonCard({
           )}
 
           {meta && (
-            <p className="mt-1 truncate text-[11px] text-[#42A5F5]/60">
+            <p className="mt-1 truncate text-[11px] text-[#A78BFA]/60">
               {meta}
             </p>
           )}
@@ -1617,9 +1617,9 @@ function CommunityCard({
   item: CommunityItem
 }) {
   return (
-    <article className="rounded-2xl border border-white/[0.08] bg-[#090f18] p-4 transition hover:border-[#42A5F5]/25 hover:bg-[#0b121d]">
+    <article className="rounded-2xl border border-white/[0.08] bg-[#090f18] p-4 transition hover:border-[#A78BFA]/25 hover:bg-[#0b121d]">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#42A5F5]/10">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#A78BFA]/10">
           {item.avatar ? (
             <img
               src={item.avatar}
@@ -1628,7 +1628,7 @@ function CommunityCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <Users className="h-5 w-5 text-[#42A5F5]/60" />
+            <Users className="h-5 w-5 text-[#A78BFA]/60" />
           )}
         </div>
 

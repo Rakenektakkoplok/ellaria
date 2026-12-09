@@ -57,7 +57,7 @@ export default function NovelReader({
               }
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'serif'
-                  ? 'bg-[#42A5F5] text-black'
+                  ? 'bg-[#A78BFA] text-black'
                   : 'bg-white/10'
               }`}
             >
@@ -70,7 +70,7 @@ export default function NovelReader({
               }
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'sans'
-                  ? 'bg-[#42A5F5] text-black'
+                  ? 'bg-[#A78BFA] text-black'
                   : 'bg-white/10'
               }`}
             >
@@ -125,7 +125,7 @@ export default function NovelReader({
               Number(event.target.value)
             )
           }
-          className="accent-[#42A5F5]"
+          className="accent-[#A78BFA]"
         />
 
       </div>

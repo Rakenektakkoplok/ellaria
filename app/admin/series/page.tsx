@@ -178,7 +178,7 @@ export default function AdminSeriesPage() {
           <button
             type="button"
             onClick={() => setShowForm(current => !current)}
-            className="rounded-xl bg-[#42A5F5] px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90"
+            className="rounded-xl bg-[#A78BFA] px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90"
           >
             {showForm ? 'Tutup Form' : '+ Tambah Series'}
           </button>
@@ -208,7 +208,7 @@ export default function AdminSeriesPage() {
                     handleTitleChange(event.target.value)
                   }
                   placeholder="Contoh: Solo Leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#42A5F5]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A78BFA]"
                 />
               </div>
 
@@ -226,7 +226,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="solo-leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#42A5F5]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A78BFA]"
                 />
               </div>
 
@@ -243,7 +243,7 @@ export default function AdminSeriesPage() {
                       type: event.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-white/10 bg-[#0b1016] px-4 py-3 text-sm outline-none focus:border-[#42A5F5]"
+                  className="w-full rounded-xl border border-white/10 bg-[#0b1016] px-4 py-3 text-sm outline-none focus:border-[#A78BFA]"
                 >
                   <option value="MANHWA">MANHWA</option>
                   <option value="MANGA">MANGA</option>
@@ -267,7 +267,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#42A5F5]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A78BFA]"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export default function AdminSeriesPage() {
                   }
                   rows={4}
                   placeholder="Deskripsi series..."
-                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#42A5F5]"
+                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A78BFA]"
                 />
               </div>
 
@@ -295,7 +295,7 @@ export default function AdminSeriesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="mt-5 rounded-xl bg-[#42A5F5] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
+              className="mt-5 rounded-xl bg-[#A78BFA] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
               {saving ? 'Menyimpan...' : 'Simpan Series'}
             </button>
@@ -315,7 +315,7 @@ export default function AdminSeriesPage() {
                 setSearch(event.target.value)
               }
               placeholder="Cari judul atau slug..."
-              className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-black/30 px-4 text-sm outline-none focus:border-[#42A5F5]"
+              className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-black/30 px-4 text-sm outline-none focus:border-[#A78BFA]"
             />
 
             <select
@@ -324,7 +324,7 @@ export default function AdminSeriesPage() {
                 setType(event.target.value)
                 setPage(1)
               }}
-              className="min-h-[44px] rounded-xl border border-white/10 bg-[#0b1016] px-4 text-sm outline-none focus:border-[#42A5F5]"
+              className="min-h-[44px] rounded-xl border border-white/10 bg-[#0b1016] px-4 text-sm outline-none focus:border-[#A78BFA]"
             >
               <option value="">Semua Tipe</option>
               <option value="MANHWA">MANHWA</option>
@@ -336,7 +336,7 @@ export default function AdminSeriesPage() {
 
             <button
               type="submit"
-              className="min-h-[44px] rounded-xl bg-[#42A5F5] px-6 text-sm font-semibold text-black"
+              className="min-h-[44px] rounded-xl bg-[#A78BFA] px-6 text-sm font-semibold text-black"
             >
               Cari
             </button>

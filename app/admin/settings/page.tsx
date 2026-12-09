@@ -73,7 +73,7 @@ export default function AdminSettingsPage() {
               onChange={event =>
                 setSiteName(event.target.value)
               }
-              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#42A5F5]"
+              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#A78BFA]"
             />
           </div>
 
@@ -89,7 +89,7 @@ export default function AdminSettingsPage() {
               onChange={event =>
                 setWaitSeconds(event.target.value)
               }
-              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#42A5F5]"
+              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#A78BFA]"
             />
 
             <p className="mt-1 text-xs text-gray-500">
@@ -109,7 +109,7 @@ export default function AdminSettingsPage() {
               onChange={event =>
                 setCoinPrice(event.target.value)
               }
-              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#42A5F5]"
+              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-[#A78BFA]"
             />
 
             <p className="mt-1 text-xs text-gray-500">
@@ -120,7 +120,7 @@ export default function AdminSettingsPage() {
           <button
             onClick={saveSettings}
             disabled={saving}
-            className="rounded-xl bg-[#42A5F5] px-6 py-3 font-semibold text-black disabled:opacity-50"
+            className="rounded-xl bg-[#A78BFA] px-6 py-3 font-semibold text-black disabled:opacity-50"
           >
             {saving
               ? 'Menyimpan...'

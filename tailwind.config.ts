@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ellaria: '#42A5F5',
+        ellaria: '#A78BFA',
       },
     },
   },

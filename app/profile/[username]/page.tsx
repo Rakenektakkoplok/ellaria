@@ -146,7 +146,7 @@ export default async function PublicProfilePage({
         {/* BACK */}
         <Link
           href="/search"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white/65 transition hover:border-[#42A5F5]/30 hover:bg-[#42A5F5]/10 hover:text-[#42A5F5]"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white/65 transition hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10 hover:text-[#A78BFA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Pencarian
@@ -155,10 +155,10 @@ export default async function PublicProfilePage({
         {/* PROFILE */}
         <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1016] shadow-2xl">
           {/* COVER */}
-          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#42A5F5]/35 via-[#42A5F5]/10 to-[#0b1016] md:h-36">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(66,165,245,0.28),transparent_35%)]" />
+          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#A78BFA]/35 via-[#A78BFA]/10 to-[#0b1016] md:h-36">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(167,139,250,0.28),transparent_35%)]" />
 
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(66,165,245,0.15),transparent_30%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(167,139,250,0.15),transparent_30%)]" />
           </div>
 
           <div className="px-5 pb-7 md:px-8">
@@ -171,7 +171,7 @@ export default async function PublicProfilePage({
                   className="h-24 w-24 rounded-full border-4 border-[#0b1016] bg-[#111820] object-cover md:h-28 md:w-28"
                 />
               ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#111820] text-3xl font-bold text-[#42A5F5] md:h-28 md:w-28 md:text-4xl">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#111820] text-3xl font-bold text-[#A78BFA] md:h-28 md:w-28 md:text-4xl">
                   {initial}
                 </div>
               )}
@@ -185,7 +185,7 @@ export default async function PublicProfilePage({
                 </h1>
 
                 {user.role !== 'USER' && (
-                  <span className="rounded-lg border border-[#42A5F5]/20 bg-[#42A5F5]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#42A5F5]">
+                  <span className="rounded-lg border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A78BFA]">
                     {roleLabel}
                   </span>
                 )}
@@ -260,14 +260,14 @@ export default async function PublicProfilePage({
                   Level {user.level}
                 </span>
 
-                <span className="text-xs font-semibold text-[#42A5F5]">
+                <span className="text-xs font-semibold text-[#A78BFA]">
                   {user.exp.toLocaleString('id-ID')} EXP
                 </span>
               </div>
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#42A5F5] transition-all"
+                  className="h-full rounded-full bg-[#A78BFA] transition-all"
                   style={{
                     width: `${expProgress}%`,
                   }}
@@ -281,7 +281,7 @@ export default async function PublicProfilePage({
         <section className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#42A5F5]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A78BFA]">
                 Library
               </p>
 
@@ -316,7 +316,7 @@ export default async function PublicProfilePage({
                 <Link
                   key={item.id}
                   href={`/series/${item.slug}`}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016] transition hover:-translate-y-1 hover:border-[#42A5F5]/30 hover:bg-[#0e151d]"
+                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016] transition hover:-translate-y-1 hover:border-[#A78BFA]/30 hover:bg-[#0e151d]"
                 >
                   {/* COVER */}
                   <div className="relative aspect-[16/9] overflow-hidden bg-[#111820]">
@@ -351,7 +351,7 @@ export default async function PublicProfilePage({
 
                   {/* INFO */}
                   <div className="p-3">
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white/90 group-hover:text-[#42A5F5]">
+                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white/90 group-hover:text-[#A78BFA]">
                       {item.title}
                     </h3>
 
@@ -402,7 +402,7 @@ function StatCard({
   return (
     <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-4">
       <div className="flex items-center gap-2">
-        <span className="text-[#42A5F5]/70">
+        <span className="text-[#A78BFA]/70">
           {icon}
         </span>
 

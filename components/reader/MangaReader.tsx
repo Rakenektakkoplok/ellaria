@@ -74,7 +74,7 @@ export default function MangaReader({
               }
               className={`rounded-lg px-3 py-2 text-xs ${
                 viewMode === 'scroll'
-                  ? 'bg-[#42A5F5] text-black'
+                  ? 'bg-[#A78BFA] text-black'
                   : 'bg-white/10'
               }`}
             >
@@ -87,7 +87,7 @@ export default function MangaReader({
               }
               className={`rounded-lg px-3 py-2 text-xs ${
                 viewMode === 'paged'
-                  ? 'bg-[#42A5F5] text-black'
+                  ? 'bg-[#A78BFA] text-black'
                   : 'bg-white/10'
               }`}
             >
@@ -116,7 +116,7 @@ export default function MangaReader({
             onChange={event =>
               setBrightness(Number(event.target.value))
             }
-            className="w-32 accent-[#42A5F5]"
+            className="w-32 accent-[#A78BFA]"
           />
 
           <span className="text-xs text-gray-500">
@@ -193,7 +193,7 @@ export default function MangaReader({
               disabled={
                 currentPage >= images.length - 1
               }
-              className="rounded-xl bg-[#42A5F5] px-5 py-3 text-sm font-semibold text-black disabled:opacity-30"
+              className="rounded-xl bg-[#A78BFA] px-5 py-3 text-sm font-semibold text-black disabled:opacity-30"
             >
               Berikutnya
             </button>

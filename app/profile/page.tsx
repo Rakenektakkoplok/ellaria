@@ -42,7 +42,7 @@ export default async function ProfilePage() {
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016]">
 
-          <div className="h-32 bg-gradient-to-r from-[#42A5F5] to-[#0b1016]" />
+          <div className="h-32 bg-gradient-to-r from-[#A78BFA] to-[#0b1016]" />
 
           <div className="px-6 pb-8">
 
@@ -55,7 +55,7 @@ export default async function ProfilePage() {
                   className="h-24 w-24 rounded-full border-4 border-[#0b1016] object-cover"
                 />
               ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#111820] text-3xl font-bold text-[#42A5F5]">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#111820] text-3xl font-bold text-[#A78BFA]">
                   {initial}
                 </div>
               )}
@@ -75,7 +75,7 @@ export default async function ProfilePage() {
                 @{user.username}
               </p>
 
-              <p className="mt-2 text-xs uppercase tracking-wider text-[#42A5F5]">
+              <p className="mt-2 text-xs uppercase tracking-wider text-[#A78BFA]">
                 {user.role}
               </p>
             </div>
@@ -137,7 +137,7 @@ export default async function ProfilePage() {
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#42A5F5]"
+                  className="h-full rounded-full bg-[#A78BFA]"
                   style={{
                     width: `${Math.min(user.exp % 1000 / 10, 100)}%`,
                   }}

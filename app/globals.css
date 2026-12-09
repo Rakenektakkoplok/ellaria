@@ -144,7 +144,7 @@ select:-webkit-autofill {
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(to right, #42a5f5, #93c5fd);
+    background: linear-gradient(to right, #A78BFA, #93c5fd);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;

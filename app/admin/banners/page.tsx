@@ -123,7 +123,7 @@ export default function AdminBannersPage() {
             onClick={() =>
               setShowForm(current => !current)
             }
-            className="rounded-xl bg-[#42A5F5] px-5 py-3 text-sm font-semibold text-black"
+            className="rounded-xl bg-[#A78BFA] px-5 py-3 text-sm font-semibold text-black"
           >
             {showForm
               ? 'Tutup Form'
@@ -196,7 +196,7 @@ export default function AdminBannersPage() {
             <button
               type="submit"
               disabled={saving}
-              className="mt-5 rounded-xl bg-[#42A5F5] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
+              className="mt-5 rounded-xl bg-[#A78BFA] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
               {saving
                 ? 'Menyimpan...'

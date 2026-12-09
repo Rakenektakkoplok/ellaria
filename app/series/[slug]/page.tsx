@@ -167,7 +167,7 @@ export default async function SeriesPage({
                 {firstChapter ? (
                   <Link
                     href={`/series/${series.slug}/${firstChapter.id}`}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#42A5F5] text-sm font-semibold text-black transition hover:bg-[#42A5F5]/90"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#A78BFA] text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     Mulai Membaca
@@ -213,7 +213,7 @@ export default async function SeriesPage({
                     <Link
                       key={genre.id}
                       href={`/search?type=series&genre=${genre.slug}`}
-                      className="rounded-full bg-[#42A5F5]/10 px-3 py-1 text-xs font-medium text-[#42A5F5] transition hover:bg-[#42A5F5]/20"
+                      className="rounded-full bg-[#A78BFA]/10 px-3 py-1 text-xs font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/20"
                     >
                       {genre.name}
                     </Link>
@@ -279,7 +279,7 @@ export default async function SeriesPage({
             {/* CHAPTERS */}
             <div>
               <div className="mb-4 flex items-center gap-3">
-                <div className="h-6 w-1 rounded-full bg-[#42A5F5]" />
+                <div className="h-6 w-1 rounded-full bg-[#A78BFA]" />
 
                 <h2 className="text-lg font-bold text-white">
                   Daftar Chapter
@@ -296,7 +296,7 @@ export default async function SeriesPage({
                     <Link
                       key={chapter.id}
                       href={`/series/${series.slug}/${chapter.id}`}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition hover:border-[#42A5F5]/25 hover:bg-[#0b121d] sm:p-4"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition hover:border-[#A78BFA]/25 hover:bg-[#0b121d] sm:p-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="shrink-0 text-sm font-medium text-white">
@@ -312,7 +312,7 @@ export default async function SeriesPage({
 
                       <div className="flex shrink-0 items-center gap-3">
                         {chapter.isPremium && (
-                          <Lock className="h-3.5 w-3.5 text-[#42A5F5]" />
+                          <Lock className="h-3.5 w-3.5 text-[#A78BFA]" />
                         )}
 
                         <span className="text-xs text-white/35">

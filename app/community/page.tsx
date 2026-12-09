@@ -33,17 +33,17 @@ export default function CommunityPage() {
         {/* 2. GLOBAL CHAT CARD */}
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016] p-5 sm:p-6 lg:col-span-2">
           {/* Ambient Glow */}
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#42A5F5]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#A78BFA]/10 blur-3xl" />
 
           <div className="relative z-10 flex h-full flex-col justify-between">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#42A5F5]/15 text-[#42A5F5]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A78BFA]/15 text-[#A78BFA]">
                   <MessagesSquare className="h-6 w-6" />
                 </div>
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#42A5F5]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#42A5F5]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#42A5F5] animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A78BFA]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#A78BFA]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#A78BFA] animate-pulse" />
                     Ruang Publik
                   </span>
                   <h2 className="text-xl font-bold text-white">
@@ -59,13 +59,13 @@ export default function CommunityPage() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
               <div className="flex items-center gap-2 text-xs text-white/45">
-                <Users className="h-4 w-4 text-[#42A5F5]" />
+                <Users className="h-4 w-4 text-[#A78BFA]" />
                 <span>Terbuka untuk semua pengguna</span>
               </div>
 
               <Link
                 href="/community/chat"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#42A5F5] px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-[#42A5F5]/90 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90 active:scale-[0.98]"
               >
                 <MessageSquare className="h-4 w-4" />
                 Open Global Chat
@@ -78,7 +78,7 @@ export default function CommunityPage() {
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016] p-5 sm:p-6">
           <div className="flex h-full flex-col justify-between">
             <div>
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#42A5F5]/15 text-[#42A5F5]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A78BFA]/15 text-[#A78BFA]">
                 <Send className="h-5 w-5" />
               </div>
 
@@ -94,10 +94,10 @@ export default function CommunityPage() {
             <div className="mt-6 border-t border-white/10 pt-4">
               <Link
                 href="/request"
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#42A5F5]/50 hover:bg-white/10"
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:border-[#A78BFA]/50 hover:bg-white/10"
               >
                 <span>Ajukan Request</span>
-                <ArrowRight className="h-4 w-4 text-[#42A5F5]" />
+                <ArrowRight className="h-4 w-4 text-[#A78BFA]" />
               </Link>
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function CommunityPage() {
         <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-5 sm:p-6 lg:col-span-3">
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#42A5F5]/10 text-[#42A5F5]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#A78BFA]/10 text-[#A78BFA]">
                 <BookOpen className="h-5 w-5" />
               </div>
               <h2 className="text-lg font-bold text-white">
@@ -135,11 +135,11 @@ export default function CommunityPage() {
                 href="/search?type=series"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10"
               >
-                <Search className="h-4 w-4 text-[#42A5F5]" />
+                <Search className="h-4 w-4 text-[#A78BFA]" />
                 Jelajahi Series
               </Link>
 
-              <div className="inline-flex items-center gap-2 rounded-xl bg-[#42A5F5]/10 px-4 py-2 text-sm font-medium text-[#42A5F5]">
+              <div className="inline-flex items-center gap-2 rounded-xl bg-[#A78BFA]/10 px-4 py-2 text-sm font-medium text-[#A78BFA]">
                 <Sparkles className="h-4 w-4" />
                 Segera Hadir
               </div>

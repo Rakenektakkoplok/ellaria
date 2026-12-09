@@ -16,7 +16,7 @@ export default function ShopPage() {
         <div className="grid gap-4 md:grid-cols-3">
 
           <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-6">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#42A5F5]/10 text-[#42A5F5]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#A78BFA]/10 text-[#A78BFA]">
               Coin
             </div>
 
@@ -28,13 +28,13 @@ export default function ShopPage() {
               Beli Coin untuk membuka chapter premium dan fitur lainnya.
             </p>
 
-            <button className="mt-6 w-full rounded-xl bg-[#42A5F5] px-4 py-3 font-semibold text-black transition hover:opacity-90">
+            <button className="mt-6 w-full rounded-xl bg-[#A78BFA] px-4 py-3 font-semibold text-black transition hover:opacity-90">
               Beli Coin
             </button>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-6">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#42A5F5]/10 text-[#42A5F5]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#A78BFA]/10 text-[#A78BFA]">
               VIP
             </div>
 
@@ -46,13 +46,13 @@ export default function ShopPage() {
               Dapatkan akses dan keuntungan khusus untuk member VIP.
             </p>
 
-            <button className="mt-6 w-full rounded-xl border border-[#42A5F5]/40 px-4 py-3 font-semibold text-[#42A5F5] transition hover:bg-[#42A5F5]/10">
+            <button className="mt-6 w-full rounded-xl border border-[#A78BFA]/40 px-4 py-3 font-semibold text-[#A78BFA] transition hover:bg-[#A78BFA]/10">
               Lihat VIP
             </button>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-6">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#42A5F5]/10 text-[#42A5F5]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#A78BFA]/10 text-[#A78BFA]">
               Item
             </div>
 

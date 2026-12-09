@@ -14,7 +14,7 @@ export default function LeaderboardPage() {
         </div>
 
         <div className="mb-6 flex gap-2 overflow-x-auto">
-          <button className="rounded-xl bg-[#42A5F5] px-5 py-2.5 text-sm font-semibold text-black">
+          <button className="rounded-xl bg-[#A78BFA] px-5 py-2.5 text-sm font-semibold text-black">
             Pembaca
           </button>
 
@@ -47,7 +47,7 @@ export default function LeaderboardPage() {
           <div className="space-y-3">
 
             <div className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 p-4">
-              <span className="w-8 text-center text-lg font-bold text-[#42A5F5]">
+              <span className="w-8 text-center text-lg font-bold text-[#A78BFA]">
                 1
               </span>
 

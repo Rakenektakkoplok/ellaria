@@ -42,7 +42,7 @@ export default async function VIPPage() {
 
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#42A5F5]/30 bg-[#42A5F5]/10 text-2xl text-[#42A5F5]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#A78BFA]/30 bg-[#A78BFA]/10 text-2xl text-[#A78BFA]">
             VIP
           </div>
 
@@ -82,7 +82,7 @@ export default async function VIPPage() {
             <div
               className={`rounded-full px-4 py-2 text-sm font-semibold ${
                 isActive
-                  ? 'bg-[#42A5F5]/15 text-[#42A5F5]'
+                  ? 'bg-[#A78BFA]/15 text-[#A78BFA]'
                   : 'bg-white/5 text-white/60'
               }`}
             >
@@ -109,7 +109,7 @@ export default async function VIPPage() {
                 className="rounded-xl border border-white/10 bg-[#0b1016] p-4"
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-[#42A5F5]">✓</span>
+                  <span className="text-[#A78BFA]">✓</span>
                   <span className="text-sm text-white/75">
                     {benefit}
                   </span>
@@ -149,7 +149,7 @@ export default async function VIPPage() {
                   className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016] p-6"
                 >
                   {plan.days >= 30 && (
-                    <div className="absolute right-4 top-4 rounded-full bg-[#42A5F5]/10 px-3 py-1 text-xs font-semibold text-[#42A5F5]">
+                    <div className="absolute right-4 top-4 rounded-full bg-[#A78BFA]/10 px-3 py-1 text-xs font-semibold text-[#A78BFA]">
                       Populer
                     </div>
                   )}
@@ -163,7 +163,7 @@ export default async function VIPPage() {
                   </h3>
 
                   <div className="mt-5">
-                    <span className="text-3xl font-bold text-[#42A5F5]">
+                    <span className="text-3xl font-bold text-[#A78BFA]">
                       Rp{plan.price.toLocaleString('id-ID')}
                     </span>
                   </div>
@@ -181,7 +181,7 @@ export default async function VIPPage() {
                   <button
                     type="button"
                     disabled
-                    className="mt-6 w-full cursor-not-allowed rounded-xl bg-[#42A5F5]/30 px-4 py-3 font-semibold text-white/50"
+                    className="mt-6 w-full cursor-not-allowed rounded-xl bg-[#A78BFA]/30 px-4 py-3 font-semibold text-white/50"
                   >
                     Pembelian segera tersedia
                   </button>
@@ -201,7 +201,7 @@ export default async function VIPPage() {
 
           <Link
             href="/shop"
-            className="mt-4 inline-block text-sm font-semibold text-[#42A5F5]"
+            className="mt-4 inline-block text-sm font-semibold text-[#A78BFA]"
           >
             Kembali ke Shop →
           </Link>

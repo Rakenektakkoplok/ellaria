@@ -109,10 +109,10 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
             className="group flex shrink-0 items-center gap-2"
           >
             <div className="relative">
-              <div className="absolute inset-0 rounded-xl bg-[#42A5F5]/20 blur-xl transition group-hover:bg-[#42A5F5]/40" />
+              <div className="absolute inset-0 rounded-xl bg-[#A78BFA]/20 blur-xl transition group-hover:bg-[#A78BFA]/40" />
 
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#42A5F5]/30 bg-[#0b1016]">
-                <span className="font-bold text-[#42A5F5]">
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#A78BFA]/30 bg-[#0b1016]">
+                <span className="font-bold text-[#A78BFA]">
                   エ
                 </span>
               </div>
@@ -123,7 +123,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                 ELLARIA
               </div>
 
-              <div className="text-[9px] tracking-[0.28em] text-[#42A5F5]">
+              <div className="text-[9px] tracking-[0.28em] text-[#A78BFA]">
                 エラリアワールド
               </div>
             </div>
@@ -148,7 +148,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                 className={`flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
                   browseOpen ||
                   pathname.startsWith('/search')
-                    ? 'bg-[#42A5F5]/10 text-[#42A5F5]'
+                    ? 'bg-[#A78BFA]/10 text-[#A78BFA]'
                     : 'text-white/70 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -250,23 +250,23 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
             {/* SEARCH */}
             <Link
               href="/search"
-              className="group flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#42A5F5]/30 hover:bg-[#42A5F5]/10"
+              className="group flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10"
               aria-label="Search"
             >
-              <Search className="h-4.5 w-4.5 text-white/70 transition group-hover:text-[#42A5F5]" />
+              <Search className="h-4.5 w-4.5 text-white/70 transition group-hover:text-[#A78BFA]" />
             </Link>
 
             {/* NOTIFICATION */}
             {session && (
               <Link
                 href="/notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#42A5F5]/30 hover:bg-[#42A5F5]/10"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10"
                 aria-label="Notifications"
               >
                 <Bell className="h-4.5 w-4.5 text-white/70" />
 
                 {unreadNotifications > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#42A5F5] px-1 text-[9px] font-bold text-black">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A78BFA] px-1 text-[9px] font-bold text-black">
                     {unreadNotifications > 9
                       ? '9+'
                       : unreadNotifications}
@@ -280,8 +280,8 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
               href="/shop"
               className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                 isActive('/shop')
-                  ? 'border-[#42A5F5]/40 bg-[#42A5F5]/15 text-[#42A5F5]'
-                  : 'border-[#42A5F5]/30 bg-[#42A5F5]/10 text-[#42A5F5] hover:bg-[#42A5F5]/20'
+                  ? 'border-[#A78BFA]/40 bg-[#A78BFA]/15 text-[#A78BFA]'
+                  : 'border-[#A78BFA]/30 bg-[#A78BFA]/10 text-[#A78BFA] hover:bg-[#A78BFA]/20'
               }`}
             >
               <ShoppingBag className="h-4 w-4" />
@@ -296,9 +296,9 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                     setProfileOpen(!profileOpen)
                     setBrowseOpen(false)
                   }}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5 pr-3 transition hover:border-[#42A5F5]/30 hover:bg-white/10"
+                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5 pr-3 transition hover:border-[#A78BFA]/30 hover:bg-white/10"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#42A5F5]/15">
+                  <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#A78BFA]/15">
                     {session.user?.avatar ? (
                       <img
                         src={session.user.avatar}
@@ -306,7 +306,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <User className="h-4 w-4 text-[#42A5F5]" />
+                      <User className="h-4 w-4 text-[#A78BFA]" />
                     )}
                   </div>
 
@@ -334,7 +334,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                       </p>
 
                       <div className="mt-2 flex gap-2 text-[10px]">
-                        <span className="rounded-md bg-[#42A5F5]/10 px-2 py-1 text-[#42A5F5]">
+                        <span className="rounded-md bg-[#A78BFA]/10 px-2 py-1 text-[#A78BFA]">
                           Lv. {session.user?.level ?? 1}
                         </span>
 
@@ -430,7 +430,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
             ) : (
               <Link
                 href="/login"
-                className="rounded-xl border border-[#42A5F5]/30 bg-[#42A5F5]/10 px-5 py-2.5 text-sm font-semibold text-[#42A5F5] transition hover:bg-[#42A5F5]/20"
+                className="rounded-xl border border-[#A78BFA]/30 bg-[#A78BFA]/10 px-5 py-2.5 text-sm font-semibold text-[#A78BFA] transition hover:bg-[#A78BFA]/20"
               >
                 Login
               </Link>
@@ -457,7 +457,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                 <Bell className="h-5 w-5 text-white/80" />
 
                 {unreadNotifications > 0 && (
-                  <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#42A5F5]" />
+                  <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#A78BFA]" />
                 )}
               </Link>
             )}
@@ -584,7 +584,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                 <Link
                   href="/login"
                   onClick={closeMenus}
-                  className="mt-2 block rounded-xl bg-[#42A5F5] px-4 py-3 text-center text-sm font-semibold text-black"
+                  className="mt-2 block rounded-xl bg-[#A78BFA] px-4 py-3 text-center text-sm font-semibold text-black"
                 >
                   Login
                 </Link>
@@ -613,7 +613,7 @@ function NavLink({
       href={href}
       className={`flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
         active
-          ? 'bg-[#42A5F5]/10 text-[#42A5F5]'
+          ? 'bg-[#A78BFA]/10 text-[#A78BFA]'
           : 'text-white/70 hover:bg-white/5 hover:text-white'
       }`}
     >
@@ -652,9 +652,9 @@ function DropdownLink({
     <Link
       href={href}
       onClick={onClick}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#42A5F5]/10"
+      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#A78BFA]/10"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#42A5F5]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#A78BFA]">
         {icon}
       </div>
 
@@ -690,7 +690,7 @@ function MobileLink({
       onClick={onClick}
       className={`block rounded-xl px-4 py-3 text-sm font-medium transition ${
         active
-          ? 'bg-[#42A5F5]/10 text-[#42A5F5]'
+          ? 'bg-[#A78BFA]/10 text-[#A78BFA]'
           : 'text-white/70 hover:bg-white/5 hover:text-white'
       }`}
     >
