@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -11,31 +12,11 @@ import {
 } from 'lucide-react'
 
 const navItems = [
-  {
-    label: 'Home',
-    href: '/',
-    icon: Home,
-  },
-  {
-    label: 'Discover',
-    href: '/search',
-    icon: Search,
-  },
-  {
-    label: 'Community',
-    href: '/community',
-    icon: MessageCircle,
-  },
-  {
-    label: 'Library',
-    href: '/bookmark',
-    icon: Bookmark,
-  },
-  {
-    label: 'Profile',
-    href: '/profile',
-    icon: User,
-  },
+  { label: 'Home', href: '/', icon: Home },
+  { label: 'Jelajah', href: '/search', icon: Search },
+  { label: 'Komunitas', href: '/community', icon: MessageCircle },
+  { label: 'Koleksi', href: '/bookmark', icon: Bookmark },
+  { label: 'Profil', href: '/profile', icon: User },
 ]
 
 export function BottomNav() {
@@ -43,21 +24,26 @@ export function BottomNav() {
 
   return (
     <nav
+      aria-label="Navigasi utama"
       className="
         fixed
-        bottom-0
-        left-0
-        right-0
+        bottom-[calc(10px+env(safe-area-inset-bottom))]
+        left-1/2
         z-50
-        border-t
-        border-white/10
-        bg-[#05070a]/90
-        backdrop-blur-xl
+        w-[calc(100%-24px)]
+        max-w-md
+        -translate-x-1/2
         md:hidden
-        pb-[env(safe-area-inset-bottom)]
+        overflow-hidden
+        rounded-2xl
+        border border-violet-300/20
+        bg-[#171024]/75
+        shadow-[0_8px_40px_rgba(0,0,0,0.45)]
+        backdrop-blur-2xl
+        supports-[backdrop-filter]:bg-[#171024]/60
       "
     >
-      <div className="mx-auto flex h-[68px] max-w-md items-center justify-around px-2">
+      <div className="flex h-[68px] items-center justify-around px-1">
         {navItems.map((item) => {
           const Icon = item.icon
 
@@ -71,76 +57,52 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={`
-                relative
-                flex
-                h-full
-                min-w-[58px]
-                flex-1
-                flex-col
-                items-center
-                justify-center
-                gap-1
-                transition-all
-                duration-200
+                relative flex h-full min-w-0 flex-1
+                flex-col items-center justify-center
+                gap-1 rounded-xl transition-all duration-300
                 ${
                   isActive
-                    ? 'text-[#42A5F5]'
-                    : 'text-white/45 hover:text-white/80'
+                    ? 'text-violet-200'
+                    : 'text-white/50 hover:text-white/90'
                 }
               `}
             >
-              {isActive && (
-                <span
-                  className="
-                    absolute
-                    top-0
-                    h-[2px]
-                    w-8
-                    rounded-full
-                    bg-[#42A5F5]
-                    shadow-[0_0_12px_#42A5F5]
-                  "
-                />
-              )}
-
-              <div
+              <span
                 className={`
-                  flex
-                  h-9
-                  w-12
-                  items-center
-                  justify-center
-                  rounded-xl
-                  transition-all
-                  duration-200
+                  flex h-9 w-12 items-center justify-center
+                  rounded-xl border transition-all duration-300
                   ${
                     isActive
-                      ? 'bg-[#42A5F5]/10'
-                      : 'bg-transparent'
+                      ? 'border-violet-300/20 bg-violet-400/15 shadow-[0_0_18px_rgba(167,139,250,0.18)]'
+                      : 'border-transparent bg-transparent'
                   }
                 `}
               >
                 <Icon
                   size={21}
-                  strokeWidth={isActive ? 2.4 : 1.8}
+                  strokeWidth={isActive ? 2.3 : 1.7}
                 />
-              </div>
+              </span>
 
               <span
                 className={`
-                  text-[10px]
-                  font-medium
-                  tracking-wide
+                  text-[10px] font-medium tracking-wide
                   ${
                     isActive
-                      ? 'text-[#42A5F5]'
-                      : 'text-white/45'
+                      ? 'text-violet-200'
+                      : 'text-white/50'
                   }
                 `}
               >
                 {item.label}
               </span>
+
+              {isActive && (
+                <span className="absolute bottom-0 h-[2px] w-6 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,0.8)]" />
+              )}
             </Link>
           )
         })}
