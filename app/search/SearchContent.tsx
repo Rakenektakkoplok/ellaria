@@ -1403,10 +1403,10 @@ function SeriesCard({
       href={`/series/${item.slug}`}
       className="group min-w-0"
     >
-      <article className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] transition duration-200 hover:-translate-y-0.5 hover:border-[#A78BFA]/25 hover:bg-[#0b121d]">
+      <article className="overflow-hidden rounded-2xl border border-white/[0.10] bg-white/[0.035] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-violet-300/30 hover:bg-violet-300/[0.06] hover:shadow-[0_12px_35px_rgba(167,139,250,0.12)]">
 
         {/* COVER */}
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#111820]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-white/[0.04]">
           {item.cover ? (
             <img
               src={item.cover}
@@ -1553,7 +1553,7 @@ function PersonCard({
       href={href}
       className="group"
     >
-      <article className="flex min-h-[88px] items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3 transition hover:border-[#A78BFA]/25 hover:bg-[#0b121d] sm:p-4">
+      <article className="flex min-h-[88px] items-center gap-3 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-3 shadow-[0_8px_25px_rgba(0,0,0,0.15)] backdrop-blur-xl transition duration-300 hover:border-violet-300/30 hover:bg-violet-300/[0.06] sm:p-4">
 
         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#A78BFA]/10">
           {avatar ? (
