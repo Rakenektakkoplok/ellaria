@@ -10,9 +10,9 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   Search,
-  SlidersHorizontal,
   X,
   ChevronDown,
+  Check,
   Star,
   BookOpen,
   Languages,
@@ -165,6 +165,19 @@ function getStatusLabel(status: string) {
   }
 }
 
+function getStatusStyle(status: string) {
+  switch (status) {
+    case 'ONGOING':
+      return 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
+    case 'COMPLETED':
+      return 'border-sky-300/20 bg-sky-300/10 text-sky-200'
+    case 'HIATUS':
+      return 'border-amber-300/20 bg-amber-300/10 text-amber-200'
+    default:
+      return 'border-white/10 bg-white/[0.05] text-white/55'
+  }
+}
+
 export default function SearchContent() {
   const router = useRouter()
   const pathname = usePathname()
@@ -191,7 +204,6 @@ export default function SearchContent() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
   const [genresLoading, setGenresLoading] = useState(true)
-  const [showFilters, setShowFilters] = useState(false)
 
   const updateUrl = useCallback((nextPage = 1) => {
     const params = new URLSearchParams()
@@ -266,7 +278,7 @@ export default function SearchContent() {
   useEffect(() => {
     const currentPage = Number(searchParams.get('page') || '1')
     performSearch(Number.isFinite(currentPage) && currentPage > 0 ? currentPage : 1)
-    // Search is intentionally refreshed when filters or category change.
+    // Search is refreshed when filters or category change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, genre, status, contentType, sort])
 
@@ -302,6 +314,7 @@ export default function SearchContent() {
 
   const hasFilters = genre.length > 0 || Boolean(status) || Boolean(contentType) || sort !== 'latest'
   const hasResults = series.length > 0 || users.length > 0 || translators.length > 0 || creators.length > 0 || communities.length > 0
+  const showSeriesFilters = type === 'series' || type === 'all'
 
   return (
     <main className="min-h-screen">
@@ -366,147 +379,131 @@ export default function SearchContent() {
           </div>
         </section>
 
-        <section className="mb-7 overflow-hidden rounded-3xl border border-white/[0.10] bg-white/[0.035] shadow-[0_12px_40px_rgba(0,0,0,0.20)] backdrop-blur-2xl">
-          <div className="p-3 sm:p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {(type === 'series' || type === 'all') && (
-                <>
-                  <FilterSelect value={contentType} onChange={setContentType} options={typeOptions} />
-                  <FilterSelect value={status} onChange={setStatus} options={statusOptions} />
+        {showSeriesFilters && (
+          <section className="mb-7 overflow-hidden rounded-3xl border border-white/[0.10] bg-white/[0.035] shadow-[0_12px_40px_rgba(0,0,0,0.20)] backdrop-blur-2xl">
+            <div className="p-3 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <FilterSelect value={contentType} onChange={setContentType} options={typeOptions} />
+                <FilterSelect value={status} onChange={setStatus} options={statusOptions} />
 
-                  <div className="w-full rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 shadow-inner backdrop-blur-xl sm:p-5">
-                    <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4 text-violet-300" />
-                          <h3 className="text-sm font-semibold text-white">Genre</h3>
-                        </div>
-                        <p className="mt-1 text-xs text-white/35">Pilih genre untuk mempersempit hasil series.</p>
-                      </div>
-                      <span className="text-xs text-white/30">{genresLoading ? 'Memuat...' : `${genres.length} genre`}</span>
-                    </div>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="flex h-10 items-center gap-1.5 rounded-xl border border-rose-300/15 bg-rose-300/[0.06] px-3 text-sm text-rose-200/80 transition hover:border-rose-300/30 hover:bg-rose-300/10 hover:text-rose-100"
+                  >
+                    <X className="h-4 w-4" />
+                    Reset
+                  </button>
+                )}
 
-                    {!genresLoading && genres.length > 0 && (
-                      <>
-                        <div className="relative mb-3">
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
-                          <input
-                            type="search"
-                            value={genreSearch}
-                            onChange={event => setGenreSearch(event.target.value)}
-                            placeholder="Cari genre..."
-                            className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-10 pr-3 text-sm text-white outline-none backdrop-blur-xl transition placeholder:text-white/25 hover:border-violet-300/20 focus:border-violet-300/50 focus:bg-violet-300/[0.06]"
-                          />
-                        </div>
-                        <div className="max-h-52 overflow-y-auto pr-1">
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setGenre([])}
-                              className={[
-                                'rounded-xl px-3 py-2 text-xs font-medium transition',
-                                genre.length === 0
-                                  ? 'bg-violet-300 text-slate-950 shadow-[0_0_18px_rgba(167,139,250,0.15)]'
-                                  : 'border border-white/10 bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white',
-                              ].join(' ')}
-                            >
-                              Semua
-                            </button>
-                            {genres
-                              .filter(item => item.name.toLowerCase().includes(genreSearch.trim().toLowerCase()))
-                              .map(item => {
-                                const active = genre.includes(item.slug)
-                                return (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => toggleGenre(item.slug)}
-                                    className={[
-                                      'rounded-xl px-3 py-2 text-xs font-medium transition',
-                                      active
-                                        ? 'bg-violet-300 text-slate-950 shadow-[0_0_18px_rgba(167,139,250,0.15)]'
-                                        : 'border border-white/10 bg-white/[0.04] text-white/55 hover:border-violet-300/30 hover:bg-violet-300/10 hover:text-violet-200',
-                                    ].join(' ')}
-                                  >
-                                    {item.name}
-                                  </button>
-                                )
-                              })}
-                          </div>
-                        </div>
-                        {genre.length > 0 && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-                            <span className="text-xs text-white/30">Dipilih:</span>
-                            {genre.map(slug => {
-                              const selectedGenre = genres.find(item => item.slug === slug)
-                              return (
-                                <button
-                                  key={slug}
-                                  type="button"
-                                  onClick={() => toggleGenre(slug)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-violet-300/15 bg-violet-300/10 px-2.5 py-1.5 text-xs font-medium text-violet-200"
-                                >
-                                  {selectedGenre?.name || slug}
-                                  <X className="h-3 w-3" />
-                                </button>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </>
-                    )}
-
-                    {!genresLoading && genres.length === 0 && (
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-6 text-center">
-                        <p className="text-sm text-white/40">Genre belum tersedia.</p>
-                      </div>
-                    )}
-
-                    {genresLoading && (
-                      <div className="flex gap-2 overflow-hidden">
-                        {Array.from({ length: 6 }).map((_, index) => (
-                          <div key={index} className="h-9 w-20 animate-pulse rounded-xl bg-white/[0.06]" />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
+                <div className="ml-auto">
                   <FilterSelect value={sort} onChange={setSort} options={sortOptions} />
-                </>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-white/55 transition hover:border-violet-300/25 hover:bg-violet-300/[0.07] hover:text-white"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                <span>Filter</span>
-                <ChevronDown className={`h-3.5 w-3.5 transition ${showFilters ? 'rotate-180' : ''}`} />
-              </button>
-
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm text-red-300/80 transition hover:bg-red-500/10 hover:text-red-300"
-                >
-                  <X className="h-4 w-4" />
-                  Reset
-                </button>
-              )}
-            </div>
-
-            {showFilters && (
-              <div className="mt-3 border-t border-white/[0.08] pt-3">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-5 text-white/40">
-                  <span>{genresLoading ? 'Memuat daftar genre...' : `${genres.length} genre tersedia`}</span>
-                  {!genresLoading && genres.length > 0 && <span>Pilih genre untuk mempersempit hasil series.</span>}
                 </div>
               </div>
-            )}
-          </div>
-        </section>
+
+              <div className="mt-4 rounded-2xl border border-white/[0.08] bg-gradient-to-br from-violet-300/[0.07] via-white/[0.025] to-transparent p-4 shadow-inner backdrop-blur-xl sm:p-5">
+                <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-4 w-4 text-violet-300" />
+                      <h3 className="text-sm font-semibold text-white">Jelajahi Genre</h3>
+                    </div>
+                    <p className="mt-1 text-xs text-white/40">Pilih satu atau beberapa genre untuk menyaring series.</p>
+                  </div>
+                  <span className="w-fit rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-3 py-1 text-xs text-violet-200/75">
+                    {genresLoading ? 'Memuat...' : `${genres.length} genre`}
+                  </span>
+                </div>
+
+                {!genresLoading && genres.length > 0 && (
+                  <>
+                    <div className="relative mb-3">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+                      <input
+                        type="search"
+                        value={genreSearch}
+                        onChange={event => setGenreSearch(event.target.value)}
+                        placeholder="Cari genre..."
+                        className="h-11 w-full rounded-xl border border-white/10 bg-black/20 pl-10 pr-3 text-sm text-white outline-none backdrop-blur-xl transition placeholder:text-white/30 hover:border-violet-300/25 focus:border-violet-300/50 focus:bg-violet-300/[0.05]"
+                      />
+                    </div>
+                    <div className="max-h-52 overflow-y-auto pr-1">
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setGenre([])}
+                          className={[
+                            'rounded-full border px-3.5 py-2 text-xs font-semibold transition-all',
+                            genre.length === 0
+                              ? 'border-violet-200/40 bg-violet-300/20 text-violet-100 shadow-[0_0_18px_rgba(167,139,250,0.12)]'
+                              : 'border-white/10 bg-white/[0.035] text-white/55 hover:border-violet-300/30 hover:bg-violet-300/[0.08] hover:text-white',
+                          ].join(' ')}
+                        >
+                          Semua Genre
+                        </button>
+                        {genres
+                          .filter(item => item.name.toLowerCase().includes(genreSearch.trim().toLowerCase()))
+                          .map(item => {
+                            const active = genre.includes(item.slug)
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => toggleGenre(item.slug)}
+                                className={[
+                                  'rounded-full border px-3.5 py-2 text-xs font-medium transition-all duration-200',
+                                  active
+                                    ? 'border-violet-200/40 bg-violet-300/20 text-violet-100 shadow-[0_0_18px_rgba(167,139,250,0.12)]'
+                                    : 'border-white/10 bg-white/[0.035] text-white/55 hover:-translate-y-0.5 hover:border-violet-300/30 hover:bg-violet-300/[0.08] hover:text-violet-100',
+                                ].join(' ')}
+                              >
+                                {active && <Check className="mr-1 inline h-3 w-3" />}
+                                {item.name}
+                              </button>
+                            )
+                          })}
+                      </div>
+                    </div>
+                    {genre.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3">
+                        <span className="text-xs text-white/35">Terpilih:</span>
+                        {genre.map(slug => {
+                          const selectedGenre = genres.find(item => item.slug === slug)
+                          return (
+                            <button
+                              key={slug}
+                              type="button"
+                              onClick={() => toggleGenre(slug)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/20 bg-violet-300/10 px-3 py-1.5 text-xs font-medium text-violet-100 transition hover:bg-violet-300/20"
+                            >
+                              {selectedGenre?.name || slug}
+                              <X className="h-3 w-3" />
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {!genresLoading && genres.length === 0 && (
+                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-6 text-center">
+                    <p className="text-sm text-white/40">Genre belum tersedia.</p>
+                  </div>
+                )}
+
+                {genresLoading && (
+                  <div className="flex gap-2 overflow-hidden">
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <div key={index} className="h-9 w-20 animate-pulse rounded-full bg-white/[0.06]" />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {!loading && (
           <div className="mb-4 flex items-center justify-between gap-3">
@@ -654,18 +651,47 @@ function FilterSelect({
   onChange: (value: string) => void
   options: { value: string; label: string }[]
 }) {
+  const [open, setOpen] = useState(false)
+  const selected = options.find(option => option.value === value) || options[0]
+
   return (
-    <div className="relative max-w-full">
-      <select
-        value={value}
-        onChange={event => onChange(event.target.value)}
-        className="h-10 max-w-full appearance-none rounded-xl border border-white/10 bg-[#171326] px-3 pr-9 text-sm text-white outline-none transition focus:border-violet-300/50"
+    <div className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(current => !current)}
+        className="flex h-10 max-w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 text-sm text-white/80 shadow-[0_5px_20px_rgba(0,0,0,0.12)] backdrop-blur-xl transition hover:border-violet-300/30 hover:bg-violet-300/[0.08] focus:border-violet-300/40 focus:outline-none"
       >
-        {options.map(option => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+        <span className="truncate">{selected.label}</span>
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-violet-200/65 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full overflow-hidden rounded-2xl border border-violet-200/15 bg-[#171326]/95 p-1.5 shadow-[0_16px_45px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
+          {options.map(option => {
+            const active = option.value === value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  onChange(option.value)
+                  setOpen(false)
+                }}
+                className={[
+                  'flex w-full items-center justify-between gap-5 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm transition',
+                  active
+                    ? 'bg-violet-300/15 text-violet-100'
+                    : 'text-white/65 hover:bg-white/[0.07] hover:text-white',
+                ].join(' ')}
+              >
+                {option.label}
+                {active && <Check className="h-4 w-4 text-violet-200" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -704,27 +730,41 @@ function SeriesCard({ item }: { item: SeriesItem }) {
             <div className="flex h-full items-center justify-center"><BookOpen className="h-8 w-8 text-white/15" /></div>
           )}
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
-          <span className="absolute left-2 top-2 rounded-md border border-white/10 bg-black/65 px-2 py-1 text-[10px] font-medium text-white/85 backdrop-blur-sm">{getTypeLabel(item.type)}</span>
-          {item.isPremium && <span className="absolute right-2 top-2 rounded-md bg-amber-400/90 px-2 py-1 text-[10px] font-semibold text-black">Premium</span>}
-          {item.is18Plus && <span className="absolute bottom-2 left-2 rounded-md bg-red-500/90 px-2 py-1 text-[10px] font-semibold text-white">18+</span>}
+          <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-violet-100 shadow-lg backdrop-blur-xl">
+            {getTypeLabel(item.type)}
+          </span>
+          {item.isPremium && (
+            <span className="absolute right-2 top-2 rounded-full border border-amber-200/25 bg-amber-300/15 px-2.5 py-1 text-[10px] font-semibold text-amber-100 backdrop-blur-xl">
+              Premium
+            </span>
+          )}
+          {item.is18Plus && (
+            <span className="absolute bottom-2 left-2 rounded-full border border-rose-200/25 bg-rose-400/20 px-2.5 py-1 text-[10px] font-semibold text-rose-100 backdrop-blur-xl">
+              18+
+            </span>
+          )}
         </div>
 
         <div className="p-3">
           <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-white transition group-hover:text-violet-200">{item.title}</h3>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/40">
-            <span className="truncate">{getStatusLabel(item.status)}</span>
-            <span className="flex shrink-0 items-center gap-1"><Star className="h-3 w-3 fill-current text-amber-400/80" />{item.rating.toFixed(1)}</span>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold ${getStatusStyle(item.status)}`}>
+              {getStatusLabel(item.status)}
+            </span>
+            <span className="flex shrink-0 items-center gap-1 text-[11px] text-amber-200/80">
+              <Star className="h-3 w-3 fill-current" />{item.rating.toFixed(1)}
+            </span>
           </div>
-          <div className="mt-2 flex items-center gap-2 text-[10px] text-white/30">
+          <div className="mt-2 flex items-center gap-2 text-[10px] text-white/35">
             <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{formatNumber(item.views)}</span>
             {item.readingCount > 0 && <><span>·</span><span>{formatNumber(item.readingCount)} baca</span></>}
           </div>
           {item.genres?.length > 0 && (
-            <div className="mt-2 flex gap-1 overflow-hidden">
+            <div className="mt-2 flex gap-1.5 overflow-hidden">
               {item.genres.slice(0, 2).map(itemGenre => (
-                <span key={itemGenre.id} className="truncate rounded-md border border-white/[0.06] bg-white/[0.04] px-1.5 py-1 text-[9px] text-white/40">{itemGenre.name}</span>
+                <span key={itemGenre.id} className="truncate rounded-full border border-violet-300/10 bg-violet-300/[0.07] px-2 py-1 text-[9px] font-medium text-violet-100/65">{itemGenre.name}</span>
               ))}
-              {item.genres.length > 2 && <span className="shrink-0 rounded-md bg-white/[0.04] px-1.5 py-1 text-[9px] text-white/30">+{item.genres.length - 2}</span>}
+              {item.genres.length > 2 && <span className="shrink-0 rounded-full border border-white/[0.06] bg-white/[0.04] px-2 py-1 text-[9px] text-white/35">+{item.genres.length - 2}</span>}
             </div>
           )}
         </div>
