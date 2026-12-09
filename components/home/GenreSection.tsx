@@ -1,3 +1,6 @@
+
+import Link from 'next/link'
+
 type Genre = {
   id: string
   name: string
@@ -10,37 +13,45 @@ export default function GenreSection({
   genres?: Genre[]
 }) {
   return (
-    <section className="px-4 py-5 relative">
-      {/* Subtle Blue Aurora Glow di background section */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-64 h-32 bg-[#42A5F5]/5 rounded-full blur-3xl pointer-events-none"></div>
+    <section className="relative overflow-hidden px-4 py-7">
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/10 blur-3xl" />
 
-      <div className="mx-auto max-w-7xl relative z-10">
-
-        <h2 className="mb-4 text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
-          <span className="w-1.5 h-5 bg-[#42A5F5] rounded-full"></span>
-          Genres
-        </h2>
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="mb-5">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-violet-300/70">
+            Find your story
+          </p>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+            <span className="h-6 w-1 rounded-full bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.6)]" />
+            Explore Genres
+          </h2>
+        </div>
 
         {genres.length === 0 ? (
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gray-950/60 backdrop-blur-md p-6 sm:p-8 text-center shadow-xl">
-            <div className="absolute -right-10 -bottom-10 w-32 h-32 bg-[#42A5F5]/10 rounded-full blur-2xl pointer-events-none"></div>
-            <p className="text-sm font-medium text-gray-300">Daftar genre belum tersedia saat ini.</p>
-            <p className="text-xs text-gray-500 mt-1">Kategori genre akan otomatis muncul di sini setelah diunggah.</p>
+          <div className="rounded-2xl border border-violet-300/15 bg-white/[0.04] p-7 text-center shadow-xl backdrop-blur-2xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-400/10 text-2xl">
+              ✧
+            </div>
+            <p className="text-sm font-semibold text-white/80">
+              Genre belum tersedia
+            </p>
+            <p className="mt-1 text-xs text-white/40">
+              Kategori akan muncul setelah tersedia.
+            </p>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {genres.map(genre => (
-              <a
+          <div className="flex flex-wrap gap-2.5">
+            {genres.map((genre) => (
+              <Link
                 key={genre.id}
                 href={`/search?genre=${genre.slug}`}
-                className="rounded-full border border-white/10 bg-gray-900/60 backdrop-blur-md px-4 py-2 text-xs sm:text-sm text-gray-300 transition-all duration-300 hover:border-[#42A5F5] hover:text-[#42A5F5] hover:bg-gray-900/90 shadow-sm"
+                className="rounded-full border border-violet-300/15 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-white/70 shadow-sm backdrop-blur-xl transition duration-300 hover:border-violet-300/40 hover:bg-violet-400/10 hover:text-violet-200 sm:text-sm"
               >
                 {genre.name}
-              </a>
+              </Link>
             ))}
           </div>
         )}
-
       </div>
     </section>
   )
