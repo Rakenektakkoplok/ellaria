@@ -306,11 +306,21 @@ export async function GET(req: Request) {
       }
 
       if (q) {
-        where.username = {
-          contains: q,
-          mode: 'insensitive',
-        }
-      }
+  where.OR = [
+    {
+      username: {
+        contains: q,
+        mode: 'insensitive',
+      },
+    },
+    {
+      displayName: {
+        contains: q,
+        mode: 'insensitive',
+      },
+    },
+  ]
+}
 
       total = await prisma.user.count({
         where,
@@ -536,12 +546,20 @@ export async function GET(req: Request) {
         isBanned: false,
       }
 
-      if (q) {
-        userWhere.username = {
-          contains: q,
-          mode: 'insensitive',
-        }
-      }
+      where.OR = [
+  {
+    username: {
+      contains: q,
+      mode: 'insensitive',
+    },
+  },
+  {
+    displayName: {
+      contains: q,
+      mode: 'insensitive',
+    },
+  },
+]
 
       usersTotal = await prisma.user.count({
         where: userWhere,
@@ -551,6 +569,7 @@ export async function GET(req: Request) {
         where: userWhere,
         select: {
           id: true,
+          displayName: true,
           username: true,
           avatar: true,
           role: true,
@@ -598,6 +617,7 @@ export async function GET(req: Request) {
           where: translatorWhere,
           select: {
             id: true,
+            displayName: true,
             userId: true,
             displayName: true,
             bio: true,
