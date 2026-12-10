@@ -7,7 +7,7 @@ import { Search, X, ChevronDown, Check, Star, BookOpen, Languages, User, Users, 
 
 type SearchType = 'all' | 'series' | 'translator' | 'creator' | 'user' | 'community'
 type SeriesItem = { id: string; title: string; slug: string; cover: string | null; type: string; status: string; label: string; rating: number; views: number; readingCount: number; is18Plus: boolean; isPremium: boolean; genres: { id: string; name: string; slug: string }[] }
-type UserItem = { id: string; username: string; avatar: string | null; role: string; level: number }
+type UserItem = { id: string; displayName: string | null; username: string; avatar: string | null; role: string; level: number }
 type TranslatorItem = { id: string; userId: string; displayName: string | null; bio: string | null; languages: string[]; user: { username: string; avatar: string | null } }
 type CreatorItem = { id: string; userId: string; displayName: string | null; bio: string | null; user: { username: string; avatar: string | null } }
 type CommunityItem = { id: string; name: string; description: string | null; type: string; avatar: string | null }
