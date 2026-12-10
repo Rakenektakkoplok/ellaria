@@ -24,15 +24,26 @@ export default function FounderSetupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ displayName, username, email, password, secret }),
       })
-      const data = await response.json()
-      if (!response.ok) {
-        setError(data.message || 'Pendaftaran Founder gagal.')
+      const responseText = await response.text()
+      let data: { message?: string; success?: boolean } = {}
+      try {
+        data = responseText ? JSON.parse(responseText) : {}
+      } catch {
+        setError(`Server memberi respons yang tidak valid (HTTP ${response.status}). Coba cek deployment Vercel.`)
         setLoading(false)
         return
       }
+
+      if (!response.ok) {
+        setError(data.message || `Pendaftaran gagal (HTTP ${response.status}).`)
+        setLoading(false)
+        return
+      }
+
       router.push('/login?registered=true')
-    } catch {
-      setError('Tidak dapat menghubungi server. Coba lagi.')
+    } catch (requestError) {
+      const detail = requestError instanceof Error ? requestError.message : 'Kesalahan jaringan tidak diketahui.'
+      setError(`Permintaan ke server gagal: ${detail}`)
       setLoading(false)
     }
   }
