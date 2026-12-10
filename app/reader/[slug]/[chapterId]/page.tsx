@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/db/prisma'
 import MangaReader from '@/components/reader/MangaReader'
 import NovelReader from '@/components/reader/NovelReader'
+import CommentsSection from '@/components/reader/CommentsSection'
 import { getStorageProvider } from '@/lib/storage/provider'
 import type { Prisma } from '@prisma/client'
 
@@ -49,23 +50,20 @@ export default async function ReaderPage({
       : await Promise.all(
           chapter.images.map(
             async (image: Prisma.ChapterImageGetPayload<{}>) => ({
-            pageNumber: image.pageNumber,
-            url:
-              image.url ||
-              (await getStorageProvider().getUrl(
-                image.storageKey
-              )),
+              pageNumber: image.pageNumber,
+              url:
+                image.url ||
+                (await getStorageProvider().getUrl(
+                  image.storageKey
+                )),
             })
           )
         )
+
   const orderedImages = images
     .sort((a, b) => a.pageNumber - b.pageNumber)
     .map(image => image.url)
 
-  /*
-   * Novel menggunakan content jika field tersebut tersedia
-   * pada model Chapter.
-   */
   const content =
     'content' in chapter
       ? String(
@@ -73,23 +71,25 @@ export default async function ReaderPage({
         )
       : ''
 
-  if (type === 'NOVEL') {
-    return (
-      <NovelReader
-        title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
-        content={content}
-      />
-    )
-  }
-
   return (
-    <MangaReader
-      chapterId={chapter.id}
-      title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
-      images={orderedImages}
-      coinPrice={Number(
-        (chapter as { coinPrice?: number | null }).coinPrice || 0
+    <>
+      {type === 'NOVEL' ? (
+        <NovelReader
+          title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
+          content={content}
+        />
+      ) : (
+        <MangaReader
+          chapterId={chapter.id}
+          title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
+          images={orderedImages}
+          coinPrice={Number(
+            (chapter as { coinPrice?: number | null }).coinPrice || 0
+          )}
+        />
       )}
-    />
+
+      <CommentsSection chapterId={chapter.id} />
+    </>
   )
 }
