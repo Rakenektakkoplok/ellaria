@@ -11,6 +11,15 @@ const createCommentSchema = z.object({
   isSpoiler: z.boolean().optional().default(false),
 })
 
+const commentUserSelect = {
+  id: true,
+  displayName: true,
+  username: true,
+  avatar: true,
+  role: true,
+  level: true,
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
@@ -32,15 +41,7 @@ export async function GET(req: Request) {
         isHidden: false,
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            avatar: true,
-            role: true,
-            level: true,
-          },
-        },
+        user: { select: commentUserSelect },
         likes: {
           select: {
             userId: true,
@@ -51,15 +52,7 @@ export async function GET(req: Request) {
             createdAt: 'asc',
           },
           include: {
-            user: {
-              select: {
-                id: true,
-                username: true,
-                avatar: true,
-                role: true,
-                level: true,
-              },
-            },
+            user: { select: commentUserSelect },
           },
         },
       },
@@ -163,15 +156,7 @@ export async function POST(req: Request) {
         isSpoiler: data.isSpoiler,
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            avatar: true,
-            role: true,
-            level: true,
-          },
-        },
+        user: { select: commentUserSelect },
       },
     })
 
