@@ -6,6 +6,7 @@ import Link from 'next/link'
 
 export default function RegisterPage() {
   const router = useRouter()
+  const [displayName, setDisplayName] = useState('')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -21,7 +22,12 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password }),
+        body: JSON.stringify({
+          displayName,
+          username,
+          email,
+          password,
+        }),
       })
 
       const data = await res.json()
@@ -40,71 +46,125 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 px-4">
-      <div className="max-w-md w-full glass-card p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-cinzel text-gradient font-bold">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(167,139,250,0.16),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(124,58,237,0.12),transparent_35%)]" />
+
+      <section className="glass-card relative z-10 w-full max-w-md rounded-3xl border border-white/10 p-6 shadow-2xl shadow-purple-950/20 sm:p-8">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-cinzel font-bold text-gradient">
             ELLARIA
           </h1>
-          <p className="text-gray-400 mt-2">Buat akun baru</p>
+          <p className="mt-2 text-sm text-white/50">
+            Buat akun dan mulai menjelajahi Ellaria
+          </p>
         </div>
 
         {error && (
-          <div className="bg-red-500/20 border border-red-500/50 text-red-400 p-3 rounded-lg mb-4">
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300"
+          >
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Username</label>
+            <label htmlFor="displayName" className="mb-1.5 block text-sm font-medium text-white/80">
+              Nama utama
+            </label>
             <input
+              id="displayName"
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full bg-dark-400/50 border border-glass-border rounded-lg p-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Contoh: Rαvyn"
+              autoComplete="nickname"
+              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
               required
-              minLength={3}
+              minLength={2}
               maxLength={30}
             />
+            <p className="mt-1.5 text-xs text-white/35">
+              Bisa memakai simbol dan boleh sama dengan nama pengguna lain.
+            </p>
           </div>
+
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+            <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-white/80">
+              Username
+            </label>
+            <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 focus-within:border-[#A78BFA]/60 focus-within:ring-2 focus-within:ring-[#A78BFA]/15">
+              <span className="mr-1 text-white/40">@</span>
+              <input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))}
+                placeholder="ravyn_xy"
+                autoComplete="username"
+                className="min-w-0 flex-1 bg-transparent py-3 text-white outline-none placeholder:text-white/25"
+                required
+                minLength={3}
+                maxLength={30}
+                pattern="[A-Za-z0-9][A-Za-z0-9._]*[A-Za-z0-9]"
+                title="Gunakan 3–30 karakter: huruf, angka, titik, atau underscore."
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-white/35">
+              Harus unik. Gunakan huruf, angka, titik, atau underscore.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-white/80">
+              Email
+            </label>
             <input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-dark-400/50 border border-glass-border rounded-lg p-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+              placeholder="nama@email.com"
+              autoComplete="email"
+              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
               required
             />
           </div>
+
           <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-white/80">
+              Password
+            </label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-dark-400/50 border border-glass-border rounded-lg p-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+              placeholder="Minimal 8 karakter"
+              autoComplete="new-password"
+              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
               required
               minLength={8}
             />
           </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] px-4 py-3 font-semibold text-white shadow-lg shadow-purple-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? 'Memuat...' : 'Daftar'}
+            {loading ? 'Membuat akun...' : 'Daftar'}
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-gray-400">
+        <p className="mt-6 text-center text-sm text-white/45">
           Sudah punya akun?{' '}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link href="/login" className="font-medium text-[#C4B5FD] transition hover:text-white">
             Masuk
           </Link>
-        </div>
-      </div>
-    </div>
+        </p>
+      </section>
+    </main>
   )
 }
