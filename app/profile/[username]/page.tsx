@@ -33,6 +33,7 @@ export default async function PublicProfilePage({
     },
     select: {
       id: true,
+      displayName: true,
       username: true,
       avatar: true,
       bio: true,
@@ -101,9 +102,10 @@ export default async function PublicProfilePage({
   })
 
   const displayName =
-    user.creatorProfile?.displayName ||
-    user.translatorProfile?.displayName ||
-    user.username
+  user.displayName?.trim() ||
+  user.creatorProfile?.displayName ||
+  user.translatorProfile?.displayName ||
+  user.username
 
   const profileBio =
     user.creatorProfile?.bio ||
