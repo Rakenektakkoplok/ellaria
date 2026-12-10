@@ -15,6 +15,15 @@ type Params = {
   }
 }
 
+const messageUserSelect = {
+  id: true,
+  displayName: true,
+  username: true,
+  avatar: true,
+  role: true,
+  level: true,
+}
+
 export async function GET(
   req: Request,
   { params }: Params
@@ -65,19 +74,14 @@ export async function GET(
       },
       include: {
         user: {
-          select: {
-            id: true,
-            username: true,
-            avatar: true,
-            role: true,
-            level: true,
-          },
+          select: messageUserSelect,
         },
         replyTo: {
           include: {
             user: {
               select: {
                 id: true,
+                displayName: true,
                 username: true,
               },
             },
@@ -176,13 +180,7 @@ export async function POST(
       },
       include: {
         user: {
-          select: {
-            id: true,
-            username: true,
-            avatar: true,
-            role: true,
-            level: true,
-          },
+          select: messageUserSelect,
         },
       },
     })
