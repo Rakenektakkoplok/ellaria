@@ -92,14 +92,7 @@ export async function GET(req: Request) {
 
     const skip = (page - 1) * limit
 
-    /*
-     * GENRES
-     *
-     * Selalu ambil semua genre aktif.
-     *
-     * Ini penting karena halaman Search membutuhkan daftar
-     * genre meskipun user belum mengetik keyword pencarian.
-     */
+    // Always return active genres for the search interface.
     const allGenres = await prisma.genre.findMany({
       where: {
         isActive: true,
@@ -115,12 +108,6 @@ export async function GET(req: Request) {
       },
     })
 
-    /*
-     * GENRE SEARCH
-     *
-     * Kalau user mengetik keyword, genres juga difilter.
-     * Kalau tidak mengetik keyword, semua genre tetap tersedia.
-     */
     const genres = q
       ? allGenres.filter((item) => {
           const name = item.name.toLowerCase()
@@ -134,19 +121,10 @@ export async function GET(req: Request) {
         })
       : allGenres
 
-    /*
-     * RESULT VARIABLES
-     */
-
     let results: any[] = []
     let total = 0
 
-    /*
-     * =========================================================
-     * SERIES
-     * =========================================================
-     */
-
+    // SERIES
     if (type === 'series' || type === 'all') {
       const where: Prisma.SeriesWhereInput = {
         published: true,
@@ -265,7 +243,6 @@ export async function GET(req: Request) {
           readingCount: true,
           is18Plus: true,
           isPremium: true,
-
           genres: {
             select: {
               genre: {
@@ -285,7 +262,6 @@ export async function GET(req: Request) {
 
       results = rawSeries.map((item) => ({
         ...item,
-
         genres: item.genres.map((itemGenre) => ({
           id: itemGenre.genre.id,
           name: itemGenre.genre.name,
@@ -294,33 +270,28 @@ export async function GET(req: Request) {
       }))
     }
 
-    /*
-     * =========================================================
-     * USERS
-     * =========================================================
-     */
-
+    // USERS
     if (type === 'user') {
       const where: Prisma.UserWhereInput = {
         isBanned: false,
       }
 
       if (q) {
-  where.OR = [
-    {
-      username: {
-        contains: q,
-        mode: 'insensitive',
-      },
-    },
-    {
-      displayName: {
-        contains: q,
-        mode: 'insensitive',
-      },
-    },
-  ]
-}
+        where.OR = [
+          {
+            username: {
+              contains: q,
+              mode: 'insensitive',
+            },
+          },
+          {
+            displayName: {
+              contains: q,
+              mode: 'insensitive',
+            },
+          },
+        ]
+      }
 
       total = await prisma.user.count({
         where,
@@ -330,6 +301,7 @@ export async function GET(req: Request) {
         where,
         select: {
           id: true,
+          displayName: true,
           username: true,
           avatar: true,
           role: true,
@@ -343,12 +315,7 @@ export async function GET(req: Request) {
       })
     }
 
-    /*
-     * =========================================================
-     * TRANSLATORS
-     * =========================================================
-     */
-
+    // TRANSLATORS
     if (type === 'translator') {
       const where: Prisma.TranslatorProfileWhereInput = {
         user: {
@@ -372,6 +339,14 @@ export async function GET(req: Request) {
               },
             },
           },
+          {
+            user: {
+              displayName: {
+                contains: q,
+                mode: 'insensitive',
+              },
+            },
+          },
         ]
       }
 
@@ -379,36 +354,31 @@ export async function GET(req: Request) {
         where,
       })
 
-      results =
-        await prisma.translatorProfile.findMany({
-          where,
-          select: {
-            id: true,
-            userId: true,
-            displayName: true,
-            bio: true,
-            languages: true,
-            user: {
-              select: {
-                username: true,
-                avatar: true,
-              },
+      results = await prisma.translatorProfile.findMany({
+        where,
+        select: {
+          id: true,
+          userId: true,
+          displayName: true,
+          bio: true,
+          languages: true,
+          user: {
+            select: {
+              displayName: true,
+              username: true,
+              avatar: true,
             },
           },
-          orderBy: {
-            displayName: 'asc',
-          },
-          skip,
-          take: limit,
-        })
+        },
+        orderBy: {
+          displayName: 'asc',
+        },
+        skip,
+        take: limit,
+      })
     }
 
-    /*
-     * =========================================================
-     * CREATORS
-     * =========================================================
-     */
-
+    // CREATORS
     if (type === 'creator') {
       const where: Prisma.CreatorProfileWhereInput = {
         user: {
@@ -432,6 +402,14 @@ export async function GET(req: Request) {
               },
             },
           },
+          {
+            user: {
+              displayName: {
+                contains: q,
+                mode: 'insensitive',
+              },
+            },
+          },
         ]
       }
 
@@ -439,35 +417,30 @@ export async function GET(req: Request) {
         where,
       })
 
-      results =
-        await prisma.creatorProfile.findMany({
-          where,
-          select: {
-            id: true,
-            userId: true,
-            displayName: true,
-            bio: true,
-            user: {
-              select: {
-                username: true,
-                avatar: true,
-              },
+      results = await prisma.creatorProfile.findMany({
+        where,
+        select: {
+          id: true,
+          userId: true,
+          displayName: true,
+          bio: true,
+          user: {
+            select: {
+              displayName: true,
+              username: true,
+              avatar: true,
             },
           },
-          orderBy: {
-            displayName: 'asc',
-          },
-          skip,
-          take: limit,
-        })
+        },
+        orderBy: {
+          displayName: 'asc',
+        },
+        skip,
+        take: limit,
+      })
     }
 
-    /*
-     * =========================================================
-     * COMMUNITIES
-     * =========================================================
-     */
-
+    // COMMUNITIES
     if (type === 'community') {
       const where: Prisma.CommunityWhereInput = {
         isActive: true,
@@ -511,26 +484,13 @@ export async function GET(req: Request) {
       })
     }
 
-    /*
-     * =========================================================
-     * GENRE
-     * =========================================================
-     */
-
+    // GENRES
     if (type === 'genre') {
       results = genres.slice(skip, skip + limit)
       total = genres.length
     }
 
-    /*
-     * =========================================================
-     * ALL
-     *
-     * Untuk mode all, hasil utama tetap berupa series.
-     * Entity lain tetap dikirim sebagai data tambahan.
-     * =========================================================
-     */
-
+    // EXTRA RESULTS FOR "ALL"
     let users: any[] = []
     let translators: any[] = []
     let creators: any[] = []
@@ -546,20 +506,22 @@ export async function GET(req: Request) {
         isBanned: false,
       }
 
-      where.OR = [
-  {
-    username: {
-      contains: q,
-      mode: 'insensitive',
-    },
-  },
-  {
-    displayName: {
-      contains: q,
-      mode: 'insensitive',
-    },
-  },
-]
+      if (q) {
+        userWhere.OR = [
+          {
+            username: {
+              contains: q,
+              mode: 'insensitive',
+            },
+          },
+          {
+            displayName: {
+              contains: q,
+              mode: 'insensitive',
+            },
+          },
+        ]
+      }
 
       usersTotal = await prisma.user.count({
         where: userWhere,
@@ -581,12 +543,11 @@ export async function GET(req: Request) {
         take: limit,
       })
 
-      const translatorWhere: Prisma.TranslatorProfileWhereInput =
-        {
-          user: {
-            isBanned: false,
-          },
-        }
+      const translatorWhere: Prisma.TranslatorProfileWhereInput = {
+        user: {
+          isBanned: false,
+        },
+      }
 
       if (q) {
         translatorWhere.OR = [
@@ -604,36 +565,42 @@ export async function GET(req: Request) {
               },
             },
           },
-        ]
-      }
-
-      translatorsTotal =
-        await prisma.translatorProfile.count({
-          where: translatorWhere,
-        })
-
-      translators =
-        await prisma.translatorProfile.findMany({
-          where: translatorWhere,
-          select: {
-            id: true,
-            displayName: true,
-            userId: true,
-            displayName: true,
-            bio: true,
-            languages: true,
+          {
             user: {
-              select: {
-                username: true,
-                avatar: true,
+              displayName: {
+                contains: q,
+                mode: 'insensitive',
               },
             },
           },
-          orderBy: {
-            displayName: 'asc',
+        ]
+      }
+
+      translatorsTotal = await prisma.translatorProfile.count({
+        where: translatorWhere,
+      })
+
+      translators = await prisma.translatorProfile.findMany({
+        where: translatorWhere,
+        select: {
+          id: true,
+          displayName: true,
+          userId: true,
+          bio: true,
+          languages: true,
+          user: {
+            select: {
+              displayName: true,
+              username: true,
+              avatar: true,
+            },
           },
-          take: limit,
-        })
+        },
+        orderBy: {
+          displayName: 'asc',
+        },
+        take: limit,
+      })
 
       const creatorWhere: Prisma.CreatorProfileWhereInput = {
         user: {
@@ -657,34 +624,41 @@ export async function GET(req: Request) {
               },
             },
           },
-        ]
-      }
-
-      creatorsTotal =
-        await prisma.creatorProfile.count({
-          where: creatorWhere,
-        })
-
-      creators =
-        await prisma.creatorProfile.findMany({
-          where: creatorWhere,
-          select: {
-            id: true,
-            userId: true,
-            displayName: true,
-            bio: true,
+          {
             user: {
-              select: {
-                username: true,
-                avatar: true,
+              displayName: {
+                contains: q,
+                mode: 'insensitive',
               },
             },
           },
-          orderBy: {
-            displayName: 'asc',
+        ]
+      }
+
+      creatorsTotal = await prisma.creatorProfile.count({
+        where: creatorWhere,
+      })
+
+      creators = await prisma.creatorProfile.findMany({
+        where: creatorWhere,
+        select: {
+          id: true,
+          userId: true,
+          displayName: true,
+          bio: true,
+          user: {
+            select: {
+              displayName: true,
+              username: true,
+              avatar: true,
+            },
           },
-          take: limit,
-        })
+        },
+        orderBy: {
+          displayName: 'asc',
+        },
+        take: limit,
+      })
 
       const communityWhere: Prisma.CommunityWhereInput = {
         isActive: true,
@@ -707,34 +681,27 @@ export async function GET(req: Request) {
         ]
       }
 
-      communitiesTotal =
-        await prisma.community.count({
-          where: communityWhere,
-        })
+      communitiesTotal = await prisma.community.count({
+        where: communityWhere,
+      })
 
-      communities =
-        await prisma.community.findMany({
-          where: communityWhere,
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            type: true,
-            avatar: true,
-          },
-          orderBy: {
-            name: 'asc',
-          },
-          take: limit,
-        })
+      communities = await prisma.community.findMany({
+        where: communityWhere,
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          type: true,
+          avatar: true,
+        },
+        orderBy: {
+          name: 'asc',
+        },
+        take: limit,
+      })
     }
 
-    /*
-     * =========================================================
-     * RESPONSE
-     * =========================================================
-     */
-
+    // RESPONSE
     const pages =
       total > 0
         ? Math.ceil(total / limit)
@@ -742,11 +709,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       success: true,
-
       query: q,
-
       type,
-
       data: {
         results,
         series:
@@ -755,70 +719,58 @@ export async function GET(req: Request) {
             : type === 'series'
               ? results
               : [],
-
         users:
           type === 'all'
             ? users
             : type === 'user'
               ? results
               : [],
-
         translators:
           type === 'all'
             ? translators
             : type === 'translator'
               ? results
               : [],
-
         creators:
           type === 'all'
             ? creators
             : type === 'creator'
               ? results
               : [],
-
         communities:
           type === 'all'
             ? communities
             : type === 'community'
               ? results
               : [],
-
         genres,
-
         pagination: {
           page,
           limit,
           total,
           pages,
         },
-
         totals: {
           series:
             type === 'series' || type === 'all'
               ? total
               : 0,
-
           users:
             type === 'user'
               ? total
               : usersTotal,
-
           translators:
             type === 'translator'
               ? total
               : translatorsTotal,
-
           creators:
             type === 'creator'
               ? total
               : creatorsTotal,
-
           communities:
             type === 'community'
               ? total
               : communitiesTotal,
-
           genres: genres.length,
         },
       },
