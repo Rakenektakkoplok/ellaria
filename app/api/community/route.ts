@@ -14,9 +14,7 @@ const createSchema = z.object({
 export async function GET() {
   try {
     const communities = await prisma.community.findMany({
-      where: {
-        isActive: true,
-      },
+      where: { isActive: true },
       include: {
         _count: {
           select: {
@@ -25,23 +23,14 @@ export async function GET() {
           },
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json({
-      success: true,
-      communities,
-    })
+    return NextResponse.json({ success: true, communities })
   } catch (error) {
     console.error('GET COMMUNITY ERROR:', error)
-
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal mengambil komunitas',
-      },
+      { success: false, message: 'Gagal mengambil komunitas' },
       { status: 500 }
     )
   }
@@ -53,16 +42,43 @@ export async function POST(req: Request) {
 
     if (!session?.user?.id) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Silakan login terlebih dahulu',
-        },
+        { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
       )
     }
 
     const body = await req.json()
     const data = createSchema.parse(body)
+
+    // Global Chat adalah ruang resmi Ellaria: hanya ADMIN/FOUNDER
+    // yang boleh membuatnya, dan endpoint ini tidak membuat duplikat.
+    if (data.type === 'global') {
+      const role = session.user.role
+      if (role !== 'ADMIN' && role !== 'FOUNDER') {
+        return NextResponse.json(
+          { success: false, message: 'Hanya ADMIN atau FOUNDER yang dapat menyiapkan Global Chat.' },
+          { status: 403 }
+        )
+      }
+
+      const existingGlobal = await prisma.community.findFirst({
+        where: { type: 'global', isActive: true },
+        include: {
+          _count: {
+            select: { members: true, messages: true },
+          },
+        },
+      })
+
+      if (existingGlobal) {
+        return NextResponse.json({
+          success: true,
+          alreadyExists: true,
+          message: 'Global Chat sudah tersedia. Tidak dibuat ruang duplikat.',
+          community: existingGlobal,
+        })
+      }
+    }
 
     const community = await prisma.community.create({
       data: {
@@ -79,13 +95,16 @@ export async function POST(req: Request) {
       },
       include: {
         members: true,
+        _count: {
+          select: { members: true, messages: true },
+        },
       },
     })
 
     return NextResponse.json(
       {
         success: true,
-        message: 'Komunitas berhasil dibuat',
+        message: data.type === 'global' ? 'Global Chat berhasil disiapkan.' : 'Komunitas berhasil dibuat',
         community,
       },
       { status: 201 }
@@ -103,12 +122,8 @@ export async function POST(req: Request) {
     }
 
     console.error('CREATE COMMUNITY ERROR:', error)
-
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal membuat komunitas',
-      },
+      { success: false, message: 'Gagal membuat komunitas' },
       { status: 500 }
     )
   }
