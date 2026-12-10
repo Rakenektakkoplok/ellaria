@@ -55,6 +55,7 @@ export async function POST(req: Request) {
         user: {
           select: {
             id: true,
+            displayName: true,
             username: true,
             avatar: true,
             role: true,
