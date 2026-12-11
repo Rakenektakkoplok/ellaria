@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from 'react'
 
+type Role = 'USER' | 'CREATOR' | 'TRANSLATOR' | 'MODERATOR' | 'ADMIN' | 'FOUNDER'
+
 type User = {
   id: string
   username: string
   email: string
   avatar: string | null
-  role: string
+  role: Role
+  roles?: Role[]
   coins: number
   exp: number
   level: number
@@ -17,40 +20,37 @@ type User = {
   createdAt: string
 }
 
+const roleOptions: Role[] = [
+  'USER',
+  'CREATOR',
+  'TRANSLATOR',
+  'MODERATOR',
+  'ADMIN',
+  'FOUNDER',
+]
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
+  const [selectedRoles, setSelectedRoles] = useState<Record<string, Role>>({})
+  const [busyUser, setBusyUser] = useState('')
 
   async function loadUsers() {
     try {
       setLoading(true)
       setError('')
-
       const params = new URLSearchParams()
+      if (search.trim()) params.set('search', search.trim())
 
-      if (search) {
-        params.set('search', search)
-      }
-
-      const response = await fetch(
-        `/api/admin/users?${params.toString()}`
-      )
-
+      const response = await fetch(`/api/admin/users?${params.toString()}`)
       const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Gagal mengambil user')
-      }
-
-      setUsers(data.users || [])
+      if (!response.ok) throw new Error(data.message || 'Gagal mengambil user')
+      setUsers(data.users || data.data || [])
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan'
-      )
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
     } finally {
       setLoading(false)
     }
@@ -62,209 +62,192 @@ export default function AdminUsersPage() {
 
   async function updateUser(
     userId: string,
-    action: string,
-    extra: Record<string, unknown> = {}
+    payload: Record<string, unknown>,
+    successMessage: string
   ) {
-    const response = await fetch('/api/admin/users', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        userId,
-        action,
-        ...extra,
-      }),
-    })
+    try {
+      setBusyUser(userId)
+      const response = await fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, ...payload }),
+      })
+      const data = await response.json()
 
-    const data = await response.json()
+      if (!response.ok) {
+        window.alert(data.message || 'Gagal memperbarui user')
+        return
+      }
 
-    if (!response.ok) {
-      alert(data.message || 'Gagal')
-      return
+      window.alert(successMessage)
+      await loadUsers()
+    } catch {
+      window.alert('Tidak dapat menghubungi server')
+    } finally {
+      setBusyUser('')
     }
-
-    await loadUsers()
   }
 
-  async function deleteUser(userId: string) {
-    const confirmed = window.confirm(
-      'Yakin ingin menghapus user ini?'
-    )
-
-    if (!confirmed) return
-
-    const response = await fetch('/api/admin/users', {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        userId,
-      }),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      alert(data.message || 'Gagal menghapus user')
-      return
-    }
-
-    await loadUsers()
+  function getRoles(user: User): Role[] {
+    return user.roles?.length ? user.roles : [user.role]
   }
 
   return (
-    <main className="min-h-screen bg-black px-4 py-6 text-white">
+    <main className="min-h-screen bg-[#090711] px-4 py-6 text-white sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <h1 className="mb-6 text-2xl font-bold">
-          Manajemen User
-        </h1>
+        <div className="mb-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-300">
+            Ellaria Control
+          </p>
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Manajemen User</h1>
+          <p className="mt-1 text-sm text-white/50">
+            Kelola status akun, coin, dan beberapa role dalam satu akun.
+          </p>
+        </div>
 
-        <div className="mb-6 flex gap-2">
+        <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-violet-400/15 bg-white/[0.04] p-3 sm:flex-row">
           <input
             value={search}
-            onChange={event =>
-              setSearch(event.target.value)
-            }
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                loadUsers()
-              }
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') loadUsers()
             }}
             placeholder="Cari username atau email..."
-            className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-violet-400"
           />
-
           <button
             onClick={loadUsers}
-            className="rounded-lg bg-blue-500 px-5 py-3 font-semibold"
+            disabled={loading}
+            className="rounded-xl bg-violet-600 px-6 py-3 font-semibold transition hover:bg-violet-500 disabled:opacity-50"
           >
-            Cari
+            Cari User
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+          <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-300">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="py-10 text-center">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-12 text-center text-white/60">
             Memuat user...
           </div>
         ) : users.length === 0 ? (
-          <div className="rounded-lg border border-white/10 bg-white/5 p-8 text-center">
-            Tidak ada user.
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-white/50">
+            Tidak ada user ditemukan.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-white/10">
-            <table className="w-full min-w-[900px]">
-              <thead className="bg-white/5">
-                <tr>
-                  <th className="px-4 py-3 text-left">
-                    User
-                  </th>
-                  <th className="px-4 py-3 text-left">
-                    Role
-                  </th>
-                  <th className="px-4 py-3 text-left">
-                    Coin
-                  </th>
-                  <th className="px-4 py-3 text-left">
-                    Level
-                  </th>
-                  <th className="px-4 py-3 text-left">
-                    Status
-                  </th>
-                  <th className="px-4 py-3 text-left">
-                    Action
-                  </th>
-                </tr>
-              </thead>
+          <div className="space-y-4">
+            {users.map((user) => {
+              const roles = getRoles(user)
+              const selectedRole = selectedRoles[user.id] || 'CREATOR'
+              const isBusy = busyUser === user.id
 
-              <tbody>
-                {users.map(user => (
-                  <tr
-                    key={user.id}
-                    className="border-t border-white/10"
-                  >
-                    <td className="px-4 py-4">
-                      <div className="font-semibold">
-                        {user.username}
+              return (
+                <section
+                  key={user.id}
+                  className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.07] to-white/[0.02] p-4 shadow-lg shadow-black/10"
+                >
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="break-all text-lg font-bold">{user.username}</h2>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${user.isBanned ? 'bg-red-500/15 text-red-300' : 'bg-emerald-500/15 text-emerald-300'}`}>
+                          {user.isBanned ? 'Banned' : 'Active'}
+                        </span>
                       </div>
-
-                      <div className="text-sm text-white/50">
-                        {user.email}
+                      <p className="mt-1 break-all text-sm text-white/45">{user.email}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {roles.map((role) => (
+                          <span
+                            key={role}
+                            className="rounded-lg border border-violet-300/20 bg-violet-400/10 px-2.5 py-1 text-xs font-semibold text-violet-200"
+                          >
+                            {role}
+                          </span>
+                        ))}
                       </div>
-                    </td>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/45">
+                        <span>{user.coins} coin</span>
+                        <span>Level {user.level}</span>
+                        <span>{user.followersCount} followers</span>
+                        <span>{user.followingCount} following</span>
+                      </div>
+                    </div>
 
-                    <td className="px-4 py-4">
-                      {user.role}
-                    </td>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        disabled={isBusy || roles.includes('FOUNDER')}
+                        onClick={() => updateUser(
+                          user.id,
+                          { action: user.isBanned ? 'UNBAN' : 'BAN' },
+                          user.isBanned ? 'Akun berhasil diaktifkan.' : 'Akun berhasil diblokir.'
+                        )}
+                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {user.isBanned ? 'Unban' : 'Ban'}
+                      </button>
+                      <button
+                        disabled={isBusy}
+                        onClick={() => updateUser(user.id, { action: 'COINS', amount: 10 }, '10 coin berhasil ditambahkan.')}
+                        className="rounded-xl border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-200 hover:bg-sky-400/20 disabled:opacity-40"
+                      >
+                        +10 Coin
+                      </button>
+                    </div>
+                  </div>
 
-                    <td className="px-4 py-4">
-                      {user.coins}
-                    </td>
-
-                    <td className="px-4 py-4">
-                      {user.level}
-                    </td>
-
-                    <td className="px-4 py-4">
-                      {user.isBanned
-                        ? 'Banned'
-                        : 'Active'}
-                    </td>
-
-                    <td className="space-x-2 px-4 py-4">
-                      {user.role !== 'FOUNDER' && (
-                        <>
-                          <button
-                            onClick={() =>
-                              updateUser(
-                                user.id,
-                                user.isBanned
-                                  ? 'UNBAN'
-                                  : 'BAN'
-                              )
-                            }
-                            className="rounded bg-white/10 px-3 py-2 text-sm"
-                          >
-                            {user.isBanned
-                              ? 'Unban'
-                              : 'Ban'}
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              updateUser(
-                                user.id,
-                                'COINS',
-                                { amount: 10 }
-                              )
-                            }
-                            className="rounded bg-blue-500/20 px-3 py-2 text-sm"
-                          >
-                            +10 Coin
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              deleteUser(user.id)
-                            }
-                            className="rounded bg-red-500/20 px-3 py-2 text-sm"
-                          >
-                            Hapus
-                          </button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  <div className="mt-5 border-t border-white/10 pt-4">
+                    <p className="mb-2 text-sm font-semibold text-white/80">Kelola role</p>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <select
+                        value={selectedRole}
+                        onChange={(event) => setSelectedRoles((current) => ({
+                          ...current,
+                          [user.id]: event.target.value as Role,
+                        }))}
+                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#171321] px-3 py-3 text-sm outline-none focus:border-violet-400"
+                      >
+                        {roleOptions.map((role) => (
+                          <option key={role} value={role}>{role}</option>
+                        ))}
+                      </select>
+                      <button
+                        disabled={isBusy || roles.includes(selectedRole)}
+                        onClick={() => updateUser(
+                          user.id,
+                          { role: selectedRole, roleAction: 'ADD' },
+                          `Role ${selectedRole} berhasil ditambahkan.`
+                        )}
+                        className="rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Tambah Role
+                      </button>
+                      <button
+                        disabled={isBusy || !roles.includes(selectedRole) || selectedRole === 'FOUNDER'}
+                        onClick={() => {
+                          if (window.confirm(`Cabut role ${selectedRole} dari ${user.username}?`)) {
+                            updateUser(
+                              user.id,
+                              { role: selectedRole, roleAction: 'REMOVE' },
+                              `Role ${selectedRole} berhasil dicabut.`
+                            )
+                          }
+                        }}
+                        className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Cabut Role
+                      </button>
+                    </div>
+                    <p className="mt-2 text-xs text-white/35">
+                      Pemberian atau pencabutan Admin, Moderator, dan Founder tetap dibatasi oleh sistem khusus Founder.
+                    </p>
+                  </div>
+                </section>
+              )
+            })}
           </div>
         )}
       </div>
