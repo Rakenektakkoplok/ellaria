@@ -14,6 +14,24 @@ const uploadSchema = z.object({
   folder: z.enum(['proofs', 'covers', 'chapters']).default('proofs'),
 })
 
+async function getCurrentUserRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return Array.from(new Set([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ]))
+}
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
@@ -27,23 +45,17 @@ export async function POST(req: Request) {
     const body = await req.json()
     const validated = uploadSchema.parse(body)
 
-    if (
-      validated.folder === 'chapters'
-    ) {
-      const user = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { role: true, isBanned: true },
-      })
+    if (validated.folder === 'chapters') {
+      const roles = await getCurrentUserRoles(session.user.id)
 
       if (
-        !user ||
-        user.isBanned ||
-        (user.role !== Role.ADMIN && user.role !== Role.FOUNDER)
+        !roles ||
+        !roles.some((role) => role === Role.ADMIN || role === Role.FOUNDER)
       ) {
-      return NextResponse.json(
-        { success: false, message: 'Hanya admin atau founder yang dapat mengupload halaman chapter' },
-        { status: 403 }
-      )
+        return NextResponse.json(
+          { success: false, message: 'Hanya admin atau founder yang dapat mengupload halaman chapter' },
+          { status: 403 }
+        )
       }
     }
 
