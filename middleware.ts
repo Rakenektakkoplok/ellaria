@@ -9,6 +9,9 @@ const PUBLIC_PATHS = [
   '/series',
   '/api/auth',
   '/api/public',
+  // Founder setup is public at the middleware layer; the API itself
+  // still requires FOUNDER_SETUP_SECRET and only permits one Founder.
+  '/api/admin/setup-founder',
 ]
 
 export default withAuth(
