@@ -81,6 +81,11 @@ export async function PATCH(req: Request) {
           avatar: true,
           bio: true,
           role: true,
+          userRoles: {
+            select: {
+              role: true,
+            },
+          },
           show18Plus: true,
           exp: true,
           level: true,
@@ -92,7 +97,15 @@ export async function PATCH(req: Request) {
     return NextResponse.json({
       success: true,
       message: 'Profile berhasil diperbarui',
-      data: user,
+      data: {
+        ...user,
+        roles: Array.from(
+          new Set([
+            user.role,
+            ...user.userRoles.map((item) => item.role),
+          ])
+        ),
+      },
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
