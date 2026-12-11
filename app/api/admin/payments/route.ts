@@ -8,13 +8,30 @@ async function requireAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true, isBanned: true } })
-  return Boolean(user && !user.isBanned && (user.role === Role.ADMIN || user.role === Role.FOUNDER))
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+
+  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
 }
 
 export async function GET() {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    if (!(await requireAdmin())) {
+      return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    }
 
     const payments = await prisma.payment.findMany({
       orderBy: { createdAt: 'desc' },
