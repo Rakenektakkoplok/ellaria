@@ -196,10 +196,14 @@ export async function DELETE(
       )
     }
 
-    const ownerRoles = new Set<Role>([
-      series.owner.role,
-      ...series.owner.userRoles.map((item) => item.role),
-    ])
+    const ownerRoles = new Set<Role>(
+  series.owner
+    ? [
+        series.owner.role,
+        ...series.owner.userRoles.map((item) => item.role),
+      ]
+    : []
+    )
     const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
     const actorIsFounder = actorRoles.has(Role.FOUNDER)
 
