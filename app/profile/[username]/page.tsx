@@ -20,6 +20,15 @@ type Props = {
   }>
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  FOUNDER: 'Founder',
+  ADMIN: 'Admin',
+  MODERATOR: 'Moderator',
+  CREATOR: 'Creator',
+  TRANSLATOR: 'Translator',
+  USER: 'Reader',
+}
+
 export default async function PublicProfilePage({
   params,
 }: Props) {
@@ -38,6 +47,11 @@ export default async function PublicProfilePage({
       avatar: true,
       bio: true,
       role: true,
+      userRoles: {
+        select: {
+          role: true,
+        },
+      },
       exp: true,
       level: true,
       followersCount: true,
@@ -65,6 +79,15 @@ export default async function PublicProfilePage({
   if (!user) {
     notFound()
   }
+
+  const roles = Array.from(
+    new Set([
+      user.role,
+      ...user.userRoles.map((item) => item.role),
+    ]),
+  )
+
+  const visibleRoles = roles.filter((role) => role !== 'USER')
 
   const series = await prisma.series.findMany({
     where: {
@@ -102,10 +125,10 @@ export default async function PublicProfilePage({
   })
 
   const displayName =
-  user.displayName?.trim() ||
-  user.creatorProfile?.displayName ||
-  user.translatorProfile?.displayName ||
-  user.username
+    user.displayName?.trim() ||
+    user.creatorProfile?.displayName ||
+    user.translatorProfile?.displayName ||
+    user.username
 
   const profileBio =
     user.creatorProfile?.bio ||
@@ -123,19 +146,6 @@ export default async function PublicProfilePage({
       year: 'numeric',
     },
   ).format(user.createdAt)
-
-  const roleLabel =
-    user.role === 'FOUNDER'
-      ? 'Founder'
-      : user.role === 'ADMIN'
-        ? 'Admin'
-        : user.role === 'MODERATOR'
-          ? 'Moderator'
-          : user.role === 'CREATOR'
-            ? 'Creator'
-            : user.role === 'TRANSLATOR'
-              ? 'Translator'
-              : 'Reader'
 
   const expProgress = Math.min(
     (user.exp % 1000) / 10,
@@ -186,11 +196,14 @@ export default async function PublicProfilePage({
                   {displayName}
                 </h1>
 
-                {user.role !== 'USER' && (
-                  <span className="rounded-lg border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A78BFA]">
-                    {roleLabel}
+                {visibleRoles.map((role) => (
+                  <span
+                    key={role}
+                    className="rounded-lg border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A78BFA]"
+                  >
+                    {ROLE_LABELS[role] ?? role}
                   </span>
-                )}
+                ))}
               </div>
 
               <p className="mt-1 text-sm text-white/40">
