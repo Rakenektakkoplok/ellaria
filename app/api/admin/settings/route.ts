@@ -8,8 +8,23 @@ async function isAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true, isBanned: true } })
-  return Boolean(user && !user.isBanned && (user.role === Role.ADMIN || user.role === Role.FOUNDER))
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+
+  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
 }
 
 export async function GET() {
