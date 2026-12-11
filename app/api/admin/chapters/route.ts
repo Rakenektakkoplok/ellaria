@@ -7,11 +7,24 @@ import { Role, Prisma } from '@prisma/client'
 async function requireAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return false
+
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { role: true, isBanned: true },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
   })
-  return Boolean(user && !user.isBanned && (user.role === Role.ADMIN || user.role === Role.FOUNDER))
+
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+
+  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
 }
 
 export async function GET(req: Request) {
@@ -19,17 +32,21 @@ export async function GET(req: Request) {
     if (!(await requireAdmin())) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
+
     const { searchParams } = new URL(req.url)
     const seriesId = searchParams.get('seriesId') || ''
     const search = searchParams.get('search')?.trim() || ''
     const where: Prisma.ChapterWhereInput = {}
+
     if (seriesId) where.seriesId = seriesId
     if (search) where.OR = [{ title: { contains: search, mode: 'insensitive' } }]
+
     const chapters = await prisma.chapter.findMany({
       where,
       orderBy: { chapterNumber: 'asc' },
       include: { series: { select: { id: true, title: true, slug: true } } },
     })
+
     return NextResponse.json({ success: true, data: chapters })
   } catch (error) {
     console.error('ADMIN CHAPTERS GET ERROR:', error)
@@ -42,6 +59,7 @@ export async function POST(req: Request) {
     if (!(await requireAdmin())) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
+
     const body = await req.json()
     const seriesId = String(body.seriesId || '')
     const rawNumber = body.chapterNumber ?? body.number
@@ -51,17 +69,33 @@ export async function POST(req: Request) {
     const rawCoinPrice = Number(body.coinPrice ?? 0)
     const coinPrice = Number.isFinite(rawCoinPrice) ? Math.max(0, Math.floor(rawCoinPrice)) : 0
 
-    if (!seriesId || rawNumber === undefined || rawNumber === null || String(rawNumber).trim() === '' ||
-        !Number.isFinite(chapterNumber) || chapterNumber < 0) {
-      return NextResponse.json({ success: false, message: 'Series dan nomor chapter (minimal 0) wajib diisi dengan benar' }, { status: 400 })
+    if (
+      !seriesId ||
+      rawNumber === undefined ||
+      rawNumber === null ||
+      String(rawNumber).trim() === '' ||
+      !Number.isFinite(chapterNumber) ||
+      chapterNumber < 0
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Series dan nomor chapter (minimal 0) wajib diisi dengan benar' },
+        { status: 400 },
+      )
     }
+
     const series = await prisma.series.findUnique({ where: { id: seriesId } })
-    if (!series) return NextResponse.json({ success: false, message: 'Series tidak ditemukan' }, { status: 404 })
+    if (!series) {
+      return NextResponse.json({ success: false, message: 'Series tidak ditemukan' }, { status: 404 })
+    }
 
     const chapter = await prisma.chapter.create({
       data: { seriesId, chapterNumber, title, coinPrice },
     })
-    return NextResponse.json({ success: true, message: 'Chapter berhasil dibuat', data: chapter }, { status: 201 })
+
+    return NextResponse.json(
+      { success: true, message: 'Chapter berhasil dibuat', data: chapter },
+      { status: 201 },
+    )
   } catch (error) {
     console.error('ADMIN CHAPTERS POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat chapter' }, { status: 500 })
