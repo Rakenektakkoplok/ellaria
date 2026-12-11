@@ -30,7 +30,15 @@ export async function POST(req: Request) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const existingFounder = await tx.user.findFirst({ where: { role: 'FOUNDER' }, select: { id: true } })
+      const existingFounder = await tx.user.findFirst({
+        where: {
+          OR: [
+            { role: 'FOUNDER' },
+            { userRoles: { some: { role: 'FOUNDER' } } },
+          ],
+        },
+        select: { id: true },
+      })
       if (existingFounder) return { conflict: 'FOUNDER_EXISTS' as const }
 
       const existingUser = await tx.user.findFirst({
@@ -50,6 +58,9 @@ export async function POST(req: Request) {
           coins: 0,
           exp: 0,
           level: 1,
+          userRoles: {
+            create: { role: 'FOUNDER' },
+          },
         },
         select: { id: true, displayName: true, username: true, email: true, role: true },
       })
