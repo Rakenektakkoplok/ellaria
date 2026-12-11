@@ -43,6 +43,7 @@ model User {
   updatedAt      DateTime @updatedAt
 
   accounts          Account[]
+  userRoles         UserRole[]
   sessions          Session[]
   bookmarks         Bookmark[]
   history           ReadingHistory[]
@@ -77,6 +78,17 @@ model User {
   voucherRedemptions VoucherRedemption[]
   chapterWaits ChapterWait[]
 loginAttempts LoginAttempt[] @relation("LoginAttemptUser")
+}
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
 }
 model Account {
   id                String  @id @default(cuid())
