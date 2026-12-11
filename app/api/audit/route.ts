@@ -2,6 +2,25 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { AuditService } from '@/lib/audit/audit.service'
+import { prisma } from '@/lib/db/prisma'
+
+async function getCurrentUserRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return Array.from(new Set([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ]))
+}
 
 export async function GET(req: Request) {
   try {
@@ -13,8 +32,10 @@ export async function GET(req: Request) {
       )
     }
 
+    const roles = await getCurrentUserRoles(session.user.id)
+
     // Only admin and founder
-    if (!['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!roles || !roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }
