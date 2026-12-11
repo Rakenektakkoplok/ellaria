@@ -39,6 +39,16 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [unreadNotifications, setUnreadNotifications] = useState(0)
 
+  const userRoles = session?.user?.roles?.length
+    ? session.user.roles
+    : session?.user?.role
+      ? [session.user.role]
+      : []
+
+  const canAccessAdmin = userRoles.some((role) =>
+    ['ADMIN', 'FOUNDER'].includes(role)
+  )
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10)
@@ -392,8 +402,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                       onClick={closeMenus}
                     />
 
-                    {(session.user?.role === 'ADMIN' ||
-                      session.user?.role === 'FOUNDER') && (
+                    {canAccessAdmin && (
                       <>
                         <div className="my-2 border-t border-white/10" />
 
@@ -560,8 +569,7 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                     onClick={closeMenus}
                   />
 
-                  {(session.user?.role === 'ADMIN' ||
-                    session.user?.role === 'FOUNDER') && (
+                  {canAccessAdmin && (
                     <MobileLink
                       href="/admin/dashboard"
                       label="Admin Panel"
