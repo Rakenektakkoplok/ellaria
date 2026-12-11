@@ -23,6 +23,11 @@ export async function GET(
           avatar: true,
           bio: true,
           role: true,
+          userRoles: {
+            select: {
+              role: true,
+            },
+          },
           exp: true,
           level: true,
           followersCount: true,
@@ -66,7 +71,15 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: user,
+      data: {
+        ...user,
+        roles: Array.from(
+          new Set([
+            user.role,
+            ...user.userRoles.map((item) => item.role),
+          ])
+        ),
+      },
     })
   } catch (error) {
     console.error(
