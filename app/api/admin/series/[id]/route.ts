@@ -3,7 +3,7 @@ import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
-import { SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
+import { Role, SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
 
 const updateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -22,13 +22,38 @@ const updateSchema = z.object({
   genres: z.array(z.string()).optional(),
 })
 
+async function getAdminRoles() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) return null
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+}
+
+async function isAdmin() {
+  const roles = await getAdminRoles()
+  return Boolean(roles && (roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)))
+}
+
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session || !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!(await isAdmin())) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
@@ -77,8 +102,7 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session || !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!(await isAdmin())) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
@@ -108,12 +132,10 @@ export async function PUT(
     })
 
     if (validated.genres) {
-      // Remove old genres
       await prisma.seriesGenre.deleteMany({
         where: { seriesId: params.id },
       })
 
-      // Add new genres
       if (validated.genres.length) {
         await prisma.seriesGenre.createMany({
           data: validated.genres.map((genreId) => ({
@@ -147,21 +169,41 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session || !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    const actorRoles = await getAdminRoles()
+    if (!actorRoles || (!actorRoles.has(Role.ADMIN) && !actorRoles.has(Role.FOUNDER))) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    // Founder protection: can't delete founder's series if not founder
     const series = await prisma.series.findUnique({
       where: { id: params.id },
-      include: { owner: true },
+      include: {
+        owner: {
+          select: {
+            role: true,
+            userRoles: { select: { role: true } },
+          },
+        },
+      },
     })
 
-    if (series?.owner?.role === 'FOUNDER' && session.user.role !== 'FOUNDER') {
+    if (!series) {
+      return NextResponse.json(
+        { success: false, message: 'Series tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    const ownerRoles = new Set<Role>([
+      series.owner.role,
+      ...series.owner.userRoles.map((item) => item.role),
+    ])
+    const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
+    const actorIsFounder = actorRoles.has(Role.FOUNDER)
+
+    if (ownerIsFounder && !actorIsFounder) {
       return NextResponse.json(
         { success: false, message: 'Tidak dapat menghapus series milik Founder' },
         { status: 403 }
