@@ -51,6 +51,11 @@ export async function GET(
             username: true,
             avatar: true,
             role: true,
+            userRoles: {
+              select: {
+                role: true,
+              },
+            },
           },
         },
       },
