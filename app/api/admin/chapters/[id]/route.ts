@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { getStorageProvider } from '@/lib/storage/provider'
+import { Role } from '@prisma/client'
 import { z } from 'zod'
 
 const updateSchema = z.object({
@@ -20,7 +21,25 @@ const updateSchema = z.object({
 
 async function authorized() {
   const session = await getServerSession(authOptions)
-  return Boolean(session?.user && ['ADMIN', 'FOUNDER'].includes(session.user.role))
+  if (!session?.user?.id) return false
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      isBanned: true,
+      role: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+
+  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
 }
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
