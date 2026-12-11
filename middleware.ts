@@ -9,8 +9,6 @@ const PUBLIC_PATHS = [
   '/series',
   '/api/auth',
   '/api/public',
-  // Founder setup is public at the middleware layer; the API itself
-  // still requires FOUNDER_SETUP_SECRET and only permits one Founder.
   '/api/admin/setup-founder',
 ]
 
@@ -64,7 +62,10 @@ export default withAuth(
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token,
+      // withAuth checks this before the middleware function runs.
+      // Explicitly allow only the one-time Founder setup endpoint.
+      authorized: ({ req, token }) =>
+        req.nextUrl.pathname === '/api/admin/setup-founder' || !!token,
     },
   }
 )
