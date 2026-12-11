@@ -29,13 +29,20 @@ export default withAuth(
       return NextResponse.redirect(new URL('/login', req.url))
     }
 
-    const role = String(token.role || 'USER')
+    // Support the new multi-role token and fall back to the legacy role
+    // while older sessions are still active.
+    const roles = Array.isArray(token.roles)
+      ? token.roles.map((role) => String(role))
+      : [String(token.role || 'USER')]
+
+    const hasAnyRole = (...allowed: string[]) =>
+      allowed.some((role) => roles.includes(role))
 
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api/admin')
     ) {
-      if (!['ADMIN', 'FOUNDER'].includes(role)) {
+      if (!hasAnyRole('ADMIN', 'FOUNDER')) {
         return NextResponse.redirect(new URL('/', req.url))
       }
     }
@@ -44,7 +51,7 @@ export default withAuth(
       pathname.startsWith('/creator') ||
       pathname.startsWith('/api/creator')
     ) {
-      if (!['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)) {
+      if (!hasAnyRole('CREATOR', 'ADMIN', 'FOUNDER')) {
         return NextResponse.redirect(new URL('/', req.url))
       }
     }
@@ -53,7 +60,7 @@ export default withAuth(
       pathname.startsWith('/translator') ||
       pathname.startsWith('/api/translator')
     ) {
-      if (!['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)) {
+      if (!hasAnyRole('TRANSLATOR', 'ADMIN', 'FOUNDER')) {
         return NextResponse.redirect(new URL('/', req.url))
       }
     }
@@ -62,8 +69,7 @@ export default withAuth(
   },
   {
     callbacks: {
-      // withAuth checks this before the middleware function runs.
-      // Explicitly allow only the one-time Founder setup endpoint.
+      // Allow the one-time Founder setup endpoint without an existing session.
       authorized: ({ req, token }) =>
         req.nextUrl.pathname === '/api/admin/setup-founder' || !!token,
     },
