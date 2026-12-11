@@ -8,7 +8,13 @@ type IconLiteral = 'User' | 'Users' | 'Book' | 'FileText' | 'Eye' | 'CreditCard'
 
 export default async function AdminDashboard() {
   const session = await getServerSession(authOptions)
-  if (!session || !['ADMIN', 'FOUNDER'].includes(session.user?.role as string)) {
+  const roles = session?.user?.roles?.length
+    ? session.user.roles
+    : session?.user?.role
+      ? [session.user.role]
+      : []
+
+  if (!session?.user || !roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))) {
     redirect('/login')
   }
 
