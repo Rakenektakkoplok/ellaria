@@ -17,17 +17,51 @@ const chapterSchema = z.object({
   waitSeconds: z.number().min(0).default(6),
 })
 
+async function getCurrentUserRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      isBanned: true,
+      role: true,
+      userRoles: {
+        select: { role: true },
+      },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return Array.from(new Set([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ]))
+}
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
+
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    if (!['CREATOR', 'ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    const roles = await getCurrentUserRoles(session.user.id)
+
+    if (!roles) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak tersedia atau diblokir' },
+        { status: 403 }
+      )
+    }
+
+    const canCreateChapter = roles.some((role) =>
+      ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
+    )
+
+    if (!canCreateChapter) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }
@@ -37,7 +71,6 @@ export async function POST(req: Request) {
     const body = await req.json()
     const validated = chapterSchema.parse(body)
 
-    // Verify ownership
     const series = await prisma.series.findUnique({
       where: { id: validated.seriesId },
     })
@@ -49,7 +82,11 @@ export async function POST(req: Request) {
       )
     }
 
-    if (series.ownerId !== session.user.id && !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    const canManageAnySeries = roles.some((role) =>
+      ['ADMIN', 'FOUNDER'].includes(role)
+    )
+
+    if (series.ownerId !== session.user.id && !canManageAnySeries) {
       return NextResponse.json(
         { success: false, message: 'Forbidden - bukan pemilik series' },
         { status: 403 }
@@ -68,7 +105,7 @@ export async function POST(req: Request) {
         isLocked: validated.isLocked,
         waitEnabled: validated.waitEnabled,
         waitSeconds: validated.waitSeconds,
-        isPublished: false, // Draft by default
+        isPublished: false,
       },
     })
 
@@ -83,6 +120,7 @@ export async function POST(req: Request) {
         { status: 400 }
       )
     }
+
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }
