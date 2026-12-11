@@ -10,17 +10,52 @@ const publishSchema = z.object({
   published: z.boolean(),
 })
 
+async function getCurrentUserRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      isBanned: true,
+      role: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return Array.from(new Set([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ]))
+}
+
 export async function PUT(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
+
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    if (!['CREATOR', 'ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    const roles = await getCurrentUserRoles(session.user.id)
+
+    if (!roles) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak tersedia atau diblokir' },
+        { status: 403 }
+      )
+    }
+
+    const canPublish = roles.some((role) =>
+      ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
+    )
+    const canManageAll = roles.some((role) =>
+      ['ADMIN', 'FOUNDER'].includes(role)
+    )
+
+    if (!canPublish) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }
@@ -29,6 +64,13 @@ export async function PUT(req: Request) {
 
     const body = await req.json()
     const validated = publishSchema.parse(body)
+
+    if (!validated.seriesId && !validated.chapterId) {
+      return NextResponse.json(
+        { success: false, message: 'Series atau chapter harus dipilih' },
+        { status: 400 }
+      )
+    }
 
     if (validated.seriesId) {
       const series = await prisma.series.findUnique({
@@ -42,7 +84,7 @@ export async function PUT(req: Request) {
         )
       }
 
-      if (series.ownerId !== session.user.id && !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+      if (series.ownerId !== session.user.id && !canManageAll) {
         return NextResponse.json(
           { success: false, message: 'Forbidden' },
           { status: 403 }
@@ -55,7 +97,6 @@ export async function PUT(req: Request) {
       })
 
       if (validated.published) {
-        // Notify followers
         const followers = await prisma.follow.findMany({
           where: { followingId: session.user.id },
           include: { follower: true },
@@ -88,7 +129,7 @@ export async function PUT(req: Request) {
         )
       }
 
-      if (chapter.series.ownerId !== session.user.id && !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+      if (chapter.series.ownerId !== session.user.id && !canManageAll) {
         return NextResponse.json(
           { success: false, message: 'Forbidden' },
           { status: 403 }
@@ -101,7 +142,6 @@ export async function PUT(req: Request) {
       })
 
       if (validated.published) {
-        // Notify followers
         const followers = await prisma.follow.findMany({
           where: { followingId: session.user.id },
           include: { follower: true },
@@ -132,6 +172,7 @@ export async function PUT(req: Request) {
         { status: 400 }
       )
     }
+
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }
