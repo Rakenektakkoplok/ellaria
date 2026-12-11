@@ -8,21 +8,56 @@ const chapterSchema = z.object({
   seriesId: z.string(),
   chapterNumber: z.number(),
   title: z.string().optional(),
-  content: z.string().optional(), // Untuk novel
-  images: z.array(z.string()).optional(), // Untuk manga
+  content: z.string().optional(),
+  images: z.array(z.string()).optional(),
 })
+
+async function getCurrentUserRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      isBanned: true,
+      role: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return null
+
+  return Array.from(new Set([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ]))
+}
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
+
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    if (!['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    const roles = await getCurrentUserRoles(session.user.id)
+
+    if (!roles) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak tersedia atau diblokir' },
+        { status: 403 }
+      )
+    }
+
+    const canTranslate = roles.some((role) =>
+      ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
+    )
+    const canManageAll = roles.some((role) =>
+      ['ADMIN', 'FOUNDER'].includes(role)
+    )
+
+    if (!canTranslate) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }
@@ -32,7 +67,6 @@ export async function POST(req: Request) {
     const body = await req.json()
     const validated = chapterSchema.parse(body)
 
-    // Verify ownership
     const series = await prisma.series.findUnique({
       where: { id: validated.seriesId },
     })
@@ -44,7 +78,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (series.ownerId !== session.user.id && !['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (series.ownerId !== session.user.id && !canManageAll) {
       return NextResponse.json(
         { success: false, message: 'Forbidden - bukan pemilik series' },
         { status: 403 }
@@ -61,7 +95,6 @@ export async function POST(req: Request) {
       },
     })
 
-    // Handle images jika ada
     if (validated.images?.length) {
       await prisma.chapterImage.createMany({
         data: validated.images.map((url, index) => ({
@@ -73,7 +106,6 @@ export async function POST(req: Request) {
       })
     }
 
-    // Handle novel content
     if (validated.content) {
       await prisma.chapterImage.create({
         data: {
@@ -96,6 +128,7 @@ export async function POST(req: Request) {
         { status: 400 }
       )
     }
+
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }
