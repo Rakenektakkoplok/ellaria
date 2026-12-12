@@ -37,7 +37,11 @@ async function checkAdmin(): Promise<AdminCheckResult> {
   const isFounder = roles.has(Role.FOUNDER)
 
   return {
-    authorized: Boolean(user && !user.isBanned && (isFounder || roles.has(Role.ADMIN))),
+    authorized: Boolean(
+      user &&
+      !user.isBanned &&
+      (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
+    ),
     isFounder,
     session,
   }
