@@ -45,7 +45,10 @@ async function getAdminRoles() {
 
 async function isAdmin() {
   const roles = await getAdminRoles()
-  return Boolean(roles && (roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)))
+  return Boolean(
+    roles &&
+    (roles.has(Role.ADMIN) || roles.has(Role.MODERATOR) || roles.has(Role.FOUNDER))
+  )
 }
 
 export async function GET(
@@ -170,7 +173,12 @@ export async function DELETE(
 ) {
   try {
     const actorRoles = await getAdminRoles()
-    if (!actorRoles || (!actorRoles.has(Role.ADMIN) && !actorRoles.has(Role.FOUNDER))) {
+    if (
+      !actorRoles ||
+      (!actorRoles.has(Role.ADMIN) &&
+        !actorRoles.has(Role.MODERATOR) &&
+        !actorRoles.has(Role.FOUNDER))
+    ) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
@@ -197,12 +205,12 @@ export async function DELETE(
     }
 
     const ownerRoles = new Set<Role>(
-  series.owner
-    ? [
-        series.owner.role,
-        ...series.owner.userRoles.map((item) => item.role),
-      ]
-    : []
+      series.owner
+        ? [
+            series.owner.role,
+            ...series.owner.userRoles.map((item) => item.role),
+          ]
+        : []
     )
     const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
     const actorIsFounder = actorRoles.has(Role.FOUNDER)
