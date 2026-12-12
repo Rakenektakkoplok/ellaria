@@ -48,14 +48,24 @@ async function requireAdmin() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { role: true, isBanned: true },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
   })
 
-  return Boolean(
-    user &&
-      !user.isBanned &&
-      (user.role === Role.ADMIN || user.role === Role.FOUNDER)
-  )
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+
+  // Moderator receives operational admin access; Founder remains included.
+  return roles.has(Role.ADMIN) ||
+    roles.has(Role.MODERATOR) ||
+    roles.has(Role.FOUNDER)
 }
 
 export async function GET(
@@ -67,55 +77,33 @@ export async function GET(
 
     if (!(await requireAdmin())) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Unauthorized',
-        },
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
     const chapter = await prisma.chapter.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        id: true,
-        seriesId: true,
-      },
+      where: { id },
+      select: { id: true, seriesId: true },
     })
 
     if (!chapter) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Chapter tidak ditemukan',
-        },
+        { success: false, message: 'Chapter tidak ditemukan' },
         { status: 404 }
       )
     }
 
     const images = await prisma.chapterImage.findMany({
-      where: {
-        chapterId: id,
-      },
-      orderBy: {
-        pageNumber: 'asc',
-      },
+      where: { chapterId: id },
+      orderBy: { pageNumber: 'asc' },
     })
 
-    return NextResponse.json({
-      success: true,
-      data: images,
-    })
+    return NextResponse.json({ success: true, data: images })
   } catch (error) {
     console.error('GET chapter images error:', error)
-
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal mengambil gambar chapter',
-      },
+      { success: false, message: 'Gagal mengambil gambar chapter' },
       { status: 500 }
     )
   }
@@ -130,30 +118,19 @@ export async function POST(
 
     if (!(await requireAdmin())) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Unauthorized',
-        },
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
     const chapter = await prisma.chapter.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        id: true,
-        contentType: true,
-      },
+      where: { id },
+      select: { id: true, contentType: true },
     })
 
     if (!chapter) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Chapter tidak ditemukan',
-        },
+        { success: false, message: 'Chapter tidak ditemukan' },
         { status: 404 }
       )
     }
@@ -168,8 +145,7 @@ export async function POST(
       )
     }
 
-    const body = await req.json()
-    const validated = createImageSchema.parse(body)
+    const validated = createImageSchema.parse(await req.json())
 
     const image = await prisma.chapterImage.upsert({
       where: {
@@ -185,7 +161,7 @@ export async function POST(
         height: validated.height ?? null,
       },
       create: {
-            chapterId: id,
+        chapterId: id,
         pageNumber: validated.pageNumber,
         storageKey: validated.storageKey,
         url: validated.url ?? null,
@@ -194,10 +170,7 @@ export async function POST(
       },
     })
 
-    return NextResponse.json({
-      success: true,
-      data: image,
-    })
+    return NextResponse.json({ success: true, data: image })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
@@ -211,12 +184,8 @@ export async function POST(
     }
 
     console.error('POST chapter image error:', error)
-
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal menyimpan gambar chapter',
-      },
+      { success: false, message: 'Gagal menyimpan gambar chapter' },
       { status: 500 }
     )
   }
@@ -231,29 +200,21 @@ export async function DELETE(
 
     if (!(await requireAdmin())) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Unauthorized',
-        },
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
-
-    const body = await req.json()
 
     const schema = z.object({
       pageNumber: z.number().int().positive().optional(),
       imageId: z.string().min(1).optional(),
     })
 
-    const validated = schema.parse(body)
+    const validated = schema.parse(await req.json())
 
     if (!validated.pageNumber && !validated.imageId) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'pageNumber atau imageId wajib diisi',
-        },
+        { success: false, message: 'pageNumber atau imageId wajib diisi' },
         { status: 400 }
       )
     }
@@ -269,21 +230,13 @@ export async function DELETE(
 
     if (!image) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Gambar tidak ditemukan',
-        },
+        { success: false, message: 'Gambar tidak ditemukan' },
         { status: 404 }
       )
     }
 
     await getStorageProvider().delete(image.storageKey)
-
-    await prisma.chapterImage.delete({
-      where: {
-        id: image.id,
-      },
-    })
+    await prisma.chapterImage.delete({ where: { id: image.id } })
 
     return NextResponse.json({
       success: true,
@@ -292,21 +245,14 @@ export async function DELETE(
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Data tidak valid',
-        },
+        { success: false, message: 'Data tidak valid' },
         { status: 400 }
       )
     }
 
-    console.error('DELETE chapter image error:', error)
-
+    console.error('DELETE chapter images error:', error)
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal menghapus gambar chapter',
-      },
+      { success: false, message: 'Gagal menghapus gambar chapter' },
       { status: 500 }
     )
   }
@@ -340,9 +286,8 @@ export async function PATCH(
       where: { chapterId: id },
       select: { id: true },
     })
-    const existingIds = new Set(
-      chapterImages.map((image: (typeof chapterImages)[number]) => image.id)
-    )
+
+    const existingIds = new Set(chapterImages.map(image => image.id))
 
     if (
       body.pages.length !== chapterImages.length ||
@@ -359,31 +304,28 @@ export async function PATCH(
 
     const reordered = await prisma.$transaction(
       async (transaction: Prisma.TransactionClient) => {
-      for (const [index, page] of body.pages.entries()) {
-        await transaction.chapterImage.update({
-          where: { id: page.id },
-          data: { pageNumber: -(index + 1) },
-        })
-      }
+        for (const [index, page] of body.pages.entries()) {
+          await transaction.chapterImage.update({
+            where: { id: page.id },
+            data: { pageNumber: -(index + 1) },
+          })
+        }
 
-      for (const page of body.pages) {
-        await transaction.chapterImage.update({
-          where: { id: page.id },
-          data: { pageNumber: page.pageNumber },
-        })
-      }
+        for (const page of body.pages) {
+          await transaction.chapterImage.update({
+            where: { id: page.id },
+            data: { pageNumber: page.pageNumber },
+          })
+        }
 
-      return transaction.chapterImage.findMany({
-        where: { chapterId: id },
-        orderBy: { pageNumber: 'asc' },
-      })
+        return transaction.chapterImage.findMany({
+          where: { chapterId: id },
+          orderBy: { pageNumber: 'asc' },
+        })
       }
     )
 
-    return NextResponse.json({
-      success: true,
-      data: reordered,
-    })
+    return NextResponse.json({ success: true, data: reordered })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
