@@ -49,6 +49,9 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
     ['ADMIN', 'FOUNDER'].includes(role)
   )
 
+  const canAccessModerator =
+    userRoles.includes('MODERATOR') && !canAccessAdmin
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10)
@@ -416,6 +419,20 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                       </>
                     )}
 
+                    {canAccessModerator && (
+                      <>
+                        <div className="my-2 border-t border-white/10" />
+
+                        <DropdownLink
+                          href="/admin/dashboard"
+                          icon={<Users className="h-4 w-4" />}
+                          title="Dashboard Moderator"
+                          description="Moderate Ellaria"
+                          onClick={closeMenus}
+                        />
+                      </>
+                    )}
+
                     <div className="my-2 border-t border-white/10" />
 
                     <button
@@ -573,6 +590,15 @@ export function Navbar({ homeMode = false, hideOnHome = false }: NavbarProps) {
                     <MobileLink
                       href="/admin/dashboard"
                       label="Admin Panel"
+                      active={isActive('/admin')}
+                      onClick={closeMenus}
+                    />
+                  )}
+
+                  {canAccessModerator && (
+                    <MobileLink
+                      href="/admin/dashboard"
+                      label="Dashboard Moderator"
                       active={isActive('/admin')}
                       onClick={closeMenus}
                     />
