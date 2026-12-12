@@ -24,7 +24,7 @@ async function requireAdmin(): Promise<boolean> {
     ...user.userRoles.map((item) => item.role),
   ])
 
-  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
+  return roles.has(Role.ADMIN) || roles.has(Role.MODERATOR) || roles.has(Role.FOUNDER)
 }
 
 export async function GET(req: Request) {
