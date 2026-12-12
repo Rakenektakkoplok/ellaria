@@ -1,9 +1,20 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, RefreshCw, Search, ShieldCheck, MessageSquare, FileText } from 'lucide-react'
+import {
+  AlertTriangle,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  MessageSquare,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Eye,
+} from 'lucide-react'
 
 type ReportStatus = 'PENDING' | 'REVIEWED' | 'RESOLVED' | 'REJECTED' | string
+type ActionStatus = 'REVIEWED' | 'RESOLVED' | 'REJECTED'
 
 type ReportItem = {
   id: string
@@ -33,6 +44,16 @@ type ReportItem = {
     chapter: { id: string; chapterNumber: number; title: string | null } | null
   }
 }
+
+type FeedbackState = {
+  type: 'success' | 'error'
+  message: string
+} | null
+
+type ProcessingActionState = {
+  reportKey: string
+  status: ActionStatus
+} | null
 
 const filters = [
   { value: 'PENDING', label: 'Pending' },
@@ -66,6 +87,8 @@ export default function ModeratorReportsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState('')
+  const [processingAction, setProcessingAction] = useState<ProcessingActionState>(null)
+  const [feedback, setFeedback] = useState<FeedbackState>(null)
 
   const loadReports = useCallback(async (selectedStatus = status) => {
     setLoading(true)
@@ -92,6 +115,50 @@ export default function ModeratorReportsPage() {
     loadReports(status)
   }, [status, loadReports])
 
+  const handleAction = useCallback(
+    async (report: ReportItem, nextStatus: ActionStatus) => {
+      const key = `${report.reportType}-${report.id}`
+      if (processingAction) return
+
+      setProcessingAction({ reportKey: key, status: nextStatus })
+      setFeedback(null)
+
+      try {
+        const response = await fetch('/api/moderator/reports', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            id: report.id,
+            reportType: report.reportType,
+            status: nextStatus,
+          }),
+        })
+
+        const data = await response.json()
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memperbarui status laporan.')
+        }
+
+        setFeedback({
+          type: 'success',
+          message: data.message || `Laporan berhasil diubah menjadi ${statusLabel(nextStatus)}.`,
+        })
+
+        await loadReports(status)
+      } catch (err) {
+        setFeedback({
+          type: 'error',
+          message: err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses laporan.',
+        })
+      } finally {
+        setProcessingAction(null)
+      }
+    },
+    [processingAction, loadReports, status]
+  )
+
   const visibleReports = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return reports
@@ -115,12 +182,12 @@ export default function ModeratorReportsPage() {
             <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold sm:text-3xl">
               <ShieldCheck className="h-7 w-7 text-[#C4B5FD]" /> Pusat Laporan
             </h1>
-            <p className="mt-2 text-sm text-white/45">Pantau laporan pengguna dan laporan komentar di Ellaria.</p>
+            <p className="mt-2 text-sm text-white/45">Pantau dan proses laporan pengguna serta laporan komentar di Ellaria.</p>
           </div>
           <button
             type="button"
             onClick={() => loadReports(status)}
-            disabled={loading}
+            disabled={loading || Boolean(processingAction)}
             className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white/75 transition hover:bg-white/10 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -159,6 +226,26 @@ export default function ModeratorReportsPage() {
           </div>
         </section>
 
+        {feedback && (
+          <div
+            role="status"
+            className={`mb-5 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${
+              feedback.type === 'success'
+                ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
+                : 'border-red-400/20 bg-red-400/[0.08] text-red-200'
+            }`}
+          >
+            <span>{feedback.message}</span>
+            <button
+              type="button"
+              onClick={() => setFeedback(null)}
+              className="text-xs opacity-75 transition hover:opacity-100"
+            >
+              Tutup
+            </button>
+          </div>
+        )}
+
         {error && (
           <div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/[0.07] p-4 text-sm text-red-200">
             {error}
@@ -178,60 +265,98 @@ export default function ModeratorReportsPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {visibleReports.map((report) => (
-              <article key={`${report.reportType}-${report.id}`} className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.06] to-white/[0.02] p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/65">
-                      {report.reportType === 'COMMENT_REPORT' ? <MessageSquare className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
-                      {report.reportType === 'COMMENT_REPORT' ? 'Laporan Komentar' : `Laporan ${report.targetType}`}
-                    </span>
-                    <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(report.status)}`}>
-                      {statusLabel(report.status)}
-                    </span>
-                  </div>
-                  <time className="text-xs text-white/35">
-                    {new Date(report.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
-                  </time>
-                </div>
+            {visibleReports.map((report) => {
+              const reportKey = `${report.reportType}-${report.id}`
+              const isThisReportProcessing = processingAction?.reportKey === reportKey
+              const isReviewingThis = isThisReportProcessing && processingAction.status === 'REVIEWED'
+              const isResolvingThis = isThisReportProcessing && processingAction.status === 'RESOLVED'
+              const isRejectingThis = isThisReportProcessing && processingAction.status === 'REJECTED'
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-white/35">Dilaporkan oleh</p>
-                    <p className="mt-1 text-sm font-medium text-white/80">@{report.reporter?.username || 'akun tidak tersedia'}</p>
+              return (
+                <article key={reportKey} className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.06] to-white/[0.02] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/65">
+                        {report.reportType === 'COMMENT_REPORT' ? <MessageSquare className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
+                        {report.reportType === 'COMMENT_REPORT' ? 'Laporan Komentar' : `Laporan ${report.targetType}`}
+                      </span>
+                      <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(report.status)}`}>
+                        {statusLabel(report.status)}
+                      </span>
+                    </div>
+                    <time className="text-xs text-white/35">
+                      {new Date(report.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </time>
                   </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-wider text-white/35">Target laporan</p>
-                    <p className="mt-1 break-all text-sm text-white/70">{report.target?.author?.username ? `Komentar @${report.target.author.username}` : report.targetType} · {report.targetId}</p>
-                  </div>
-                </div>
 
-                <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/65">Alasan laporan</p>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{report.reason}</p>
-                </div>
-
-                {report.target && (
-                  <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">Isi komentar</p>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">{report.target.content}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/35">
-                      {report.target.series && <span>Komik: {report.target.series.title}</span>}
-                      {report.target.chapter && <span>Bab: {report.target.chapter.chapterNumber}{report.target.chapter.title ? ` - ${report.target.chapter.title}` : ''}</span>}
-                      {report.target.isHidden && <span className="text-amber-200">Komentar sudah disembunyikan</span>}
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-wider text-white/35">Dilaporkan oleh</p>
+                      <p className="mt-1 text-sm font-medium text-white/80">@{report.reporter?.username || 'akun tidak tersedia'}</p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-wider text-white/35">Target laporan</p>
+                      <p className="mt-1 break-all text-sm text-white/70">{report.target?.author?.username ? `Komentar @${report.target.author.username}` : report.targetType} · {report.targetId}</p>
                     </div>
                   </div>
-                )}
 
-                <p className="mt-3 break-all text-[10px] text-white/25">ID laporan: {report.id}</p>
-              </article>
-            ))}
+                  <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/65">Alasan laporan</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{report.reason}</p>
+                  </div>
+
+                  {report.target && (
+                    <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">Isi komentar</p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">{report.target.content}</p>
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/35">
+                        {report.target.series && <span>Komik: {report.target.series.title}</span>}
+                        {report.target.chapter && <span>Bab: {report.target.chapter.chapterNumber}{report.target.chapter.title ? ` - ${report.target.chapter.title}` : ''}</span>}
+                        {report.target.isHidden && <span className="text-amber-200">Komentar sudah disembunyikan</span>}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3.5">
+                    <p className="break-all text-[10px] text-white/25">ID laporan: {report.id}</p>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={Boolean(processingAction) || report.status === 'REVIEWED'}
+                        onClick={() => handleAction(report, 'REVIEWED')}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        {isReviewingThis ? 'Memproses...' : 'Tandai Ditinjau'}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={Boolean(processingAction) || report.status === 'RESOLVED'}
+                        onClick={() => handleAction(report, 'RESOLVED')}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {isResolvingThis ? 'Memproses...' : 'Selesaikan'}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={Boolean(processingAction) || report.status === 'REJECTED'}
+                        onClick={() => handleAction(report, 'REJECTED')}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/25 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        {isRejectingThis ? 'Memproses...' : 'Tolak Laporan'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         )}
-
-        <p className="mt-6 text-center text-xs text-white/30">
-          Tahap ini hanya menampilkan laporan. Tombol tindakan moderasi akan ditambahkan setelah alur status dan API tindakannya dibuat.
-        </p>
       </div>
     </main>
   )
