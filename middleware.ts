@@ -29,8 +29,7 @@ export default withAuth(
       return NextResponse.redirect(new URL('/login', req.url))
     }
 
-    // Support the new multi-role token and fall back to the legacy role
-    // while older sessions are still active.
+    // Support multi-role tokens and fall back to the legacy role.
     const roles = Array.isArray(token.roles)
       ? token.roles.map((role) => String(role))
       : [String(token.role || 'USER')]
@@ -38,11 +37,12 @@ export default withAuth(
     const hasAnyRole = (...allowed: string[]) =>
       allowed.some((role) => roles.includes(role))
 
+    // Moderator shares operational Admin access, but not Founder controls.
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api/admin')
     ) {
-      if (!hasAnyRole('ADMIN', 'FOUNDER')) {
+      if (!hasAnyRole('ADMIN', 'MODERATOR', 'FOUNDER')) {
         return NextResponse.redirect(new URL('/', req.url))
       }
     }
