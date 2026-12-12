@@ -24,7 +24,11 @@ async function isAdmin(): Promise<boolean> {
     ...user.userRoles.map((item) => item.role),
   ])
 
-  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
+  return (
+    roles.has(Role.ADMIN) ||
+    roles.has(Role.MODERATOR) ||
+    roles.has(Role.FOUNDER)
+  )
 }
 
 export async function GET() {
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
 
     const body = await req.json()
     const name = String(body.name || '').trim()
-    const slug = String(body.slug || '').trim().toLowerCase().replace(/\s+/g, '-')
+    const slug = String(body.slug || '').trim().toLowerCase().replace(/\\s+/g, '-')
 
     if (!name || !slug) {
       return NextResponse.json({ success: false, message: 'Nama genre wajib diisi' }, { status: 400 })
