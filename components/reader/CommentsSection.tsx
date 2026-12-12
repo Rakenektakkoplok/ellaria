@@ -2,7 +2,16 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { MessageCircle, Heart, Send, Trash2, CornerDownRight, Loader2 } from 'lucide-react'
+import {
+  MessageCircle,
+  Heart,
+  Send,
+  Trash2,
+  CornerDownRight,
+  Loader2,
+  Flag,
+  X,
+} from 'lucide-react'
 
 type CommentUser = {
   id: string
@@ -34,6 +43,29 @@ type CommentsSectionProps = {
   chapterId: string
 }
 
+const REPORT_REASONS = [
+  'Spam atau promosi mengganggu',
+  'Pelecehan atau perundungan',
+  'Konten tidak pantas',
+  'Ujaran kebencian',
+  'Informasi menyesatkan',
+  'Lainnya',
+] as const
+
+type ReportReasonOption = (typeof REPORT_REASONS)[number]
+
+type ReportFormState = {
+  selectedReason: ReportReasonOption
+  customReason: string
+  submitting: boolean
+  error: string
+}
+
+type NoticeState = {
+  type: 'success' | 'error'
+  message: string
+}
+
 function displayName(user: CommentUser) {
   return user.displayName?.trim() || user.username
 }
@@ -45,12 +77,24 @@ function formatDate(value: string) {
   }).format(new Date(value))
 }
 
+function createDefaultReportForm(): ReportFormState {
+  return {
+    selectedReason: REPORT_REASONS[0],
+    customReason: '',
+    submitting: false,
+    error: '',
+  }
+}
+
 export default function CommentsSection({ chapterId }: CommentsSectionProps) {
   const { data: session, status } = useSession()
   const [comments, setComments] = useState<CommentItem[]>([])
   const [content, setContent] = useState('')
   const [replyContent, setReplyContent] = useState<Record<string, string>>({})
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
+  const [reportingCommentId, setReportingCommentId] = useState<string | null>(null)
+  const [reportForms, setReportForms] = useState<Record<string, ReportFormState>>({})
+  const [reportNotice, setReportNotice] = useState<NoticeState | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
@@ -73,6 +117,112 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
   useEffect(() => {
     loadComments()
   }, [loadComments])
+
+  function openReportForm(commentId: string) {
+    setReportNotice(null)
+    if (reportingCommentId === commentId) {
+      setReportingCommentId(null)
+      return
+    }
+
+    setReportForms(prev => ({
+      ...prev,
+      [commentId]: prev[commentId]
+        ? { ...prev[commentId], error: '' }
+        : createDefaultReportForm(),
+    }))
+    setReportingCommentId(commentId)
+  }
+
+  function updateReportForm(commentId: string, patch: Partial<ReportFormState>) {
+    setReportForms(prev => {
+      const base = prev[commentId] || createDefaultReportForm()
+      return {
+        ...prev,
+        [commentId]: { ...base, ...patch },
+      }
+    })
+  }
+
+  async function submitReport(event: FormEvent<HTMLFormElement>, commentId: string) {
+    event.preventDefault()
+    if (!session?.user?.id) {
+      setReportNotice({
+        type: 'error',
+        message: 'Silakan login terlebih dahulu untuk melaporkan komentar.',
+      })
+      return
+    }
+
+    const currentForm = reportForms[commentId] || createDefaultReportForm()
+    if (currentForm.submitting) return
+
+    const finalReason =
+      currentForm.selectedReason === 'Lainnya'
+        ? currentForm.customReason.trim()
+        : currentForm.selectedReason.trim()
+
+    if (finalReason.length < 3 || finalReason.length > 500) {
+      updateReportForm(commentId, {
+        error: 'Alasan laporan harus terdiri dari 3 hingga 500 karakter.',
+      })
+      return
+    }
+
+    updateReportForm(commentId, { submitting: true, error: '' })
+    setReportNotice(null)
+
+    try {
+      const response = await fetch('/api/comments/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          commentId,
+          reason: finalReason,
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (response.status === 409) {
+        setReportNotice({
+          type: 'error',
+          message: data.message || 'Kamu sudah melaporkan komentar tersebut sebelumnya.',
+        })
+        setReportingCommentId(null)
+        return
+      }
+
+      if (!response.ok || data.success === false) {
+        const errorText = data.message || 'Laporan gagal dikirim. Coba lagi.'
+        updateReportForm(commentId, { error: errorText })
+        setReportNotice({
+          type: 'error',
+          message: errorText,
+        })
+        return
+      }
+
+      setReportForms(prev => ({
+        ...prev,
+        [commentId]: createDefaultReportForm(),
+      }))
+      setReportingCommentId(null)
+      setReportNotice({
+        type: 'success',
+        message: data.message || 'Laporan komentar sudah dikirim dan akan ditinjau tim moderasi.',
+      })
+    } catch {
+      const errorText = 'Gagal mengirim laporan. Periksa koneksi internet kamu lalu coba lagi.'
+      updateReportForm(commentId, { error: errorText })
+      setReportNotice({
+        type: 'error',
+        message: errorText,
+      })
+    } finally {
+      updateReportForm(commentId, { submitting: false })
+    }
+  }
 
   async function submitComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -167,12 +317,16 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
         return
       }
       setComments(current => current.filter(comment => comment.id !== commentId))
+      if (reportingCommentId === commentId) {
+        setReportingCommentId(null)
+      }
     } catch {
       setMessage('Komentar gagal dihapus. Coba lagi.')
     }
   }
 
   const canModerate = ['ADMIN', 'FOUNDER', 'MODERATOR'].includes(session?.user?.role || '')
+  const anyReportSubmitting = Object.values(reportForms).some(form => form.submitting)
 
   return (
     <section className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 sm:px-6">
@@ -228,6 +382,26 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
             </p>
           )}
 
+          {reportNotice && (
+            <div
+              role="status"
+              className={`mb-4 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                reportNotice.type === 'success'
+                  ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200'
+                  : 'border-red-400/25 bg-red-400/10 text-red-200'
+              }`}
+            >
+              <span>{reportNotice.message}</span>
+              <button
+                type="button"
+                onClick={() => setReportNotice(null)}
+                className="text-[11px] font-medium opacity-75 transition hover:opacity-100"
+              >
+                Tutup
+              </button>
+            </div>
+          )}
+
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-sm text-white/40">
               <Loader2 className="h-4 w-4 animate-spin" /> Memuat komentar...
@@ -243,6 +417,15 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
               {comments.map(comment => {
                 const liked = !!session?.user?.id && comment.likes.some(item => item.userId === session.user.id)
                 const ownComment = session?.user?.id === comment.user.id
+                const canReport = !!session?.user?.id && !ownComment
+                const isReportingThis = reportingCommentId === comment.id
+                const formState = reportForms[comment.id] || createDefaultReportForm()
+                const effectiveReasonLength =
+                  formState.selectedReason === 'Lainnya'
+                    ? formState.customReason.trim().length
+                    : formState.selectedReason.trim().length
+                const isReasonValid = effectiveReasonLength >= 3 && effectiveReasonLength <= 500
+
                 return (
                   <article key={comment.id} className="rounded-2xl border border-white/[0.07] bg-black/15 p-4 sm:p-5">
                     <div className="flex items-start gap-3">
@@ -270,12 +453,134 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                               <CornerDownRight className="h-4 w-4" /> Balas
                             </button>
                           )}
+                          {canReport && (
+                            <button
+                              type="button"
+                              disabled={anyReportSubmitting}
+                              onClick={() => openReportForm(comment.id)}
+                              className={`inline-flex items-center gap-1.5 text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                                isReportingThis ? 'text-amber-300' : 'text-white/40 hover:text-amber-300'
+                              }`}
+                            >
+                              <Flag className="h-3.5 w-3.5" /> Laporkan
+                            </button>
+                          )}
                           {(ownComment || canModerate) && (
                             <button type="button" onClick={() => deleteComment(comment.id)} className="inline-flex items-center gap-1.5 text-xs text-white/30 transition hover:text-red-300">
                               <Trash2 className="h-3.5 w-3.5" /> Hapus
                             </button>
                           )}
                         </div>
+
+                        {canReport && isReportingThis && (
+                          <form
+                            onSubmit={event => submitReport(event, comment.id)}
+                            className="mt-4 rounded-2xl border border-[#A78BFA]/20 bg-[#120e24]/80 p-4"
+                          >
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#DDD6FE]">
+                                Laporkan Komentar
+                              </span>
+                              <button
+                                type="button"
+                                disabled={formState.submitting}
+                                onClick={() => setReportingCommentId(null)}
+                                className="rounded-lg p-1 text-white/45 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
+                                aria-label="Tutup form laporan"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              {REPORT_REASONS.map(reasonOption => {
+                                const checked = formState.selectedReason === reasonOption
+                                return (
+                                  <label
+                                    key={reasonOption}
+                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs transition ${
+                                      checked
+                                        ? 'border-[#A78BFA]/40 bg-[#A78BFA]/15 text-white'
+                                        : 'border-white/[0.07] bg-black/20 text-white/70 hover:border-white/15 hover:text-white'
+                                    }`}
+                                  >
+                                    <input
+                                      type="radio"
+                                      name={`report-reason-${comment.id}`}
+                                      value={reasonOption}
+                                      checked={checked}
+                                      disabled={formState.submitting}
+                                      onChange={() =>
+                                        updateReportForm(comment.id, {
+                                          selectedReason: reasonOption,
+                                          error: '',
+                                        })
+                                      }
+                                      className="accent-[#A78BFA]"
+                                    />
+                                    <span>{reasonOption}</span>
+                                  </label>
+                                )
+                              })}
+                            </div>
+
+                            {formState.selectedReason === 'Lainnya' && (
+                              <div className="mt-3">
+                                <label
+                                  htmlFor={`custom-reason-${comment.id}`}
+                                  className="mb-1.5 block text-[11px] font-medium text-white/70"
+                                >
+                                  Alasan tambahan (3–500 karakter)
+                                </label>
+                                <textarea
+                                  id={`custom-reason-${comment.id}`}
+                                  value={formState.customReason}
+                                  disabled={formState.submitting}
+                                  onChange={event =>
+                                    updateReportForm(comment.id, {
+                                      customReason: event.target.value,
+                                      error: '',
+                                    })
+                                  }
+                                  maxLength={500}
+                                  rows={2}
+                                  placeholder="Jelaskan alasan laporan secara singkat..."
+                                  className="w-full resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/50 disabled:opacity-50"
+                                />
+                                <div className="mt-1 flex justify-end">
+                                  <span className="text-[10px] text-white/35">
+                                    {formState.customReason.trim().length}/500
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            {formState.error && (
+                              <p className="mt-2.5 rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2 text-[11px] text-red-200">
+                                {formState.error}
+                              </p>
+                            )}
+
+                            <div className="mt-3 flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                disabled={formState.submitting}
+                                onClick={() => setReportingCommentId(null)}
+                                className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={formState.submitting || !isReasonValid}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A78BFA] px-3.5 py-2 text-xs font-semibold text-[#171023] transition hover:bg-[#C4B5FD] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                {formState.submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                                {formState.submitting ? 'Mengirim...' : 'Kirim Laporan'}
+                              </button>
+                            </div>
+                          </form>
+                        )}
 
                         {replyingTo === comment.id && (
                           <form onSubmit={event => submitReply(event, comment.id)} className="mt-4 flex flex-col gap-2 sm:flex-row">
