@@ -1,0 +1,238 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AlertTriangle, RefreshCw, Search, ShieldCheck, MessageSquare, FileText } from 'lucide-react'
+
+type ReportStatus = 'PENDING' | 'REVIEWED' | 'RESOLVED' | 'REJECTED' | string
+
+type ReportItem = {
+  id: string
+  reportType: 'REPORT' | 'COMMENT_REPORT'
+  targetType: string
+  targetId: string
+  reason: string
+  status: ReportStatus
+  createdAt: string
+  resolvedBy: string | null
+  resolvedAt: string | null
+  reporter: {
+    id: string
+    username: string
+    avatar: string | null
+  }
+  target: null | {
+    id: string
+    content: string
+    isHidden: boolean
+    author: {
+      id: string
+      username: string
+      avatar: string | null
+    }
+    series: { id: string; title: string; slug: string } | null
+    chapter: { id: string; chapterNumber: number; title: string | null } | null
+  }
+}
+
+const filters = [
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'REVIEWED', label: 'Ditinjau' },
+  { value: 'RESOLVED', label: 'Selesai' },
+  { value: 'REJECTED', label: 'Ditolak' },
+  { value: 'ALL', label: 'Semua' },
+]
+
+function statusLabel(status: string) {
+  const labels: Record<string, string> = {
+    PENDING: 'Pending',
+    REVIEWED: 'Ditinjau',
+    RESOLVED: 'Selesai',
+    REJECTED: 'Ditolak',
+  }
+  return labels[status] || status
+}
+
+function statusClass(status: string) {
+  if (status === 'PENDING') return 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+  if (status === 'RESOLVED') return 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+  if (status === 'REJECTED') return 'border-red-400/20 bg-red-400/10 text-red-200'
+  return 'border-sky-400/20 bg-sky-400/10 text-sky-200'
+}
+
+export default function ModeratorReportsPage() {
+  const [reports, setReports] = useState<ReportItem[]>([])
+  const [status, setStatus] = useState('PENDING')
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [lastUpdated, setLastUpdated] = useState('')
+
+  const loadReports = useCallback(async (selectedStatus = status) => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch(`/api/moderator/reports?status=${encodeURIComponent(selectedStatus)}&limit=100`, {
+        cache: 'no-store',
+      })
+      const data = await response.json()
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Gagal mengambil laporan.')
+      }
+      setReports(Array.isArray(data.reports) ? data.reports : [])
+      setLastUpdated(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat mengambil laporan.')
+      setReports([])
+    } finally {
+      setLoading(false)
+    }
+  }, [status])
+
+  useEffect(() => {
+    loadReports(status)
+  }, [status, loadReports])
+
+  const visibleReports = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    if (!query) return reports
+    return reports.filter((report) => [
+      report.reason,
+      report.reporter?.username,
+      report.target?.author?.username,
+      report.target?.content,
+      report.target?.series?.title,
+      report.targetType,
+      report.targetId,
+    ].some((value) => String(value || '').toLowerCase().includes(query)))
+  }, [reports, search])
+
+  return (
+    <main className="min-h-screen bg-[#070611] px-4 py-7 text-white sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B9A6F8]">Ellaria Control</p>
+            <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold sm:text-3xl">
+              <ShieldCheck className="h-7 w-7 text-[#C4B5FD]" /> Pusat Laporan
+            </h1>
+            <p className="mt-2 text-sm text-white/45">Pantau laporan pengguna dan laporan komentar di Ellaria.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadReports(status)}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-white/75 transition hover:bg-white/10 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            Muat ulang
+          </button>
+        </div>
+
+        <section className="mb-5 rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.10] to-white/[0.02] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-medium text-white/80">
+              <AlertTriangle className="h-4 w-4 text-violet-300" />
+              {visibleReports.length} laporan ditampilkan
+            </div>
+            <p className="text-xs text-white/35">{lastUpdated ? `Diperbarui pukul ${lastUpdated}` : 'Belum diperbarui'}</p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {filters.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                onClick={() => setStatus(filter.value)}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${status === filter.value ? 'border-violet-300/40 bg-violet-400/20 text-violet-100' : 'border-white/10 bg-black/10 text-white/50 hover:bg-white/[0.07] hover:text-white/80'}`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative mt-4">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari alasan, pelapor, konten, atau ID..."
+              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50"
+            />
+          </div>
+        </section>
+
+        {error && (
+          <div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/[0.07] p-4 text-sm text-red-200">
+            {error}
+            <button type="button" onClick={() => loadReports(status)} className="ml-2 underline underline-offset-2">Coba lagi</button>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-white/45">
+            <RefreshCw className="mx-auto mb-3 h-5 w-5 animate-spin" /> Memuat laporan...
+          </div>
+        ) : visibleReports.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-12 text-center">
+            <ShieldCheck className="mx-auto mb-3 h-8 w-8 text-white/20" />
+            <p className="font-medium text-white/70">Tidak ada laporan</p>
+            <p className="mt-1 text-sm text-white/35">Belum ada laporan pada filter yang dipilih.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {visibleReports.map((report) => (
+              <article key={`${report.reportType}-${report.id}`} className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.06] to-white/[0.02] p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-white/65">
+                      {report.reportType === 'COMMENT_REPORT' ? <MessageSquare className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
+                      {report.reportType === 'COMMENT_REPORT' ? 'Laporan Komentar' : `Laporan ${report.targetType}`}
+                    </span>
+                    <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(report.status)}`}>
+                      {statusLabel(report.status)}
+                    </span>
+                  </div>
+                  <time className="text-xs text-white/35">
+                    {new Date(report.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </time>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-white/35">Dilaporkan oleh</p>
+                    <p className="mt-1 text-sm font-medium text-white/80">@{report.reporter?.username || 'akun tidak tersedia'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-white/35">Target laporan</p>
+                    <p className="mt-1 break-all text-sm text-white/70">{report.target?.author?.username ? `Komentar @${report.target.author.username}` : report.targetType} · {report.targetId}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/65">Alasan laporan</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{report.reason}</p>
+                </div>
+
+                {report.target && (
+                  <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">Isi komentar</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">{report.target.content}</p>
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/35">
+                      {report.target.series && <span>Komik: {report.target.series.title}</span>}
+                      {report.target.chapter && <span>Bab: {report.target.chapter.chapterNumber}{report.target.chapter.title ? ` - ${report.target.chapter.title}` : ''}</span>}
+                      {report.target.isHidden && <span className="text-amber-200">Komentar sudah disembunyikan</span>}
+                    </div>
+                  </div>
+                )}
+
+                <p className="mt-3 break-all text-[10px] text-white/25">ID laporan: {report.id}</p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <p className="mt-6 text-center text-xs text-white/30">
+          Tahap ini hanya menampilkan laporan. Tombol tindakan moderasi akan ditambahkan setelah alur status dan API tindakannya dibuat.
+        </p>
+      </div>
+    </main>
+  )
+}
