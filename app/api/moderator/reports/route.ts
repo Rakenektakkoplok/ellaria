@@ -5,6 +5,12 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 const ALLOWED_ROLES: Role[] = [Role.MODERATOR, Role.ADMIN, Role.FOUNDER]
+const ALLOWED_REPORT_TYPES = ['REPORT', 'COMMENT_REPORT'] as const
+const ALLOWED_TARGET_STATUSES = ['REVIEWED', 'RESOLVED', 'REJECTED'] as const
+const FINAL_RESOLUTION_STATUSES = ['RESOLVED', 'REJECTED'] as const
+
+type ReportTypeInput = (typeof ALLOWED_REPORT_TYPES)[number]
+type TargetStatusInput = (typeof ALLOWED_TARGET_STATUSES)[number]
 
 export async function GET(req: Request) {
   try {
@@ -137,6 +143,220 @@ export async function GET(req: Request) {
     console.error('MODERATOR REPORTS GET ERROR:', error)
     return NextResponse.json(
       { success: false, message: 'Gagal mengambil daftar laporan' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Silakan login terlebih dahulu' },
+        { status: 401 }
+      )
+    }
+
+    const currentUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        id: true,
+        role: true,
+        isBanned: true,
+        userRoles: { select: { role: true } },
+      },
+    })
+
+    const roles = new Set<Role>([
+      ...(currentUser?.userRoles.map((item) => item.role) ?? []),
+      ...(currentUser ? [currentUser.role] : []),
+    ])
+
+    const authorized = Boolean(
+      currentUser &&
+      !currentUser.isBanned &&
+      ALLOWED_ROLES.some((role) => roles.has(role))
+    )
+
+    if (!authorized || !currentUser) {
+      return NextResponse.json(
+        { success: false, message: 'Tidak memiliki akses untuk memproses laporan' },
+        { status: 403 }
+      )
+    }
+
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    const payload =
+      body && typeof body === 'object'
+        ? (body as Record<string, unknown>)
+        : null
+
+    const id = typeof payload?.id === 'string' ? payload.id.trim() : ''
+    const rawReportType =
+      typeof payload?.reportType === 'string'
+        ? payload.reportType.trim().toUpperCase()
+        : ''
+    const rawStatus =
+      typeof payload?.status === 'string'
+        ? payload.status.trim().toUpperCase()
+        : ''
+
+    if (
+      !id ||
+      !ALLOWED_REPORT_TYPES.includes(rawReportType as ReportTypeInput) ||
+      !ALLOWED_TARGET_STATUSES.includes(rawStatus as TargetStatusInput)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            'Input tidak valid. Pastikan id, reportType (REPORT/COMMENT_REPORT), dan status (REVIEWED/RESOLVED/REJECTED) benar',
+        },
+        { status: 400 }
+      )
+    }
+
+    const reportType = rawReportType as ReportTypeInput
+    const status = rawStatus as TargetStatusInput
+    const now = new Date()
+    const isFinalStatus = FINAL_RESOLUTION_STATUSES.includes(
+      status as (typeof FINAL_RESOLUTION_STATUSES)[number]
+    )
+
+    const result = await prisma.$transaction(async (tx) => {
+      if (reportType === 'REPORT') {
+        const existingReport = await tx.report.findUnique({
+          where: { id },
+          select: {
+            id: true,
+            status: true,
+            targetId: true,
+            targetType: true,
+            reason: true,
+          },
+        })
+
+        if (!existingReport) {
+          return { notFound: true as const }
+        }
+
+        const updatedReport = await tx.report.update({
+          where: { id },
+          data: {
+            status,
+            resolvedBy: isFinalStatus ? currentUser.id : null,
+            resolvedAt: isFinalStatus ? now : null,
+          },
+        })
+
+        await tx.auditLog.create({
+          data: {
+            userId: currentUser.id,
+            action: `MODERATE_REPORT_${status}`,
+            targetId: existingReport.targetId,
+            targetType: existingReport.targetType,
+            details: {
+              reportId: existingReport.id,
+              reportType: 'REPORT',
+              previousStatus: existingReport.status,
+              newStatus: status,
+              reason: existingReport.reason,
+            },
+          },
+        })
+
+        return {
+          notFound: false as const,
+          report: {
+            id: updatedReport.id,
+            reportType: 'REPORT' as const,
+            status: updatedReport.status,
+            resolvedBy: updatedReport.resolvedBy,
+            resolvedAt: updatedReport.resolvedAt,
+            targetId: updatedReport.targetId,
+            targetType: updatedReport.targetType,
+          },
+        }
+      }
+
+      const existingCommentReport = await tx.commentReport.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          commentId: true,
+          status: true,
+          reason: true,
+        },
+      })
+
+      if (!existingCommentReport) {
+        return { notFound: true as const }
+      }
+
+      const updatedCommentReport = await tx.commentReport.update({
+        where: { id },
+        data: {
+          status,
+        },
+      })
+
+      await tx.auditLog.create({
+        data: {
+          userId: currentUser.id,
+          action: `MODERATE_COMMENT_REPORT_${status}`,
+          targetId: existingCommentReport.commentId,
+          targetType: 'COMMENT',
+          details: {
+            reportId: existingCommentReport.id,
+            reportType: 'COMMENT_REPORT',
+            previousStatus: existingCommentReport.status,
+            newStatus: status,
+            reason: existingCommentReport.reason,
+          },
+        },
+      })
+
+      return {
+        notFound: false as const,
+        report: {
+          id: updatedCommentReport.id,
+          reportType: 'COMMENT_REPORT' as const,
+          status: updatedCommentReport.status,
+          resolvedBy: null,
+          resolvedAt: null,
+          targetId: existingCommentReport.commentId,
+          targetType: 'COMMENT',
+        },
+      }
+    })
+
+    if (result.notFound) {
+      return NextResponse.json(
+        { success: false, message: 'Laporan tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Status laporan berhasil diperbarui',
+      report: result.report,
+    })
+  } catch (error) {
+    console.error('MODERATOR REPORTS PATCH ERROR:', error)
+    return NextResponse.json(
+      { success: false, message: 'Gagal memperbarui status laporan' },
       { status: 500 }
     )
   }
