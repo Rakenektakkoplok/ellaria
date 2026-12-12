@@ -166,7 +166,7 @@ export default async function SeriesPage({
               <div className="mt-4 space-y-2.5">
                 {firstChapter ? (
                   <Link
-                    href={`/series/${series.slug}/${firstChapter.id}`}
+                    href={`/reader/${series.slug}/${firstChapter.id}`}
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#A78BFA] text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90"
                   >
                     <Play className="h-4 w-4 fill-current" />
@@ -295,7 +295,7 @@ export default async function SeriesPage({
                   {series.chapters.map((chapter) => (
                     <Link
                       key={chapter.id}
-                      href={`/series/${series.slug}/${chapter.id}`}
+                      href={`/reader/${series.slug}/${chapter.id}`}
                       className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition hover:border-[#A78BFA]/25 hover:bg-[#0b121d] sm:p-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
