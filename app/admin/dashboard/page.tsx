@@ -1,4 +1,3 @@
-
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { redirect } from 'next/navigation'
@@ -35,6 +34,10 @@ export default async function AdminDashboard() {
 
   const isAdminOrFounder = roles.some((role) =>
     ['ADMIN', 'FOUNDER'].includes(role)
+  )
+
+  const canAccessReports = roles.some((role) =>
+    ['MODERATOR', 'ADMIN', 'FOUNDER'].includes(role)
   )
 
   const isFounder = roles.includes('FOUNDER')
@@ -154,6 +157,15 @@ export default async function AdminDashboard() {
             >
               Manage Users
             </a>
+
+            {canAccessReports && (
+              <a
+                href="/admin/reports"
+                className="block w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Pusat Laporan
+              </a>
+            )}
 
             {isAdminOrFounder && (
               <>
