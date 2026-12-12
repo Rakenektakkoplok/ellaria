@@ -1,0 +1,177 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { z } from 'zod'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+
+export const runtime = 'nodejs'
+
+const applicationSchema = z.object({
+  motivation: z.string().trim().min(30, 'Motivasi minimal 30 karakter.').max(2000),
+  experience: z.string().trim().max(2000).optional().default(''),
+  availability: z.string().trim().min(3, 'Ketersediaan wajib diisi.').max(500),
+})
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions)
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Silakan login terlebih dahulu.' },
+        { status: 401 },
+      )
+    }
+
+    const applications = await prisma.$queryRaw<
+      Array<{
+        id: string
+        motivation: string
+        experience: string | null
+        availability: string
+        status: string
+        reviewNote: string | null
+        createdAt: Date
+        reviewedAt: Date | null
+      }>
+    >`
+      SELECT
+        "id",
+        "motivation",
+        "experience",
+        "availability",
+        "status",
+        "reviewNote",
+        "createdAt",
+        "reviewedAt"
+      FROM "ModeratorApplication"
+      WHERE "userId" = ${session.user.id}
+      ORDER BY "createdAt" DESC
+      LIMIT 10
+    `
+
+    return NextResponse.json({ success: true, data: applications })
+  } catch (error) {
+    console.error('MODERATOR_APPLICATION_GET_ERROR:', error)
+    return NextResponse.json(
+      { success: false, message: 'Gagal mengambil status pengajuan.' },
+      { status: 500 },
+    )
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Silakan login terlebih dahulu.' },
+        { status: 401 },
+      )
+    }
+
+    if (session.user.isBanned) {
+      return NextResponse.json(
+        { success: false, message: 'Akun yang dibatasi tidak dapat mengajukan moderator.' },
+        { status: 403 },
+      )
+    }
+
+    const roles = new Set(session.user.roles ?? [session.user.role])
+    if (roles.has('MODERATOR') || roles.has('ADMIN') || roles.has('FOUNDER')) {
+      return NextResponse.json(
+        { success: false, message: 'Akun ini sudah memiliki akses staf.' },
+        { status: 409 },
+      )
+    }
+
+    const body = await req.json()
+    const parsed = applicationSchema.safeParse(body)
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: parsed.error.issues[0]?.message ?? 'Data pengajuan tidak valid.',
+        },
+        { status: 400 },
+      )
+    }
+
+    const existing = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "ModeratorApplication"
+      WHERE "userId" = ${session.user.id}
+        AND "status" = 'PENDING'
+      LIMIT 1
+    `
+
+    if (existing.length > 0) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu masih memiliki pengajuan yang sedang diproses.' },
+        { status: 409 },
+      )
+    }
+
+    const id = crypto.randomUUID()
+    const [application] = await prisma.$queryRaw<
+      Array<{
+        id: string
+        status: string
+        createdAt: Date
+      }>
+    >`
+      INSERT INTO "ModeratorApplication" (
+        "id",
+        "userId",
+        "motivation",
+        "experience",
+        "availability",
+        "status",
+        "createdAt",
+        "updatedAt"
+      )
+      VALUES (
+        ${id},
+        ${session.user.id},
+        ${parsed.data.motivation},
+        ${parsed.data.experience || null},
+        ${parsed.data.availability},
+        'PENDING',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+      )
+      RETURNING "id", "status", "createdAt"
+    `
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: 'Pengajuan moderator berhasil dikirim.',
+        data: application,
+      },
+      { status: 201 },
+    )
+  } catch (error) {
+    console.error('MODERATOR_APPLICATION_POST_ERROR:', error)
+
+    // The partial unique index prevents two pending applications for one user.
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu masih memiliki pengajuan yang sedang diproses.' },
+        { status: 409 },
+      )
+    }
+
+    return NextResponse.json(
+      { success: false, message: 'Gagal mengirim pengajuan. Coba lagi nanti.' },
+      { status: 500 },
+    )
+  }
+}
