@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db/prisma'
 
 const CATEGORY_BY_TYPE: Record<string, string> = {
   FOLLOW: 'communityActivity',
+  POST_MENTION: 'communityActivity',
+  POST_SHARE: 'communityActivity',
   NEW_SERIES: 'comicUpdates',
   NEW_CHAPTER: 'comicUpdates',
   COMMENT: 'commentsReplies',
@@ -55,3 +57,4 @@ export async function shouldSendNotification(
     return false
   }
 }
+    
