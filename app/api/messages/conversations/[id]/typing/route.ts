@@ -8,9 +8,9 @@ import { publishConversationEvent } from '@/lib/realtime/ably'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const noStore = {
@@ -28,6 +28,8 @@ function jsonResponse(
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -46,7 +48,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const conversationId = params.id
+    const conversationId = routeParams.id
 
     const participant = await prisma.conversationParticipant.findFirst({
       where: {
