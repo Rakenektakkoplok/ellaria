@@ -7,15 +7,17 @@ import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export async function POST(
   _req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -27,7 +29,7 @@ export async function POST(
     }
 
     const recipientId = session.user.id
-    const deliveryId = params.id
+    const deliveryId = routeParams.id
 
     if (!deliveryId) {
       return NextResponse.json(
