@@ -130,12 +130,18 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const isTyping = (body as Record<string, boolean>).isTyping
+    const typingUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { username: true, displayName: true },
+    })
 
     await publishConversationEvent(
       conversationId,
       'typing:update',
       {
         userId,
+        username: typingUser?.username ?? null,
+        displayName: typingUser?.displayName ?? null,
         isTyping,
         updatedAt: new Date().toISOString(),
       }

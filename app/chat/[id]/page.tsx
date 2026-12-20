@@ -123,6 +123,7 @@ export default function DirectMessagePage() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [typing, setTyping] = useState(false)
+  const [typingUsers, setTypingUsers] = useState<Record<string, string>>({})
   const [online, setOnline] = useState(false)
   const [error, setError] = useState('')
   const [streakRefreshKey, setStreakRefreshKey] = useState(0)
@@ -506,8 +507,26 @@ export default function DirectMessagePage() {
 
         channel.subscribe('typing:update', (event: any) => {
           const payload = event.data
-          if (payload?.userId === ownId) return
-          setTyping(Boolean(payload?.isTyping))
+          if (!payload?.userId || payload.userId === ownId) return
+
+          setTyping(Boolean(payload.isTyping))
+          setTypingUsers((current) => {
+            if (!payload.isTyping) {
+              if (!(payload.userId in current)) return current
+              const next = { ...current }
+              delete next[payload.userId]
+              return next
+            }
+
+            const displayName =
+              typeof payload.displayName === 'string' && payload.displayName.trim()
+                ? payload.displayName.trim()
+                : typeof payload.username === 'string' && payload.username.trim()
+                  ? payload.username.trim()
+                  : 'Anggota'
+
+            return { ...current, [payload.userId]: displayName }
+          })
         })
 
         channel.subscribe('streak:updated', (event: any) => {
@@ -1035,7 +1054,11 @@ export default function DirectMessagePage() {
           </div>
           <p className="text-[11px] text-white/40">
             {conversation.isGroup
-              ? `${conversation.memberCount || conversation.members?.length || 0} anggota`
+              ? Object.keys(typingUsers).length === 1
+                ? `${Object.values(typingUsers)[0]} sedang mengetik...`
+                : Object.keys(typingUsers).length > 1
+                  ? `${Object.keys(typingUsers).length} anggota sedang mengetik...`
+                  : `${conversation.memberCount || conversation.members?.length || 0} anggota`
               : typing ? 'Sedang mengetik...' : online ? 'Sedang aktif' : 'Tidak aktif'}
           </p>
         </div>
