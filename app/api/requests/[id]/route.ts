@@ -11,8 +11,10 @@ const updateSchema = z.object({
 
 export async function PUT(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     if (!session) {
@@ -34,7 +36,7 @@ export async function PUT(
     const validated = updateSchema.parse(body)
 
     const request = await prisma.request.update({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       data: {
         status: validated.status,
         adminNote: validated.note,
