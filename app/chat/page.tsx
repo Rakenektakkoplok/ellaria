@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
+import GroupCreateModal from '@/components/chat/group/GroupCreateModal'
 import {
   Camera,
   Flame,
@@ -91,6 +92,7 @@ export default function ChatPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'groups'>('all')
+  const [createGroupOpen, setCreateGroupOpen] = useState(false)
 
   const loadConversations = useCallback(async () => {
     try {
@@ -143,30 +145,7 @@ export default function ChatPage() {
     }
   }
 
-  const createGroup = async () => {
-    const name = window.prompt('Nama grup:')
-    if (!name?.trim()) return
-    const usernamesInput = window.prompt('Username anggota (pisahkan dengan koma, minimal 2):')
-    if (!usernamesInput?.trim()) return
-
-    try {
-      const response = await fetch('/api/messages/groups', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          usernames: usernamesInput.split(',').map((value) => value.trim()),
-        }),
-      })
-      const result = await response.json()
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Grup gagal dibuat.')
-      }
-      window.location.href = `/chat/${encodeURIComponent(result.data.id)}`
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Grup gagal dibuat.')
-    }
-  }
+  const createGroup = () => setCreateGroupOpen(true)
 
   const filteredConversations = conversations.filter((conversation) => {
     const user = conversation.otherUser
@@ -422,6 +401,11 @@ export default function ChatPage() {
             </div>
         </>
       </section>
+      <GroupCreateModal
+        open={createGroupOpen}
+        onClose={() => setCreateGroupOpen(false)}
+        onCreated={(id) => { window.location.href = `/chat/${encodeURIComponent(id)}` }}
+      />
     </main>
   )
 }

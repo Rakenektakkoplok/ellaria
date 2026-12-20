@@ -7,6 +7,10 @@ import { useSession } from 'next-auth/react'
 import { loadAblyBrowserSdk } from '@/lib/realtime/ably-browser'
 import StreakPrompt from './streak-prompt'
 import MessageMedia from './message-media'
+import GroupInfoModal from '@/components/chat/group/GroupInfoModal'
+import GroupManagementModal from '@/components/chat/group/GroupManagementModal'
+import { fetchGroup } from '@/components/chat/group/group-api'
+import type { GroupInfo, GroupMember } from '@/components/chat/group/types'
 import {
   ArrowLeft,
   Check,
@@ -66,8 +70,6 @@ type Message = {
   } | null
 }
 
-type GroupMember = ChatUser & { role?: string; isOwner?: boolean }
-
 type Conversation = {
   id: string
   isGroup?: boolean
@@ -113,7 +115,8 @@ export default function DirectMessagePage() {
   const [conversation, setConversation] = useState<Conversation | null>(null)
   const [groupInfoOpen, setGroupInfoOpen] = useState(false)
   const [groupInfoLoading, setGroupInfoLoading] = useState(false)
-  const [groupInfo, setGroupInfo] = useState<{ members: GroupMember[]; memberCount: number; createdById?: string | null } | null>(null)
+  const [groupInfo, setGroupInfo] = useState<GroupInfo | null>(null)
+  const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [content, setContent] = useState('')
   const [replyTo, setReplyTo] = useState<Message | null>(null)
@@ -888,64 +891,32 @@ export default function DirectMessagePage() {
       if (user?.username) router.push(`/profile/${encodeURIComponent(user.username)}`)
       return
     }
-
-    const action = window.prompt(
-      'Kelola grup:\n1. Ubah nama\n2. Tambah anggota\n3. Keluarkan anggota\n4. Keluar dari grup\n5. Jadikan admin\n6. Cabut admin\n7. Pindahkan kepemilikan grup\n\nMasukkan angka tindakan'
-    )
-    if (!action) return
-
-    try {
-      let response: Response
-      const endpoint = `/api/messages/conversations/${encodeURIComponent(conversationId)}/group`
-      if (action === '1') {
-        const name = window.prompt('Nama grup baru:', conversation.groupName || '')
-        if (!name?.trim()) return
-        response = await fetch(endpoint, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
-      } else if (action === '2') {
-        const usernames = window.prompt('Masukkan username anggota, pisahkan dengan koma:')
-        if (!usernames?.trim()) return
-        response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usernames: usernames.split(',').map((value) => value.trim()) }) })
-      } else if (action === '3') {
-        const username = window.prompt('Username anggota yang akan dikeluarkan:')
-        if (!username?.trim()) return
-        response = await fetch(endpoint, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username.trim() }) })
-      } else if (action === '4') {
-        if (!window.confirm('Yakin ingin keluar dari grup?')) return
-        response = await fetch(endpoint, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leave: true }) })
-        if (response.ok) { router.push('/chat'); return }
-      } else if (action === '5' || action === '6' || action === '7') {
-        const username = window.prompt('Username anggota yang dipilih:')
-        if (!username?.trim()) return
-        const actionName = action === '5' ? 'promoteAdmin' : action === '6' ? 'demoteAdmin' : 'transferOwnership'
-        if (action === '7' && !window.confirm(`Pindahkan kepemilikan grup ke @${username}? Kamu akan menjadi admin.`)) return
-        response = await fetch(endpoint, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: actionName, username: username.trim() }) })
-        if (action === '7' && response.ok) { router.push('/chat'); return }
-      } else {
+    if (!groupInfo) {
+      try {
+        setGroupInfoLoading(true)
+        const info = await fetchGroup(conversationId)
+        setGroupInfo(info)
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Info grup gagal dimuat.')
         return
+      } finally {
+        setGroupInfoLoading(false)
       }
-
-      const result = await response.json()
-      if (!response.ok || !result.success) throw new Error(result.message || 'Pengaturan grup gagal diperbarui.')
-      if (result.data?.groupName) setConversation((current) => current ? { ...current, groupName: result.data.groupName } : current)
-      if (result.data?.members) setConversation((current) => current ? { ...current, members: result.data.members, memberCount: result.data.members.length } : current)
-      window.alert(result.message || 'Pengaturan grup berhasil diperbarui.')
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Pengaturan grup gagal diperbarui.')
     }
+    setGroupInfoOpen(false)
+    setGroupManagementOpen(true)
   }
 
   async function openGroupInfo() {
     if (!conversation?.isGroup) {
-      void manageGroup()
+      if (user?.username) router.push(`/profile/${encodeURIComponent(user.username)}`)
       return
     }
     setGroupInfoOpen(true)
     setGroupInfoLoading(true)
     try {
-      const response = await fetch(`/api/messages/conversations/${encodeURIComponent(conversationId)}/group`, { cache: 'no-store' })
-      const result = await response.json()
-      if (!response.ok || !result.success) throw new Error(result.message || 'Info grup gagal dimuat.')
-      setGroupInfo(result.data)
+      const info = await fetchGroup(conversationId)
+      setGroupInfo(info)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Info grup gagal dimuat.')
     } finally {
@@ -1383,50 +1354,29 @@ export default function DirectMessagePage() {
         </div>
       )}
       {groupInfoOpen && conversation.isGroup && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={(event) => { if (event.target === event.currentTarget) setGroupInfoOpen(false) }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="group-info-title" className="max-h-[88dvh] w-full max-w-lg overflow-hidden rounded-t-3xl border border-sky-100/15 bg-[#111d2d] shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-              <div>
-                <h2 id="group-info-title" className="text-base font-semibold text-white">Info grup</h2>
-                <p className="mt-0.5 text-xs text-white/45">{groupInfo?.memberCount ?? conversation.memberCount ?? 0} anggota</p>
-              </div>
-              <button type="button" onClick={() => setGroupInfoOpen(false)} aria-label="Tutup info grup" className="rounded-xl p-2 text-white/60 hover:bg-white/10"><X size={18} /></button>
-            </div>
-            <div className="max-h-[60dvh] overflow-y-auto p-4">
-              <div className="mb-4 rounded-2xl border border-sky-100/10 bg-sky-100/[0.05] p-4 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-sky-100/20 bg-sky-100/10 text-sky-100"><Users size={24} /></div>
-                <p className="mt-3 text-sm font-semibold text-white">{conversationTitle}</p>
-                <p className="mt-1 text-xs text-white/45">Percakapan grup Ellaria</p>
-              </div>
-              <div className="mb-3 flex items-center justify-between px-1">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">Anggota</h3>
-                <span className="text-[11px] text-white/35">{groupInfo?.members?.length ?? 0}/20</span>
-              </div>
-              {groupInfoLoading ? (
-                <div className="flex items-center justify-center gap-2 py-8 text-xs text-white/45"><Loader2 size={15} className="animate-spin" /> Memuat anggota...</div>
-              ) : (
-                <div className="space-y-1">
-                  {(groupInfo?.members || conversation.members || []).map((member) => (
-                    <div key={member.id} className="flex items-center gap-3 rounded-xl px-2 py-2.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-sm font-semibold text-sky-100">
-                        {member.avatar ? <img src={member.avatar} alt="" className="h-full w-full object-cover" /> : (member.displayName || member.username).slice(0, 1).toUpperCase()}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-white">{member.displayName || member.username}</p>
-                        <p className="truncate text-[11px] text-white/40">@{member.username}</p>
-                      </div>
-                      {(member.isOwner || member.role === 'ADMIN') && <span className="rounded-full border border-sky-100/15 bg-sky-100/[0.07] px-2.5 py-1 text-[10px] font-medium text-sky-100">{member.isOwner ? 'Pemilik' : 'Admin'}</span>}
-                    </div>
-                  ))}
-                  {!groupInfoLoading && !(groupInfo?.members || conversation.members || []).length && <p className="py-6 text-center text-xs text-white/40">Belum ada data anggota.</p>}
-                </div>
-              )}
-            </div>
-            <div className="border-t border-white/[0.08] p-4">
-              <button type="button" onClick={() => { setGroupInfoOpen(false); void manageGroup() }} className="w-full rounded-xl border border-sky-100/20 bg-sky-100/[0.08] px-4 py-3 text-sm font-semibold text-sky-100 hover:bg-sky-100/[0.13]">Kelola grup</button>
-            </div>
-          </section>
-        </div>
+        <GroupInfoModal
+          group={groupInfo}
+          loading={groupInfoLoading}
+          onClose={() => setGroupInfoOpen(false)}
+          onManage={() => void manageGroup()}
+        />
+      )}
+      {groupManagementOpen && groupInfo && conversation.isGroup && (
+        <GroupManagementModal
+          group={groupInfo}
+          ownId={ownId}
+          onClose={() => setGroupManagementOpen(false)}
+          onUpdated={(next) => {
+            setGroupInfo(next)
+            setConversation((current) => current ? {
+              ...current,
+              groupName: next.groupName,
+              members: next.members,
+              memberCount: next.memberCount,
+            } : current)
+          }}
+          onLeave={() => router.push('/chat')}
+        />
       )}
     </main>
   )

@@ -36,7 +36,11 @@ async function getGroup(id: string, userId: string) {
 type GroupRecord = NonNullable<Awaited<ReturnType<typeof getGroup>>>
 
 function membersOf(group: GroupRecord) {
-  return group.participants.map((participant) => participant.user)
+  return group.participants.map((participant) => ({
+    ...participant.user,
+    role: participant.role,
+    isOwner: participant.userId === creatorIdOf(group),
+  }))
 }
 
 function creatorIdOf(group: GroupRecord) {
@@ -175,7 +179,7 @@ export async function POST(req: Request, { params }: Context) {
     })
     const refreshed = await getGroup(group.id, userId)
     if (!refreshed) return json({ success: false, message: 'Grup tidak ditemukan.' }, 404)
-    return json({ success: true, message: 'Anggota berhasil ditambahkan.', data: { members: membersOf(refreshed) } }, 201)
+    return json({ success: true, message: 'Anggota berhasil ditambahkan.', data: { members: membersOf(refreshed), memberCount: refreshed.participants.length } }, 201)
   } catch (error) {
     console.error('ADD_GROUP_MEMBERS_ERROR:', error)
     return json({ success: false, message: 'Anggota gagal ditambahkan.' }, 500)
@@ -216,7 +220,7 @@ export async function DELETE(req: Request, { params }: Context) {
     return json({
       success: true,
       message: 'Anggota berhasil dikeluarkan.',
-      data: refreshed ? { members: membersOf(refreshed) } : undefined,
+      data: refreshed ? { members: membersOf(refreshed), memberCount: refreshed.participants.length } : undefined,
     })
   } catch (error) {
     console.error('REMOVE_GROUP_MEMBER_ERROR:', error)

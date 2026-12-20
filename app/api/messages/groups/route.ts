@@ -91,7 +91,11 @@ export async function POST(req: Request) {
         id: conversation.id,
         groupName: conversation.groupName,
         isGroup: true,
-        members: conversation.participants.map((participant) => participant.user),
+        members: conversation.participants.map((participant) => ({
+          ...participant.user,
+          role: participant.role,
+          isOwner: participant.userId === userId,
+        })),
         memberCount: conversation.participants.length,
       },
     }, 201)
