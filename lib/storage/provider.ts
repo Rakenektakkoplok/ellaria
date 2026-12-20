@@ -8,15 +8,29 @@ let storageProvider: StorageProvider | undefined
 export function getStorageProvider(): StorageProvider {
   if (storageProvider) return storageProvider
 
-  const provider = (process.env.STORAGE_PROVIDER || 'local').toLowerCase()
+  const configuredProvider = process.env.STORAGE_PROVIDER?.trim().toLowerCase()
+
+  // Netlify Functions do not provide persistent writable local storage.
+  // Keep the local provider as the development default, but require an
+  // explicit remote provider in deployed Netlify environments.
+  if (!configuredProvider && process.env.NETLIFY === 'true') {
+    throw new Error(
+      'STORAGE_PROVIDER must be configured as "r2" or "b2" on Netlify. Local storage is not persistent in Netlify Functions.'
+    )
+  }
+
+  const provider = configuredProvider || 'local'
 
   if (provider === 'b2') {
-    // Jangan fallback diam-diam ke penyimpanan lokal Vercel jika B2 salah konfigurasi.
     storageProvider = new B2StorageProvider()
   } else if (provider === 'r2') {
     storageProvider = new R2StorageProvider()
-  } else {
+  } else if (provider === 'local') {
     storageProvider = new LocalStorageProvider()
+  } else {
+    throw new Error(
+      `Unsupported STORAGE_PROVIDER "${provider}". Use "r2" or "b2" for deployed storage, or "local" for development.`
+    )
   }
 
   return storageProvider
