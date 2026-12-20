@@ -141,6 +141,14 @@ export async function DELETE(
     }
 
     const userId = session.user.id
+
+    if (!(await isActiveUser(userId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengelola arsip Story.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     const storyId = params.id
 
     if (!storyId || typeof storyId !== 'string') {

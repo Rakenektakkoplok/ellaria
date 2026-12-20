@@ -42,6 +42,10 @@ export default function StoryArchivePage() {
   const { status } = useSession()
 
   const [stories, setStories] = useState<ArchivedStory[]>([])
+  const [hasMore, setHasMore] = useState(false)
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [totalStories, setTotalStories] = useState(0)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [enabled, setEnabled] = useState(true)
   const [error, setError] = useState('')
@@ -54,7 +58,7 @@ export default function StoryArchivePage() {
     setError('')
 
     try {
-      const response = await fetch('/api/stories/archive', {
+      const response = await fetch('/api/stories/archive?limit=30', {
         cache: 'no-store',
       })
       const result = await response.json()
@@ -70,6 +74,9 @@ export default function StoryArchivePage() {
 
       setEnabled(result.enabled === true)
       setStories(Array.isArray(result.stories) ? result.stories : [])
+      setHasMore(result.hasMore === true)
+      setNextCursor(typeof result.nextCursor === 'string' ? result.nextCursor : null)
+      setTotalStories(Number.isFinite(result.total) ? result.total : (result.stories?.length || 0))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
     } finally {
@@ -147,11 +154,37 @@ export default function StoryArchivePage() {
       }
 
       setStories(current => current.filter(item => item.id !== story.id))
+      setTotalStories(current => Math.max(0, current - 1))
       setNotice('Story berhasil dihapus dari arsip.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menghapus Story.')
     } finally {
       setDeletingId(null)
+    }
+  }
+
+  async function loadMoreStories() {
+    if (!nextCursor || loadingMore) return
+    setLoadingMore(true)
+    setError('')
+    try {
+      const query = new URLSearchParams({ limit: '30', cursor: nextCursor })
+      const response = await fetch('/api/stories/archive?' + query.toString(), { cache: 'no-store' })
+      const result = await response.json()
+      if (response.status === 401) { router.replace('/login'); return }
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat Story berikutnya.')
+      setStories(current => {
+        const known = new Set(current.map(item => item.id))
+        const incoming = Array.isArray(result.stories) ? result.stories : []
+        return [...current, ...incoming.filter((item: ArchivedStory) => !known.has(item.id))]
+      })
+      setHasMore(result.hasMore === true)
+      setNextCursor(typeof result.nextCursor === 'string' ? result.nextCursor : null)
+      if (Number.isFinite(result.total)) setTotalStories(result.total)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat Story berikutnya.')
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -233,7 +266,7 @@ export default function StoryArchivePage() {
 
           <div className="relative mt-5 flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-3 py-1.5 text-[10px] font-medium text-[#DCE9F7]">
-              {stories.length} Story tersimpan
+              {totalStories} Story tersimpan
             </span>
             <span className={`rounded-full px-3 py-1.5 text-[10px] font-medium ${
               enabled
@@ -251,7 +284,7 @@ export default function StoryArchivePage() {
               <Archive size={16} />
               <span className="text-[10px]">Total Story</span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{stories.length}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{totalStories}</p>
             <p className="mt-1 text-[10px] text-white/40">Koleksi arsipmu</p>
           </div>
 
@@ -331,7 +364,7 @@ export default function StoryArchivePage() {
                 <h2 className="text-sm font-semibold">Koleksi Story</h2>
                 <p className="mt-1 text-[10px] text-white/40">Story terbaru ditampilkan lebih dahulu.</p>
               </div>
-              <span className="text-[10px] text-white/35">{stories.length} item</span>
+              <span className="text-[10px] text-white/35">{stories.length} dari {totalStories} item</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -422,6 +455,14 @@ export default function StoryArchivePage() {
                 )
               })}
             </div>
+            {hasMore && (
+              <div className="mt-5 flex justify-center">
+                <button type="button" onClick={() => void loadMoreStories()} disabled={loadingMore || isBusy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] px-5 py-3 text-xs font-semibold text-[#C5DDF0] transition hover:bg-[#A8C9EE]/15 disabled:opacity-40">
+                  {loadingMore ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                  {loadingMore ? 'Memuat...' : 'Muat Story lainnya'}
+                </button>
+              </div>
+            )}
           </section>
         )}
       </div>
