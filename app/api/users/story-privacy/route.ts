@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,7 +49,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       stories,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET STORY PRIVACY ERROR:', error)
     return NextResponse.json(
@@ -66,6 +67,13 @@ export async function PATCH(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah privasi Story.' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } }
       )
     }
 
