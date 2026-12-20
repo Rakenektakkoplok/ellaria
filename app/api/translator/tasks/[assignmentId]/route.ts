@@ -6,9 +6,9 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     assignmentId: string
-  }
+  }>
 }
 
 const updateSchema = z.object({
@@ -71,6 +71,8 @@ async function getAssignment(assignmentId: string, userId: string) {
 }
 
 export async function GET(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -92,7 +94,7 @@ export async function GET(_request: Request, { params }: Context) {
     }
 
     const assignment = await getAssignment(
-      params.assignmentId,
+      routeParams.assignmentId,
       session.user.id
     )
 
@@ -122,6 +124,8 @@ export async function GET(_request: Request, { params }: Context) {
 }
 
 export async function PUT(request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -143,7 +147,7 @@ export async function PUT(request: Request, { params }: Context) {
     }
 
     const assignment = await getAssignment(
-      params.assignmentId,
+      routeParams.assignmentId,
       session.user.id
     )
 
