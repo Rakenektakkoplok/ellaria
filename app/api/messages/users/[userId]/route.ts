@@ -6,12 +6,14 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     userId: string
-  }
+  }>
 }
 
 export async function POST(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -30,7 +32,7 @@ export async function POST(_req: Request, { params }: Context) {
     }
 
     const currentUserId = session.user.id
-    const targetUserId = params.userId
+    const targetUserId = routeParams.userId
 
     if (!targetUserId || targetUserId === currentUserId) {
       return NextResponse.json(
