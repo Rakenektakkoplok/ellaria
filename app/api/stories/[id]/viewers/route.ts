@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,25 @@ export async function GET(_request: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(userId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melihat daftar penonton.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const { searchParams } = new URL(_request.url)
+    const rawLimit = searchParams.get('limit')
+    const limit = rawLimit === null ? 30 : Number(rawLimit)
+    const cursor = searchParams.get('cursor')?.trim()
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      return NextResponse.json(
+        { success: false, message: 'Limit harus antara 1 dan 50.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
@@ -39,11 +59,27 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
+    if (cursor) {
+      const cursorView = await prisma.storyView.findFirst({
+        where: { id: cursor, storyId: story.id },
+        select: { id: true },
+      })
+
+      if (!cursorView) {
+        return NextResponse.json(
+          { success: false, message: 'Cursor penonton tidak valid.' },
+          { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+        )
+      }
+    }
+
+    const where = { storyId: story.id, user: { isBanned: false } }
     const [views, total] = await Promise.all([
       prisma.storyView.findMany({
-        where: { storyId: story.id },
-        orderBy: { createdAt: 'desc' },
-        take: 100,
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
           id: true,
           createdAt: true,
@@ -58,15 +94,19 @@ export async function GET(_request: Request, { params }: Context) {
         },
       }),
       prisma.storyView.count({
-        where: { storyId: story.id },
+        where,
       }),
     ])
+
+    const hasMore = views.length > limit
+    const items = views.slice(0, limit)
 
     return NextResponse.json({
       success: true,
       total,
-      viewers: views,
-      hasMore: total > views.length,
+      viewers: items,
+      hasMore,
+      nextCursor: hasMore ? items[items.length - 1]?.id ?? null : null,
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('STORY VIEWERS ERROR:', error)
