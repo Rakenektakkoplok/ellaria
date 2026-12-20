@@ -180,6 +180,9 @@ export async function POST(req: Request, { params }: Context) {
           },
           select: {
             id: true,
+            requestStatus: true,
+            requesterId: true,
+            _count: { select: { messages: true } },
             participants: {
               select: { userId: true },
             },
@@ -198,6 +201,8 @@ export async function POST(req: Request, { params }: Context) {
 
         return tx.conversation.create({
           data: {
+            requestStatus: 'PENDING',
+            requesterId: senderId,
             participants: {
               create: [
                 { userId: senderId },
@@ -207,6 +212,9 @@ export async function POST(req: Request, { params }: Context) {
           },
           select: {
             id: true,
+            requestStatus: true,
+            requesterId: true,
+            _count: { select: { messages: true } },
             participants: {
               select: { userId: true },
             },
@@ -219,21 +227,52 @@ export async function POST(req: Request, { params }: Context) {
     )
 
     const message = await prisma.$transaction(async (tx) => {
+      const currentConversation = await tx.conversation.findUnique({
+        where: { id: conversation.id },
+        select: {
+          requestStatus: true,
+          requesterId: true,
+          _count: { select: { messages: true } },
+        },
+      })
+
+      if (
+        !currentConversation ||
+        currentConversation.requestStatus === 'DECLINED'
+      ) {
+        throw new Error('STORY_REPLY_REQUEST_UNAVAILABLE')
+      }
+
+      const isPendingRequest =
+        currentConversation.requestStatus === 'PENDING'
+
+      if (
+        isPendingRequest &&
+        (currentConversation.requesterId !== senderId ||
+          currentConversation._count.messages > 0)
+      ) {
+        throw new Error('STORY_REPLY_REQUEST_PENDING')
+      }
+
       const created = await tx.directMessage.create({
         data: {
           conversationId: conversation.id,
           senderId,
           content,
           messageType: 'STORY_REPLY',
-          media: {
-            create: {
-              id: randomUUID(),
-              type: story.mediaType,
-              url: story.mediaUrl,
-              thumbnailUrl:
-                story.mediaType === 'VIDEO' ? story.mediaUrl : null,
-            },
-          },
+          ...(!isPendingRequest
+            ? {
+                media: {
+                  create: {
+                    id: randomUUID(),
+                    type: story.mediaType,
+                    url: story.mediaUrl,
+                    thumbnailUrl:
+                      story.mediaType === 'VIDEO' ? story.mediaUrl : null,
+                  },
+                },
+              }
+            : {}),
         },
         include: {
           sender: {
@@ -304,6 +343,23 @@ export async function POST(req: Request, { params }: Context) {
       201
     )
   } catch (error) {
+    if (error instanceof Error && error.message === 'STORY_REPLY_REQUEST_PENDING') {
+      return response(
+        {
+          success: false,
+          message: 'Balasan pembuka sudah dikirim. Tunggu sampai penerima menerima permintaan pesan sebelum mengirim balasan lagi.',
+        },
+        403
+      )
+    }
+
+    if (error instanceof Error && error.message === 'STORY_REPLY_REQUEST_UNAVAILABLE') {
+      return response(
+        { success: false, message: 'Permintaan pesan ini tidak tersedia.' },
+        403
+      )
+    }
+
     console.error('CREATE_STORY_REPLY_ERROR:', error)
 
     return response(
