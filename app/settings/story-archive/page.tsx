@@ -48,6 +48,7 @@ export default function StoryArchivePage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [enabled, setEnabled] = useState(true)
+  const [savingSetting, setSavingSetting] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -94,6 +95,37 @@ export default function StoryArchivePage() {
       void loadArchive()
     }
   }, [status, router, loadArchive])
+
+  async function updateArchiveSetting(nextEnabled: boolean) {
+    if (savingSetting || nextEnabled === enabled) return
+    setSavingSetting(true)
+    setError('')
+    setNotice('')
+    try {
+      const response = await fetch('/api/users/story-archive', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: nextEnabled }),
+      })
+      const result = await response.json()
+      if (response.status === 401) { router.replace('/login'); return }
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memperbarui pengaturan arsip.')
+      setEnabled(result.enabled === true)
+      setNotice(result.message || 'Pengaturan arsip berhasil diperbarui.')
+      if (!nextEnabled) {
+        setStories([])
+        setHasMore(false)
+        setNextCursor(null)
+        setTotalStories(0)
+      } else {
+        await loadArchive()
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui pengaturan arsip.')
+    } finally {
+      setSavingSetting(false)
+    }
+  }
 
   async function republishStory(story: ArchivedStory) {
     if (!window.confirm(
@@ -277,6 +309,31 @@ export default function StoryArchivePage() {
             </span>
           </div>
         </header>
+
+        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-white/90">Penyimpanan arsip otomatis</h2>
+              <p className="mt-1 max-w-xl text-xs leading-5 text-white/50">
+                {enabled
+                  ? 'Story yang melewati masa tayang 24 jam akan dikumpulkan di arsip pribadimu.'
+                  : 'Arsip otomatis sedang nonaktif. Story yang sudah tersimpan tidak dihapus dan tetap menjadi milikmu.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={enabled}
+              aria-label="Aktifkan arsip Story otomatis"
+              disabled={savingSetting || loading || isBusy}
+              onClick={() => void updateArchiveSetting(!enabled)}
+              className={`relative mt-1 h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-50 ${enabled ? 'border-[#A8C9EE]/60 bg-[#A8C9EE]/35' : 'border-white/15 bg-[#152332]'}`}
+            >
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#DCE9F7] shadow transition-all ${enabled ? 'left-[25px]' : 'left-0.5'}`} />
+            </button>
+          </div>
+          {savingSetting && <p className="mt-3 text-[10px] text-[#A8C9EE]">Menyimpan pengaturan...</p>}
+        </section>
 
         <div className="mb-5 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/75 p-4 backdrop-blur-xl">
