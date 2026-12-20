@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
   params: { id: string }
@@ -74,6 +75,13 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
+        { status: 403 }
+      )
+    }
+
     const access = await canAccessPost(params.id, session.user.id)
 
     if (!access.allowed) {
@@ -121,6 +129,21 @@ export async function DELETE(req: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
+        { status: 403 }
+      )
+    }
+
+    const access = await canAccessPost(params.id, session.user.id)
+    if (!access.allowed) {
+      return NextResponse.json(
+        { success: false, message: 'Postingan tidak tersedia' },
+        { status: access.status }
       )
     }
 
