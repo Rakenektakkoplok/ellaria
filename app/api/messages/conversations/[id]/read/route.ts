@@ -107,12 +107,37 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
+    if (!access.otherParticipant) {
+      const participants = await prisma.conversationParticipant.findMany({
+        where: { conversationId, userId: { not: session.user.id } },
+        select: { userId: true, lastReadAt: true },
+      })
+
+      return jsonResponse({
+        success: true,
+        data: {
+          conversationId,
+          otherReadAt: null,
+          groupReadAt: Object.fromEntries(
+            participants
+              .filter((participant) => participant.lastReadAt)
+              .map((participant) => [
+                participant.userId,
+                participant.lastReadAt!.toISOString(),
+              ])
+          ),
+          groupMemberCount: participants.length,
+        },
+      })
+    }
+
     return jsonResponse({
       success: true,
       data: {
         conversationId,
         otherReadAt:
-          access.otherParticipant?.lastReadAt?.toISOString() ?? null,
+          access.otherParticipant.lastReadAt?.toISOString() ?? null,
+        groupReadAt: null,
       },
     })
   } catch (error) {
