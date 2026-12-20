@@ -127,6 +127,7 @@ export default function DirectMessagePage() {
   const [error, setError] = useState('')
   const [streakRefreshKey, setStreakRefreshKey] = useState(0)
   const [otherReadAt, setOtherReadAt] = useState<string | null>(null)
+  const [groupReadAt, setGroupReadAt] = useState<Record<string, string>>({})
   const [hasMoreMessages, setHasMoreMessages] = useState(false)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [nextMessageCursor, setNextMessageCursor] = useState<string | null>(null)
@@ -285,6 +286,11 @@ export default function DirectMessagePage() {
       }
 
       setOtherReadAt(result.data?.otherReadAt ?? null)
+      setGroupReadAt(
+        result.data?.groupReadAt && typeof result.data.groupReadAt === 'object'
+          ? result.data.groupReadAt
+          : {}
+      )
     } catch (cause) {
       console.error('LOAD_MESSAGE_READ_STATUS_ERROR:', cause)
     }
@@ -478,6 +484,14 @@ export default function DirectMessagePage() {
           const nextReadAt = new Date(payload.readAt)
 
           if (Number.isNaN(nextReadAt.getTime())) return
+
+          setGroupReadAt((current) => {
+            const previous = current[payload.userId]
+            if (previous && new Date(previous).getTime() >= nextReadAt.getTime()) {
+              return current
+            }
+            return { ...current, [payload.userId]: nextReadAt.toISOString() }
+          })
 
           setOtherReadAt((current) => {
             if (!current) return nextReadAt.toISOString()
@@ -1172,6 +1186,16 @@ export default function DirectMessagePage() {
                         Dilihat
                       </p>
                     )}
+                    {own && conversation.isGroup && (() => {
+                      const readCount = Object.values(groupReadAt).filter(
+                        (readAt) => new Date(readAt).getTime() >= new Date(message.createdAt).getTime()
+                      ).length
+                      return readCount > 0 ? (
+                        <p className="mt-1 text-right text-[10px] font-medium text-sky-200/65">
+                          Dibaca {readCount}/{Math.max(0, (conversation.memberCount || 1) - 1)}
+                        </p>
+                      ) : null
+                    })()}
 
                     {!message.isDeleted && (
                       <div
