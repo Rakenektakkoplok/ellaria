@@ -5,12 +5,14 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     assignmentId: string
-  }
+  }>
 }
 
 export async function GET(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -49,7 +51,7 @@ export async function GET(_request: Request, { params }: Context) {
 
     const assignment = await prisma.translationAssignment.findFirst({
       where: {
-        id: params.assignmentId,
+        id: routeParams.assignmentId,
         ...(isAdmin
           ? {}
           : {
