@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   Heart,
@@ -71,16 +71,20 @@ export default function PostsPage() {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
+  const feedRequestRef = useRef(0)
 
   const loadPosts = useCallback(async (append = false) => {
     if (append && (loadingMore || !hasMore)) return
+    const requestId = ++feedRequestRef.current
 
     if (append) {
       setLoadingMore(true)
     } else {
       setLoading(true)
+      setLoadingMore(false)
       setError('')
       setHasMore(false)
+      setPosts([])
     }
 
     try {
@@ -96,6 +100,7 @@ export default function PostsPage() {
       })
 
       const data = await response.json()
+      if (requestId !== feedRequestRef.current) return
 
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Gagal memuat postingan')
@@ -117,12 +122,16 @@ export default function PostsPage() {
 
       setHasMore(Boolean(data.hasMore))
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Terjadi kesalahan'
-      )
+      if (requestId === feedRequestRef.current) {
+        setError(
+          err instanceof Error ? err.message : 'Terjadi kesalahan'
+        )
+      }
     } finally {
-      setLoading(false)
-      setLoadingMore(false)
+      if (requestId === feedRequestRef.current) {
+        setLoading(false)
+        setLoadingMore(false)
+      }
     }
   }, [feed, posts.length, loadingMore, hasMore])
 
