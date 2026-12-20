@@ -8,9 +8,9 @@ import { publishConversationEvent } from '@/lib/realtime/ably'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     messageId: string
-  }
+  }>
 }
 
 const noStore = {
@@ -102,6 +102,8 @@ async function publishUpdate(
 }
 
 export async function PATCH(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -120,7 +122,7 @@ export async function PATCH(req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getAccess(params.messageId, userId)
+    const message = await getAccess(routeParams.messageId, userId)
 
     if (!message || message.senderId !== userId || message.isDeleted) {
       return jsonResponse(
@@ -201,6 +203,8 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 export async function DELETE(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -219,7 +223,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getAccess(params.messageId, userId)
+    const message = await getAccess(routeParams.messageId, userId)
 
     if (!message || message.senderId !== userId || message.isDeleted) {
       return jsonResponse(
