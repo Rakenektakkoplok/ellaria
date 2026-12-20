@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
-type Context = { params: { chapterId: string } }
+type Context = { params: Promise<{ chapterId: string }> }
 
 const schema = z.object({
   chapterNumber: z.number().min(0),
@@ -69,6 +69,8 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -89,7 +91,7 @@ export async function GET(
     }
 
     const chapter = await getChapter(
-      params.chapterId,
+      routeParams.chapterId,
       session.user.id,
       access.admin
     )
@@ -130,6 +132,8 @@ export async function PUT(
   req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -150,7 +154,7 @@ export async function PUT(
     }
 
     const chapter = await getChapter(
-      params.chapterId,
+      routeParams.chapterId,
       session.user.id,
       access.admin
     )
