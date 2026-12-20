@@ -9,9 +9,9 @@ import { updateConversationStreak } from '@/lib/messages/streak'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const noStore = {
@@ -84,6 +84,8 @@ async function getAccess(conversationId: string, userId: string) {
 }
 
 export async function GET(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -101,7 +103,7 @@ export async function GET(req: Request, { params }: Context) {
       )
     }
 
-    const conversationId = params.id
+    const conversationId = routeParams.id
     const userId = session.user.id
 
     if (!conversationId) {
@@ -215,6 +217,8 @@ export async function GET(req: Request, { params }: Context) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -232,7 +236,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const conversationId = params.id
+    const conversationId = routeParams.id
     const userId = session.user.id
 
     if (!conversationId) {
