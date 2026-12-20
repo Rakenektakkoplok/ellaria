@@ -4,6 +4,9 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+
+export const dynamic = 'force-dynamic'
 
 type Context = {
   params: { id: string }
@@ -154,7 +157,7 @@ export async function GET(
             ? post.bookmarks.length > 0
             : false,
       },
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POST DETAIL ERROR:', error)
 
@@ -183,6 +186,13 @@ export async function PATCH(
           message: 'Silakan login terlebih dahulu',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah postingan.' },
+        { status: 403 }
       )
     }
 
@@ -304,6 +314,13 @@ export async function DELETE(
           message: 'Silakan login terlebih dahulu',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah postingan.' },
+        { status: 403 }
       )
     }
 
