@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,6 +74,13 @@ export async function POST(_request: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(viewerId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat menyimpan Story.' },
+        { status: 403 }
       )
     }
 
