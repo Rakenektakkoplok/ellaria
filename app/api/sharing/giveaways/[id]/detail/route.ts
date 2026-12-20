@@ -5,9 +5,9 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type RouteContext = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const publicUserSelect = {
@@ -23,10 +23,12 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const viewerId = session?.user?.id ?? null
-    const giveawayId = params.id
+    const giveawayId = routeParams.id
 
     if (!giveawayId) {
       return NextResponse.json(
