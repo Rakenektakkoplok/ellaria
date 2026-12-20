@@ -5,12 +5,14 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     userId: string
-  }
+  }>
 }
 
 export async function POST(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -22,7 +24,7 @@ export async function POST(_req: Request, { params }: Context) {
     }
 
     const blockerId = session.user.id
-    const blockedId = params.userId
+    const blockedId = routeParams.userId
 
     if (!blockedId || blockedId === blockerId) {
       return NextResponse.json(
@@ -161,6 +163,8 @@ export async function POST(_req: Request, { params }: Context) {
 }
 
 export async function DELETE(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -174,7 +178,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     const result = await prisma.userBlock.deleteMany({
       where: {
         blockerId: session.user.id,
-        blockedId: params.userId,
+        blockedId: routeParams.userId,
       },
     })
 
@@ -196,6 +200,8 @@ export async function DELETE(_req: Request, { params }: Context) {
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -210,7 +216,7 @@ export async function GET(_req: Request, { params }: Context) {
       where: {
         blockerId_blockedId: {
           blockerId: session.user.id,
-          blockedId: params.userId,
+          blockedId: routeParams.userId,
         },
       },
       select: { id: true },
