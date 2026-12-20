@@ -9,6 +9,11 @@ type StreakPromptData = {
   message: string
 }
 
+type StreakState = {
+  currentStreak: number
+  isActive: boolean
+}
+
 type Props = {
   conversationId: string
   refreshKey?: number
@@ -19,7 +24,7 @@ export default function StreakPrompt({
   refreshKey = 0,
 }: Props) {
   const [prompt, setPrompt] = useState<StreakPromptData | null>(null)
-  const [isActive, setIsActive] = useState(false)
+  const [streak, setStreak] = useState<StreakState>({ currentStreak: 0, isActive: false })
   const [loading, setLoading] = useState(true)
 
   const loadPrompt = useCallback(async () => {
@@ -38,7 +43,10 @@ export default function StreakPrompt({
       }
 
       setPrompt(result.data?.prompt ?? null)
-      setIsActive(Boolean(result.data?.isActive))
+      setStreak({
+        currentStreak: Number(result.data?.currentStreak) || 0,
+        isActive: Boolean(result.data?.isActive),
+      })
     } catch (error) {
       console.error('STREAK_PROMPT_ERROR:', error)
     } finally {
@@ -50,18 +58,24 @@ export default function StreakPrompt({
     void loadPrompt()
   }, [loadPrompt, refreshKey])
 
-  if (loading || isActive || !prompt) return null
+  if (loading || (!streak.isActive && !prompt)) return null
 
   return (
     <div
       role="status"
-      className="mx-auto mb-4 flex max-w-md items-center gap-2 rounded-lg border border-orange-200/10 bg-orange-200/[0.045] px-3 py-2.5 text-[11px] leading-relaxed text-orange-100/75"
+      className={`mx-auto mb-4 flex max-w-md items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed ${
+        streak.isActive
+          ? 'border-orange-300/15 bg-orange-300/[0.07] text-orange-100/85'
+          : 'border-sky-200/10 bg-sky-200/[0.045] text-sky-100/75'
+      }`}
     >
-      <Flame
-        size={14}
-        className="shrink-0 text-orange-300"
-      />
-      <span>{prompt.message}</span>
+      <Flame size={14} className="shrink-0 text-orange-300" />
+      <span className="min-w-0 flex-1">
+        {streak.isActive
+          ? `Streak kalian ${streak.currentStreak} hari.`
+          : prompt?.message}
+        {streak.isActive && prompt?.type === 'KEEP_STREAK' ? ` ${prompt.message}` : ''}
+      </span>
     </div>
   )
 }
