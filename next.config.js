@@ -12,11 +12,12 @@ const nextConfig = {
     ],
   },
 
+  serverExternalPackages: ['ably'],
+
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',
     },
-    serverComponentsExternalPackages: ['ably'],
   },
 }
 
