@@ -109,8 +109,6 @@ export async function GET() {
       {
         success: false,
         message: 'Gagal mengambil arsip Story',
-        diagnosticStage: stage,
-        diagnosticError,
       },
       { status: 500 }
     )
