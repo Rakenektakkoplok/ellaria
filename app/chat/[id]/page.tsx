@@ -485,16 +485,13 @@ export default function DirectMessagePage() {
 
           if (Number.isNaN(nextReadAt.getTime())) return
 
-          if (conversation?.isGroup) {
-            setGroupReadAt((current) => {
-              const previous = current[payload.userId]
-              if (previous && new Date(previous).getTime() >= nextReadAt.getTime()) {
-                return current
-              }
-              return { ...current, [payload.userId]: nextReadAt.toISOString() }
-            })
-            return
-          }
+          setGroupReadAt((current) => {
+            const previous = current[payload.userId]
+            if (previous && new Date(previous).getTime() >= nextReadAt.getTime()) {
+              return current
+            }
+            return { ...current, [payload.userId]: nextReadAt.toISOString() }
+          })
 
           setOtherReadAt((current) => {
             if (!current) return nextReadAt.toISOString()
