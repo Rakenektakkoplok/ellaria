@@ -5,7 +5,7 @@ import { Loader2, ShieldCheck, UserPlus, UserMinus, Crown, Pencil, LogOut } from
 import GroupDialogShell from './GroupDialogShell'
 import GroupMemberRow from './GroupMemberRow'
 import { fetchGroup, updateGroup } from './group-api'
-import type { GroupInfo } from './types'
+import type { GroupInfo, GroupMember } from './types'
 
 export default function GroupManagementModal({ group, ownId, onClose, onUpdated, onLeave }: {
   group: GroupInfo
