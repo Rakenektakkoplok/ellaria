@@ -35,6 +35,12 @@ const SETTINGS_ITEMS = [
     href: '/settings/story-archive',
     icon: Archive,
   },
+  {
+    title: 'Privasi Story',
+    description: 'Atur siapa yang dapat melihat Story aktifmu.',
+    href: '/settings/story-privacy',
+    icon: ShieldCheck,
+  },
 ]
 
 export default function SettingsPage() {
