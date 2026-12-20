@@ -9,9 +9,9 @@ import { prisma } from '@/lib/db/prisma'
 import { getStorageProvider } from '@/lib/storage/provider'
 
 type RouteParams = {
-  params: {
+  params: Promise<{
     chapterId: string
-  }
+  }>
 }
 
 const imageSchema = z.object({
@@ -111,6 +111,8 @@ export async function GET(
   _req: Request,
   { params }: RouteParams
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -123,7 +125,7 @@ export async function GET(
 
     const access = await getAccess(
       session.user.id,
-      params.chapterId
+      routeParams.chapterId
     )
 
     if (!access.allowed) {
@@ -137,7 +139,7 @@ export async function GET(
     }
 
     const images = await prisma.chapterImage.findMany({
-      where: { chapterId: params.chapterId },
+      where: { chapterId: routeParams.chapterId },
       orderBy: { pageNumber: 'asc' },
       select: {
         id: true,
@@ -170,6 +172,8 @@ export async function POST(
   req: Request,
   { params }: RouteParams
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -182,7 +186,7 @@ export async function POST(
 
     const access = await getAccess(
       session.user.id,
-      params.chapterId
+      routeParams.chapterId
     )
 
     if (!access.allowed) {
@@ -220,7 +224,7 @@ export async function POST(
     const existing = await prisma.chapterImage.findUnique({
       where: {
         chapterId_pageNumber: {
-          chapterId: params.chapterId,
+          chapterId: routeParams.chapterId,
           pageNumber: data.pageNumber,
         },
       },
@@ -231,7 +235,7 @@ export async function POST(
     })
 
     const scopedPrefix =
-      `chapters/${session.user.id}/${params.chapterId}/`
+      `chapters/${session.user.id}/${routeParams.chapterId}/`
     const legacyPrefix = `chapters/${session.user.id}-`
     const isNewScopedKey = data.storageKey.startsWith(scopedPrefix)
     const isExistingLegacyKey =
@@ -273,12 +277,12 @@ export async function POST(
     const image = await prisma.chapterImage.upsert({
       where: {
         chapterId_pageNumber: {
-          chapterId: params.chapterId,
+          chapterId: routeParams.chapterId,
           pageNumber: data.pageNumber,
         },
       },
       create: {
-        chapterId: params.chapterId,
+        chapterId: routeParams.chapterId,
         pageNumber: data.pageNumber,
         storageKey: data.storageKey,
         url,
@@ -336,6 +340,8 @@ export async function DELETE(
   req: Request,
   { params }: RouteParams
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -348,7 +354,7 @@ export async function DELETE(
 
     const access = await getAccess(
       session.user.id,
-      params.chapterId
+      routeParams.chapterId
     )
 
     if (!access.allowed) {
@@ -386,7 +392,7 @@ export async function DELETE(
     const image = await prisma.chapterImage.findFirst({
       where: {
         id: validated.data.imageId,
-        chapterId: params.chapterId,
+        chapterId: routeParams.chapterId,
       },
     })
 
