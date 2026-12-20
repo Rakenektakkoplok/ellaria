@@ -284,7 +284,7 @@ export default function StoryArchivePage() {
               <Archive size={16} />
               <span className="text-[10px]">Total Story</span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{stories.length}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{totalStories}</p>
             <p className="mt-1 text-[10px] text-white/40">Koleksi arsipmu</p>
           </div>
 
