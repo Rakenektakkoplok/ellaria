@@ -7,9 +7,9 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     commentId: string
-  }
+  }>
 }
 
 const schema = z.object({
@@ -55,8 +55,9 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  const { commentId } = await params
   try {
-    const comment = await getComment(params.commentId)
+    const comment = await getComment(commentId)
 
     if (!comment) {
       return NextResponse.json(
@@ -105,6 +106,7 @@ export async function POST(
   req: Request,
   { params }: Context
 ) {
+  const { commentId } = await params
   try {
     const session = await getServerSession(authOptions)
 
@@ -115,7 +117,7 @@ export async function POST(
       )
     }
 
-    const comment = await getComment(params.commentId)
+    const comment = await getComment(commentId)
 
     if (!comment) {
       return NextResponse.json(
@@ -192,6 +194,7 @@ export async function DELETE(
   _req: Request,
   { params }: Context
 ) {
+  const { commentId } = await params
   try {
     const session = await getServerSession(authOptions)
 
@@ -202,7 +205,7 @@ export async function DELETE(
       )
     }
 
-    const comment = await getComment(params.commentId)
+    const comment = await getComment(commentId)
 
     if (!comment) {
       return NextResponse.json(
