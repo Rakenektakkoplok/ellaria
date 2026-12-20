@@ -8,10 +8,12 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 export async function GET(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
@@ -43,7 +45,7 @@ export async function GET(_request: Request, { params }: Context) {
     }
 
     const story = await prisma.story.findUnique({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       select: {
         id: true,
         userId: true,
