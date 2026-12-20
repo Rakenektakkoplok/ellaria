@@ -8,9 +8,9 @@ import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const selectRecipientsSchema = z.object({
@@ -27,6 +27,8 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -41,7 +43,7 @@ export async function GET(
     }
 
     const userId = session.user.id
-    const giveawayId = params.id
+    const giveawayId = routeParams.id
 
     const giveaway = await prisma.sharingGiveaway.findUnique({
       where: {
@@ -151,6 +153,8 @@ export async function PATCH(
   req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -165,7 +169,7 @@ export async function PATCH(
     }
 
     const userId = session.user.id
-    const giveawayId = params.id
+    const giveawayId = routeParams.id
 
     const user = await prisma.user.findUnique({
       where: {
