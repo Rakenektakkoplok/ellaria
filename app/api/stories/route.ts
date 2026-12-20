@@ -152,7 +152,7 @@ export async function GET(req: Request) {
         isSaved:
           'saves' in story ? story.saves.length > 0 : false,
       })),
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET STORIES ERROR:', error)
 
