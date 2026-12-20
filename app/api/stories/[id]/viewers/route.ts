@@ -67,7 +67,7 @@ export async function GET(_request: Request, { params }: Context) {
       total,
       viewers: views,
       hasMore: total > views.length,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('STORY VIEWERS ERROR:', error)
 
