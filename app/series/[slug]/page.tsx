@@ -18,9 +18,9 @@ import {
 } from 'lucide-react'
 
 type SeriesPageProps = {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 function getStatusLabel(status: SeriesStatus) {
@@ -60,9 +60,10 @@ function formatNumber(value: number) {
 }
 
 export default async function SeriesPage({ params }: SeriesPageProps) {
+  const { slug } = await params
   const series = await prisma.series.findUnique({
     where: {
-      slug: params.slug,
+      slug,
       published: true,
     },
     select: {
