@@ -2,19 +2,21 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 
 type Params = {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export async function GET(
   _req: Request,
   { params }: Params
 ) {
+  const routeParams = await params
+
   try {
     const series = await prisma.series.findUnique({
       where: {
-        slug: params.slug,
+        slug: routeParams.slug,
       },
       include: {
         genres: {
