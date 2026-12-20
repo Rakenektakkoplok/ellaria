@@ -69,6 +69,8 @@ export default function StoriesPage() {
   const [viewersError, setViewersError] = useState('')
   const [viewerTotal, setViewerTotal] = useState(0)
   const [viewerHasMore, setViewerHasMore] = useState(false)
+  const [viewerCursor, setViewerCursor] = useState<string | null>(null)
+  const [viewersLoadingMore, setViewersLoadingMore] = useState(false)
 
   const orderedStories = useMemo(() => stories, [stories])
 
@@ -171,6 +173,7 @@ export default function StoriesPage() {
     setViewers([])
     setViewerTotal(0)
     setViewerHasMore(false)
+    setViewerCursor(null)
     setViewersError('')
   }, [])
 
@@ -241,7 +244,7 @@ export default function StoriesPage() {
 
     try {
       const response = await fetch(
-        `/api/stories/${encodeURIComponent(active.id)}/viewers`,
+        `/api/stories/${encodeURIComponent(active.id)}/viewers?limit=30`,
         { cache: 'no-store' }
       )
 
@@ -254,6 +257,7 @@ export default function StoriesPage() {
       setViewers(data.viewers || [])
       setViewerTotal(data.total || 0)
       setViewerHasMore(Boolean(data.hasMore))
+      setViewerCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
     } catch (e) {
       setViewersError(
         e instanceof Error ? e.message : 'Terjadi kesalahan.'
@@ -262,6 +266,47 @@ export default function StoriesPage() {
       setViewersLoading(false)
     }
   }, [active, isOwner])
+
+  const loadMoreViewers = useCallback(async () => {
+    if (!active || !isOwner || !viewerCursor || viewersLoadingMore) return
+
+    setViewersLoadingMore(true)
+    setViewersError('')
+
+    try {
+      const query = new URLSearchParams({
+        limit: '30',
+        cursor: viewerCursor,
+      })
+      const response = await fetch(
+        `/api/stories/${encodeURIComponent(active.id)}/viewers?${query.toString()}`,
+        { cache: 'no-store' }
+      )
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Gagal memuat penonton berikutnya.')
+      }
+
+      setViewers(current => {
+        const known = new Set(current.map(item => item.id))
+        return [
+          ...current,
+          ...(Array.isArray(data.viewers)
+            ? data.viewers.filter((item: StoryViewer) => !known.has(item.id))
+            : []),
+        ]
+      })
+      setViewerHasMore(Boolean(data.hasMore))
+      setViewerCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
+    } catch (e) {
+      setViewersError(
+        e instanceof Error ? e.message : 'Gagal memuat penonton berikutnya.'
+      )
+    } finally {
+      setViewersLoadingMore(false)
+    }
+  }, [active, isOwner, viewerCursor, viewersLoadingMore])
 
   async function toggleSave() {
     if (!active || saving) return
@@ -746,9 +791,15 @@ export default function StoriesPage() {
                   )}
 
                   {viewerHasMore && (
-                    <p className="py-2 text-center text-[10px] text-white/35">
-                      Menampilkan 100 penonton terbaru.
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void loadMoreViewers()}
+                      disabled={viewersLoadingMore || !viewerCursor}
+                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] px-3 py-2 text-xs font-medium text-[#C5DDF0] transition hover:bg-[#A8C9EE]/15 disabled:opacity-50"
+                    >
+                      {viewersLoadingMore && <Loader2 size={14} className="animate-spin" />}
+                      {viewersLoadingMore ? 'Memuat penonton...' : 'Muat penonton lainnya'}
+                    </button>
                   )}
                 </div>
               </div>
