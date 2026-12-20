@@ -8,7 +8,7 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 async function canViewStory(storyId: string, viewerId: string) {
@@ -65,6 +65,8 @@ async function canViewStory(storyId: string, viewerId: string) {
 }
 
 export async function POST(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const viewerId = session?.user?.id
@@ -83,7 +85,7 @@ export async function POST(_request: Request, { params }: Context) {
       )
     }
 
-    const allowed = await canViewStory(params.id, viewerId)
+    const allowed = await canViewStory(routeParams.id, viewerId)
 
     if (!allowed) {
       return NextResponse.json(
@@ -95,19 +97,19 @@ export async function POST(_request: Request, { params }: Context) {
     await prisma.storyView.upsert({
       where: {
         storyId_userId: {
-          storyId: params.id,
+          storyId: routeParams.id,
           userId: viewerId,
         },
       },
       create: {
-        storyId: params.id,
+        storyId: routeParams.id,
         userId: viewerId,
       },
       update: {},
     })
 
     const viewCount = await prisma.storyView.count({
-      where: { storyId: params.id },
+      where: { storyId: routeParams.id },
     })
 
     return NextResponse.json({
