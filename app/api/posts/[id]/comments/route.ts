@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
   params: { id: string }
@@ -168,7 +169,7 @@ export async function GET(req: Request, { params }: Context) {
       success: true,
       comments: roots,
       total: comments.length,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POST COMMENTS ERROR:', error)
     return NextResponse.json(
@@ -186,6 +187,13 @@ export async function POST(req: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengirim komentar.' },
+        { status: 403 }
       )
     }
 
