@@ -48,7 +48,7 @@ export async function GET() {
         success: true,
         enabled: false,
         stories: [],
-      })
+      }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     const now = new Date()
@@ -93,7 +93,7 @@ export async function GET() {
       success: true,
       enabled: true,
       stories,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     const diagnosticError =
       error instanceof Error
