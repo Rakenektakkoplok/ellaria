@@ -5,6 +5,9 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+
+export const dynamic = 'force-dynamic'
 
 const userSelect = {
   id: true,
@@ -269,7 +272,7 @@ export async function GET(req: Request) {
             ? post.bookmarks.length > 0
             : false,
       })),
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POSTS ERROR:', error)
 
@@ -294,6 +297,13 @@ export async function POST(req: Request) {
           message: 'Silakan login terlebih dahulu',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membuat postingan.' },
+        { status: 403 }
       )
     }
 
