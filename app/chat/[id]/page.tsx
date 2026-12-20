@@ -1065,12 +1065,7 @@ export default function DirectMessagePage() {
                 : 'Kirim satu pesan pembuka. Kamu bisa mengirim pesan lain setelah permintaan diterima.'}
           </div>
         )}
-        {!conversation.isGroup && activeStreak ? (
-          <div className="mx-auto mb-4 flex max-w-md items-center justify-center gap-2 rounded-lg border border-orange-300/10 bg-orange-300/[0.05] px-3 py-2 text-[11px] text-orange-200/80">
-            <Flame size={13} />
-            Streak kalian {streak.currentStreak} hari
-          </div>
-        ) : !conversation.isGroup ? (
+        {!conversation.isGroup ? (
           <StreakPrompt conversationId={conversationId} refreshKey={streakRefreshKey} />
         ) : null}
 
