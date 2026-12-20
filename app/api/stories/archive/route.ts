@@ -1,117 +1,54 @@
-
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
+const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
-export async function GET() {
+export async function GET(req: Request) {
   let stage = 'SESSION'
-
   try {
     const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+    if (!userId) return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu' }, { status: 401, headers: privateHeaders })
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses arsip Story.' }, { status: 403, headers: privateHeaders })
 
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Silakan login terlebih dahulu',
-        },
-        { status: 401 }
-      )
-    }
-
-    const userId = session.user.id
-
+    const params = new URL(req.url).searchParams
+    const limit = Math.min(Math.max(Number(params.get('limit')) || 30, 1), 50)
+    const cursor = params.get('cursor')
     stage = 'USER_SETTINGS'
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        storyArchiveEnabled: true,
-      },
-    })
-
-    if (!user) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Akun tidak ditemukan',
-        },
-        { status: 404 }
-      )
-    }
-
-    if (!user.storyArchiveEnabled) {
-      return NextResponse.json({
-        success: true,
-        enabled: false,
-        stories: [],
-      }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
-    }
-
-    const now = new Date()
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { storyArchiveEnabled: true } })
+    if (!user) return NextResponse.json({ success: false, message: 'Akun tidak ditemukan' }, { status: 404, headers: privateHeaders })
+    if (!user.storyArchiveEnabled) return NextResponse.json({ success: true, enabled: false, stories: [], hasMore: false, nextCursor: null, total: 0 }, { headers: privateHeaders })
 
     stage = 'ARCHIVE_EXPIRED_STORIES'
-
-    await prisma.story.updateMany({
-      where: {
-        userId,
-        isArchived: false,
-        expiresAt: {
-          lte: now,
-        },
-      },
-      data: {
-        isArchived: true,
-      },
-    })
+    await prisma.story.updateMany({ where: { userId, isArchived: false, expiresAt: { lte: new Date() } }, data: { isArchived: true } })
+    if (cursor) {
+      stage = 'VALIDATE_CURSOR'
+      const cursorStory = await prisma.story.findFirst({ where: { id: cursor, userId, isArchived: true }, select: { id: true } })
+      if (!cursorStory) return NextResponse.json({ success: false, message: 'Penanda halaman arsip tidak valid.' }, { status: 400, headers: privateHeaders })
+    }
 
     stage = 'FETCH_ARCHIVED_STORIES'
-
-    const stories = await prisma.story.findMany({
-      where: {
-        userId,
-        isArchived: true,
-      },
-      take: 60,
-      orderBy: {
-        createdAt: 'desc',
-      },
-      include: {
-        _count: {
-          select: {
-            views: true,
-            saves: true,
-          },
-        },
-      },
-    })
-
-    return NextResponse.json({
-      success: true,
-      enabled: true,
-      stories,
-    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+    const where = { userId, isArchived: true }
+    const [rows, total] = await Promise.all([
+      prisma.story.findMany({
+        where, take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        include: { _count: { select: { views: true, saves: true } } },
+      }),
+      prisma.story.count({ where }),
+    ])
+    const hasMore = rows.length > limit
+    const stories = hasMore ? rows.slice(0, limit) : rows
+    const nextCursor = hasMore ? stories[stories.length - 1]?.id ?? null : null
+    return NextResponse.json({ success: true, enabled: true, stories, hasMore, nextCursor, total }, { headers: privateHeaders })
   } catch (error) {
-    const diagnosticError =
-      error instanceof Error
-        ? `${error.name}: ${error.message}`.slice(0, 500)
-        : String(error).slice(0, 500)
-
-    console.error('[GET STORY ARCHIVE ERROR]', {
-      stage,
-      diagnosticError,
-    })
-
-    return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal mengambil arsip Story',
-      },
-      { status: 500 }
-    )
+    const diagnosticError = error instanceof Error ? (error.name + ': ' + error.message).slice(0, 500) : String(error).slice(0, 500)
+    console.error('[GET STORY ARCHIVE ERROR]', { stage, diagnosticError })
+    return NextResponse.json({ success: false, message: 'Gagal mengambil arsip Story' }, { status: 500, headers: privateHeaders })
   }
 }
-    
