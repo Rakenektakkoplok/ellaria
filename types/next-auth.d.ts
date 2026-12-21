@@ -10,7 +10,8 @@ declare module 'next-auth' {
       roles?: Role[]
       avatar?: string | null
       coins?: number
-        level?: number
+      exp?: number
+      level?: number
       isBanned?: boolean
     } & DefaultSession['user']
   }
@@ -25,7 +26,6 @@ declare module 'next-auth' {
     exp?: number
     level?: number
     isBanned?: boolean
-    userExp?: number
   }
 }
 
@@ -37,7 +37,7 @@ declare module 'next-auth/jwt' {
     roles?: Role[]
     avatar?: string | null
     coins?: number
-    exp?: number
+    userExp?: number
     level?: number
     isBanned?: boolean
   }
