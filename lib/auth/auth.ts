@@ -84,7 +84,7 @@ export const authOptions: NextAuthOptions = {
         }
         if ('avatar' in user) token.avatar = user.avatar
         if ('coins' in user) token.coins = user.coins
-        if ('exp' in user) token.exp = user.exp
+        if ('exp' in user) token.userExp = user.exp
         if ('level' in user) token.level = user.level
         if ('isBanned' in user) token.isBanned = user.isBanned
       }
@@ -123,7 +123,7 @@ export const authOptions: NextAuthOptions = {
             ])
           )
           token.coins = currentUser.coins
-          token.exp = currentUser.exp
+          token.userExp = currentUser.exp
           token.level = currentUser.level
           token.isBanned = currentUser.isBanned
         }
@@ -143,7 +143,7 @@ export const authOptions: NextAuthOptions = {
           ]
         session.user.avatar = token.avatar as string | null
         session.user.coins = token.coins as number
-        session.user.exp = token.exp as number
+        session.user.exp = token.userExp as number
         session.user.level = token.level as number
         session.user.isBanned = token.isBanned as boolean
       }
