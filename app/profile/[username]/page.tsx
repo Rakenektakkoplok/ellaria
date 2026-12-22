@@ -13,6 +13,10 @@ import {
   Users,
   User,
   Languages,
+  Crown,
+  ShieldCheck,
+  Shield,
+  Palette,
 } from 'lucide-react'
 
 import { authOptions } from '@/lib/auth/auth'
@@ -23,13 +27,13 @@ type Props = {
   params: Promise<{ username: string }>
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  FOUNDER: 'Founder',
-  ADMIN: 'Admin',
-  MODERATOR: 'Moderator',
-  CREATOR: 'Creator',
-  TRANSLATOR: 'Translator',
-  USER: 'Reader',
+const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
+  FOUNDER: { label: 'Founder', Icon: Crown },
+  ADMIN: { label: 'Admin', Icon: ShieldCheck },
+  MODERATOR: { label: 'Moderator', Icon: Shield },
+  CREATOR: { label: 'Creator', Icon: Palette },
+  TRANSLATOR: { label: 'Translator', Icon: Languages },
+  USER: { label: 'Reader', Icon: BookOpen },
 }
 
 export default async function PublicProfilePage({ params }: Props) {
@@ -238,14 +242,19 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="mt-5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl">{displayName}</h1>
-                {visibleRoles.map(role => (
-                  <span
-                    key={role}
-                    className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
-                  >
-                    {ROLE_LABELS[role] ?? role}
-                  </span>
-                ))}
+                {visibleRoles.map(role => {
+                  const meta = ROLE_META[role] ?? { label: role, Icon: User }
+                  const RoleIcon = meta.Icon
+                  return (
+                    <span
+                      key={role}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
+                    >
+                      <RoleIcon size={11} />
+                      {meta.label}
+                    </span>
+                  )
+                })}
                 {user.titles.map(({ title }) => (
                   <span
                     key={title.id}
