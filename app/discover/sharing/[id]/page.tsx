@@ -238,7 +238,7 @@ export default function SharingGiveawayDetailPage() {
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             <span className="flex-1">{error}</span>
             <button
-              onClick={loadGiveaway}
+              onClick={() => loadGiveaway()}
               className="underline"
             >
               Coba lagi
@@ -512,7 +512,7 @@ export default function SharingGiveawayDetailPage() {
               )}
 
               <button
-                onClick={loadGiveaway}
+                onClick={() => loadGiveaway()}
                 disabled={loading || claiming}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/15 px-4 py-3 text-xs text-white/55 transition hover:bg-white/[0.04] disabled:opacity-40"
               >
