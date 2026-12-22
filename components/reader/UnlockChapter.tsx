@@ -27,6 +27,8 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
   const [loading, setLoading] = useState(false)
   const [waiting, setWaiting] = useState(false)
   const [remaining, setRemaining] = useState(0)
+  const [waitToken, setWaitToken] = useState('')
+  const waitStorageKey = `ellaria:chapter-wait:${chapterId}`
   const [error, setError] = useState('')
   const [needsLogin, setNeedsLogin] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -39,7 +41,7 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
       const response = await fetch('/api/chapters/wait', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chapterId, action: 'claim' }),
+        body: JSON.stringify({ chapterId, action: 'claim', token: waitToken }),
       })
       const result = await response.json()
       if (response.status === 401) {
@@ -51,6 +53,8 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
         return
       }
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal membuka chapter.')
+      window.localStorage.removeItem(waitStorageKey)
+      setWaitToken('')
       setWaiting(false)
       setSuccess(true)
       router.refresh()
@@ -60,25 +64,36 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
     } finally {
       setLoading(false)
     }
-  }, [chapterId, loading, router, success])
+  }, [chapterId, loading, router, success, waitStorageKey, waitToken])
 
   useEffect(() => {
     if (!waitEnabled) return
     let active = true
     async function loadWait() {
       try {
-        const response = await fetch(`/api/chapters/wait?chapterId=${encodeURIComponent(chapterId)}`, { cache: 'no-store' })
+        const savedToken = window.localStorage.getItem(waitStorageKey)
+        if (!savedToken) return
+        const response = await fetch('/api/chapters/wait', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapterId, action: 'status', token: savedToken }),
+        })
         const result = await response.json()
-        if (!active || !response.ok || !result.success || !result.waiting) return
+        if (!active) return
+        if (!response.ok || !result.success || !result.waiting) {
+          window.localStorage.removeItem(waitStorageKey)
+          return
+        }
+        setWaitToken(savedToken)
         setWaiting(true)
         setRemaining(Math.max(0, Number(result.remainingSeconds) || 0))
       } catch {
-        // User can start the wait flow manually if status lookup is unavailable.
+        // A failed status lookup does not erase the locally saved wait token.
       }
     }
     void loadWait()
     return () => { active = false }
-  }, [chapterId, waitEnabled])
+  }, [chapterId, waitEnabled, waitStorageKey])
 
   useEffect(() => {
     if (!waiting || remaining <= 0) return
@@ -132,6 +147,9 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
         throw new Error('Masuk ke akun Ellaria untuk menggunakan waktu tunggu.')
       }
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memulai waktu tunggu.')
+      if (typeof result.token !== 'string' || !result.token) throw new Error('Sesi waktu tunggu tidak valid.')
+      window.localStorage.setItem(waitStorageKey, result.token)
+      setWaitToken(result.token)
       setWaiting(true)
       setRemaining(Math.max(0, Number(result.remainingSeconds) || 0))
     } catch (err) {
