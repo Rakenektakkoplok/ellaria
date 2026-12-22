@@ -49,7 +49,7 @@ export default function RegisterPage() {
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(167,139,250,0.16),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(124,58,237,0.12),transparent_35%)]" />
 
-      <section className="glass-card relative z-10 w-full max-w-md rounded-3xl border border-white/10 p-6 shadow-2xl shadow-purple-950/20 sm:p-8">
+      <section className="glass-card relative z-10 w-full max-w-md rounded-3xl border border-white/10 p-6 shadow-2xl shadow-slate-950/20 sm:p-8">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-cinzel font-bold text-gradient">
             ELLARIA
@@ -80,7 +80,7 @@ export default function RegisterPage() {
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Contoh: Rαvyn"
               autoComplete="nickname"
-              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
               minLength={2}
               maxLength={30}
@@ -94,7 +94,7 @@ export default function RegisterPage() {
             <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-white/80">
               Username
             </label>
-            <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 focus-within:border-[#A78BFA]/60 focus-within:ring-2 focus-within:ring-[#A78BFA]/15">
+            <div className="flex items-center rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 focus-within:border-[#A8C9EE]/60 focus-within:ring-2 focus-within:ring-[#A8C9EE]/15">
               <span className="mr-1 text-white/40">@</span>
               <input
                 id="username"
@@ -127,7 +127,7 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
               autoComplete="email"
-              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
             />
           </div>
@@ -143,7 +143,7 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
               autoComplete="new-password"
-              className="w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/60 focus:ring-2 focus:ring-[#A78BFA]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
               minLength={8}
             />
@@ -152,7 +152,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] px-4 py-3 font-semibold text-white shadow-lg shadow-purple-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-gradient-to-r from-[#739AC7] to-[#A8C9EE] px-4 py-3 font-semibold text-white shadow-lg shadow-slate-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? 'Membuat akun...' : 'Daftar'}
           </button>
@@ -160,7 +160,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-white/45">
           Sudah punya akun?{' '}
-          <Link href="/login" className="font-medium text-[#C4B5FD] transition hover:text-white">
+          <Link href="/login" className="font-medium text-[#D6E8FA] transition hover:text-white">
             Masuk
           </Link>
         </p>

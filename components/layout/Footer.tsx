@@ -45,9 +45,8 @@ export default function Footer() {
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-3 text-[10px]">
           <span>© {new Date().getFullYear()} Ellaria</span>
+          <Link href="/about" className="transition hover:text-white">Tentang Ellaria</Link>
           <Link href="/panduan" className="transition hover:text-white">Panduan & Bantuan</Link>
-          <Link href="/terms" className="transition hover:text-white">Terms</Link>
-          <Link href="/privacy" className="transition hover:text-white">Privacy</Link>
         </div>
       </div>
     </footer>

@@ -39,10 +39,10 @@ export default async function ProfilePage() {
   const initial = displayName.charAt(0).toUpperCase()
 
   return (
-    <main className="min-h-screen bg-[#05070a] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016]/90 shadow-2xl shadow-purple-950/20 backdrop-blur-xl">
-          <div className="h-32 bg-gradient-to-r from-[#A78BFA]/70 via-[#A78BFA]/25 to-[#0b1016]" />
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]/90 shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
+          <div className="h-32 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016]" />
 
           <div className="px-6 pb-8">
             <div className="-mt-12 mb-6 flex items-end justify-between">
@@ -53,14 +53,14 @@ export default async function ProfilePage() {
                   className="h-24 w-24 rounded-full border-4 border-[#0b1016] object-cover"
                 />
               ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#111820] text-3xl font-bold text-[#A78BFA]">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#15283a] text-3xl font-bold text-[#A8C9EE]">
                   {initial}
                 </div>
               )}
 
               <a
                 href="/settings/profile"
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:border-[#A78BFA]/40 hover:bg-[#A78BFA]/10"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:border-[#A8C9EE]/40 hover:bg-[#A8C9EE]/10"
               >
                 Edit Profile
               </a>
@@ -69,7 +69,7 @@ export default async function ProfilePage() {
             <div>
               <h1 className="break-words text-2xl font-bold">{displayName}</h1>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
-              <p className="mt-2 text-xs uppercase tracking-wider text-[#A78BFA]">
+              <p className="mt-2 text-xs uppercase tracking-wider text-[#A8C9EE]">
                 {user.role}
               </p>
             </div>
@@ -92,7 +92,7 @@ export default async function ProfilePage() {
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#A78BFA]"
+                  className="h-full rounded-full bg-[#A8C9EE]"
                   style={{ width: `${Math.min((user.exp % 1000) / 10, 100)}%` }}
                 />
               </div>
@@ -101,7 +101,7 @@ export default async function ProfilePage() {
             <div className="mt-8 grid gap-3 md:grid-cols-2">
               <a
                 href="/bookmark"
-                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10"
+                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
               >
                 <h2 className="font-semibold">Bookmark</h2>
                 <p className="mt-1 text-sm text-white/50">Lihat komik yang kamu simpan.</p>
@@ -109,7 +109,7 @@ export default async function ProfilePage() {
 
               <a
                 href="/history"
-                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A78BFA]/30 hover:bg-[#A78BFA]/10"
+                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
               >
                 <h2 className="font-semibold">Riwayat Membaca</h2>
                 <p className="mt-1 text-sm text-white/50">Lanjutkan komik yang terakhir kamu baca.</p>

@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#05070a] px-4 pb-12 pt-[88px] text-white md:px-6 md:pt-[96px]">
+    <main className="min-h-screen bg-[#192838] px-4 pb-12 pt-[88px] text-white md:px-6 md:pt-[96px]">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
@@ -122,7 +122,7 @@ export default function LeaderboardPage() {
               onClick={() => setCategory(item.id)}
               className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                 category === item.id
-                  ? 'bg-violet-400 text-[#171321]'
+                  ? 'bg-sky-200 text-[#192838]'
                   : item.active
                     ? 'border border-white/10 bg-white/5 text-white/60'
                     : 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-white/25'
@@ -163,14 +163,14 @@ export default function LeaderboardPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-12 text-center">
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-violet-300/20 border-t-violet-300" />
+          <div className="rounded-2xl border border-white/10 bg-[#101d2b] p-12 text-center">
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200/20 border-t-sky-200" />
             <p className="mt-4 text-xs text-white/40">
               Memuat data ranking...
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-red-400/10 bg-[#0b1016] p-10 text-center">
+          <div className="rounded-2xl border border-red-400/10 bg-[#101d2b] p-10 text-center">
             <p className="text-sm font-semibold text-white/80">
               Ranking gagal dimuat
             </p>
@@ -180,13 +180,13 @@ export default function LeaderboardPage() {
             <button
               type="button"
               onClick={refresh}
-              className="mt-5 rounded-lg bg-violet-400 px-4 py-2 text-xs font-semibold text-black"
+              className="mt-5 rounded-lg bg-sky-200 px-4 py-2 text-xs font-semibold text-[#192838]"
             >
               Coba lagi
             </button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0b1016] p-12 text-center">
+          <div className="rounded-2xl border border-white/10 bg-[#101d2b] p-12 text-center">
             <Trophy
               size={30}
               className="mx-auto text-yellow-200/50"
@@ -199,7 +199,7 @@ export default function LeaderboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1016]">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]">
             <div className="divide-y divide-white/5">
               {entries.map((entry) => (
                 <Link
@@ -226,7 +226,7 @@ export default function LeaderboardPage() {
                     )}
                   </div>
 
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-violet-300/20 bg-violet-400/10">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200/20 bg-sky-200/10">
                     {entry.user.avatar ? (
                       <img
                         src={entry.user.avatar}
@@ -234,7 +234,7 @@ export default function LeaderboardPage() {
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (
-                      <span className="font-semibold text-violet-200">
+                      <span className="font-semibold text-sky-100">
                         {entry.user.username.charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -250,7 +250,7 @@ export default function LeaderboardPage() {
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-violet-200">
+                    <p className="text-sm font-bold text-sky-100">
                       {entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-white/35">
