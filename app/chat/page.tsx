@@ -23,6 +23,7 @@ type ChatUser = {
 }
 
 type LastMessage = {
+  createdAt?: string
   content?: string | null
   messageType?: string
   sender?: {
@@ -74,6 +75,23 @@ function previewMessage(message: LastMessage | null, ownId?: string) {
   }
 
   return `${prefix}${message.content || 'Pesan'}`
+}
+
+function formatMessageTime(value?: string) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return ''
+
+  const now = new Date()
+  const sameDay = date.toDateString() === now.toDateString()
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+
+  if (sameDay) {
+    return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  }
+  if (date.toDateString() === yesterday.toDateString()) return 'Kemarin'
+  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 }
 
 function isOnline(lastActiveAt?: string | null) {
@@ -416,7 +434,10 @@ export default function ChatPage() {
                         </span>
                       </span>
 
-                      <span className="flex shrink-0 items-center justify-center">
+                      <span className="flex shrink-0 flex-col items-end justify-center gap-1">
+                        <span className="text-[10px] text-white/30">
+                          {formatMessageTime(conversation.lastMessage?.createdAt)}
+                        </span>
                         {conversation.unreadCount > 0 ? (
                           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-200 px-1.5 text-[10px] font-bold text-[#0c1421]">
                             {conversation.unreadCount > 99
@@ -424,7 +445,7 @@ export default function ChatPage() {
                               : conversation.unreadCount}
                           </span>
                         ) : (
-                          <Camera size={16} className="text-white/25" />
+                          <Camera size={15} className="text-white/25" />
                         )}
                       </span>
                     </Link>
