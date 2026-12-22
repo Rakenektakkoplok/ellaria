@@ -8,6 +8,60 @@ import { tripayProvider } from '@/lib/payments/Tripay'
 
 export const dynamic = 'force-dynamic'
 
+export async function GET(request: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, isBanned: true },
+    })
+    if (!user || user.isBanned) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses riwayat pembayaran.' }, { status: 403 })
+    }
+
+    const params = new URL(request.url).searchParams
+    const rawPage = Number(params.get('page') || 1)
+    const rawLimit = Number(params.get('limit') || 8)
+    const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1
+    const limit = Number.isSafeInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 20) : 8
+    const where = { userId: user.id }
+
+    const [payments, total] = await prisma.$transaction([
+      prisma.payment.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          amount: true,
+          status: true,
+          provider: true,
+          proofImage: true,
+          expiresAt: true,
+          createdAt: true,
+          reviewedAt: true,
+          package: { select: { name: true, coins: true } },
+        },
+      }),
+      prisma.payment.count({ where }),
+    ])
+
+    return NextResponse.json({
+      success: true,
+      data: payments,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+  } catch (error) {
+    console.error('GET /api/payments error:', error)
+    return NextResponse.json({ success: false, message: 'Gagal mengambil riwayat pembayaran.' }, { status: 500 })
+  }
+}
+
 export async function POST(req: Request) {
   let paymentId: string | null = null
 
