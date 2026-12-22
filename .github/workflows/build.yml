@@ -1,10 +1,20 @@
 name: Ellaria Build Test
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ellaria-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -17,10 +27,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm install
+
+      - name: Prisma schema validation
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ellaria_ci
+          DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/ellaria_ci
+        run: npx prisma validate
 
       - name: Prisma Generate
         run: npx prisma generate
