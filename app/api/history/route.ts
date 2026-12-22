@@ -33,6 +33,7 @@ export async function GET(req: Request) {
     const history = await prisma.readingHistory.findMany({
       where: {
         userId: session.user.id,
+        series: { is18Plus: false },
       },
       include: {
         series: {
@@ -154,6 +155,7 @@ export async function POST(req: Request) {
         series: {
           id: seriesId,
           published: true,
+          is18Plus: false,
         },
       },
       select: {
