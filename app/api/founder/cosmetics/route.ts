@@ -25,6 +25,7 @@ const schema = z.object({
   description: z.string().trim().max(300).nullable().optional(),
   category: z.string().trim().min(2).max(40).optional(),
   color: z.string().trim().max(32).nullable().optional(),
+  image: z.string().url().max(2048).nullable().optional(),
   price: z.number().int().min(0).max(100000000),
   isAvailable: z.boolean(),
 })
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     const created = data.kind === 'frame'
       ? await prisma.avatarFrame.create({ data: {
           name: data.name, description: data.description || null,
-          category: data.category || 'GENERAL', price: data.price, isAvailable: data.isAvailable,
+          category: data.category || 'GENERAL', image: data.image || null, price: data.price, isAvailable: data.isAvailable,
         } })
       : await prisma.title.create({ data: {
           name: data.name, description: data.description || null,
