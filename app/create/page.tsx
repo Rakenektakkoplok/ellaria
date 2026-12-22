@@ -303,20 +303,80 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101d2b] p-7 text-center">
-          <LayoutDashboard className="mx-auto mb-4 text-sky-200" size={34} />
-          <h1 className="text-xl font-bold">Creator Studio</h1>
-          <p className="mt-2 text-sm leading-6 text-white/55">
-            Halaman ini tersedia untuk akun dengan akses Creator,
-            Translator, atau Founder.
-          </p>
-          <Link
-            href="/discover"
-            className="mt-6 block rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-medium transition hover:bg-white/10"
-          >
-            Kembali ke Discover
-          </Link>
+      <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-8 text-white md:pb-12">
+        <div className="mx-auto max-w-4xl">
+          <header className="mb-7">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
+              ELLARIA COMMUNITY
+            </p>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Buat sesuatu di Ellaria</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">
+              Bagikan pemikiran, unggah momen 24 jam, atau mulai berbagi koleksi dengan komunitas.
+            </p>
+          </header>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/discover/posts/create"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08]"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
+                <FileText size={21} />
+              </span>
+              <h2 className="mt-4 text-base font-semibold">Buat Postingan</h2>
+              <p className="mt-1 text-xs leading-5 text-white/50">
+                Bagikan teks, gambar, rekomendasi, dan kabar kepada komunitas Ellaria.
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
+                Mulai menulis <Plus size={14} />
+              </span>
+            </Link>
+
+            <Link
+              href="/discover/stories/create"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08]"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
+                <Eye size={21} />
+              </span>
+              <h2 className="mt-4 text-base font-semibold">Buat Story / Status</h2>
+              <p className="mt-1 text-xs leading-5 text-white/50">
+                Unggah momen yang tampil selama 24 jam dengan pengaturan privasi.
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
+                Buat Story <Plus size={14} />
+              </span>
+            </Link>
+
+            <Link
+              href="/discover/sharing/create"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08] sm:col-span-2"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
+                <Users size={21} />
+              </span>
+              <h2 className="mt-4 text-base font-semibold">Buat Sharing</h2>
+              <p className="mt-1 text-xs leading-5 text-white/50">
+                Bagikan item koleksi melalui fitur Sharing Ellaria.
+              </p>
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
+                Mulai berbagi <Plus size={14} />
+              </span>
+            </Link>
+          </div>
+
+          <div className="liquid-glass mt-5 rounded-2xl border border-sky-100/10 p-4 sm:p-5">
+            <h2 className="text-sm font-semibold">Ingin menerbitkan komik?</h2>
+            <p className="mt-1 text-xs leading-5 text-white/50">
+              Ajukan akses Creator atau Translator untuk membuka ruang kerja penerbitan dan penerjemahan.
+            </p>
+            <Link
+              href="/team/apply"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-sky-100/20 bg-sky-100/[0.08] px-4 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-100/[0.14]"
+            >
+              Ajukan akses tim <Plus size={14} />
+            </Link>
+          </div>
         </div>
       </main>
     )

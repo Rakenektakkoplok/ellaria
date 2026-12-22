@@ -3,9 +3,8 @@ import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 
 import Announcement from '@/components/home/Announcement'
-import Banner from '@/components/home/Banner'
-import RankingPodium from '@/components/home/RankingPodium'
 import Community from '@/components/home/Community'
+import HomeShowcase from '@/components/home/HomeShowcase'
 import Trending from '@/components/home/Trending'
 import NewSeries from '@/components/home/NewSeries'
 import LatestRelease from '@/components/home/LatestRelease'
@@ -188,8 +187,7 @@ export default async function HomePage() {
   return (
     <main className="relative z-[1] min-h-screen text-white">
       <Announcement />
-      <Banner />
-      <RankingPodium />
+      <HomeShowcase />
       <Community />
 
       <Trending items={trendingItems} />
