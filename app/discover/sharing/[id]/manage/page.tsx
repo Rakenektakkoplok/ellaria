@@ -119,12 +119,14 @@ export default function ManageSharingGiveawayPage() {
     [claims]
   )
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     if (!giveawayId) return
 
-    setLoading(true)
-    setError('')
-    setMessage('')
+    if (!silent) {
+      setLoading(true)
+      setError('')
+      setMessage('')
+    }
 
     try {
       const response = await fetch(
@@ -142,21 +144,37 @@ export default function ManageSharingGiveawayPage() {
 
       setGiveaway(data.giveaway)
       setClaims(data.claims || [])
-      setSelectedIds([])
+      if (!silent) setSelectedIds([])
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan saat memuat data.'
-      )
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat memuat data.')
+      }
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
   }, [giveawayId])
 
   useEffect(() => {
-    loadData()
+    void loadData()
   }, [loadData])
+
+  useEffect(() => {
+    let lastRefresh = Date.now()
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || busy) return
+      if (Date.now() - lastRefresh < 15000) return
+      lastRefresh = Date.now()
+      void loadData(true)
+    }
+    const timer = window.setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [loadData, busy])
 
   function toggleClaim(claimId: string) {
     setSelectedIds((current) =>
@@ -276,23 +294,23 @@ export default function ManageSharingGiveawayPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111b29] px-4 pb-24 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-24 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6">
           <Link
             href="/discover/sharing"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-sky-300/70"
+            className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
           >
             <ArrowLeft size={15} />
             Kembali ke Sharing
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-300/10 text-sky-200">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#D6E8FA]">
               <Gift size={21} />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/60">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6E8FA]/60">
                 Community sharing
               </p>
               <h1 className="mt-1 text-2xl font-bold">
@@ -327,20 +345,20 @@ export default function ManageSharingGiveawayPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]"
+                className="h-28 animate-pulse rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : giveaway ? (
           <>
-            <section className="rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+            <section className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-300/[0.09] text-sky-200">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/[0.09] text-[#D6E8FA]">
                   <Package size={21} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-sky-200/60">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#D6E8FA]/60">
                     Item giveaway
                   </p>
                   <h2 className="mt-1 truncate text-base font-semibold">
@@ -354,7 +372,7 @@ export default function ManageSharingGiveawayPage() {
                 <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium ${
                   giveaway.status === 'OPEN'
                     ? 'border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200'
-                    : 'border-white/10 bg-white/[0.05] text-white/50'
+                    : 'border-[#A8C9EE]/15 bg-white/[0.05] text-white/50'
                 }`}>
                   {giveaway.status === 'OPEN'
                     ? 'Dibuka'
@@ -368,7 +386,7 @@ export default function ManageSharingGiveawayPage() {
 
               <div className="mt-5 grid grid-cols-3 gap-2">
                 <div className="rounded-xl bg-white/[0.035] p-3">
-                  <Users size={15} className="mb-2 text-sky-200/60" />
+                  <Users size={15} className="mb-2 text-[#D6E8FA]/60" />
                   <p className="text-lg font-bold tabular-nums">
                     {giveaway.claimCount}
                   </p>
@@ -404,7 +422,7 @@ export default function ManageSharingGiveawayPage() {
               </p>
             </section>
 
-            <section className="mt-5 rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold">
@@ -418,7 +436,7 @@ export default function ManageSharingGiveawayPage() {
                 <button
                   onClick={loadData}
                   disabled={busy || loading}
-                  className="inline-flex items-center gap-1.5 text-xs text-sky-200/70 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#D6E8FA]/70 disabled:opacity-40"
                 >
                   <RefreshCw size={13} />
                   Muat ulang
@@ -426,7 +444,7 @@ export default function ManageSharingGiveawayPage() {
               </div>
 
               {giveaway.status === 'OPEN' && pendingClaims.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#A8C9EE]/15 bg-white/[0.025] p-3">
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-white/65">
                     <input
                       type="checkbox"
@@ -475,7 +493,7 @@ export default function ManageSharingGiveawayPage() {
                         key={claim.id}
                         className={`flex items-start gap-3 rounded-xl border p-3 ${
                           selectedIds.includes(claim.id)
-                            ? 'border-sky-300/40 bg-sky-300/[0.06]'
+                            ? 'border-sky-300/40 bg-[#A8C9EE]/[0.06]'
                             : 'border-white/[0.08] bg-white/[0.02]'
                         } ${canSelect ? 'cursor-pointer' : 'cursor-default'}`}
                       >
@@ -498,7 +516,7 @@ export default function ManageSharingGiveawayPage() {
                             className="h-10 w-10 shrink-0 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-300/10 text-sm font-semibold text-sky-200">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A8C9EE]/10 text-sm font-semibold text-[#D6E8FA]">
                             {(claim.user.displayName ||
                               claim.user.username)
                               .charAt(0)
@@ -524,13 +542,13 @@ export default function ManageSharingGiveawayPage() {
                                 ? 'border-emerald-300/15 bg-emerald-300/[0.07] text-emerald-200'
                                 : claim.status === 'CLAIMED'
                                   ? 'border-amber-300/15 bg-amber-300/[0.07] text-amber-200'
-                                  : 'border-white/10 bg-white/[0.04] text-white/45'
+                                  : 'border-[#A8C9EE]/15 bg-white/[0.04] text-white/45'
                             }`}>
                               {claimStatusLabel(claim.status)}
                             </span>
 
                             {deliveryLabel && (
-                              <span className="rounded-full border border-sky-200/15 bg-sky-200/[0.06] px-2 py-1 text-[10px] text-sky-200">
+                              <span className="rounded-full border border-sky-200/15 bg-sky-200/[0.06] px-2 py-1 text-[10px] text-[#D6E8FA]">
                                 {deliveryLabel}
                               </span>
                             )}
@@ -556,7 +574,7 @@ export default function ManageSharingGiveawayPage() {
                 <button
                   onClick={selectRecipients}
                   disabled={busy || selectedIds.length === 0}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-300 px-4 py-3 text-xs font-semibold text-slate-950 transition hover:bg-sky-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-3 text-xs font-semibold text-slate-950 transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <CheckCircle2 size={15} />
                   {busy
@@ -574,7 +592,7 @@ export default function ManageSharingGiveawayPage() {
                 )}
             </section>
 
-            <section className="mt-5 rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <h2 className="text-sm font-semibold">
                 Pengaturan giveaway
               </h2>
@@ -606,7 +624,7 @@ export default function ManageSharingGiveawayPage() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-white/50">
+                <div className="mt-4 rounded-xl border border-[#A8C9EE]/15 bg-white/[0.03] p-3 text-xs text-white/50">
                   Giveaway ini sudah tidak terbuka. Pengelolaan klaim baru
                   tidak tersedia.
                 </div>
@@ -615,7 +633,7 @@ export default function ManageSharingGiveawayPage() {
 
             {selectedClaims.length > 0 && (
               <section className="mt-5 rounded-2xl border border-sky-200/10 bg-sky-200/[0.035] p-4">
-                <div className="flex items-center gap-2 text-sky-200">
+                <div className="flex items-center gap-2 text-[#D6E8FA]">
                   <Send size={15} />
                   <h2 className="text-xs font-semibold">
                     Pengiriman hadiah
@@ -628,7 +646,7 @@ export default function ManageSharingGiveawayPage() {
                 </p>
                 <Link
                   href="/discover/sharing/history"
-                  className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-sky-200"
+                  className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#D6E8FA]"
                 >
                   Buka riwayat pengiriman
                   <ArrowLeft size={13} className="rotate-180" />
