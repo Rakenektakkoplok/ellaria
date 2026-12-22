@@ -126,8 +126,11 @@ export function Navbar() {
   const isConversationRoom =
     (pathname.startsWith('/chat/') && pathname !== '/chat/') ||
     pathname === '/community/chat'
+  const isReaderRoute = pathname.startsWith('/reader/')
 
-  if (isConversationRoom) return null
+  // Reader and conversation screens are immersive: keep only their own
+  // in-page controls so the global header never covers reading/chat content.
+  if (isConversationRoom || isReaderRoute) return null
 
   const glassButton =
     'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.05] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white'

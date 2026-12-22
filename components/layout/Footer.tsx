@@ -1,10 +1,21 @@
 
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Music2 } from 'lucide-react'
 
 const TIKTOK_URL = 'https://www.tiktok.com/@itsravynnn'
 
 export default function Footer() {
+  const pathname = usePathname()
+  const isConversationRoom =
+    (pathname.startsWith('/chat/') && pathname !== '/chat/') ||
+    pathname === '/community/chat'
+  const isReaderRoute = pathname.startsWith('/reader/')
+
+  if (isConversationRoom || isReaderRoute) return null
+
   return (
     <footer className="px-3 pb-3 pt-3 sm:px-4">
       <div className="liquid-glass mx-auto max-w-7xl rounded-2xl px-4 py-4 text-white/65">
