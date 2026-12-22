@@ -128,6 +128,7 @@ export async function GET(req: Request) {
     if (type === 'series' || type === 'all') {
       const where: Prisma.SeriesWhereInput = {
         published: true,
+        is18Plus: false,
       }
 
       if (q) {

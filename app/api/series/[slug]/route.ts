@@ -14,9 +14,11 @@ export async function GET(
   const routeParams = await params
 
   try {
-    const series = await prisma.series.findUnique({
+    const series = await prisma.series.findFirst({
       where: {
         slug: routeParams.slug,
+        published: true,
+        is18Plus: false,
       },
       include: {
         genres: {

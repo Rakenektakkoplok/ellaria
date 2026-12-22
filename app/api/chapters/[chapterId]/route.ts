@@ -34,11 +34,11 @@ export async function GET(
       },
     })
 
-    if (!chapter) {
+    if (!chapter || chapter.series.is18Plus) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Chapter tidak ditemukan',
+          message: 'Chapter tidak tersedia',
         },
         { status: 404 }
       )

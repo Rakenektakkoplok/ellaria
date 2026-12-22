@@ -22,6 +22,7 @@ export async function GET(req: Request) {
 
     const where: any = {
       published: true,
+      is18Plus: false,
     }
 
     if (search) {
