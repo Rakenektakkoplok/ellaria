@@ -63,6 +63,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(req: Request) {
+  // Payment initiation stays disabled until the account owner and guardian explicitly approve setup.
+  if (process.env.PAYMENTS_ENABLED !== 'true') {
+    return NextResponse.json(
+      { success: false, message: 'Fitur pembayaran belum diaktifkan.' },
+      { status: 503 }
+    )
+  }
+
   let paymentId: string | null = null
 
   try {

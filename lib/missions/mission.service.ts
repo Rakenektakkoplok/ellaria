@@ -1,9 +1,11 @@
 import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export class MissionService {
   static async checkAndCompleteMissions(userId: string) {
+    if (!(await isActiveUser(userId))) return
     const pendingMissions = await prisma.userMission.findMany({
       where: {
         userId,
@@ -87,6 +89,7 @@ export class MissionService {
   }
 
   static async updateProgress(userId: string, missionType: string, increment = 1) {
+    if (!(await isActiveUser(userId))) return
     if (!userId || !missionType || !Number.isSafeInteger(increment) || increment <= 0) return
 
     const missions = await prisma.mission.findMany({
