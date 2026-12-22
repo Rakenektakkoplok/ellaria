@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       const product = await tx.title.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
       if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
       const existing = await tx.userTitle.findUnique({ where: { userId_titleId: { userId, titleId: id } } })
-      if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0 }
+      if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
       await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
       if (!isUnlimited) {
         const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
