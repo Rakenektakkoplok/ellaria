@@ -194,6 +194,16 @@ export async function POST(req: Request) {
 
     const data = validated.data
 
+    if (data.folder === 'cosmetics') {
+      const roles = await getCurrentUserRoles(user.id)
+      if (!roles?.includes(Role.FOUNDER)) {
+        return NextResponse.json(
+          { success: false, message: 'Hanya Founder yang dapat mengunggah aset kosmetik.' },
+          { status: 403 }
+        )
+      }
+    }
+
     if (data.folder === 'chapters') {
       if (!data.chapterId) {
         return NextResponse.json(
