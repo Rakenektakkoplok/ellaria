@@ -44,6 +44,7 @@ export default async function ReaderPage({ params }: PageProps) {
       series: {
         slug,
         published: true,
+        is18Plus: false,
       },
     },
     include: {
