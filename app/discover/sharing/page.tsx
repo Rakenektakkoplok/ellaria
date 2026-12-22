@@ -55,10 +55,10 @@ export default function SharingPage() {
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
-  const loadGiveaways = useCallback(async (cursor?: string) => {
+  const loadGiveaways = useCallback(async (cursor?: string, silent = false) => {
     if (cursor) {
       setLoadingMore(true)
-    } else {
+    } else if (!silent) {
       setLoading(true)
       setError('')
     }
@@ -87,17 +87,35 @@ export default function SharingPage() {
 
       setNextCursor(data.nextCursor || null)
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Terjadi kesalahan'
-      )
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
+      }
     } finally {
-      setLoading(false)
-      setLoadingMore(false)
+      if (!silent && !cursor) setLoading(false)
+      if (cursor) setLoadingMore(false)
     }
   }, [])
 
   useEffect(() => {
-    loadGiveaways()
+    void loadGiveaways()
+  }, [loadGiveaways])
+
+  useEffect(() => {
+    let lastRefresh = Date.now()
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastRefresh < 15000) return
+      lastRefresh = Date.now()
+      void loadGiveaways(undefined, true)
+    }
+    const timer = window.setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [loadGiveaways])
 
   async function claimGiveaway(giveawayId: string) {
@@ -146,12 +164,12 @@ export default function SharingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111b29] px-4 pb-24 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-24 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6">
           <Link
             href="/discover"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-sky-300/70"
+            className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
           >
             <ArrowLeft size={15} />
             Discover
@@ -159,7 +177,7 @@ export default function SharingPage() {
 
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="mb-2 flex items-center gap-2 text-sky-200">
+              <div className="mb-2 flex items-center gap-2 text-[#D6E8FA]">
                 <Gift size={18} />
                 <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
                   Community sharing
@@ -175,9 +193,17 @@ export default function SharingPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void loadGiveaways(undefined, true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.06] px-3 py-2.5 text-xs font-medium text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[0.12]"
+              >
+                <RefreshCw size={14} />
+                Segarkan
+              </button>
               <Link
                 href="/discover/sharing/history"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-white/75 transition hover:bg-white/[0.08]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-white/75 transition hover:bg-white/[0.08]"
               >
                 <History size={15} />
                 Riwayat
@@ -185,7 +211,7 @@ export default function SharingPage() {
 
               <Link
                 href="/discover/sharing/create"
-                className="shrink-0 rounded-xl border border-sky-300/20 bg-sky-300/[0.08] px-3 py-2.5 text-xs font-semibold text-sky-200"
+                className="shrink-0 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] px-3 py-2.5 text-xs font-semibold text-sky-200"
               >
                 Buat Giveaway
               </Link>
@@ -240,7 +266,7 @@ export default function SharingPage() {
               return (
                 <article
                   key={giveaway.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#192638]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#22364B]/85"
                 >
                   <div className="flex items-center gap-3 p-4">
                     {giveaway.creator.avatar ? (
@@ -250,7 +276,7 @@ export default function SharingPage() {
                         className="h-10 w-10 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-300/10 font-semibold text-sky-200">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#A8C9EE]/10 font-semibold text-sky-200">
                         {(giveaway.creator.displayName ||
                           giveaway.creator.username)
                           .charAt(0)
@@ -374,7 +400,7 @@ export default function SharingPage() {
                         {giveaway.isMine && (
                           <Link
                             href={`/discover/sharing/${giveaway.id}/manage`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/20 bg-sky-200/[0.08] px-3 py-2.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-200/[0.14]"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/20 bg-sky-200/[0.08] px-3 py-2.5 text-xs font-semibold text-sky-200 transition hover:bg-[#D6E8FA]/[0.14]"
                           >
                             <Settings size={14} />
                             Kelola
