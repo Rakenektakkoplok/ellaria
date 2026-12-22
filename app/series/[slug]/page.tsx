@@ -65,6 +65,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     where: {
       slug,
       published: true,
+      is18Plus: false,
     },
     select: {
       id: true,
