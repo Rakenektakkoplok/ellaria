@@ -104,7 +104,7 @@ function decodeImage(
 
   if (input.startsWith('data:')) {
     const match = input.match(
-      /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/
+      /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/
     )
 
     if (!match || match[1] !== expectedMime) {
