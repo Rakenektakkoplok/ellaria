@@ -6,8 +6,8 @@ import { ArrowLeft, Frame, BadgeCheck, Save, RefreshCw } from 'lucide-react'
 
 type Cosmetic = { id: string; name: string; description: string | null; price: number; isAvailable: boolean; category?: string; color?: string | null }
 type Kind = 'frame' | 'title'
-type Draft = { kind: Kind; name: string; description: string; category: string; color: string; price: number; isAvailable: boolean }
-const empty: Draft = { kind: 'frame', name: '', description: '', category: 'GENERAL', color: '#C3D9EF', price: 0, isAvailable: false }
+type Draft = { kind: Kind; name: string; description: string; category: string; color: string; image: string; price: number; isAvailable: boolean }
+const empty: Draft = { kind: 'frame', name: '', description: '', category: 'GENERAL', color: '#C3D9EF', image: '', price: 0, isAvailable: false }
 const field = 'w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/50'
 
 export default function FounderCosmeticsPage() {
@@ -17,6 +17,7 @@ export default function FounderCosmeticsPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploadingImage, setUploadingImage] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -35,14 +36,43 @@ export default function FounderCosmeticsPage() {
 
   function edit(kind: Kind, item: Cosmetic) {
     setEditing(item.id)
-    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', price: item.price, isAvailable: item.isAvailable })
+    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', image: item.image || '', price: item.price, isAvailable: item.isAvailable })
     setNotice(''); setError('')
+  }
+
+  async function uploadFrameImage(file: File) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError('Pilih JPG, PNG, atau WebP maksimal 5 MB.')
+      return
+    }
+    setUploadingImage(true); setError(''); setNotice('')
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Gagal membaca gambar.'))
+        reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+        reader.readAsDataURL(file)
+      })
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: dataUrl, fileName: file.name, mimeType: file.type, folder: 'cosmetics' }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success || !result.data?.url) throw new Error(result.message || 'Upload gambar gagal.')
+      setDraft(current => ({ ...current, image: result.data.url }))
+      setNotice('Gambar frame berhasil diunggah.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Upload gambar gagal.')
+    } finally {
+      setUploadingImage(false)
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
     try {
-      const payload = { kind: draft.kind, name: draft.name.trim(), description: draft.description.trim() || null, category: draft.category, color: draft.color, price: draft.price, isAvailable: draft.isAvailable }
+      const payload = { kind: draft.kind, name: draft.name.trim(), description: draft.description.trim() || null, category: draft.category, color: draft.color, image: draft.image || null, price: draft.price, isAvailable: draft.isAvailable }
       const response = await fetch('/api/founder/cosmetics', { method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editing ? { id: editing, data: payload } : payload) })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menyimpan kosmetik.')
@@ -63,6 +93,7 @@ export default function FounderCosmeticsPage() {
         <label className="text-xs text-white/55">Nama<input required minLength={2} maxLength={80} className={field+' mt-1'} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
         <label className="text-xs text-white/55 sm:col-span-2">Deskripsi<textarea rows={2} maxLength={300} className={field+' mt-1'} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>
         {draft.kind === 'frame' ? <label className="text-xs text-white/55">Kategori<input className={field+' mt-1'} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})}/></label> : <label className="text-xs text-white/55">Warna Title<input type="color" className={field+' mt-1 h-10'} value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></label>}
+        {draft.kind === 'frame' && <div className="text-xs text-white/55 sm:col-span-2"><span>Gambar Avatar Frame</span><div className="mt-2 flex flex-wrap items-center gap-3"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">{draft.image ? <img src={draft.image} alt="Preview frame" className="h-full w-full object-contain"/> : <Frame size={24} className="text-white/30"/>}</div><div className="min-w-0 flex-1"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingImage} className="block w-full text-xs text-white/60 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-300/15 file:px-3 file:py-2 file:text-xs file:text-sky-100" onChange={e=>{const file=e.target.files?.[0];if(file)void uploadFrameImage(file);e.currentTarget.value=''}}/><p className="mt-1 text-[10px] text-white/35">{uploadingImage?'Mengunggah gambar...':'JPG, PNG, WebP · Maksimal 5 MB'}</p>{draft.image&&<button type="button" onClick={()=>setDraft({...draft,image:''})} className="mt-1 text-[10px] text-red-200/70">Hapus gambar</button>}</div></div></div>}
         <label className="text-xs text-white/55">Harga (Coins)<input type="number" min={0} max={100000000} required className={field+' mt-1'} value={draft.price} onChange={e=>setDraft({...draft,price:Math.max(0,Number(e.target.value)||0)})}/></label>
         <label className="flex items-center gap-2 self-end pb-2 text-sm text-white/70"><input type="checkbox" checked={draft.isAvailable} onChange={e=>setDraft({...draft,isAvailable:e.target.checked})} className="accent-sky-400"/> Tampilkan di Shop</label>
         <div className="flex gap-2 sm:col-span-2"><button disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold disabled:opacity-50"><Save size={15}/>{saving?'Menyimpan...':editing?'Simpan perubahan':'Tambah ke katalog'}</button>{editing && <button type="button" onClick={()=>{setEditing(null);setDraft(empty)}} className="rounded-xl border border-white/10 px-4 text-sm text-white/70">Batal</button>}</div>
