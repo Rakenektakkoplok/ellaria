@@ -184,6 +184,7 @@ export default function DirectMessagePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const typingUserTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
 
   const ownId = session?.user?.id
   const visibleMessages = messages.filter((message) => {
@@ -560,24 +561,41 @@ export default function DirectMessagePage() {
           const payload = event.data
           if (!payload?.userId || payload.userId === ownId) return
 
-          setTyping(Boolean(payload.isTyping))
-          setTypingUsers((current) => {
-            if (!payload.isTyping) {
-              if (!(payload.userId in current)) return current
+          const userId = String(payload.userId)
+          const previousTimer = typingUserTimers.current[userId]
+          if (previousTimer) clearTimeout(previousTimer)
+
+          if (!payload.isTyping) {
+            setTyping(false)
+            setTypingUsers((current) => {
+              if (!(userId in current)) return current
               const next = { ...current }
-              delete next[payload.userId]
+              delete next[userId]
               return next
-            }
+            })
+            delete typingUserTimers.current[userId]
+            return
+          }
 
-            const displayName =
-              typeof payload.displayName === 'string' && payload.displayName.trim()
-                ? payload.displayName.trim()
-                : typeof payload.username === 'string' && payload.username.trim()
-                  ? payload.username.trim()
-                  : 'Anggota'
+          setTyping(true)
+          const displayName =
+            typeof payload.displayName === 'string' && payload.displayName.trim()
+              ? payload.displayName.trim()
+              : typeof payload.username === 'string' && payload.username.trim()
+                ? payload.username.trim()
+                : 'Anggota'
 
-            return { ...current, [payload.userId]: displayName }
-          })
+          setTypingUsers((current) => ({ ...current, [userId]: displayName }))
+          typingUserTimers.current[userId] = setTimeout(() => {
+            setTypingUsers((current) => {
+              if (!(userId in current)) return current
+              const next = { ...current }
+              delete next[userId]
+              return next
+            })
+            setTyping(false)
+            delete typingUserTimers.current[userId]
+          }, 5000)
         })
 
         channel.subscribe('streak:updated', (event: any) => {
@@ -663,6 +681,8 @@ export default function DirectMessagePage() {
     return () => {
       if (typingTimer.current) clearTimeout(typingTimer.current)
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current)
+      Object.values(typingUserTimers.current).forEach((timer) => clearTimeout(timer))
+      typingUserTimers.current = {}
     }
   }, [])
 
