@@ -274,7 +274,7 @@ export function Navbar() {
             }}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className={`${glassButton} md:hidden`}
+            className={glassButton}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -282,8 +282,8 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-sky-100/10 bg-[#0c1421] px-3 py-4 md:hidden">
-          <div className="mx-auto max-w-7xl space-y-5">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-sky-100/10 bg-[#0c1421] px-3 py-4 shadow-2xl md:px-6 md:py-5">
+          <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
                 <MenuLink
