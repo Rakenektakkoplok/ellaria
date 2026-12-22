@@ -52,9 +52,7 @@ export default function RootLayout({
           <main className="min-h-screen">
             {children}
           </main>
-          <div className="pb-3 md:pb-0">
-            <Footer />
-          </div>
+          <Footer />
           <BottomNav />
         </Providers>
       </body>
