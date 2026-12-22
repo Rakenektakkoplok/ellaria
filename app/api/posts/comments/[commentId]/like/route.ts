@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
   params: Promise<{ commentId: string }>
@@ -104,6 +105,13 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat berinteraksi dengan komentar.' },
+        { status: 403 }
+      )
+    }
+
     const result = await getAccessibleComment(
       routeParams.commentId,
       session.user.id
@@ -155,6 +163,13 @@ export async function DELETE(req: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat berinteraksi dengan komentar.' },
+        { status: 403 }
       )
     }
 

@@ -262,13 +262,13 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const role = session.user.role
+    const roles = new Set([session.user.role, ...(session.user.roles ?? [])])
 
     const canDelete =
       comment.userId === session.user.id ||
-      role === 'ADMIN' ||
-      role === 'FOUNDER' ||
-      role === 'MODERATOR'
+      roles.has('ADMIN') ||
+      roles.has('FOUNDER') ||
+      roles.has('MODERATOR')
 
     if (!canDelete) {
       return NextResponse.json(

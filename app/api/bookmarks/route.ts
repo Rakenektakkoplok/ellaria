@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
   try {
@@ -14,6 +15,13 @@ export async function GET() {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
+        { status: 403 }
       )
     }
 
@@ -67,6 +75,13 @@ export async function POST(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
+        { status: 403 }
       )
     }
 
@@ -142,6 +157,13 @@ export async function DELETE(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
+        { status: 403 }
       )
     }
 

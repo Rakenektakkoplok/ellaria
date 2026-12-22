@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
   params: Promise<{
@@ -117,6 +118,13 @@ export async function POST(
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat memberi reaksi.' },
+        { status: 403 }
+      )
+    }
+
     const comment = await getComment(commentId)
 
     if (!comment) {
@@ -202,6 +210,13 @@ export async function DELETE(
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat memberi reaksi.' },
+        { status: 403 }
       )
     }
 
