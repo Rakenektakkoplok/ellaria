@@ -198,16 +198,19 @@ export async function POST(req: Request) {
       },
     })
 
-    await prisma.readingHistory.deleteMany({
+    await prisma.readingHistory.upsert({
       where: {
-        userId: reader.userId,
-        seriesId: body.seriesId,
-        chapterId: body.chapterId,
+        userId_chapterId: {
+          userId: reader.userId,
+          chapterId: body.chapterId,
+        },
       },
-    })
-
-    await prisma.readingHistory.create({
-      data: {
+      update: {
+        seriesId: body.seriesId,
+        progress,
+        lastReadAt: new Date(),
+      },
+      create: {
         userId: reader.userId,
         seriesId: body.seriesId,
         chapterId: body.chapterId,
