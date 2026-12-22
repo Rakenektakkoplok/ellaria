@@ -231,6 +231,13 @@ export default async function AdminDashboard() {
                 </a>
 
                 <a
+                  href="/admin/coins/packages"
+                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
+                >
+                  Kelola Paket Coin
+                </a>
+
+                <a
                   href="/admin/settings"
                   className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
                 >
