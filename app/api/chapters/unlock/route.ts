@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Prisma } from '@prisma/client'
+import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import { z } from 'zod'
 
 const policySchema = z.object({
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
     }
 
     const userId = session.user.id
+    const isUnlimited = await hasUnlimitedCoins(userId)
 
     const chapter = await prisma.chapter.findUnique({
       where: { id: chapterId },
@@ -138,40 +140,22 @@ export async function POST(req: Request) {
         }
       }
 
-      const walletUpdate = await tx.coinWallet.updateMany({
-        where: {
-          userId,
-          balance: { gte: cost },
-        },
-        data: {
-          balance: { decrement: cost },
-        },
-      })
-
-      if (walletUpdate.count !== 1) {
-        const wallet = await tx.coinWallet.findUnique({
-          where: { userId },
-          select: { balance: true },
+      if (isUnlimited) {
+        await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
+      } else {
+        const walletUpdate = await tx.coinWallet.updateMany({
+          where: { userId, balance: { gte: cost } },
+          data: { balance: { decrement: cost } },
         })
-
-        throw new Error(`COIN_INSUFFICIENT:${wallet?.balance ?? 0}`)
+        if (walletUpdate.count !== 1) {
+          const currentWallet = await tx.coinWallet.findUnique({ where: { userId }, select: { balance: true } })
+          throw new Error(`COIN_INSUFFICIENT:${currentWallet?.balance ?? 0}`)
+        }
+        await tx.user.update({ where: { id: userId }, data: { coins: { decrement: cost } } })
       }
 
-      const wallet = await tx.coinWallet.findUnique({
-        where: { userId },
-        select: { balance: true },
-      })
-
-      if (!wallet) {
-        throw new Error('WALLET_NOT_FOUND')
-      }
-
-      await tx.user.update({
-        where: { id: userId },
-        data: {
-          coins: { decrement: cost },
-        },
-      })
+      const wallet = await tx.coinWallet.findUnique({ where: { userId }, select: { balance: true } })
+      if (!wallet) throw new Error('WALLET_NOT_FOUND')
 
       const coinTransaction = await tx.coinTransaction.create({
         data: {
@@ -179,7 +163,7 @@ export async function POST(req: Request) {
           type: 'PURCHASE',
           amount: -cost,
           balance: wallet.balance,
-          description: `Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
+          description: `${isUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
           referenceId: chapter.id,
         },
       })
@@ -265,6 +249,7 @@ export async function POST(req: Request) {
       return {
         alreadyUnlocked: false,
         balance: wallet.balance,
+        isUnlimited,
         creatorCoins,
       }
     })
@@ -285,6 +270,7 @@ export async function POST(req: Request) {
       alreadyUnlocked: false,
       cost,
       balance: result.balance,
+      isUnlimited: result.isUnlimited,
       creatorCoins: result.creatorCoins,
     })
   } catch (error) {
