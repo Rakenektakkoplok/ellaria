@@ -135,21 +135,21 @@ export default function DirectMessagePage() {
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [content, setContent] = useState('')
-  const draftLoadedFor = useRef('')
+  const [draftReadyFor, setDraftReadyFor] = useState('')
 
   useEffect(() => {
-    draftLoadedFor.current = ''
+    setDraftReadyFor('')
     try {
       const savedDraft = window.localStorage.getItem(`ellaria:chat-draft:${conversationId}`) || ''
       setContent(savedDraft)
     } catch {
       setContent('')
     }
-    draftLoadedFor.current = conversationId
+    setDraftReadyFor(conversationId)
   }, [conversationId])
 
   useEffect(() => {
-    if (!conversationId || draftLoadedFor.current !== conversationId) return
+    if (!conversationId || draftReadyFor !== conversationId) return
     try {
       const key = `ellaria:chat-draft:${conversationId}`
       if (content.trim()) {
@@ -160,7 +160,7 @@ export default function DirectMessagePage() {
     } catch {
       // Draft tetap bisa diketik meski penyimpanan lokal tidak tersedia.
     }
-  }, [content, conversationId])
+  }, [content, conversationId, draftReadyFor])
   const [messageSearchOpen, setMessageSearchOpen] = useState(false)
   const [messageSearch, setMessageSearch] = useState('')
   const [replyTo, setReplyTo] = useState<Message | null>(null)
