@@ -238,6 +238,13 @@ export default async function AdminDashboard() {
                 </a>
 
                 <a
+                  href="/admin/vouchers"
+                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
+                >
+                  Kelola Redeem Code
+                </a>
+
+                <a
                   href="/admin/settings"
                   className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
                 >
