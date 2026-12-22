@@ -341,24 +341,30 @@ export default function ChatPage() {
             )}
 
             <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025]">
-              {activeTab === 'groups' ? (
+              {filteredConversations.length === 0 ? (
                 <div className="px-5 py-12 text-center">
-                  <Users className="mx-auto h-7 w-7 text-white/20" />
-                  <p className="mt-3 text-sm text-white/60">Belum ada percakapan grup.</p>
-                  <p className="mt-1 text-xs text-white/35">Buat grup dan tambahkan minimal dua anggota.</p>
-                  <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-xs font-semibold text-[#0c1421]">Buat Grup</button>
-                </div>
-              ) : filteredConversations.length === 0 ? (
-                <div className="px-5 py-12 text-center">
-                  <MessageCircle className="mx-auto h-7 w-7 text-white/20" />
+                  {activeTab === 'groups' ? (
+                    <Users className="mx-auto h-7 w-7 text-white/20" />
+                  ) : (
+                    <MessageCircle className="mx-auto h-7 w-7 text-white/20" />
+                  )}
                   <p className="mt-3 text-sm text-white/60">
                     {search
                       ? 'Percakapan tidak ditemukan.'
+                      : activeTab === 'groups'
+                      ? 'Belum ada percakapan grup.'
+                      : activeTab === 'unread'
+                      ? 'Tidak ada pesan yang belum dibaca.'
                       : 'Belum ada pesan pribadi.'}
                   </p>
                   <p className="mt-1 text-xs text-white/35">
-                    Kunjungi profil pengguna untuk memulai percakapan.
+                    {activeTab === 'groups'
+                      ? 'Buat grup dan tambahkan anggota untuk mulai mengobrol.'
+                      : 'Kunjungi profil pengguna untuk memulai percakapan.'}
                   </p>
+                  {activeTab === 'groups' && (
+                    <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-xs font-semibold text-[#0c1421]">Buat Grup</button>
+                  )}
                 </div>
               ) : (
                 filteredConversations.map((conversation) => {
