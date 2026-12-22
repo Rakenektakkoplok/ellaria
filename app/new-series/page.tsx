@@ -26,10 +26,10 @@ export default async function NewSeriesPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#171321] px-3 py-7 text-white sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-7 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E8C477]/70">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/75">
             Ellaria Library
           </p>
           <h1 className="mt-2 text-2xl font-bold">New Series</h1>
@@ -39,7 +39,7 @@ export default async function NewSeriesPage() {
         </div>
 
         {series.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#292039]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#22364B]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada seri baru
             </p>
@@ -55,7 +55,7 @@ export default async function NewSeriesPage() {
                 href={`/series/${item.slug}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#292039]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#22364B]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -69,9 +69,9 @@ export default async function NewSeriesPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171321] via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#E8C477]/90 px-2 py-1 text-[9px] font-bold text-[#171321]">
+                  <span className="absolute left-2 top-2 rounded-md bg-sky-200/90 px-2 py-1 text-[9px] font-bold text-[#102033]">
                     BARU
                   </span>
 
@@ -80,7 +80,7 @@ export default async function NewSeriesPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-violet-200">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-sky-100">
                   {item.title}
                 </h2>
 
