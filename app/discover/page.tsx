@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight, BookOpen, Compass, Gift, Image as ImageIcon,
@@ -47,7 +47,7 @@ export default function DiscoverPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  async function loadHighlights() {
+  const loadHighlights = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -72,11 +72,11 @@ export default function DiscoverPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     void loadHighlights()
-  }, [])
+  }, [loadHighlights])
 
   return (
     <main className="min-h-screen bg-[#192838] text-[#F5F7FB]">
