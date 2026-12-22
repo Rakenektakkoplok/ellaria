@@ -17,7 +17,7 @@ export default function Footer() {
   if (isConversationRoom || isReaderRoute) return null
 
   return (
-    <footer className="px-3 pb-3 pt-3 sm:px-4">
+    <footer className="px-3 pb-[calc(92px+env(safe-area-inset-bottom))] pt-3 sm:px-4 md:pb-3">
       <div className="liquid-glass mx-auto max-w-7xl rounded-2xl px-4 py-4 text-white/65">
         <div className="mb-4 text-center">
           <p className="text-base font-bold tracking-[0.18em] text-white">ELLARIA</p>
