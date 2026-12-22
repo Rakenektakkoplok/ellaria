@@ -166,13 +166,13 @@ export default function ModeratorApplicationsPage() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => router.push('/admin/dashboard')}
-          className="mb-5 text-sm text-violet-300 hover:text-violet-200"
+          className="mb-5 text-sm text-sky-300 hover:text-sky-200"
         >
           ← Kembali ke Dashboard
         </button>
 
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-violet-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-300">
             Ellaria Founder
           </p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
@@ -196,7 +196,7 @@ export default function ModeratorApplicationsPage() {
                   onClick={() => setFilter(value)}
                   className={`rounded-full px-4 py-2 text-sm transition ${
                     filter === value
-                      ? 'bg-violet-600 text-white'
+                      ? 'bg-sky-600 text-white'
                       : 'border border-white/10 bg-white/5 text-white/65 hover:bg-white/10'
                   }`}
                 >
@@ -218,7 +218,7 @@ export default function ModeratorApplicationsPage() {
             </div>
 
             {notice && (
-              <div className="mb-4 rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-100">
+              <div className="mb-4 rounded-xl border border-sky-400/20 bg-sky-500/10 p-3 text-sm text-sky-100">
                 {notice}
               </div>
             )}
@@ -260,7 +260,7 @@ export default function ModeratorApplicationsPage() {
 
                     <div className="mt-4 space-y-3 text-sm">
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-300">
                           Alasan mendaftar
                         </p>
                         <p className="whitespace-pre-wrap text-white/80">
@@ -269,7 +269,7 @@ export default function ModeratorApplicationsPage() {
                       </div>
 
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-300">
                           Pengalaman
                         </p>
                         <p className="whitespace-pre-wrap text-white/75">
@@ -278,7 +278,7 @@ export default function ModeratorApplicationsPage() {
                       </div>
 
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-300">
                           Ketersediaan
                         </p>
                         <p className="whitespace-pre-wrap text-white/75">
@@ -318,14 +318,14 @@ export default function ModeratorApplicationsPage() {
                           maxLength={1000}
                           rows={2}
                           placeholder="Tulis catatan jika diperlukan..."
-                          className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white outline-none focus:border-violet-400"
+                          className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white outline-none focus:border-sky-400"
                         />
 
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             disabled={busyId === application.id}
                             onClick={() => void review(application.id, 'APPROVE')}
-                            className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+                            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold hover:bg-sky-500 disabled:opacity-50"
                           >
                             {busyId === application.id
                               ? 'Memproses...'
