@@ -1,16 +1,19 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
-export async function GET(req: Request) {
+export const dynamic = 'force-dynamic'
+
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 }
-      )
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
+    }
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses kosmetik.' }, { status: 403 })
     }
 
     const titles = await prisma.userTitle.findMany({
@@ -19,64 +22,76 @@ export async function GET(req: Request) {
       orderBy: { awardedAt: 'desc' },
     })
 
-    return NextResponse.json({
-      success: true,
-      data: titles,
-    })
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: 'Internal server error' },
-      { status: 500 }
+      { success: true, data: titles },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
+  } catch (error) {
+    console.error('GET TITLES ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal memuat title.' }, { status: 500 })
   }
 }
 
 export async function PUT(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 }
-      )
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
+    }
+    const userId = session.user.id
+
+    if (!(await isActiveUser(userId))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah kosmetik.' }, { status: 403 })
     }
 
-    const body = await req.json()
-    const { titleId } = body
-
-    if (!titleId) {
-      return NextResponse.json(
-        { success: false, message: 'titleId diperlukan' },
-        { status: 400 }
-      )
+    let body: Record<string, unknown>
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
 
-    // Deactivate all, then activate selected
-    await prisma.$transaction(async (tx) => {
+    const titleId = body.titleId
+    if (titleId !== null && (typeof titleId !== 'string' || !titleId.trim() || titleId.length > 191)) {
+      return NextResponse.json({ success: false, message: 'Title tidak valid.' }, { status: 400 })
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      if (typeof titleId === 'string') {
+        const owned = await tx.userTitle.findUnique({
+          where: { userId_titleId: { userId, titleId } },
+          select: { id: true },
+        })
+        if (!owned) throw new Error('TITLE_NOT_OWNED')
+      }
+
       await tx.userTitle.updateMany({
-        where: { userId: session.user.id },
+        where: { userId },
         data: { isActive: false },
       })
 
-      await tx.userTitle.update({
-        where: {
-          userId_titleId: {
-            userId: session.user.id,
-            titleId,
-          },
-        },
-        data: { isActive: true },
-      })
+      if (typeof titleId === 'string') {
+        return tx.userTitle.updateMany({
+          where: { userId, titleId },
+          data: { isActive: true },
+        })
+      }
+      return { count: 1 }
     })
+
+    if (result.count !== 1) {
+      return NextResponse.json({ success: false, message: 'Title tidak ditemukan di inventory.' }, { status: 404 })
+    }
 
     return NextResponse.json({
       success: true,
-      message: 'Title diaktifkan',
+      message: titleId === null ? 'Title dilepas.' : 'Title berhasil dipakai.',
     })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: 'Internal server error' },
-      { status: 500 }
-    )
+    if (error instanceof Error && error.message === 'TITLE_NOT_OWNED') {
+      return NextResponse.json({ success: false, message: 'Kamu belum memiliki title ini.' }, { status: 404 })
+    }
+    console.error('PUT TITLE ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal mengubah title.' }, { status: 500 })
   }
 }
