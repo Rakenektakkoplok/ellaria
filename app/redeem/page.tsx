@@ -55,7 +55,7 @@ export default function RedeemPage() {
           <form onSubmit={submit} className="space-y-5 p-6 sm:p-8">
             <label className="block text-sm font-medium text-white/80" htmlFor="redeem-code">Kode hadiah</label>
             <div className="relative">
-              <TicketCheck className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-sky-200/45" />
+              <Ticket className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-sky-200/45" />
               <input
                 id="redeem-code"
                 value={code}
