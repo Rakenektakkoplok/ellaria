@@ -155,6 +155,13 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: 'Role tidak valid' }, { status: 400 })
     }
 
+    if (requestedRole && !auth.isFounder && !auth.isAdmin) {
+      return NextResponse.json(
+        { success: false, message: 'Hanya Admin atau Founder yang dapat mengubah role pengguna.' },
+        { status: 403 }
+      )
+    }
+
     const target = await prisma.user.findUnique({
       where: { id: userId },
       select: {

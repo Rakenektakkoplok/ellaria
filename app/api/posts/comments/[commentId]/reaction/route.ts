@@ -26,6 +26,7 @@ export async function POST(req: Request, { params }: Context) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu' }, { status: 401 })
+    if (!(await isActivePostUser(session.user.id))) return NextResponse.json({ success: false, message: 'Akun tidak dapat menghapus reaksi.' }, { status: 403 })
     if (!(await isActivePostUser(session.user.id))) return NextResponse.json({ success: false, message: 'Akun tidak dapat memberi reaksi.' }, { status: 403 })
     const { commentId } = await params
     if (!(await accessible(commentId, session.user.id))) return NextResponse.json({ success: false, message: 'Komentar tidak tersedia' }, { status: 404 })

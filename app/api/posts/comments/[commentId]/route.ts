@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
   params: Promise<{ commentId: string }>
@@ -179,6 +180,13 @@ export async function PATCH(req: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah komentar.' },
+        { status: 403 }
+      )
+    }
+
     const body = await req.json()
     const data = updateSchema.parse(body)
 
@@ -289,6 +297,13 @@ export async function DELETE(req: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah komentar.' },
+        { status: 403 }
       )
     }
 

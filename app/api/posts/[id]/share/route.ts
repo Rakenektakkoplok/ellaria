@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
@@ -32,6 +33,13 @@ export async function POST(req: Request, { params }: Context) {
           message: 'Silakan login terlebih dahulu.',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActivePostUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membagikan postingan.' },
+        { status: 403 }
       )
     }
 
