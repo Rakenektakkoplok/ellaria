@@ -48,15 +48,15 @@ export default function FounderSetupPage() {
     }
   }
 
-  const fieldClass = 'w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/70 focus:ring-2 focus:ring-[#A78BFA]/15'
+  const fieldClass = 'w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/70 focus:ring-2 focus:ring-[#A8C9EE]/15'
   const labelClass = 'mb-1.5 block text-sm font-medium text-white/80'
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(167,139,250,0.18),transparent_34%),radial-gradient(circle_at_85%_85%,rgba(124,58,237,0.16),transparent_36%)]" />
-      <section className="glass-card relative z-10 w-full max-w-lg rounded-3xl border border-white/10 p-6 shadow-2xl shadow-purple-950/30 sm:p-8">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.18),transparent_34%),radial-gradient(circle_at_85%_85%,rgba(124,58,237,0.16),transparent_36%)]" />
+      <section className="glass-card relative z-10 w-full max-w-lg rounded-3xl border border-white/10 p-6 shadow-2xl shadow-blue-950/30 sm:p-8">
         <header className="mb-7 text-center">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#C4B5FD]">Initial account setup</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#D6E8FA]">Initial account setup</p>
           <h1 className="font-cinzel text-3xl font-bold text-gradient">ELLARIA</h1>
           <h2 className="mt-3 text-xl font-semibold">Pendaftaran Founder</h2>
           <p className="mt-2 text-sm leading-6 text-white/50">Buat akun pemilik utama Ellaria. Pendaftaran ini hanya dapat digunakan satu kali.</p>
@@ -72,7 +72,7 @@ export default function FounderSetupPage() {
           </div>
           <div>
             <label htmlFor="username" className={labelClass}>Username</label>
-            <div className="flex items-center rounded-xl border border-white/10 bg-black/25 px-4 focus-within:border-[#A78BFA]/70 focus-within:ring-2 focus-within:ring-[#A78BFA]/15">
+            <div className="flex items-center rounded-xl border border-white/10 bg-black/25 px-4 focus-within:border-[#A8C9EE]/70 focus-within:ring-2 focus-within:ring-[#A8C9EE]/15">
               <span className="mr-1 text-white/40">@</span>
               <input id="username" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))} className="min-w-0 flex-1 bg-transparent py-3 text-white outline-none placeholder:text-white/25" placeholder="ravyn_xy" minLength={3} maxLength={30} pattern="[A-Za-z0-9](?:[A-Za-z0-9._]*[A-Za-z0-9])" title="3–30 karakter: huruf, angka, titik, atau underscore." required autoComplete="username" />
             </div>
@@ -91,11 +91,11 @@ export default function FounderSetupPage() {
             <input id="secret" type="password" value={secret} onChange={(e) => setSecret(e.target.value)} className={fieldClass} placeholder="Masukkan secret dari Environment Variables" required autoComplete="off" />
             <p className="mt-1.5 text-xs text-white/35">Secret disimpan di Vercel Environment Variables. Jangan bagikan kepada siapa pun.</p>
           </div>
-          <button type="submit" disabled={loading} className="w-full rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] px-4 py-3 font-semibold text-white shadow-lg shadow-purple-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A8C9EE] px-4 py-3 font-semibold text-white shadow-lg shadow-blue-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
             {loading ? 'Membuat akun Founder...' : 'Buat akun Founder'}
           </button>
         </form>
-        <p className="mt-6 text-center text-sm text-white/45">Sudah punya akun? <Link href="/login" className="font-medium text-[#C4B5FD] hover:text-white">Masuk</Link></p>
+        <p className="mt-6 text-center text-sm text-white/45">Sudah punya akun? <Link href="/login" className="font-medium text-[#D6E8FA] hover:text-white">Masuk</Link></p>
       </section>
     </main>
   )
