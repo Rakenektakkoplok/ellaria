@@ -20,6 +20,7 @@ import {
   MoreVertical,
   Phone,
   Plus,
+  Search,
   Send,
   Video,
   Users,
@@ -134,6 +135,8 @@ export default function DirectMessagePage() {
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [content, setContent] = useState('')
+  const [messageSearchOpen, setMessageSearchOpen] = useState(false)
+  const [messageSearch, setMessageSearch] = useState('')
   const [replyTo, setReplyTo] = useState<Message | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -157,6 +160,12 @@ export default function DirectMessagePage() {
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const ownId = session?.user?.id
+  const visibleMessages = messages.filter((message) => {
+    const keyword = messageSearch.trim().toLocaleLowerCase('id-ID')
+    if (!keyword) return true
+    return message.content.toLocaleLowerCase('id-ID').includes(keyword) ||
+      nameOf(message.sender).toLocaleLowerCase('id-ID').includes(keyword)
+  })
 
   const loadMessages = useCallback(async () => {
     if (!conversationId) return
@@ -1091,6 +1100,18 @@ export default function DirectMessagePage() {
           </p>
         </div>
 
+        <button
+          type="button"
+          aria-label="Cari pesan"
+          onClick={() => {
+            setMessageSearchOpen((current) => !current)
+            setMessageSearch('')
+          }}
+          className={`rounded-lg p-2 hover:bg-white/[0.06] ${messageSearchOpen ? 'text-sky-200' : 'text-white/45'}`}
+          title="Cari dalam percakapan"
+        >
+          <Search size={17} />
+        </button>
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan suara"
@@ -1117,6 +1138,23 @@ export default function DirectMessagePage() {
         </button>
       </header>
 
+      {messageSearchOpen && (
+        <div className="shrink-0 border-b border-white/[0.06] bg-[#0c1421] px-3 py-2">
+          <label className="mx-auto flex max-w-2xl items-center gap-2 rounded-xl border border-sky-100/10 bg-white/[0.04] px-3 py-2">
+            <Search size={14} className="shrink-0 text-white/35" />
+            <input
+              autoFocus
+              value={messageSearch}
+              onChange={(event) => setMessageSearch(event.target.value)}
+              placeholder="Cari isi pesan atau nama pengirim..."
+              className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/30"
+            />
+            <button type="button" onClick={() => { setMessageSearch(''); setMessageSearchOpen(false) }} aria-label="Tutup pencarian" className="rounded-md p-1 text-white/40 hover:bg-white/[0.06]">
+              <X size={14} />
+            </button>
+          </label>
+        </div>
+      )}
       <section
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
@@ -1154,7 +1192,12 @@ export default function DirectMessagePage() {
           </div>
         ) : (
           <div className="mx-auto max-w-2xl space-y-3">
-            {hasMoreMessages && (
+            {messageSearch.trim() && (
+              <p className="text-center text-[11px] text-white/40">
+                {visibleMessages.length} pesan ditemukan
+              </p>
+            )}
+            {hasMoreMessages && !messageSearch.trim() && (
               <div className="flex justify-center pb-2">
                 <button
                   type="button"
@@ -1172,11 +1215,15 @@ export default function DirectMessagePage() {
               </div>
             )}
 
-            {messages.map((message, index) => {
+            {visibleMessages.length === 0 && messageSearch.trim() ? (
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] px-4 py-8 text-center text-xs text-white/40">
+                Tidak ada pesan yang cocok dengan “{messageSearch}”.
+              </div>
+            ) : visibleMessages.map((message, index) => {
               const own = message.senderId === ownId
               const isNewDay =
                 index === 0 ||
-                dayKey(messages[index - 1].createdAt) !== dayKey(message.createdAt)
+                dayKey(visibleMessages[index - 1].createdAt) !== dayKey(message.createdAt)
               const isLastReadMessage =
                 own && message.id === lastReadMessageId
 
