@@ -192,6 +192,11 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
                     <span className="text-sm text-white/65">Sisa waktu</span>
                     <span className="font-mono text-lg font-bold tabular-nums text-sky-100">{formatTime(remaining)}</span>
                   </div>
+                ) : waitToken ? (
+                  <button type="button" onClick={claimWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15 disabled:opacity-50">
+                    {loading ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                    Coba buka chapter lagi
+                  </button>
                 ) : (
                   <button type="button" onClick={startWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15 disabled:opacity-50">
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <Clock3 size={16} />}
