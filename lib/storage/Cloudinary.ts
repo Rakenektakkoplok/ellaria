@@ -32,7 +32,7 @@ export async function uploadToCloudinary(
   const apiKey = required('CLOUDINARY_API_KEY')
   const apiSecret = required('CLOUDINARY_API_SECRET')
 
-  const allowedFolders = ['avatars', 'covers', 'posts']
+  const allowedFolders = ['avatars', 'covers', 'posts', 'cosmetics']
 
   if (!allowedFolders.includes(category)) {
     throw new Error('Kategori Cloudinary tidak diizinkan')
