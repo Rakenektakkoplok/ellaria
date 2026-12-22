@@ -16,6 +16,7 @@ const uploadSchema = z.object({
     'image/jpeg',
     'image/png',
     'image/webp',
+    'image/gif',
     'video/mp4',
     'video/webm',
   ]),
@@ -84,6 +85,11 @@ function getImageType(buffer: Buffer): string | null {
     buffer.toString('ascii', 8, 12) === 'WEBP'
   ) {
     return 'image/webp'
+  }
+
+  if (buffer.length >= 6) {
+    const signature = buffer.toString('ascii', 0, 6)
+    if (signature === 'GIF87a' || signature === 'GIF89a') return 'image/gif'
   }
 
   return null
@@ -315,6 +321,14 @@ export async function POST(req: Request) {
     }
 
     const isVideo = data.mimeType === 'video/mp4' || data.mimeType === 'video/webm'
+    const isGif = data.mimeType === 'image/gif'
+
+    if (isGif && !['avatars', 'covers', 'cosmetics'].includes(data.folder)) {
+      return NextResponse.json(
+        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, dan kosmetik.' },
+        { status: 400 }
+      )
+    }
 
     if (isVideo && data.folder !== 'posts') {
       return NextResponse.json(
