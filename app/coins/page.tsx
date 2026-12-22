@@ -15,6 +15,10 @@ import {
   Image as ImageIcon,
   Clock,
   X,
+  Wallet,
+  History,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from 'lucide-react'
 
 type CoinPackage = {
@@ -23,6 +27,15 @@ type CoinPackage = {
   description: string | null
   coins: number
   price: number
+}
+
+type CoinTransaction = {
+  id: string
+  type: string
+  amount: number
+  balance: number
+  description: string | null
+  createdAt: string
 }
 
 type PaymentResult = {
@@ -35,6 +48,15 @@ type PaymentResult = {
   expiredAt: string | null
   instructions?: string
   proofImage?: string | null
+}
+
+type PaymentHistoryItem = {
+  id: string
+  amount: number
+  status: string
+  provider: string | null
+  createdAt: string
+  package: { name: string; coins: number }
 }
 
 function formatRupiah(value: number) {
@@ -67,6 +89,7 @@ function getStatusLabel(status: string) {
     REJECTED: 'Pembayaran ditolak',
     EXPIRED: 'Kedaluwarsa',
     FAILED: 'Pembayaran gagal',
+    CANCELLED: 'Dibatalkan',
   }
 
   return labels[status] || status
@@ -76,6 +99,14 @@ export default function CoinsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [packages, setPackages] = useState<CoinPackage[]>([])
+  const [balance, setBalance] = useState<number | null>(null)
+  const [isUnlimited, setIsUnlimited] = useState(false)
+  const [transactions, setTransactions] = useState<CoinTransaction[]>([])
+  const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryItem[]>([])
+  const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false)
+  const [historyPage, setHistoryPage] = useState(1)
+  const [historyTotalPages, setHistoryTotalPages] = useState(1)
+  const [historyLoading, setHistoryLoading] = useState(false)
   const [selectedId, setSelectedId] = useState('')
   const [payment, setPayment] = useState<PaymentResult | null>(null)
   const [proofFile, setProofFile] = useState<File | null>(null)
@@ -125,9 +156,57 @@ export default function CoinsPage() {
     }
   }, [])
 
+  const loadAccountData = useCallback(async (pageNumber = 1, append = false) => {
+    try {
+      setHistoryLoading(true)
+      const [balanceResponse, historyResponse] = await Promise.all([
+        fetch('/api/coins/balance', { cache: 'no-store' }),
+        fetch(`/api/coins/transactions?page=${pageNumber}&limit=10`, { cache: 'no-store' }),
+      ])
+      const [balanceResult, historyResult] = await Promise.all([
+        balanceResponse.json(),
+        historyResponse.json(),
+      ])
+      if (!balanceResponse.ok || !balanceResult.success) {
+        throw new Error(balanceResult.message || 'Gagal mengambil saldo koin.')
+      }
+      if (!historyResponse.ok || !historyResult.success) {
+        throw new Error(historyResult.message || 'Gagal mengambil riwayat transaksi.')
+      }
+      setBalance(Number(balanceResult.balance) || 0)
+      setIsUnlimited(Boolean(balanceResult.isUnlimited))
+      setTransactions((current) => append
+        ? [...current, ...(Array.isArray(historyResult.data) ? historyResult.data : [])]
+        : (Array.isArray(historyResult.data) ? historyResult.data : [])
+      )
+      setHistoryPage(pageNumber)
+      setHistoryTotalPages(Number(historyResult.pagination?.totalPages) || 1)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat data koin.')
+    } finally {
+      setHistoryLoading(false)
+    }
+  }, [])
+
+  const loadPaymentHistory = useCallback(async () => {
+    try {
+      setPaymentHistoryLoading(true)
+      const response = await fetch('/api/payments?page=1&limit=8', { cache: 'no-store' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat riwayat pembayaran.')
+      setPaymentHistory(Array.isArray(result.data) ? result.data : [])
+    } catch (err) {
+      console.error('COIN PAYMENT HISTORY ERROR:', err)
+    } finally {
+      setPaymentHistoryLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     loadPackages()
-  }, [loadPackages])
+    loadAccountData()
+    loadPaymentHistory()
+  }, [loadPackages, loadAccountData, loadPaymentHistory])
 
   useEffect(() => {
     return () => {
@@ -366,6 +445,7 @@ export default function CoinsPage() {
       )
 
       setNotice('Status pembayaran berhasil diperbarui.')
+      await Promise.all([loadAccountData(), loadPaymentHistory()])
     } catch (err) {
       setError(
         err instanceof Error
@@ -395,7 +475,7 @@ export default function CoinsPage() {
     !isExpired
 
   return (
-    <main className="min-h-screen bg-[#080B11] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#0a1420] px-4 py-8 text-white">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/shop"
@@ -406,7 +486,7 @@ export default function CoinsPage() {
         </Link>
 
         <header className="mb-8">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
             <Coins className="h-6 w-6" />
           </div>
 
@@ -417,6 +497,29 @@ export default function CoinsPage() {
             dan menikmati fitur Ellaria lainnya.
           </p>
         </header>
+
+        <section className="mb-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-sky-300/15 bg-gradient-to-br from-sky-400/10 to-blue-500/5 p-5">
+            <div className="flex items-center gap-2 text-sm text-sky-100/70">
+              <Wallet className="h-4 w-4" /> Saldo Ellaria Coin
+            </div>
+            <p className="mt-3 text-3xl font-bold tracking-tight">
+              {isUnlimited ? '∞' : balance === null ? '—' : formatCoins(balance)}
+              <span className="ml-2 text-sm font-medium text-sky-200">Coin</span>
+            </p>
+            <button type="button" onClick={() => loadAccountData()} disabled={historyLoading}
+              className="mt-3 text-xs text-sky-200/70 transition hover:text-sky-100 disabled:opacity-50">
+              {historyLoading ? 'Memperbarui...' : 'Perbarui saldo'}
+            </button>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <p className="text-sm text-white/45">Kegunaan koin</p>
+            <p className="mt-2 text-sm leading-6 text-white/75">Gunakan Ellaria Coin untuk membuka chapter premium dan fitur yang tersedia di Ellaria.</p>
+            <Link href="/inventory" className="mt-3 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Lihat Inventory →</Link>
+            <Link href="/redeem" className="mt-2 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Tukarkan Redeem Code →</Link>
+            <Link href="/missions" className="mt-2 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Lihat Misi & Reward →</Link>
+          </div>
+        </section>
 
         {error && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
@@ -501,7 +604,7 @@ export default function CoinsPage() {
             )}
 
             {payment.instructions && isManual && isPending && (
-              <p className="mt-4 rounded-xl bg-violet-500/10 p-4 text-sm leading-6 text-violet-200">
+              <p className="mt-4 rounded-xl bg-sky-500/10 p-4 text-sm leading-6 text-sky-200">
                 {payment.instructions}
               </p>
             )}
@@ -511,7 +614,7 @@ export default function CoinsPage() {
                 href={payment.checkoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-semibold text-white transition hover:bg-violet-400"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400"
               >
                 Buka Halaman Pembayaran
                 <ExternalLink className="h-4 w-4" />
@@ -561,7 +664,7 @@ export default function CoinsPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-8 text-white/50 transition hover:border-violet-400/50 hover:bg-violet-500/5"
+                    className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-8 text-white/50 transition hover:border-sky-400/50 hover:bg-sky-500/5"
                   >
                     <ImageIcon className="h-8 w-8" />
                     <span className="text-sm">
@@ -575,7 +678,7 @@ export default function CoinsPage() {
                     type="button"
                     onClick={uploadProof}
                     disabled={uploading || !proofFile}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
@@ -687,17 +790,17 @@ export default function CoinsPage() {
                         onClick={() => setSelectedId(item.id)}
                         className={`rounded-2xl border p-5 text-left transition ${
                           selected
-                            ? 'border-violet-400 bg-violet-500/10'
+                            ? 'border-sky-400 bg-sky-500/10'
                             : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                         }`}
                       >
                         <div className="mb-4 flex items-center justify-between">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
                             <Coins className="h-5 w-5" />
                           </div>
 
                           {selected && (
-                            <CheckCircle2 className="h-5 w-5 text-violet-300" />
+                            <CheckCircle2 className="h-5 w-5 text-sky-300" />
                           )}
                         </div>
 
@@ -705,7 +808,7 @@ export default function CoinsPage() {
 
                         <p className="mt-2 text-2xl font-bold">
                           {formatCoins(item.coins)}
-                          <span className="ml-1 text-sm font-medium text-violet-300">
+                          <span className="ml-1 text-sm font-medium text-sky-300">
                             Coin
                           </span>
                         </p>
@@ -717,7 +820,7 @@ export default function CoinsPage() {
                         )}
 
                         <div className="mt-4 border-t border-white/10 pt-4">
-                          <p className="text-sm font-semibold text-violet-300">
+                          <p className="text-sm font-semibold text-sky-300">
                             {formatRupiah(item.price)}
                           </p>
                         </div>
@@ -728,7 +831,7 @@ export default function CoinsPage() {
 
                 <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                   <div className="mb-4 flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-violet-300" />
+                    <CreditCard className="h-5 w-5 text-sky-300" />
                     <h3 className="font-semibold">
                       Ringkasan Pembelian
                     </h3>
@@ -745,7 +848,7 @@ export default function CoinsPage() {
                         </p>
                       </div>
 
-                      <strong className="text-violet-300">
+                      <strong className="text-sky-300">
                         {formatRupiah(selectedPackage.price)}
                       </strong>
                     </div>
@@ -759,7 +862,7 @@ export default function CoinsPage() {
                     type="button"
                     onClick={createPayment}
                     disabled={!selectedId || creating}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {creating ? (
                       <>
@@ -779,6 +882,96 @@ export default function CoinsPage() {
             )}
           </>
         )}
+        <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <History className="h-5 w-5 text-sky-200" />
+              <div>
+                <h2 className="font-semibold">Riwayat Transaksi</h2>
+                <p className="text-xs text-white/40">Catatan perubahan saldo koin akunmu.</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => loadAccountData()} disabled={historyLoading}
+              className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/60 transition hover:bg-white/5 disabled:opacity-50">
+              {historyLoading ? 'Memuat...' : 'Refresh'}
+            </button>
+          </div>
+          {transactions.length === 0 && !historyLoading ? (
+            <div className="px-5 py-10 text-center text-sm text-white/40">Belum ada transaksi koin.</div>
+          ) : (
+            <div className="divide-y divide-white/[0.06]">
+              {transactions.map((item) => {
+                const positive = item.amount >= 0
+                const labels: Record<string, string> = {
+                  TOPUP: 'Top up', PURCHASE: 'Pembelian', REWARD: 'Reward',
+                  ADMIN_GRANT: 'Pemberian admin', REFUND: 'Pengembalian', BONUS: 'Bonus',
+                }
+                return (
+                  <div key={item.id} className="flex items-center gap-3 px-5 py-4">
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${positive ? 'bg-emerald-400/10 text-emerald-300' : 'bg-amber-400/10 text-amber-200'}`}>
+                      {positive ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{item.description || labels[item.type] || item.type}</p>
+                      <p className="mt-1 text-xs text-white/35">{labels[item.type] || item.type} · {formatDate(item.createdAt)}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className={`text-sm font-semibold tabular-nums ${positive ? 'text-emerald-300' : 'text-amber-200'}`}>
+                        {positive ? '+' : ''}{formatCoins(item.amount)}
+                      </p>
+                      <p className="mt-1 text-[11px] text-white/35">Saldo {isUnlimited ? '∞' : formatCoins(item.balance)}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+          {historyPage < historyTotalPages && (
+            <div className="border-t border-white/10 p-4 text-center">
+              <button type="button" onClick={() => loadAccountData(historyPage + 1, true)} disabled={historyLoading}
+                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-white/5 disabled:opacity-50">
+                {historyLoading ? 'Memuat...' : 'Muat transaksi sebelumnya'}
+              </button>
+            </div>
+          )}
+        </section>
+        <section className="mt-6 overflow-hidden rounded-2xl border border-sky-200/10 bg-white/[0.035] backdrop-blur-xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+            <div>
+              <h2 className="font-semibold">Riwayat Pembayaran</h2>
+              <p className="mt-1 text-xs text-white/40">Status setiap proses top up Coins.</p>
+            </div>
+            <button type="button" onClick={loadPaymentHistory} disabled={paymentHistoryLoading} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-sky-100/75 transition hover:bg-white/5 disabled:opacity-50">
+              {paymentHistoryLoading ? 'Memuat...' : 'Refresh'}
+            </button>
+          </div>
+          {paymentHistoryLoading && paymentHistory.length === 0 ? (
+            <div className="p-8 text-center text-sm text-white/40">Memuat riwayat pembayaran...</div>
+          ) : paymentHistory.length === 0 ? (
+            <div className="p-8 text-center text-sm text-white/40">Belum ada pembayaran. Riwayat top up akan muncul di sini.</div>
+          ) : (
+            <div className="divide-y divide-white/[0.06]">
+              {paymentHistory.map((item) => {
+                const paid = item.status === 'PAID'
+                const pending = item.status === 'PENDING'
+                const label: Record<string, string> = { PAID: 'Berhasil', PENDING: 'Menunggu', REJECTED: 'Ditolak', EXPIRED: 'Kedaluwarsa', CANCELLED: 'Dibatalkan' }
+                return (
+                  <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">{item.package?.name || 'Top up Ellaria Coin'}</p>
+                      <p className="mt-1 text-xs text-white/40">{formatCoins(item.package?.coins || 0)} Coin · {item.provider || 'Provider'} · {formatDate(item.createdAt)}</p>
+                      <p className="mt-1 break-all text-[10px] text-white/25">ID {item.id}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold">{formatRupiah(item.amount)}</p>
+                      <span className={'mt-1 inline-flex rounded-full border px-2.5 py-1 text-[10px] ' + (paid ? 'border-emerald-300/15 bg-emerald-300/10 text-emerald-200' : pending ? 'border-amber-300/15 bg-amber-300/10 text-amber-100' : 'border-white/10 bg-white/[0.04] text-white/50')}>{label[item.status] || item.status}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </main>
   )

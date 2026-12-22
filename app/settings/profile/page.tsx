@@ -152,10 +152,11 @@ export default function EditProfilePage() {
       'image/jpeg',
       'image/png',
       'image/webp',
+      'image/gif',
     ]
 
     if (!allowedTypes.includes(file.type)) {
-      setError('Gunakan gambar JPEG, PNG, atau WebP.')
+      setError('Gunakan gambar JPEG, PNG, WebP, atau GIF.')
       return
     }
 
@@ -468,7 +469,7 @@ export default function EditProfilePage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 onChange={handleAvatarSelect}
                 className="hidden"
               />

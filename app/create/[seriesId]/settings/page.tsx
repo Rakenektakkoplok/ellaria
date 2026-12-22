@@ -141,10 +141,10 @@ export default function SeriesSettingsPage() {
     setError('')
     setSuccess('')
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
     if (!allowedTypes.includes(file.type)) {
-      setError('Cover harus berformat JPG, PNG, atau WEBP.')
+      setError('Cover harus berformat JPG, PNG, WEBP, atau GIF.')
       return
     }
 
@@ -319,7 +319,7 @@ export default function SeriesSettingsPage() {
                       {uploading ? 'Mengunggah...' : 'Pilih Cover'}
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
                         className="hidden"
                         disabled={uploading}
                         onChange={(event) => {
@@ -341,7 +341,7 @@ export default function SeriesSettingsPage() {
                     )}
 
                     <p className="max-w-xs text-xs leading-5 text-white/35">
-                      JPG, PNG, atau WEBP. Maksimal 5 MB.
+                      JPG, PNG, WEBP, atau GIF. Maksimal 5 MB.
                     </p>
                   </div>
                 </div>

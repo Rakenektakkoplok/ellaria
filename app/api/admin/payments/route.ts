@@ -41,56 +41,63 @@ async function requireAdmin() {
   return user
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const admin = await requireAdmin()
+    if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
 
-    if (!admin) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Tidak memiliki akses',
-        },
-        { status: 403 }
-      )
+    const params = request.nextUrl.searchParams
+    const rawPage = Number(params.get('page') || 1)
+    const rawLimit = Number(params.get('limit') || 20)
+    const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1
+    const limit = Number.isSafeInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 50) : 20
+    const status = (params.get('status') || 'ALL').toUpperCase()
+    const query = (params.get('q') || '').trim().slice(0, 100)
+    const allowedStatuses = ['PENDING', 'PAID', 'REJECTED', 'EXPIRED', 'CANCELLED']
+    if (status !== 'ALL' && !allowedStatuses.includes(status)) {
+      return NextResponse.json({ success: false, message: 'Filter status tidak valid.' }, { status: 400 })
     }
 
-    const payments = await prisma.payment.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            email: true,
-          },
+    const where = {
+      ...(status !== 'ALL' ? { status: status as PaymentStatus } : {}),
+      ...(query ? {
+        OR: [
+          { id: { contains: query, mode: 'insensitive' as const } },
+          { user: { username: { contains: query, mode: 'insensitive' as const } } },
+          { user: { email: { contains: query, mode: 'insensitive' as const } } },
+        ],
+      } : {}),
+    }
+
+    const [payments, total, pending, paid, rejected, expired, cancelled, paidAmount] = await prisma.$transaction([
+      prisma.payment.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          user: { select: { id: true, username: true, email: true } },
+          package: { select: { id: true, name: true, coins: true, price: true } },
         },
-        package: {
-          select: {
-            id: true,
-            name: true,
-            coins: true,
-            price: true,
-          },
-        },
-      },
-    })
+      }),
+      prisma.payment.count({ where }),
+      prisma.payment.count({ where: { status: 'PENDING' } }),
+      prisma.payment.count({ where: { status: 'PAID' } }),
+      prisma.payment.count({ where: { status: 'REJECTED' } }),
+      prisma.payment.count({ where: { status: 'EXPIRED' } }),
+      prisma.payment.count({ where: { status: 'CANCELLED' } }),
+      prisma.payment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
+    ])
 
     return NextResponse.json({
       success: true,
       data: payments,
-    })
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      summary: { pending, paid, rejected, expired, cancelled, paidAmount: Number(paidAmount._sum.amount || 0) },
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('ADMIN PAYMENTS GET ERROR:', error)
-
-    return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal mengambil pembayaran',
-      },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, message: 'Gagal mengambil pembayaran' }, { status: 500 })
   }
 }
 

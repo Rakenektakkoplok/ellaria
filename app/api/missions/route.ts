@@ -1,46 +1,56 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
 import { MissionService } from '@/lib/missions/mission.service'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
-        { status: 401 }
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
       )
     }
 
+    await MissionService.checkAndCompleteMissions(session.user.id)
+
     const url = new URL(req.url)
-    const type = url.searchParams.get('type') || 'DAILY'
+    const requestedType = url.searchParams.get('type')
+    const type = requestedType?.trim().slice(0, 40)
 
     const missions = await prisma.mission.findMany({
       where: {
-        type,
         isActive: true,
+        ...(type && type !== 'ALL' ? { type } : {}),
       },
       include: {
         userMissions: {
           where: { userId: session.user.id },
+          select: {
+            id: true,
+            progress: true,
+            completed: true,
+            completedAt: true,
+          },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ type: 'asc' }, { createdAt: 'desc' }],
+      take: 100,
     })
 
-    // Check and complete missions
-    await MissionService.checkAndCompleteMissions(session.user.id)
-
-    return NextResponse.json({
-      success: true,
-      data: missions,
-    })
-  } catch (error) {
     return NextResponse.json(
-      { success: false, message: 'Internal server error' },
-      { status: 500 }
+      { success: true, data: missions },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    )
+  } catch (error) {
+    console.error('GET /api/missions error:', error)
+    return NextResponse.json(
+      { success: false, message: 'Gagal memuat misi' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
     )
   }
 }

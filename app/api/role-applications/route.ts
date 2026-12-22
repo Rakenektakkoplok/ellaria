@@ -1,0 +1,82 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { z } from 'zod'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+import { Role } from '@prisma/client'
+
+export const dynamic = 'force-dynamic'
+
+const schema = z.object({
+  requestedRole: z.enum(['CREATOR', 'TRANSLATOR']),
+  motivation: z.string().trim().min(40).max(3000),
+  experience: z.string().trim().max(3000).optional().default(''),
+  portfolioUrl: z.string().trim().url().max(2048).optional().or(z.literal('')),
+  languages: z.array(z.string().trim().min(2).max(60)).max(12).optional().default([]),
+})
+
+async function currentRoles(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  if (!user || user.isBanned) return null
+  return new Set([user.role, ...user.userRoles.map((item) => item.role)])
+}
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
+    const applications = await prisma.roleApplication.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      select: { id: true, requestedRole: true, motivation: true, experience: true, portfolioUrl: true, languages: true, status: true, reviewNote: true, reviewedAt: true, createdAt: true },
+    })
+    return NextResponse.json({ success: true, data: applications }, { headers: { 'Cache-Control': 'no-store' } })
+  } catch (error) {
+    console.error('ROLE_APPLICATION_GET:', error)
+    return NextResponse.json({ success: false, message: 'Gagal memuat riwayat pengajuan.' }, { status: 500 })
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
+    const roles = await currentRoles(session.user.id)
+    if (!roles) return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
+
+    const parsed = schema.safeParse(await req.json())
+    if (!parsed.success) return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data pengajuan tidak valid.' }, { status: 400 })
+    const data = parsed.data
+    const requestedRole = data.requestedRole as Role
+
+    if (roles.has(requestedRole)) return NextResponse.json({ success: false, message: 'Kamu sudah memiliki role tersebut.' }, { status: 409 })
+    if (roles.has('ADMIN') || roles.has('FOUNDER')) return NextResponse.json({ success: false, message: 'Akun staf tidak perlu mengajukan role ini.' }, { status: 409 })
+    if (requestedRole === 'TRANSLATOR' && data.languages.length === 0) return NextResponse.json({ success: false, message: 'Pilih minimal satu bahasa yang kamu kuasai.' }, { status: 400 })
+
+    const pending = await prisma.roleApplication.findFirst({
+      where: { userId: session.user.id, requestedRole, status: 'PENDING' },
+      select: { id: true },
+    })
+    if (pending) return NextResponse.json({ success: false, message: 'Pengajuan role ini masih sedang diperiksa.' }, { status: 409 })
+
+    const application = await prisma.roleApplication.create({
+      data: {
+        userId: session.user.id,
+        requestedRole,
+        motivation: data.motivation,
+        experience: data.experience || null,
+        portfolioUrl: data.portfolioUrl || null,
+        languages: requestedRole === 'TRANSLATOR' ? data.languages : [],
+      },
+      select: { id: true, requestedRole: true, status: true, createdAt: true },
+    })
+    return NextResponse.json({ success: true, message: 'Pengajuan berhasil dikirim ke Founder.', data: application }, { status: 201 })
+  } catch (error) {
+    console.error('ROLE_APPLICATION_POST:', error)
+    return NextResponse.json({ success: false, message: 'Gagal mengirim pengajuan.' }, { status: 500 })
+  }
+}

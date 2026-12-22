@@ -126,9 +126,9 @@ export default function InventoryPage() {
     return data.items.length + data.frames.length + data.titles.length
   }, [data])
 
-  async function equip(kind: 'frames' | 'titles', id: string) {
+  async function equip(kind: 'frames' | 'titles', id: string | null) {
     if (saving) return
-    setSaving(id)
+    setSaving(id ?? '__unequip__')
     setError('')
     setNotice('')
 
@@ -150,7 +150,7 @@ export default function InventoryPage() {
             ...current,
             frames: current.frames.map(item => ({
               ...item,
-              isActive: item.frameId === id,
+              isActive: id !== null && item.frameId === id,
             })),
           }
         }
@@ -158,11 +158,11 @@ export default function InventoryPage() {
           ...current,
           titles: current.titles.map(item => ({
             ...item,
-            isActive: item.titleId === id,
+            isActive: id !== null && item.titleId === id,
           })),
         }
       })
-      setNotice(kind === 'frames' ? 'Avatar frame berhasil dipakai.' : 'Title berhasil dipakai.')
+      setNotice(id === null ? (kind === 'frames' ? 'Avatar frame dilepas.' : 'Title dilepas.') : (kind === 'frames' ? 'Avatar frame berhasil dipakai.' : 'Title berhasil dipakai.'))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
     } finally {
@@ -256,6 +256,11 @@ export default function InventoryPage() {
                       {saving === item.frameId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
                       {item.isActive ? 'Sedang dipakai' : 'Pakai frame'}
                     </button>
+                    {item.isActive && (
+                      <button type="button" onClick={() => void equip('frames', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 bg-white/[0.035] text-[11px] font-medium text-white/55 transition hover:bg-white/[0.07] disabled:opacity-40">
+                        Lepas frame
+                      </button>
+                    )}
                   </article>
                 ))}
               </div>
@@ -290,6 +295,11 @@ export default function InventoryPage() {
                       {saving === item.titleId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
                       {item.isActive ? 'Sedang dipakai' : 'Pakai title'}
                     </button>
+                    {item.isActive && (
+                      <button type="button" onClick={() => void equip('titles', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 bg-white/[0.035] text-[11px] font-medium text-white/55 transition hover:bg-white/[0.07] disabled:opacity-40">
+                        Lepas title
+                      </button>
+                    )}
                   </article>
                 ))}
               </div>

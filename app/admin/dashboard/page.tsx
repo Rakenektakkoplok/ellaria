@@ -231,6 +231,20 @@ export default async function AdminDashboard() {
                 </a>
 
                 <a
+                  href="/admin/coins/packages"
+                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
+                >
+                  Kelola Paket Coin
+                </a>
+
+                <a
+                  href="/admin/vouchers"
+                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
+                >
+                  Kelola Redeem Code
+                </a>
+
+                <a
                   href="/admin/settings"
                   className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
                 >
@@ -247,6 +261,13 @@ export default async function AdminDashboard() {
                 >
                   Review Moderator Applications
                 </a>
+
+                <Link
+                  href="/founder/role-applications"
+                  className="block w-full rounded-lg border border-sky-300/15 bg-sky-400/[0.07] px-4 py-2 text-left text-sky-100 transition-colors hover:bg-sky-400/[0.13]"
+                >
+                  Review Creator & Translator Applications
+                </Link>
 
                 <Link
                   href="/founder"

@@ -1,10 +1,14 @@
-
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ImagePlus, Loader2, Upload, X } from 'lucide-react'
+import { ArrowLeft, ImagePlus, Loader2, Upload, X, Video } from 'lucide-react'
+
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const VIDEO_TYPES = ['video/mp4', 'video/webm']
+const IMAGE_LIMIT = 5 * 1024 * 1024
+const VIDEO_LIMIT = 3 * 1024 * 1024
 
 export default function CreateStoryPage() {
   const router = useRouter()
@@ -17,19 +21,39 @@ export default function CreateStoryPage() {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    return () => {
+      if (preview.startsWith('blob:')) URL.revokeObjectURL(preview)
+    }
+  }, [preview])
+
   function chooseFile(selected?: File) {
     if (!selected) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
-      setError('Gunakan gambar JPG, PNG, atau WEBP.')
+    const isImage = IMAGE_TYPES.includes(selected.type)
+    const isVideo = VIDEO_TYPES.includes(selected.type)
+
+    if (!isImage && !isVideo) {
+      setError('Gunakan gambar JPG, PNG, WEBP atau video MP4, WEBM.')
       return
     }
-    if (selected.size > 5 * 1024 * 1024) {
+    if (isImage && selected.size > IMAGE_LIMIT) {
       setError('Ukuran gambar maksimal 5 MB.')
       return
     }
+    if (isVideo && selected.size > VIDEO_LIMIT) {
+      setError('Ukuran video maksimal 3 MB.')
+      return
+    }
+
     setError('')
     setFile(selected)
     setPreview(URL.createObjectURL(selected))
+  }
+
+  function removeFile() {
+    setFile(null)
+    setPreview('')
+    if (inputRef.current) inputRef.current.value = ''
   }
 
   async function publish() {
@@ -40,11 +64,8 @@ export default function CreateStoryPage() {
     try {
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()
-        reader.onload = () => {
-          const result = String(reader.result || '')
-          resolve(result)
-        }
-        reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+        reader.onload = () => resolve(String(reader.result || ''))
+        reader.onerror = () => reject(new Error('Gagal membaca file.'))
         reader.readAsDataURL(file)
       })
 
@@ -60,7 +81,7 @@ export default function CreateStoryPage() {
       })
       const uploadData = await uploadResponse.json()
       if (!uploadResponse.ok || !uploadData.success || !uploadData.data?.url) {
-        throw new Error(uploadData.message || 'Upload gambar gagal.')
+        throw new Error(uploadData.message || 'Upload media gagal.')
       }
 
       const response = await fetch('/api/stories', {
@@ -68,7 +89,7 @@ export default function CreateStoryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mediaUrl: uploadData.data.url,
-          mediaType: 'IMAGE',
+          mediaType: VIDEO_TYPES.includes(file.type) ? 'VIDEO' : 'IMAGE',
           caption: caption.trim() || null,
           visibility,
           allowSave,
@@ -84,12 +105,14 @@ export default function CreateStoryPage() {
       }
       router.push('/discover/stories')
       router.refresh()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Terjadi kesalahan.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
     } finally {
       setUploading(false)
     }
   }
+
+  const isVideo = Boolean(file && VIDEO_TYPES.includes(file.type))
 
   return (
     <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-20 text-white sm:px-6">
@@ -105,42 +128,40 @@ export default function CreateStoryPage() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="mt-5 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#A8C9EE]/25 bg-[#192838] text-[#A8C9EE]"
+            className="relative mt-5 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#A8C9EE]/25 bg-[#192838] text-[#A8C9EE]"
           >
-            {preview ? (
-              <div className="relative h-full w-full">
-                <img src={preview} alt="Pratinjau Story" className="h-full w-full object-contain" />
-                <span className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white">
-                  <X size={16} />
+            {preview && file ? (
+              <>
+                {isVideo ? (
+                  <video src={preview} controls playsInline className="h-full w-full object-contain" />
+                ) : (
+                  <img src={preview} alt="Pratinjau Story" className="h-full w-full object-contain" />
+                )}
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1.5 text-[10px] text-white">
+                  {isVideo ? <Video size={12} /> : <ImagePlus size={12} />}
+                  {isVideo ? 'Video' : 'Foto'}
                 </span>
-              </div>
+              </>
             ) : (
               <>
                 <ImagePlus size={34} />
-                <span className="mt-3 text-sm font-semibold">Pilih gambar</span>
-                <span className="mt-1 text-xs text-white/40">JPG, PNG, WEBP · Maksimal 5 MB</span>
+                <span className="mt-3 text-sm font-semibold">Pilih foto atau video</span>
+                <span className="mt-1 text-center text-xs text-white/40">JPG, PNG, WEBP · 5 MB</span>
+                <span className="mt-1 text-center text-xs text-white/40">MP4, WEBM · 3 MB</span>
               </>
             )}
           </button>
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
             hidden
             onChange={event => chooseFile(event.target.files?.[0])}
           />
 
           {preview && (
-            <button
-              type="button"
-              onClick={() => {
-                setFile(null)
-                setPreview('')
-                if (inputRef.current) inputRef.current.value = ''
-              }}
-              className="mt-2 text-xs text-red-200"
-            >
-              Hapus gambar
+            <button type="button" onClick={removeFile} className="mt-2 inline-flex items-center gap-1 text-xs text-red-200">
+              <X size={13} /> Hapus media
             </button>
           )}
 
@@ -189,4 +210,3 @@ export default function CreateStoryPage() {
     </main>
   )
 }
-    

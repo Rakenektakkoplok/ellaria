@@ -16,6 +16,9 @@ const uploadSchema = z.object({
     'image/jpeg',
     'image/png',
     'image/webp',
+    'image/gif',
+    'video/mp4',
+    'video/webm',
   ]),
   folder: z.enum([
     'proofs',
@@ -23,12 +26,14 @@ const uploadSchema = z.object({
     'chapters',
     'avatars',
     'posts',
+    'cosmetics',
   ]).default('proofs'),
   chapterId: z.string().optional(),
 })
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 const AVATAR_MAX_SIZE = 3 * 1024 * 1024
+const VIDEO_MAX_SIZE = 3 * 1024 * 1024
 
 async function getCurrentUserRoles(userId: string) {
   const user = await prisma.user.findUnique({
@@ -82,6 +87,11 @@ function getImageType(buffer: Buffer): string | null {
     return 'image/webp'
   }
 
+  if (buffer.length >= 6) {
+    const signature = buffer.toString('ascii', 0, 6)
+    if (signature === 'GIF87a' || signature === 'GIF89a') return 'image/gif'
+  }
+
   return null
 }
 
@@ -94,7 +104,7 @@ function decodeImage(
 
   if (input.startsWith('data:')) {
     const match = input.match(
-      /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/
+      /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/
     )
 
     if (!match || match[1] !== expectedMime) {
@@ -134,6 +144,29 @@ function decodeImage(
   }
 
   return buffer
+}
+
+function decodeVideo(input: string, expectedMime: string): Buffer | null {
+  let base64 = input
+  if (input.startsWith('data:')) {
+    const match = input.match(/^data:(video\/(?:mp4|webm));base64,([A-Za-z0-9+/]+={0,2})$/)
+    if (!match || match[1] !== expectedMime) return null
+    base64 = match[2]
+  }
+
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) return null
+  const estimatedSize = Math.floor((base64.length * 3) / 4)
+  if (estimatedSize > VIDEO_MAX_SIZE + 2) return null
+
+  const buffer = Buffer.from(base64, 'base64')
+  if (!buffer.length || buffer.length > VIDEO_MAX_SIZE || buffer.toString('base64') !== base64) return null
+
+  const isMp4 = expectedMime === 'video/mp4' &&
+    buffer.length >= 12 && buffer.toString('ascii', 4, 8) === 'ftyp'
+  const isWebm = expectedMime === 'video/webm' &&
+    buffer.length >= 4 && buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+
+  return isMp4 || isWebm ? buffer : null
 }
 
 export async function POST(req: Request) {
@@ -192,6 +225,16 @@ export async function POST(req: Request) {
     }
 
     const data = validated.data
+
+    if (data.folder === 'cosmetics') {
+      const roles = await getCurrentUserRoles(user.id)
+      if (!roles?.includes(Role.FOUNDER)) {
+        return NextResponse.json(
+          { success: false, message: 'Hanya Founder yang dapat mengunggah aset kosmetik.' },
+          { status: 403 }
+        )
+      }
+    }
 
     if (data.folder === 'chapters') {
       if (!data.chapterId) {
@@ -277,23 +320,38 @@ export async function POST(req: Request) {
       }
     }
 
-    const maxSize =
-      data.folder === 'avatars'
-        ? AVATAR_MAX_SIZE
-        : MAX_FILE_SIZE
+    const isVideo = data.mimeType === 'video/mp4' || data.mimeType === 'video/webm'
+    const isGif = data.mimeType === 'image/gif'
 
-    const buffer = decodeImage(
-      data.file,
-      data.mimeType,
-      maxSize
-    )
+    if (isGif && !['avatars', 'covers', 'cosmetics'].includes(data.folder)) {
+      return NextResponse.json(
+        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, dan kosmetik.' },
+        { status: 400 }
+      )
+    }
+
+    if (isVideo && data.folder !== 'posts') {
+      return NextResponse.json(
+        { success: false, message: 'Video hanya diizinkan untuk Story dan postingan.' },
+        { status: 400 }
+      )
+    }
+
+    const buffer = isVideo
+      ? decodeVideo(data.file, data.mimeType)
+      : decodeImage(
+          data.file,
+          data.mimeType,
+          data.folder === 'avatars' ? AVATAR_MAX_SIZE : MAX_FILE_SIZE
+        )
 
     if (!buffer) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            'File gambar tidak valid atau formatnya tidak sesuai.',
+          message: isVideo
+            ? 'File video tidak valid. Gunakan MP4 atau WEBM dengan ukuran maksimal 3 MB.'
+            : 'File gambar tidak valid atau formatnya tidak sesuai.',
         },
         { status: 400 }
       )
@@ -302,12 +360,14 @@ export async function POST(req: Request) {
     if (
       data.folder === 'avatars' ||
       data.folder === 'covers' ||
-      data.folder === 'posts'
+      data.folder === 'posts' ||
+      data.folder === 'cosmetics'
     ) {
       const uploaded = await uploadToCloudinary(
         buffer,
         data.mimeType,
-        data.folder
+        data.folder,
+        isVideo ? 'video' : 'image'
       )
 
       return NextResponse.json({

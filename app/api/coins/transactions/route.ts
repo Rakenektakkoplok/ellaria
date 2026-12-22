@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions)
@@ -22,8 +24,8 @@ export async function GET(req: Request) {
     const pageParam = Number(searchParams.get('page') || '1')
     const limitParam = Number(searchParams.get('limit') || '20')
 
-    const page = Math.max(1, pageParam)
-    const limit = Math.min(Math.max(1, limitParam), 50)
+    const page = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
+    const limit = Number.isSafeInteger(limitParam) ? Math.min(Math.max(1, limitParam), 50) : 20
     const skip = (page - 1) * limit
 
     const [transactions, total] = await prisma.$transaction([

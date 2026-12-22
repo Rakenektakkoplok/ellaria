@@ -17,21 +17,22 @@ export async function POST(req: Request) {
       )
     }
 
-    const allowedRoles = [
-      'FOUNDER',
-      'ADMIN',
-    ]
+    const actor = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        role: true,
+        isBanned: true,
+        userRoles: { select: { role: true } },
+      },
+    })
+    const actorRoles = new Set([
+      ...(actor ? [actor.role] : []),
+      ...(actor?.userRoles.map((item) => item.role) ?? []),
+    ])
 
-    if (
-      !allowedRoles.includes(
-        session.user.role as string
-      )
-    ) {
+    if (!actor || actor.isBanned || (!actorRoles.has('FOUNDER') && !actorRoles.has('ADMIN'))) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Tidak memiliki izin',
-        },
+        { success: false, message: 'Tidak memiliki izin' },
         { status: 403 }
       )
     }
