@@ -111,6 +111,7 @@ export default function ChatPage() {
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'groups'>('all')
   const [createGroupOpen, setCreateGroupOpen] = useState(false)
+  const [requestBusyId, setRequestBusyId] = useState<string | null>(null)
 
   const loadConversations = useCallback(async () => {
     try {
@@ -175,6 +176,9 @@ export default function ChatPage() {
   }, [status, loadConversations])
 
   const updateRequest = async (conversationId: string, action: 'accept' | 'decline') => {
+    if (requestBusyId) return
+    setRequestBusyId(conversationId)
+    setError('')
     try {
       const response = await fetch('/api/messages/requests', {
         method: 'POST',
@@ -187,6 +191,8 @@ export default function ChatPage() {
       if (action === 'accept') void loadConversations()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Permintaan gagal diperbarui.')
+    } finally {
+      setRequestBusyId(null)
     }
   }
 
@@ -322,8 +328,8 @@ export default function ChatPage() {
                     <span className="text-[11px] text-sky-100/70">Lihat</span>
                   </Link>
                   <div className="mt-3 flex gap-2 pl-[52px]">
-                    <button type="button" onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-sky-100 px-3 py-1.5 text-[11px] font-semibold text-[#0c1421]">Terima</button>
-                    <button type="button" onClick={() => void updateRequest(request.id, 'decline')} className="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] text-white/55 hover:bg-white/[0.05]">Tolak</button>
+                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-sky-100 px-3 py-1.5 text-[11px] font-semibold text-[#0c1421] disabled:opacity-50">{requestBusyId === request.id ? 'Memproses...' : 'Terima'}</button>
+                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'decline')} className="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] text-white/55 hover:bg-white/[0.05] disabled:opacity-50">Tolak</button>
                   </div>
                 </div>
               )

@@ -166,6 +166,7 @@ export default function DirectMessagePage() {
   const [replyTo, setReplyTo] = useState<Message | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [requestActionLoading, setRequestActionLoading] = useState(false)
   const [typing, setTyping] = useState(false)
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({})
   const [online, setOnline] = useState(false)
@@ -361,6 +362,41 @@ export default function DirectMessagePage() {
       // Status terbaca diperbarui saat koneksi tersedia.
     }
   }, [conversationId])
+
+  async function respondToMessageRequest(action: 'accept' | 'decline') {
+    if (!conversationId || requestActionLoading) return
+
+    setRequestActionLoading(true)
+    setError('')
+    try {
+      const response = await fetch('/api/messages/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationId, action }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Permintaan pesan gagal diperbarui.')
+      }
+
+      if (action === 'decline') {
+        router.replace('/chat')
+        return
+      }
+
+      setConversation((current) =>
+        current ? { ...current, requestStatus: 'ACCEPTED' } : current
+      )
+      await loadMessages()
+      await markRead()
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Permintaan pesan gagal diperbarui.'
+      )
+    } finally {
+      setRequestActionLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (status !== 'authenticated' || !conversationId) return
@@ -1208,7 +1244,29 @@ export default function DirectMessagePage() {
         {(isIncomingPending || isOutgoingPending) && (
           <div className="mx-auto mb-4 max-w-2xl rounded-xl border border-sky-100/15 bg-sky-100/[0.05] px-4 py-3 text-xs leading-5 text-sky-100/75">
             {isIncomingPending
-              ? 'Ini adalah pesan pembuka. Terima permintaan dari halaman Chat untuk mulai membalas.'
+              ? (
+                <>
+                  <p>Ini adalah pesan pembuka. Terima permintaan untuk mulai membalas.</p>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={requestActionLoading}
+                      onClick={() => void respondToMessageRequest('accept')}
+                      className="rounded-lg bg-sky-100 px-3 py-2 text-[11px] font-semibold text-[#0c1421] disabled:opacity-50"
+                    >
+                      {requestActionLoading ? 'Memproses...' : 'Terima'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={requestActionLoading}
+                      onClick={() => void respondToMessageRequest('decline')}
+                      className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-white/65 disabled:opacity-50"
+                    >
+                      Tolak
+                    </button>
+                  </div>
+                </>
+              )
               : messages.length > 0
                 ? 'Pesan pembuka sudah terkirim. Tunggu sampai penerima menerima permintaanmu.'
                 : 'Kirim satu pesan pembuka. Kamu bisa mengirim pesan lain setelah permintaan diterima.'}

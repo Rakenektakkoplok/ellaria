@@ -76,20 +76,23 @@ export async function POST(req: Request) {
       return respond({ success: false, message: 'Aksi permintaan tidak valid.' }, 400)
     }
 
-    const conversation = await prisma.conversation.findFirst({
+    const nextStatus = action === 'accept' ? 'ACCEPTED' : 'DECLINED'
+    const updateResult = await prisma.conversation.updateMany({
       where: {
         id: conversationId,
         requestStatus: 'PENDING',
         requesterId: { not: session.user.id },
         participants: { some: { userId: session.user.id } },
       },
-      select: { id: true },
+      data: { requestStatus: nextStatus },
     })
-    if (!conversation) return respond({ success: false, message: 'Permintaan pesan tidak ditemukan.' }, 404)
 
-    const updated = await prisma.conversation.update({
+    if (updateResult.count === 0) {
+      return respond({ success: false, message: 'Permintaan pesan tidak ditemukan atau sudah diproses.' }, 404)
+    }
+
+    const updated = await prisma.conversation.findUnique({
       where: { id: conversationId },
-      data: { requestStatus: action === 'accept' ? 'ACCEPTED' : 'DECLINED' },
       select: { id: true, requestStatus: true },
     })
 
