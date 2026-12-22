@@ -1,9 +1,13 @@
 const { spawnSync } = require('node:child_process')
 
-const isVercelPreview = process.env.VERCEL_ENV === 'preview'
+const isVercelBuild = process.env.VERCEL === '1' || process.env.VERCEL === 'true'
+const vercelEnvironment = process.env.VERCEL_ENV || 'unknown'
+const isProductionDeployment = vercelEnvironment === 'production'
 const allowPreviewMigration = process.env.PRISMA_MIGRATE_PREVIEW === 'true'
 
-if (isVercelPreview && !allowPreviewMigration) {
+console.log(`Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment}`)
+
+if (isVercelBuild && !isProductionDeployment && !allowPreviewMigration) {
   console.log('Skipping Prisma migrations on Vercel Preview to protect the shared production database.')
   process.exit(0)
 }
