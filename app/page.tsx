@@ -23,7 +23,7 @@ const getCachedHomeData = unstable_cache(
       genres,
     ] = await Promise.all([
       prisma.series.findMany({
-        where: { published: true },
+        where: { published: true, is18Plus: false },
         orderBy: [
           { readingCount: 'desc' },
           { views: 'desc' },
@@ -40,7 +40,7 @@ const getCachedHomeData = unstable_cache(
       }),
 
       prisma.series.findMany({
-        where: { published: true },
+        where: { published: true, is18Plus: false },
         orderBy: { createdAt: 'desc' },
         take: 10,
         select: {
@@ -57,7 +57,7 @@ const getCachedHomeData = unstable_cache(
       prisma.chapter.findMany({
         where: {
           isPublished: true,
-          series: { published: true },
+          series: { published: true, is18Plus: false },
         },
         orderBy: { createdAt: 'desc' },
         distinct: ['seriesId'],
