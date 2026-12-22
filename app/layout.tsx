@@ -52,7 +52,7 @@ export default function RootLayout({
           <main className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
             {children}
           </main>
-          <div className="pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-0">
+          <div className="pb-3 md:pb-0">
             <Footer />
           </div>
           <BottomNav />
