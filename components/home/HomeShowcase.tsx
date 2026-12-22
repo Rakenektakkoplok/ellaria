@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Images, Trophy } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Image, Trophy } from 'lucide-react'
 import Banner from '@/components/home/Banner'
 import RankingPodium from '@/components/home/RankingPodium'
 
 const slides = [
-  { label: 'Featured', icon: Images },
+  { label: 'Featured', icon: Image },
   { label: 'Leaderboard', icon: Trophy },
 ]
 
