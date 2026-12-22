@@ -2,21 +2,19 @@ const { spawnSync } = require('node:child_process')
 
 const isVercelBuild = process.env.VERCEL === '1' || process.env.VERCEL === 'true'
 const vercelEnvironment = process.env.VERCEL_ENV || 'unknown'
-const gitRef = process.env.VERCEL_GIT_COMMIT_REF || ''
-// Vercel normally sets VERCEL_ENV. If it is missing, use the configured
-// production branch as a safe fallback so production migrations still run.
-const isProductionDeployment =
-  vercelEnvironment === 'production' ||
-  (isVercelBuild && vercelEnvironment === 'unknown' && gitRef === 'main')
-const isPreviewDeployment =
-  vercelEnvironment === 'preview' || (isVercelBuild && !isProductionDeployment)
-const allowPreviewMigration = process.env.PRISMA_MIGRATE_PREVIEW === 'true'
+const skipPreviewMigrations = process.env.PRISMA_MIGRATE_PREVIEW === 'true'
 
 console.log(
-  `Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment} VERCEL_GIT_COMMIT_REF=${gitRef || 'unknown'}`,
+  `Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment} PRISMA_MIGRATE_PREVIEW=${skipPreviewMigrations}`,
 )
 
-if (isPreviewDeployment && !allowPreviewMigration) {
+// Preview deployments share the production Neon database, so only skip when
+// Vercel identifies a Preview build or the Preview-only project flag is set.
+// Production builds must run migrations even if VERCEL_ENV is unavailable.
+if (
+  isVercelBuild &&
+  (vercelEnvironment === 'preview' || skipPreviewMigrations)
+) {
   console.log('Skipping Prisma migrations on Vercel Preview to protect the shared production database.')
   process.exit(0)
 }
