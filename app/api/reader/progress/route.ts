@@ -175,48 +175,52 @@ export async function POST(req: Request) {
     const lastPage = Math.max(0, Math.floor(rawLastPage))
     const progress = Math.max(0, Math.min(100, rawProgress))
 
-    const result = await prisma.readingProgress.upsert({
-      where: {
-        userId_seriesId_chapterId: {
+    const result = await prisma.$transaction(async (tx) => {
+      const progressRecord = await tx.readingProgress.upsert({
+        where: {
+          userId_seriesId_chapterId: {
+            userId: reader.userId,
+            seriesId: body.seriesId,
+            chapterId: body.chapterId,
+          },
+        },
+        update: {
+          lastPage,
+          progress,
+          lastReadAt: new Date(),
+        },
+        create: {
           userId: reader.userId,
           seriesId: body.seriesId,
           chapterId: body.chapterId,
+          lastPage,
+          progress,
+          lastReadAt: new Date(),
         },
-      },
-      update: {
-        lastPage,
-        progress,
-        lastReadAt: new Date(),
-      },
-      create: {
-        userId: reader.userId,
-        seriesId: body.seriesId,
-        chapterId: body.chapterId,
-        lastPage,
-        progress,
-        lastReadAt: new Date(),
-      },
-    })
+      })
 
-    await prisma.readingHistory.upsert({
-      where: {
-        userId_chapterId: {
-          userId: reader.userId,
-          chapterId: body.chapterId,
+      await tx.readingHistory.upsert({
+        where: {
+          userId_chapterId: {
+            userId: reader.userId,
+            chapterId: body.chapterId,
+          },
         },
-      },
-      update: {
-        seriesId: body.seriesId,
-        progress,
-        lastReadAt: new Date(),
-      },
-      create: {
-        userId: reader.userId,
-        seriesId: body.seriesId,
-        chapterId: body.chapterId,
-        progress,
-        lastReadAt: new Date(),
-      },
+        update: {
+          seriesId: body.seriesId,
+          progress,
+          lastReadAt: new Date(),
+        },
+        create: {
+          userId: reader.userId,
+          seriesId: body.seriesId,
+          chapterId: body.chapterId,
+          progress,
+          lastReadAt: new Date(),
+        },
+      })
+
+      return progressRecord
     })
 
     return privateJson({
