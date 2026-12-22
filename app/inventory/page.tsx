@@ -1,0 +1,344 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Check,
+  Coins,
+  Frame,
+  Loader2,
+  Package,
+  RefreshCw,
+  Sparkles,
+  Tag,
+} from 'lucide-react'
+
+type InventoryData = {
+  items: Array<{
+    id: string
+    isActive: boolean
+    acquiredAt: string
+    item: {
+      id: string
+      name: string
+      description: string | null
+      type: string
+      itemId: string | null
+      value: string | null
+      isTransferable: boolean
+    }
+  }>
+  frames: Array<{
+    id: string
+    frameId: string
+    isActive: boolean
+    awardedAt: string
+    frame: {
+      id: string
+      name: string
+      image: string | null
+      description: string | null
+      category: string
+    }
+  }>
+  titles: Array<{
+    id: string
+    titleId: string
+    isActive: boolean
+    awardedAt: string
+    title: {
+      id: string
+      name: string
+      description: string | null
+      color: string | null
+    }
+  }>
+  balance: number
+}
+
+type Tab = 'all' | 'frames' | 'titles' | 'items'
+
+const tabs: Array<{ id: Tab; label: string }> = [
+  { id: 'all', label: 'Semua' },
+  { id: 'frames', label: 'Avatar Frame' },
+  { id: 'titles', label: 'Title' },
+  { id: 'items', label: 'Item' },
+]
+
+function number(value: number) {
+  return value.toLocaleString('id-ID')
+}
+
+function date(value: string) {
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime())
+    ? '-'
+    : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(parsed)
+}
+
+export default function InventoryPage() {
+  const router = useRouter()
+  const { status } = useSession()
+  const [data, setData] = useState<InventoryData | null>(null)
+  const [tab, setTab] = useState<Tab>('all')
+  const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [saving, setSaving] = useState('')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const loadInventory = useCallback(async (silent = false) => {
+    if (silent) setRefreshing(true)
+    else setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/inventory', { cache: 'no-store' })
+      const result = await response.json()
+
+      if (response.status === 401) {
+        router.replace('/login')
+        return
+      }
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal memuat inventory.')
+      }
+      setData(result.data)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
+    } finally {
+      setLoading(false)
+      setRefreshing(false)
+    }
+  }, [router])
+
+  useEffect(() => {
+    if (status === 'authenticated') void loadInventory()
+    if (status === 'unauthenticated') router.replace('/login')
+  }, [status, loadInventory, router])
+
+  const total = useMemo(() => {
+    if (!data) return 0
+    return data.items.length + data.frames.length + data.titles.length
+  }, [data])
+
+  async function equip(kind: 'frames' | 'titles', id: string) {
+    if (saving) return
+    setSaving(id)
+    setError('')
+    setNotice('')
+
+    try {
+      const response = await fetch(kind === 'frames' ? '/api/frames' : '/api/titles', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kind === 'frames' ? { frameId: id } : { titleId: id }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal mengaktifkan kosmetik.')
+      }
+
+      setData(current => {
+        if (!current) return current
+        if (kind === 'frames') {
+          return {
+            ...current,
+            frames: current.frames.map(item => ({
+              ...item,
+              isActive: item.frameId === id,
+            })),
+          }
+        }
+        return {
+          ...current,
+          titles: current.titles.map(item => ({
+            ...item,
+            isActive: item.titleId === id,
+          })),
+        }
+      })
+      setNotice(kind === 'frames' ? 'Avatar frame berhasil dipakai.' : 'Title berhasil dipakai.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
+    } finally {
+      setSaving('')
+    }
+  }
+
+  const showFrames = tab === 'all' || tab === 'frames'
+  const showTitles = tab === 'all' || tab === 'titles'
+  const showItems = tab === 'all' || tab === 'items'
+
+  if (status === 'loading' || loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+        <div className="flex items-center gap-3 text-sm text-white/55">
+          <Loader2 className="h-5 w-5 animate-spin text-[#A8C9EE]" />
+          Memuat inventory...
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-24 text-white sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#C3D9EF]/75 transition hover:text-white">
+          <ArrowLeft size={15} /> Kembali ke Shop
+        </Link>
+
+        <section className="overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F] via-[#22364B] to-[#1B2B3D] p-5 shadow-xl shadow-black/10 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C3D9EF]/70">Koleksi akun</p>
+              <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Inventory</h1>
+              <p className="mt-2 max-w-xl text-xs leading-5 text-white/60 sm:text-sm">
+                Kelola avatar frame, title, dan item yang sudah kamu miliki.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-black/10 px-4 py-3">
+              <Coins size={18} className="text-[#D6E8FA]" />
+              <div>
+                <p className="text-[9px] text-white/45">Saldo Ellaria Coin</p>
+                <p className="text-sm font-bold tabular-nums">{number(data?.balance || 0)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-white/55">{number(total)} koleksi tersimpan</p>
+            <button type="button" onClick={() => void loadInventory(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2 text-xs font-medium text-white/80 transition hover:bg-white/[0.12] disabled:opacity-40">
+              <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> Segarkan
+            </button>
+          </div>
+        </section>
+
+        <div className="mt-5 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+          {tabs.map(item => (
+            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#E2EFFB]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {error && <div role="alert" className="mt-4 rounded-xl border border-red-300/20 bg-red-300/[0.06] p-3 text-xs text-red-100">{error}</div>}
+        {notice && <div role="status" className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3 text-xs text-emerald-100">{notice}</div>}
+
+        {showFrames && (
+          <section className="mt-7">
+            <div className="mb-3 flex items-center gap-2">
+              <Frame size={17} className="text-[#C3D9EF]" />
+              <h2 className="text-sm font-bold">Avatar Frame</h2>
+              <span className="text-[10px] text-white/35">{data?.frames.length || 0}</span>
+            </div>
+            {!data?.frames.length ? (
+              <Empty text="Belum ada avatar frame di koleksimu." />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.frames.map(item => (
+                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#A8C9EE]/20 bg-[#192838]">
+                        {item.frame.image ? <img src={item.frame.image} alt="" className="h-full w-full object-contain" /> : <Frame size={22} className="text-[#A8C9EE]" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-sm font-semibold">{item.frame.name}</h3>
+                        <p className="mt-1 text-[10px] text-white/40">{item.frame.category}</p>
+                      </div>
+                    </div>
+                    {item.frame.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.frame.description}</p>}
+                    <button type="button" onClick={() => void equip('frames', item.frameId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[0.15] disabled:cursor-default disabled:opacity-60">
+                      {saving === item.frameId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
+                      {item.isActive ? 'Sedang dipakai' : 'Pakai frame'}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {showTitles && (
+          <section className="mt-7">
+            <div className="mb-3 flex items-center gap-2">
+              <BadgeCheck size={17} className="text-[#C3D9EF]" />
+              <h2 className="text-sm font-bold">Title</h2>
+              <span className="text-[10px] text-white/35">{data?.titles.length || 0}</span>
+            </div>
+            {!data?.titles.length ? (
+              <Empty text="Belum ada title di koleksimu." />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.titles.map(item => (
+                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#A8C9EE]/15 bg-[#192838]">
+                        <Tag size={20} style={{ color: item.title.color || '#C3D9EF' }} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-sm font-semibold" style={{ color: item.title.color || undefined }}>{item.title.name}</h3>
+                        <p className="mt-1 text-[10px] text-white/40">Diperoleh {date(item.awardedAt)}</p>
+                      </div>
+                    </div>
+                    {item.title.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.title.description}</p>}
+                    <button type="button" onClick={() => void equip('titles', item.titleId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[0.15] disabled:cursor-default disabled:opacity-60">
+                      {saving === item.titleId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
+                      {item.isActive ? 'Sedang dipakai' : 'Pakai title'}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {showItems && (
+          <section className="mt-7">
+            <div className="mb-3 flex items-center gap-2">
+              <Package size={17} className="text-[#C3D9EF]" />
+              <h2 className="text-sm font-bold">Item lainnya</h2>
+              <span className="text-[10px] text-white/35">{data?.items.length || 0}</span>
+            </div>
+            {!data?.items.length ? (
+              <Empty text="Belum ada item tambahan di inventory." />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.items.map(item => (
+                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold">{item.item.name}</h3>
+                        <p className="mt-1 text-[10px] uppercase tracking-wide text-[#C3D9EF]/60">{item.item.type}</p>
+                      </div>
+                      {item.isActive && <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-2 py-1 text-[9px] text-emerald-100">Aktif</span>}
+                    </div>
+                    {item.item.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.item.description}</p>}
+                    <p className="mt-3 text-[10px] text-white/35">Diperoleh {date(item.acquiredAt)}{item.item.isTransferable ? ' · Dapat dibagikan' : ''}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        <div className="mt-8 rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/55 p-4">
+          <p className="text-xs leading-5 text-white/50">Kosmetik yang belum kamu miliki akan tersedia melalui Shop setelah katalog dan harga item diaktifkan.</p>
+          <Link href="/shop" className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#D6E8FA]">Kembali ke Ellaria Shop <ArrowLeft size={13} /></Link>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+function Empty({ text }: { text: string }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center text-xs text-white/40">
+      {text}
+    </div>
+  )
+}
