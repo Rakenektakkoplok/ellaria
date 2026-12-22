@@ -96,7 +96,7 @@ export default function AdminUsersPage() {
     <main className="min-h-screen bg-[#090711] px-4 py-6 text-white sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-300">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sky-300">
             Ellaria Control
           </p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Manajemen User</h1>
@@ -105,7 +105,7 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-violet-400/15 bg-white/[0.04] p-3 sm:flex-row">
+        <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-sky-400/15 bg-white/[0.04] p-3 sm:flex-row">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -113,12 +113,12 @@ export default function AdminUsersPage() {
               if (event.key === 'Enter') loadUsers()
             }}
             placeholder="Cari username atau email..."
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-violet-400"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-sky-400"
           />
           <button
             onClick={loadUsers}
             disabled={loading}
-            className="rounded-xl bg-violet-600 px-6 py-3 font-semibold transition hover:bg-violet-500 disabled:opacity-50"
+            className="rounded-xl bg-sky-600 px-6 py-3 font-semibold transition hover:bg-sky-500 disabled:opacity-50"
           >
             Cari User
           </button>
@@ -148,7 +148,7 @@ export default function AdminUsersPage() {
               return (
                 <section
                   key={user.id}
-                  className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.07] to-white/[0.02] p-4 shadow-lg shadow-black/10"
+                  className="rounded-2xl border border-sky-400/15 bg-gradient-to-br from-sky-500/[0.07] to-white/[0.02] p-4 shadow-lg shadow-black/10"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
@@ -163,7 +163,7 @@ export default function AdminUsersPage() {
                         {roles.map((role) => (
                           <span
                             key={role}
-                            className="rounded-lg border border-violet-300/20 bg-violet-400/10 px-2.5 py-1 text-xs font-semibold text-violet-200"
+                            className="rounded-lg border border-sky-300/20 bg-sky-400/10 px-2.5 py-1 text-xs font-semibold text-sky-200"
                           >
                             {role}
                           </span>
@@ -208,7 +208,7 @@ export default function AdminUsersPage() {
                           ...current,
                           [user.id]: event.target.value as Role,
                         }))}
-                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#171321] px-3 py-3 text-sm outline-none focus:border-violet-400"
+                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#171321] px-3 py-3 text-sm outline-none focus:border-sky-400"
                       >
                         {roleOptions.map((role) => (
                           <option key={role} value={role}>{role}</option>
@@ -221,7 +221,7 @@ export default function AdminUsersPage() {
                           { role: selectedRole, roleAction: 'ADD' },
                           `Role ${selectedRole} berhasil ditambahkan.`
                         )}
-                        className="rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Tambah Role
                       </button>
