@@ -9,10 +9,10 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
     mediaId: string
-  }
+  }>
 }
 
 const noStore = {
@@ -33,6 +33,8 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -44,8 +46,8 @@ export async function GET(
     }
 
     const userId = session.user.id
-    const conversationId = params.id
-    const mediaId = params.mediaId
+    const conversationId = routeParams.id
+    const mediaId = routeParams.mediaId
 
     if (!conversationId || !mediaId) {
       return respond(

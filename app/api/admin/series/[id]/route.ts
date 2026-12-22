@@ -53,8 +53,9 @@ async function isAdmin() {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     if (!(await isAdmin())) {
       return NextResponse.json(
@@ -64,7 +65,7 @@ export async function GET(
     }
 
     const series = await prisma.series.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         genres: { include: { genre: true } },
         chapters: {
@@ -102,8 +103,9 @@ export async function GET(
 
 export async function PUT(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     if (!(await isAdmin())) {
       return NextResponse.json(
@@ -116,7 +118,7 @@ export async function PUT(
     const validated = updateSchema.parse(body)
 
     const series = await prisma.series.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         title: validated.title,
         slug: validated.slug,
@@ -136,13 +138,13 @@ export async function PUT(
 
     if (validated.genres) {
       await prisma.seriesGenre.deleteMany({
-        where: { seriesId: params.id },
+        where: { seriesId: id },
       })
 
       if (validated.genres.length) {
         await prisma.seriesGenre.createMany({
           data: validated.genres.map((genreId) => ({
-            seriesId: params.id,
+            seriesId: id,
             genreId,
           })),
         })
@@ -169,8 +171,9 @@ export async function PUT(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     const actorRoles = await getAdminRoles()
     if (
@@ -186,7 +189,7 @@ export async function DELETE(
     }
 
     const series = await prisma.series.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         owner: {
           select: {
@@ -223,7 +226,7 @@ export async function DELETE(
     }
 
     await prisma.series.delete({
-      where: { id: params.id },
+      where: { id: id },
     })
 
     return NextResponse.json({

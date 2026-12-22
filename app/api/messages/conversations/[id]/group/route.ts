@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db/prisma'
 
 export const dynamic = 'force-dynamic'
 
-type Context = { params: { id: string } }
+type Context = { params: Promise<{ id: string }> }
 
 const headers = { 'Cache-Control': 'private, no-store, max-age=0' }
 
@@ -58,13 +58,15 @@ function canManageMember(group: GroupRecord, actorId: string, target: GroupRecor
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(params.id, userId)
+    const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
 
     return json({
@@ -88,13 +90,15 @@ export async function GET(_req: Request, { params }: Context) {
 }
 
 export async function PATCH(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(params.id, userId)
+    const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
     if (creatorIdOf(group) !== userId) return json({ success: false, message: 'Hanya pembuat grup yang dapat mengubah nama.' }, 403)
 
@@ -140,13 +144,15 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(params.id, userId)
+    const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
     if (!isGroupAdmin(group, userId)) return json({ success: false, message: 'Hanya pemilik atau admin grup yang dapat menambahkan anggota.' }, 403)
 
@@ -187,13 +193,15 @@ export async function POST(req: Request, { params }: Context) {
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(params.id, userId)
+    const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
 
     const body: unknown = await req.json().catch(() => ({}))

@@ -6,19 +6,20 @@ import { prisma } from '@/lib/db/prisma'
 import { authOptions } from '@/lib/auth/auth'
 
 type Params = {
-  params: {
+  params: Promise<{
     chapterId: string
-  }
+  }>
 }
 
 export async function GET(
   _req: Request,
   { params }: Params
 ) {
+  const { chapterId } = await params
   try {
     const chapter = await prisma.chapter.findUnique({
       where: {
-        id: params.chapterId,
+        id: chapterId,
       },
       include: {
         series: {

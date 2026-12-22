@@ -6,7 +6,7 @@ import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 async function canAccessPost(postId: string, userId: string) {
@@ -65,6 +65,8 @@ async function canAccessPost(postId: string, userId: string) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -82,7 +84,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const access = await canAccessPost(params.id, session.user.id)
+    const access = await canAccessPost(routeParams.id, session.user.id)
 
     if (!access.allowed) {
       return NextResponse.json(
@@ -100,12 +102,12 @@ export async function POST(req: Request, { params }: Context) {
     await prisma.postBookmark.upsert({
       where: {
         postId_userId: {
-          postId: params.id,
+          postId: routeParams.id,
           userId: session.user.id,
         },
       },
       create: {
-        postId: params.id,
+        postId: routeParams.id,
         userId: session.user.id,
       },
       update: {},
@@ -126,6 +128,8 @@ export async function POST(req: Request, { params }: Context) {
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -143,7 +147,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    const access = await canAccessPost(params.id, session.user.id)
+    const access = await canAccessPost(routeParams.id, session.user.id)
     if (!access.allowed) {
       return NextResponse.json(
         { success: false, message: 'Postingan tidak tersedia' },
@@ -153,7 +157,7 @@ export async function DELETE(req: Request, { params }: Context) {
 
     await prisma.postBookmark.deleteMany({
       where: {
-        postId: params.id,
+        postId: routeParams.id,
         userId: session.user.id,
       },
     })

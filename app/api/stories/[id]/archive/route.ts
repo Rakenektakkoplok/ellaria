@@ -8,15 +8,17 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export async function POST(
   _req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -39,7 +41,7 @@ export async function POST(
       )
     }
 
-    const storyId = params.id
+    const storyId = routeParams.id
 
     if (!storyId || typeof storyId !== 'string') {
       return NextResponse.json(
@@ -127,6 +129,8 @@ export async function DELETE(
   _req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -149,7 +153,7 @@ export async function DELETE(
       )
     }
 
-    const storyId = params.id
+    const storyId = routeParams.id
 
     if (!storyId || typeof storyId !== 'string') {
       return NextResponse.json(

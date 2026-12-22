@@ -96,7 +96,9 @@ async function authorized() {
   )
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+
   try {
     if (!(await authorized())) {
       return NextResponse.json(
@@ -108,7 +110,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     const validated = updateSchema.parse(await req.json())
 
     const existingChapter = await prisma.chapter.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         series: {
           include: {
@@ -148,7 +150,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }
 
     const chapter = await prisma.chapter.update({
-      where: { id: params.id },
+      where: { id },
       data: validated,
     })
 
@@ -170,7 +172,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+
   try {
     if (!(await authorized())) {
       return NextResponse.json(
@@ -180,7 +184,7 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
     }
 
     const chapter = await prisma.chapter.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: { images: { select: { storageKey: true } } },
     })
 
@@ -192,7 +196,7 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
     }
 
     // Hapus record chapter dahulu. Relasi ChapterImage memakai onDelete: Cascade.
-    await prisma.chapter.delete({ where: { id: params.id } })
+    await prisma.chapter.delete({ where: { id } })
 
     // Bersihkan objek di storage setelah database berhasil dihapus.
     const keys = chapter.images.map(image => image.storageKey).filter(Boolean)

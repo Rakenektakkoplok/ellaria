@@ -9,7 +9,7 @@ import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const updatePostSchema = z.object({
@@ -30,12 +30,14 @@ export async function GET(
   req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       include: {
         user: {
           select: userSelect,
@@ -176,6 +178,8 @@ export async function PATCH(
   req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -210,7 +214,7 @@ export async function PATCH(
     }
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       select: {
         id: true,
         userId: true,
@@ -304,6 +308,8 @@ export async function DELETE(
   req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -325,7 +331,7 @@ export async function DELETE(
     }
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       select: {
         id: true,
         userId: true,

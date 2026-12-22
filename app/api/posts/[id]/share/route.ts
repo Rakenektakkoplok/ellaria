@@ -7,9 +7,9 @@ import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const shareSchema = z.object({
@@ -20,6 +20,8 @@ const shareSchema = z.object({
 })
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -75,7 +77,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const post = await prisma.post.findUnique({
-      where: { id: params.id },
+      where: { id: routeParams.id },
       select: {
         id: true,
         userId: true,

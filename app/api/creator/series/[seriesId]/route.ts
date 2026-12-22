@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type RouteContext = {
-  params: { seriesId: string }
+  params: Promise<{ seriesId: string }>
 }
 
 const updateSchema = z.object({
@@ -54,6 +54,8 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -73,7 +75,7 @@ export async function GET(
 
     const series = await prisma.series.findFirst({
       where: {
-        id: params.seriesId,
+        id: routeParams.seriesId,
         ...(access.canManageAll ? {} : { ownerId: session.user.id }),
       },
       select: {
@@ -124,6 +126,8 @@ export async function PUT(
   req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -143,7 +147,7 @@ export async function PUT(
 
     const existing = await prisma.series.findFirst({
       where: {
-        id: params.seriesId,
+        id: routeParams.seriesId,
         ...(access.canManageAll ? {} : { ownerId: session.user.id }),
       },
       select: { id: true },

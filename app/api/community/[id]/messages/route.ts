@@ -27,9 +27,9 @@ const messageSchema = z.object({
 )
 
 type Params = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const messageUserSelect = {
@@ -42,6 +42,8 @@ const messageUserSelect = {
 }
 
 export async function GET(req: Request, { params }: Params) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -55,7 +57,7 @@ export async function GET(req: Request, { params }: Params) {
     const membership = await prisma.communityMember.findUnique({
       where: {
         communityId_userId: {
-          communityId: params.id,
+          communityId: routeParams.id,
           userId: session.user.id,
         },
       },
@@ -75,7 +77,7 @@ export async function GET(req: Request, { params }: Params) {
     )
 
     const latestMessages = await prisma.chatMessage.findMany({
-      where: { communityId: params.id },
+      where: { communityId: routeParams.id },
       include: {
         user: { select: messageUserSelect },
         replyTo: {
@@ -108,6 +110,8 @@ export async function GET(req: Request, { params }: Params) {
 }
 
 export async function POST(req: Request, { params }: Params) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -121,7 +125,7 @@ export async function POST(req: Request, { params }: Params) {
     const membership = await prisma.communityMember.findUnique({
       where: {
         communityId_userId: {
-          communityId: params.id,
+          communityId: routeParams.id,
           userId: session.user.id,
         },
       },
@@ -141,7 +145,7 @@ export async function POST(req: Request, { params }: Params) {
       const parent = await prisma.chatMessage.findFirst({
         where: {
           id: data.replyToId,
-          communityId: params.id,
+          communityId: routeParams.id,
         },
       })
 
@@ -159,7 +163,7 @@ export async function POST(req: Request, { params }: Params) {
 
     const message = await prisma.chatMessage.create({
       data: {
-        communityId: params.id,
+        communityId: routeParams.id,
         userId: session.user.id,
         content: messageContent,
         replyToId: data.replyToId,
@@ -172,7 +176,7 @@ export async function POST(req: Request, { params }: Params) {
     try {
       const members = await prisma.communityMember.findMany({
         where: {
-          communityId: params.id,
+          communityId: routeParams.id,
           userId: { not: session.user.id },
         },
         select: { userId: true },
@@ -201,7 +205,7 @@ export async function POST(req: Request, { params }: Params) {
             title: 'Pesan baru di komunitas',
             message: `${session.user.username ?? 'Seseorang'} mengirim pesan baru`,
             data: {
-              communityId: params.id,
+              communityId: routeParams.id,
               messageId: message.id,
             },
           })),

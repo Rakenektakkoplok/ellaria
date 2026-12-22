@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: { commentId: string }
+  params: Promise<{ commentId: string }>
 }
 
 type AccessibleCommentResult =
@@ -123,6 +123,8 @@ function accessError(error: 'NOT_FOUND' | 'UNAVAILABLE') {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -137,7 +139,7 @@ export async function POST(req: Request, { params }: Context) {
     const data = reactionSchema.parse(body)
 
     const result = await getAccessibleComment(
-      params.commentId,
+      routeParams.commentId,
       session.user.id
     )
 
@@ -194,6 +196,8 @@ export async function POST(req: Request, { params }: Context) {
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -205,7 +209,7 @@ export async function DELETE(req: Request, { params }: Context) {
     }
 
     const result = await getAccessibleComment(
-      params.commentId,
+      routeParams.commentId,
       session.user.id
     )
 

@@ -7,9 +7,9 @@ import { prisma } from '@/lib/db/prisma'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const noStore = {
@@ -75,6 +75,8 @@ function differenceInDays(first: Date, second: Date) {
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -93,7 +95,7 @@ export async function GET(_req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const conversationId = params.id
+    const conversationId = routeParams.id
 
     const participants = await prisma.conversationParticipant.findMany({
       where: { conversationId },

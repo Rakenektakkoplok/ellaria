@@ -10,9 +10,9 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const noStore = {
@@ -42,6 +42,8 @@ export async function POST(
   req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -60,7 +62,7 @@ export async function POST(
     }
 
     const userId = session.user.id
-    const conversationId = params.id
+    const conversationId = routeParams.id
 
     const requestState = await prisma.conversation.findUnique({
       where: { id: conversationId },

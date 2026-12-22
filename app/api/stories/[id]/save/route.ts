@@ -8,7 +8,7 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 async function getAccessibleStory(storyId: string, viewerId: string) {
@@ -66,6 +66,8 @@ async function getAccessibleStory(storyId: string, viewerId: string) {
 }
 
 export async function POST(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const viewerId = session?.user?.id
@@ -84,7 +86,7 @@ export async function POST(_request: Request, { params }: Context) {
       )
     }
 
-    const story = await getAccessibleStory(params.id, viewerId)
+    const story = await getAccessibleStory(routeParams.id, viewerId)
 
     if (!story) {
       return NextResponse.json(
@@ -103,12 +105,12 @@ export async function POST(_request: Request, { params }: Context) {
     await prisma.storySave.upsert({
       where: {
         storyId_userId: {
-          storyId: params.id,
+          storyId: routeParams.id,
           userId: viewerId,
         },
       },
       create: {
-        storyId: params.id,
+        storyId: routeParams.id,
         userId: viewerId,
       },
       update: {},
@@ -129,6 +131,8 @@ export async function POST(_request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const viewerId = session?.user?.id
@@ -142,7 +146,7 @@ export async function DELETE(_request: Request, { params }: Context) {
 
     await prisma.storySave.deleteMany({
       where: {
-        storyId: params.id,
+        storyId: routeParams.id,
         userId: viewerId,
       },
     })

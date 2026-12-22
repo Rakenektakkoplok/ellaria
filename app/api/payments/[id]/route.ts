@@ -7,7 +7,7 @@ import { PaymentService } from '@/lib/payments/payment.service'
 import { Role } from '@prisma/client'
 
 type RouteContext = {
-  params: { id: string } | Promise<{ id: string }>
+  params: Promise<{ id: string }>
 }
 
 export async function GET(

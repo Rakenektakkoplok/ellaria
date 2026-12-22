@@ -37,7 +37,7 @@ declare module 'next-auth/jwt' {
     roles?: Role[]
     avatar?: string | null
     coins?: number
-    exp?: number
+    userExp?: number
     level?: number
     isBanned?: boolean
   }

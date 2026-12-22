@@ -8,7 +8,7 @@ import { prisma } from '@/lib/db/prisma'
 import { getStorageProvider } from '@/lib/storage/provider'
 
 type RouteContext = {
-  params: { key: string[] } | Promise<{ key: string[] }>
+  params: Promise<{ key: string[] }>
 }
 
 const PUBLIC_FOLDERS = new Set([

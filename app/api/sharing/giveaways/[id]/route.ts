@@ -8,9 +8,9 @@ import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 const actionSchema = z.object({
@@ -21,6 +21,8 @@ export async function PATCH(
   req: Request,
   { params }: RouteContext
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -35,7 +37,7 @@ export async function PATCH(
     }
 
     const userId = session.user.id
-    const giveawayId = params.id
+    const giveawayId = routeParams.id
 
     if (!giveawayId) {
       return NextResponse.json(

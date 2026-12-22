@@ -11,9 +11,9 @@ import { updateConversationStreak } from '@/lib/messages/streak'
 export const dynamic = 'force-dynamic'
 
 type Context = {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 function response(body: Record<string, unknown>, status = 200) {
@@ -24,6 +24,8 @@ function response(body: Record<string, unknown>, status = 200) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const senderId = session?.user?.id
@@ -35,7 +37,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const storyId = params.id
+    const storyId = routeParams.id
 
     if (!storyId) {
       return response(

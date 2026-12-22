@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: { commentId: string }
+  params: Promise<{ commentId: string }>
 }
 
 type OwnedCommentResult =
@@ -167,6 +167,8 @@ function ownedCommentError(
 }
 
 export async function PATCH(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -181,7 +183,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const data = updateSchema.parse(body)
 
     const result = await getOwnedComment(
-      params.commentId,
+      routeParams.commentId,
       session.user.id
     )
 
@@ -278,6 +280,8 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -289,7 +293,7 @@ export async function DELETE(req: Request, { params }: Context) {
     }
 
     const result = await getOwnedComment(
-      params.commentId,
+      routeParams.commentId,
       session.user.id
     )
 

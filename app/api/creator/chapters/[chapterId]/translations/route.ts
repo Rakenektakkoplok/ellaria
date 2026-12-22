@@ -6,9 +6,9 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
 type Context = {
-  params: {
+  params: Promise<{
     chapterId: string
-  }
+  }>
 }
 
 const assignmentSchema = z.object({
@@ -43,6 +43,8 @@ export async function POST(
   request: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -114,7 +116,7 @@ export async function POST(
 
     const chapter = await prisma.chapter.findFirst({
       where: {
-        id: params.chapterId,
+        id: routeParams.chapterId,
         ...(isAdmin
           ? {}
           : {

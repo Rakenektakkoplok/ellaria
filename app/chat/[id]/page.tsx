@@ -125,6 +125,7 @@ export default function DirectMessagePage() {
   const [typing, setTyping] = useState(false)
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({})
   const [online, setOnline] = useState(false)
+  const [onlineMemberIds, setOnlineMemberIds] = useState<string[]>([])
   const [error, setError] = useState('')
   const [streakRefreshKey, setStreakRefreshKey] = useState(0)
   const [otherReadAt, setOtherReadAt] = useState<string | null>(null)
@@ -554,9 +555,11 @@ export default function DirectMessagePage() {
               return
             }
 
-            setOnline(
-              members.some((member: any) => member.clientId !== ownId)
-            )
+            const activeIds = members
+              .map((member: any) => String(member.clientId || ''))
+              .filter((id: string) => id && id !== ownId)
+            setOnline(activeIds.length > 0)
+            setOnlineMemberIds(activeIds)
           } catch (cause) {
             console.error('DM_PRESENCE_REFRESH_ERROR:', cause)
           }
@@ -1399,6 +1402,7 @@ export default function DirectMessagePage() {
         <GroupInfoModal
           group={groupInfo}
           loading={groupInfoLoading}
+          onlineUserIds={onlineMemberIds}
           onClose={() => setGroupInfoOpen(false)}
           onManage={() => void manageGroup()}
         />

@@ -8,7 +8,7 @@ import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 const userSelect = {
@@ -84,11 +84,13 @@ async function canAccessPost(postId: string, userId?: string) {
 }
 
 export async function GET(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
 
-    const allowed = await canAccessPost(params.id, userId)
+    const allowed = await canAccessPost(routeParams.id, userId)
 
     if (!allowed) {
       return NextResponse.json(
@@ -104,7 +106,7 @@ export async function GET(req: Request, { params }: Context) {
     )
 
     const comments = await prisma.postComment.findMany({
-      where: { postId: params.id },
+      where: { postId: routeParams.id },
       take: limit,
       orderBy: { createdAt: 'asc' },
       include: {
@@ -180,6 +182,8 @@ export async function GET(req: Request, { params }: Context) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  const routeParams = await params
+
   try {
     const session = await getServerSession(authOptions)
 
@@ -197,7 +201,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const allowed = await canAccessPost(params.id, session.user.id)
+    const allowed = await canAccessPost(routeParams.id, session.user.id)
 
     if (!allowed) {
       return NextResponse.json(
@@ -213,7 +217,7 @@ export async function POST(req: Request, { params }: Context) {
       const parent = await prisma.postComment.findFirst({
         where: {
           id: data.parentId,
-          postId: params.id,
+          postId: routeParams.id,
         },
         select: { id: true },
       })
@@ -246,7 +250,7 @@ export async function POST(req: Request, { params }: Context) {
       return tx.postComment.create({
         data: {
           id: randomUUID(),
-          postId: params.id,
+          postId: routeParams.id,
           userId: session.user.id,
           content: data.content,
           parentId: data.parentId || null,

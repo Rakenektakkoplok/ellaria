@@ -2,20 +2,22 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 
 interface Context {
-  params: {
+  params: Promise<{
     username: string
-  }
+  }>
 }
 
 export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  const routeParams = await params
+
   try {
     const user =
       await prisma.user.findUnique({
         where: {
-          username: params.username,
+          username: routeParams.username,
         },
         select: {
           id: true,
