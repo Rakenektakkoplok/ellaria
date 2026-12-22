@@ -493,6 +493,8 @@ model Title {
   name        String
   description String?
   color       String?
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   userTitles UserTitle[]
@@ -517,6 +519,8 @@ model AvatarFrame {
   image       String?
   description String?
   category    String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   userFrames UserAvatarFrame[]
