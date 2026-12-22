@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     }
 
     const series = await prisma.series.findFirst({
-      where: { id: seriesId, published: true },
+      where: { id: seriesId, published: true, is18Plus: false },
       select: { id: true },
     })
 

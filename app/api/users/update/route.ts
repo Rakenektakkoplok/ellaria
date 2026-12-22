@@ -77,6 +77,13 @@ export async function PATCH(req: Request) {
     const body = await req.json()
     const data = updateSchema.parse(body)
 
+    if (data.show18Plus === true) {
+      return NextResponse.json(
+        { success: false, message: 'Pengaturan konten berlabel 18+ belum tersedia.' },
+        { status: 403 }
+      )
+    }
+
     if (data.username) {
       const existing =
         await prisma.user.findFirst({
