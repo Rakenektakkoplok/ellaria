@@ -14,6 +14,7 @@ import type { GroupInfo, GroupMember } from '@/components/chat/group/types'
 import {
   ArrowLeft,
   Check,
+  Copy,
   Flame,
   Loader2,
   MoreVertical,
@@ -103,6 +104,20 @@ function timeOf(value: string) {
   return new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
+  }).format(new Date(value))
+}
+
+function dayKey(value: string) {
+  const date = new Date(value)
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+function dayLabel(value: string) {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   }).format(new Date(value))
 }
 
@@ -863,6 +878,16 @@ export default function DirectMessagePage() {
     }
   }
 
+  async function copyMessage(message: Message) {
+    if (message.isDeleted || !message.content.trim()) return
+
+    try {
+      await navigator.clipboard.writeText(message.content)
+    } catch {
+      setError('Pesan tidak dapat disalin di perangkat ini.')
+    }
+  }
+
   async function editMessage(message: Message) {
     const nextContent = window.prompt('Edit pesan:', message.content)
     if (nextContent === null || !nextContent.trim()) return
@@ -1147,14 +1172,24 @@ export default function DirectMessagePage() {
               </div>
             )}
 
-            {messages.map((message) => {
+            {messages.map((message, index) => {
               const own = message.senderId === ownId
+              const isNewDay =
+                index === 0 ||
+                dayKey(messages[index - 1].createdAt) !== dayKey(message.createdAt)
               const isLastReadMessage =
                 own && message.id === lastReadMessageId
 
               return (
+                <div key={message.id} className="space-y-2">
+                {isNewDay && (
+                  <div className="flex justify-center py-2">
+                    <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-[10px] font-medium text-white/45">
+                      {dayLabel(message.createdAt)}
+                    </span>
+                  </div>
+                )}
                 <article
-                  key={message.id}
                   className={`flex ${own ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className="group relative max-w-[84%] sm:max-w-[72%]">
@@ -1263,6 +1298,18 @@ export default function DirectMessagePage() {
                         >
                           Balas
                         </button>
+                        {message.content && (
+                          <button
+                            type="button"
+                            onClick={() => void copyMessage(message)}
+                            className="inline-flex items-center gap-1 hover:text-sky-200"
+                            aria-label="Salin pesan"
+                            title="Salin pesan"
+                          >
+                            <Copy size={11} />
+                            Salin
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
@@ -1312,6 +1359,7 @@ export default function DirectMessagePage() {
                     )}
                   </div>
                 </article>
+                </div>
               )
             })}
             <div ref={bottomRef} />
