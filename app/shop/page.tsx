@@ -56,7 +56,7 @@ export default function ShopPage() {
       <section className="mt-8"><div className="mb-4 flex items-center gap-2"><Sparkles size={18} className="text-[#C3D9EF]"/><div><h2 className="text-lg font-bold">Kosmetik Ellaria</h2><p className="text-xs text-white/45">Beli menggunakan Ellaria Coin. Produk yang sudah dimiliki tidak bisa dibeli dua kali.</p></div></div>
         {loading?<p className="rounded-2xl border border-white/10 bg-white/[.03] p-8 text-center text-sm text-white/45">Memuat katalog...</p>:!catalog||(!catalog.frames.length&&!catalog.titles.length)?<div className="rounded-2xl border border-dashed border-white/10 bg-white/[.02] p-8 text-center"><p className="text-sm text-white/55">Belum ada kosmetik yang tersedia.</p><p className="mt-2 text-xs text-white/35">Katalog akan muncul setelah Founder mengaktifkan produk.</p></div>:<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {catalog.frames.map(item=><ProductCard key={'f'+item.id} kind="frame" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.titles.map(item=><ProductCard key={'t'+item.id} kind="title" item={item} busy={busy===item.id} disabled={Boolean(busy)} onBuy={buy}/>)}
+          {catalog.titles.map(item=><ProductCard key={'t'+item.id} kind="title" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
         </div>}
       </section>
     </div>
