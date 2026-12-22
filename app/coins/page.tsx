@@ -100,6 +100,7 @@ export default function CoinsPage() {
 
   const [packages, setPackages] = useState<CoinPackage[]>([])
   const [balance, setBalance] = useState<number | null>(null)
+  const [isUnlimited, setIsUnlimited] = useState(false)
   const [transactions, setTransactions] = useState<CoinTransaction[]>([])
   const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryItem[]>([])
   const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false)
@@ -173,6 +174,7 @@ export default function CoinsPage() {
         throw new Error(historyResult.message || 'Gagal mengambil riwayat transaksi.')
       }
       setBalance(Number(balanceResult.balance) || 0)
+      setIsUnlimited(Boolean(balanceResult.isUnlimited))
       setTransactions((current) => append
         ? [...current, ...(Array.isArray(historyResult.data) ? historyResult.data : [])]
         : (Array.isArray(historyResult.data) ? historyResult.data : [])
@@ -502,7 +504,7 @@ export default function CoinsPage() {
               <Wallet className="h-4 w-4" /> Saldo Ellaria Coin
             </div>
             <p className="mt-3 text-3xl font-bold tracking-tight">
-              {balance === null ? '—' : formatCoins(balance)}
+              {isUnlimited ? '∞' : balance === null ? '—' : formatCoins(balance)}
               <span className="ml-2 text-sm font-medium text-sky-200">Coin</span>
             </p>
             <button type="button" onClick={() => loadAccountData()} disabled={historyLoading}
@@ -917,7 +919,7 @@ export default function CoinsPage() {
                       <p className={`text-sm font-semibold tabular-nums ${positive ? 'text-emerald-300' : 'text-amber-200'}`}>
                         {positive ? '+' : ''}{formatCoins(item.amount)}
                       </p>
-                      <p className="mt-1 text-[11px] text-white/35">Saldo {formatCoins(item.balance)}</p>
+                      <p className="mt-1 text-[11px] text-white/35">Saldo {isUnlimited ? '∞' : formatCoins(item.balance)}</p>
                     </div>
                   </div>
                 )
