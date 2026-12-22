@@ -1,0 +1,94 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { Prisma } from '@prisma/client'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+import { getCoinBalance } from '@/lib/coins/wallet.service'
+import { isActiveUser } from '@/lib/users/is-active-user'
+
+export const dynamic = 'force-dynamic'
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
+    const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
+    const [frames, titles, ownedFrames, ownedTitles, balance] = await Promise.all([
+      prisma.avatarFrame.findMany({ where: { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      prisma.title.findMany({ where: { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      prisma.userAvatarFrame.findMany({ where: { userId }, select: { frameId: true } }),
+      prisma.userTitle.findMany({ where: { userId }, select: { titleId: true } }),
+      getCoinBalance(userId),
+    ])
+    return NextResponse.json({
+      success: true,
+      data: {
+        frames: frames.map((item) => ({ ...item, owned: ownedFrames.some((owned) => owned.frameId === item.id) })),
+        titles: titles.map((item) => ({ ...item, owned: ownedTitles.some((owned) => owned.titleId === item.id) })),
+        balance,
+      },
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+  } catch (error) {
+    console.error('SHOP_COSMETICS_GET:', error)
+    return NextResponse.json({ success: false, message: 'Gagal memuat katalog Shop.' }, { status: 500 })
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
+    const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
+
+    const body = await req.json()
+    const kind = body?.kind
+    const id = typeof body?.id === 'string' ? body.id.trim() : ''
+    if (!['frame', 'title'].includes(kind) || !id || id.length > 191) {
+      return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      if (kind === 'frame') {
+        const product = await tx.avatarFrame.findFirst({ where: { id, isAvailable: true } })
+        if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        const existing = await tx.userAvatarFrame.findUnique({ where: { userId_frameId: { userId, frameId: id } } })
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0 }
+        await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
+        const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
+        if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
+        const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
+        if (product.price > 0) {
+          await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
+          await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Avatar Frame: ' + product.name } })
+        }
+        await tx.userAvatarFrame.create({ data: { userId, frameId: id } })
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name }
+      }
+
+      const product = await tx.title.findFirst({ where: { id, isAvailable: true } })
+      if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+      const existing = await tx.userTitle.findUnique({ where: { userId_titleId: { userId, titleId: id } } })
+      if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0 }
+      await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
+      const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
+      if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
+      const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
+      if (product.price > 0) {
+        await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
+        await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Title: ' + product.name } })
+      }
+      await tx.userTitle.create({ data: { userId, titleId: id } })
+      return { alreadyOwned: false, balance: wallet.balance, productName: product.name }
+    })
+
+    return NextResponse.json({ success: true, data: result, message: result.alreadyOwned ? 'Item sudah ada di inventory.' : 'Pembelian berhasil. Item masuk ke inventory.' })
+  } catch (error) {
+    if (error instanceof Error && error.message === 'INSUFFICIENT_COINS') return NextResponse.json({ success: false, message: 'Coins tidak cukup.' }, { status: 409 })
+    if (error instanceof Error && error.message === 'PRODUCT_NOT_AVAILABLE') return NextResponse.json({ success: false, message: 'Produk tidak tersedia.' }, { status: 404 })
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return NextResponse.json({ success: false, message: 'Produk sudah dimiliki.' }, { status: 409 })
+    console.error('SHOP_COSMETICS_POST:', error)
+    return NextResponse.json({ success: false, message: 'Pembelian gagal diproses.' }, { status: 500 })
+  }
+}
