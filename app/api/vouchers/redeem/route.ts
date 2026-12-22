@@ -43,8 +43,10 @@ export async function POST(request: Request) {
       }
       if (voucher.usedCount >= voucher.maxUses) throw new Error('VOUCHER_EXHAUSTED')
 
-      const value = voucher.value as { coins?: unknown }
-      const coins = Number(value?.coins)
+      const rawValue = voucher.value
+      const coins = rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue)
+        ? Number(rawValue.coins)
+        : Number.NaN
       if (voucher.type !== 'COINS' || !Number.isSafeInteger(coins) || coins <= 0 || coins > 1000000000) {
         throw new Error('VOUCHER_UNSUPPORTED')
       }

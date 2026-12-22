@@ -487,6 +487,7 @@ export default function CoinsPage() {
             <p className="text-sm text-white/45">Kegunaan koin</p>
             <p className="mt-2 text-sm leading-6 text-white/75">Gunakan Ellaria Coin untuk membuka chapter premium dan fitur yang tersedia di Ellaria.</p>
             <Link href="/inventory" className="mt-3 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Lihat Inventory →</Link>
+            <Link href="/redeem" className="mt-2 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Tukarkan Redeem Code →</Link>
           </div>
         </section>
 

@@ -62,7 +62,7 @@ export default function AdminVouchersPage() {
       const response = await fetch('/api/admin/vouchers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, coins, maxUses, expiresAt: expiresAt || null }),
+        body: JSON.stringify({ code, coins, maxUses, expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null }),
       })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal membuat kode.')
@@ -159,7 +159,7 @@ export default function AdminVouchersPage() {
                     <p className="mt-2 text-sm text-white/70">+{coinsValue.toLocaleString('id-ID')} Coin <span className="text-white/30">·</span> {item.usedCount}/{item.maxUses} digunakan</p>
                     <p className="mt-1 text-xs text-white/35">Kedaluwarsa: {formatDate(item.expiresAt)} <span className="text-white/20">·</span> Dibuat {formatDate(item.createdAt)}</p>
                   </div>
-                  <button onClick={() => toggle(item)} disabled={busyId === item.id || exhausted} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-white/70 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35">
+                  <button onClick={() => toggle(item)} disabled={busyId === item.id || (exhausted && !item.isActive)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-white/70 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-35">
                     {busyId === item.id ? <RefreshCw className="h-4 w-4 animate-spin" /> : item.isActive ? <ToggleRight className="h-4 w-4 text-emerald-300" /> : <ToggleLeft className="h-4 w-4" />}
                     {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                   </button>

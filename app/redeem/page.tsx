@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Gift, TicketCheck, Coins, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Gift, Ticket, Coins, RefreshCw } from 'lucide-react'
 
 export default function RedeemPage() {
   const [code, setCode] = useState('')
