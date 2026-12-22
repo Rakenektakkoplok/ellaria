@@ -140,10 +140,10 @@ function GuideSection() {
             </div>
 
             <Link
-              href="/discover"
+              href="/panduan"
               className="liquid-glass shrink-0 rounded-xl border border-sky-100/15 bg-sky-100/[0.08] px-3 py-2 text-[10px] font-semibold text-sky-100 transition hover:bg-sky-100/[0.14]"
             >
-              Mulai Jelajahi
+              Baca Panduan
             </Link>
           </div>
         </div>
