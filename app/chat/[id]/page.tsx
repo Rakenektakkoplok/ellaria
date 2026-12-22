@@ -135,6 +135,32 @@ export default function DirectMessagePage() {
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [content, setContent] = useState('')
+  const draftLoadedFor = useRef('')
+
+  useEffect(() => {
+    draftLoadedFor.current = ''
+    try {
+      const savedDraft = window.localStorage.getItem(`ellaria:chat-draft:${conversationId}`) || ''
+      setContent(savedDraft)
+    } catch {
+      setContent('')
+    }
+    draftLoadedFor.current = conversationId
+  }, [conversationId])
+
+  useEffect(() => {
+    if (!conversationId || draftLoadedFor.current !== conversationId) return
+    try {
+      const key = `ellaria:chat-draft:${conversationId}`
+      if (content.trim()) {
+        window.localStorage.setItem(key, content)
+      } else {
+        window.localStorage.removeItem(key)
+      }
+    } catch {
+      // Draft tetap bisa diketik meski penyimpanan lokal tidak tersedia.
+    }
+  }, [content, conversationId])
   const [messageSearchOpen, setMessageSearchOpen] = useState(false)
   const [messageSearch, setMessageSearch] = useState('')
   const [replyTo, setReplyTo] = useState<Message | null>(null)
