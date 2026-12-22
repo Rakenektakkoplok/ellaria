@@ -8,6 +8,7 @@ import { Role, Prisma } from '@prisma/client'
 type AdminCheckResult = {
   authorized: boolean
   isFounder: boolean
+  isAdmin: boolean
   session: Session | null
 }
 
@@ -17,7 +18,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
   const session = await getServerSession(authOptions)
 
   if (!session?.user?.id) {
-    return { authorized: false, isFounder: false, session: null }
+    return { authorized: false, isFounder: false, isAdmin: false, session: null }
   }
 
   const user = await prisma.user.findUnique({
@@ -43,6 +44,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
       (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
     ),
     isFounder,
+    isAdmin: roles.has(Role.ADMIN),
     session,
   }
 }
@@ -186,6 +188,13 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini' }, { status: 403 })
     }
 
+    if (action === 'COINS' && !auth.isFounder && !auth.isAdmin) {
+      return NextResponse.json(
+        { success: false, message: 'Hanya Admin atau Founder yang dapat mengubah saldo Coin.' },
+        { status: 403 }
+      )
+    }
+
     const amount = action === 'COINS' ? Number(body.amount) : 0
     if (action === 'COINS' && (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 1000000)) {
       return NextResponse.json({ success: false, message: 'Jumlah coin tidak valid' }, { status: 400 })
@@ -227,7 +236,47 @@ export async function PATCH(req: Request) {
 
       const updateData: Prisma.UserUpdateInput = {}
       if (banValue !== undefined) updateData.isBanned = banValue
-      if (action === 'COINS') updateData.coins = { increment: amount }
+      if (action === 'COINS') {
+        await tx.coinWallet.upsert({
+          where: { userId },
+          create: { userId, balance: 0 },
+          update: {},
+        })
+
+        if (amount > 0) {
+          await tx.coinWallet.update({
+            where: { userId },
+            data: { balance: { increment: amount } },
+          })
+        } else {
+          const debit = await tx.coinWallet.updateMany({
+            where: { userId, balance: { gte: Math.abs(amount) } },
+            data: { balance: { decrement: Math.abs(amount) } },
+          })
+          if (debit.count !== 1) throw new Error('ADMIN_COIN_BALANCE_INSUFFICIENT')
+        }
+
+        const wallet = await tx.coinWallet.findUniqueOrThrow({
+          where: { userId },
+          select: { balance: true },
+        })
+
+        await tx.user.update({
+          where: { id: userId },
+          data: { coins: { increment: amount } },
+        })
+
+        await tx.coinTransaction.create({
+          data: {
+            userId,
+            type: 'ADMIN_GRANT',
+            amount,
+            balance: wallet.balance,
+            description: `Penyesuaian saldo oleh pengelola: ${amount > 0 ? '+' : ''}${amount} Coin`,
+          },
+        })
+      }
+
       if (Object.keys(updateData).length) {
         await tx.user.update({ where: { id: userId }, data: updateData })
       }
@@ -259,6 +308,9 @@ export async function PATCH(req: Request) {
       data: result,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_COIN_BALANCE_INSUFFICIENT') {
+      return NextResponse.json({ success: false, message: 'Saldo Coin tidak mencukupi untuk pengurangan ini.' }, { status: 409 })
+    }
     if (error instanceof Error && error.message === 'FOUNDER_ROLE_PROTECTED') {
       return NextResponse.json({ success: false, message: 'Role Founder tidak dapat dicabut langsung' }, { status: 403 })
     }
