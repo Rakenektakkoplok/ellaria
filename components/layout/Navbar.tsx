@@ -41,6 +41,7 @@ const libraryLinks = [
 ]
 
 const infoLinks = [
+  { href: ROUTES.shop, label: 'Shop', icon: ShoppingBag },
   { href: '/about', label: 'Tentang Ellaria', icon: Users },
   { href: '/panduan', label: 'Panduan & Bantuan', icon: BookOpen },
 ]
@@ -49,7 +50,6 @@ const rewardLinks = [
   { href: ROUTES.coins, label: 'Ellaria Coins', icon: Coins },
   { href: ROUTES.dailyReward, label: 'Daily Reward', icon: Gift },
   { href: ROUTES.vip, label: 'VIP Membership', icon: Crown },
-  { href: ROUTES.shop, label: 'Shop', icon: ShoppingBag },
   { href: ROUTES.inventory, label: 'Inventory', icon: Package },
 ]
 
