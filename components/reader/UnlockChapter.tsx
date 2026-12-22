@@ -47,7 +47,7 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
         throw new Error('Masuk ke akun Ellaria untuk melanjutkan.')
       }
       if (response.status === 425) {
-        setRemaining(Math.max(0, Number(result.remainingSeconds) || 0))
+        setRemaining(Math.max(1, Number(result.remainingSeconds) || 1))
         return
       }
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal membuka chapter.')
@@ -55,6 +55,7 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
       setSuccess(true)
       router.refresh()
     } catch (err) {
+      setWaiting(false)
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
     } finally {
       setLoading(false)
