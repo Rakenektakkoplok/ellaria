@@ -1,0 +1,233 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { z } from 'zod'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+async function requireFounder() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) {
+    return { ok: false as const, status: 401, message: 'Silakan login terlebih dahulu.' }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+
+  if (!user || user.isBanned) {
+    return { ok: false as const, status: 403, message: 'Akses ditolak.' }
+  }
+
+  const roles = new Set([user.role, ...user.userRoles.map((entry) => entry.role)])
+  if (!roles.has('FOUNDER')) {
+    return { ok: false as const, status: 403, message: 'Panel ini hanya dapat diakses Founder.' }
+  }
+
+  return { ok: true as const, userId: session.user.id }
+}
+
+const missionSchema = z.object({
+  title: z.string().trim().min(3).max(100),
+  description: z.string().trim().max(500).nullable().optional(),
+  type: z.enum(['DAILY', 'WEEKLY', 'SPECIAL']),
+  requirement: z.number().int().min(1).max(1000000),
+  rewardCoins: z.number().int().min(0).max(100000000),
+  rewardExp: z.number().int().min(0).max(100000000),
+  rewardItem: z.string().trim().max(128).nullable().optional(),
+  isActive: z.boolean(),
+})
+
+const dailyRewardSchema = z.object({
+  day: z.number().int().min(1).max(7),
+  coins: z.number().int().min(0).max(100000000),
+  exp: z.number().int().min(0).max(100000000),
+})
+
+function fail(message: string, status = 400) {
+  return NextResponse.json({ success: false, message }, { status })
+}
+
+export async function GET() {
+  try {
+    const auth = await requireFounder()
+    if (!auth.ok) return fail(auth.message, auth.status)
+
+    const [missions, dailyRewards, inventoryItems] = await Promise.all([
+      prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
+      prisma.dailyReward.findMany({ orderBy: { day: 'asc' } }),
+      prisma.inventoryItem.findMany({
+        select: { id: true, name: true, type: true },
+        orderBy: { name: 'asc' },
+        take: 200,
+      }),
+    ])
+
+    return NextResponse.json(
+      { success: true, data: { missions, dailyRewards, inventoryItems } },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } },
+    )
+  } catch (error) {
+    console.error('FOUNDER_REWARDS_GET_ERROR:', error)
+    return fail('Gagal memuat pengaturan hadiah.', 500)
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const auth = await requireFounder()
+    if (!auth.ok) return fail(auth.message, auth.status)
+
+    const body = await req.json()
+    if (body?.kind === 'mission') {
+      const parsed = missionSchema.safeParse(body.data)
+      if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data misi tidak valid.')
+
+      const data = parsed.data
+      if (data.rewardItem) {
+        const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
+        if (!item) return fail('Item hadiah tidak ditemukan.')
+      }
+
+      const mission = await prisma.$transaction(async (tx) => {
+        const created = await tx.mission.create({
+          data: {
+            title: data.title,
+            description: data.description || null,
+            type: data.type,
+            requirement: data.requirement,
+            rewardCoins: data.rewardCoins,
+            rewardExp: data.rewardExp,
+            rewardItem: data.rewardItem || null,
+            isActive: data.isActive,
+          },
+        })
+        await tx.auditLog.create({
+          data: {
+            userId: auth.userId,
+            action: 'MISSION_CREATED',
+            targetType: 'MISSION',
+            targetId: created.id,
+            details: { title: created.title, type: created.type, requirement: created.requirement },
+          },
+        })
+        return created
+      })
+
+      return NextResponse.json({ success: true, message: 'Misi berhasil dibuat.', data: mission }, { status: 201 })
+    }
+
+    if (body?.kind === 'dailyReward') {
+      const parsed = dailyRewardSchema.safeParse(body.data)
+      if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data hadiah harian tidak valid.')
+
+      const data = parsed.data
+      const reward = await prisma.$transaction(async (tx) => {
+        const existing = await tx.dailyReward.findFirst({ where: { day: data.day }, orderBy: { createdAt: 'asc' } })
+        const saved = existing
+          ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp } })
+          : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp } })
+
+        await tx.auditLog.create({
+          data: {
+            userId: auth.userId,
+            action: 'DAILY_REWARD_UPDATED',
+            targetType: 'DAILY_REWARD',
+            targetId: saved.id,
+            details: { day: data.day, coins: data.coins, exp: data.exp },
+          },
+        })
+        return saved
+      })
+
+      return NextResponse.json({ success: true, message: 'Hadiah harian berhasil disimpan.', data: reward })
+    }
+
+    return fail('Jenis pengaturan tidak dikenali.')
+  } catch (error) {
+    console.error('FOUNDER_REWARDS_POST_ERROR:', error)
+    return fail('Gagal menyimpan pengaturan hadiah.', 500)
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const auth = await requireFounder()
+    if (!auth.ok) return fail(auth.message, auth.status)
+
+    const body = await req.json()
+    if (body?.kind === 'mission') {
+      const id = z.string().min(1).safeParse(body.id)
+      const parsed = missionSchema.safeParse(body.data)
+      if (!id.success || !parsed.success) return fail('Data perubahan misi tidak valid.')
+
+      const data = parsed.data
+      if (data.rewardItem) {
+        const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
+        if (!item) return fail('Item hadiah tidak ditemukan.')
+      }
+
+      const mission = await prisma.$transaction(async (tx) => {
+        const saved = await tx.mission.update({
+          where: { id: id.data },
+          data: {
+            title: data.title,
+            description: data.description || null,
+            type: data.type,
+            requirement: data.requirement,
+            rewardCoins: data.rewardCoins,
+            rewardExp: data.rewardExp,
+            rewardItem: data.rewardItem || null,
+            isActive: data.isActive,
+          },
+        })
+        await tx.auditLog.create({
+          data: {
+            userId: auth.userId,
+            action: 'MISSION_UPDATED',
+            targetType: 'MISSION',
+            targetId: saved.id,
+            details: { title: saved.title, type: saved.type, isActive: saved.isActive },
+          },
+        })
+        return saved
+      })
+
+      return NextResponse.json({ success: true, message: 'Misi berhasil diperbarui.', data: mission })
+    }
+
+    if (body?.kind === 'dailyReward') {
+      const id = z.string().min(1).safeParse(body.id)
+      const parsed = dailyRewardSchema.safeParse(body.data)
+      if (!id.success || !parsed.success) return fail('Data hadiah harian tidak valid.')
+
+      const data = parsed.data
+      const reward = await prisma.$transaction(async (tx) => {
+        const saved = await tx.dailyReward.update({
+          where: { id: id.data },
+          data: { day: data.day, coins: data.coins, exp: data.exp },
+        })
+        await tx.auditLog.create({
+          data: {
+            userId: auth.userId,
+            action: 'DAILY_REWARD_UPDATED',
+            targetType: 'DAILY_REWARD',
+            targetId: saved.id,
+            details: { day: data.day, coins: data.coins, exp: data.exp },
+          },
+        })
+        return saved
+      })
+
+      return NextResponse.json({ success: true, message: 'Hadiah harian berhasil diperbarui.', data: reward })
+    }
+
+    return fail('Jenis pengaturan tidak dikenali.')
+  } catch (error) {
+    console.error('FOUNDER_REWARDS_PATCH_ERROR:', error)
+    return fail('Gagal memperbarui pengaturan hadiah.', 500)
+  }
+}
