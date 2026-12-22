@@ -19,6 +19,14 @@ export async function getWallet(userId: string) {
   })
 }
 
+export async function hasUnlimitedCoins(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, userRoles: { select: { role: true } } },
+  })
+  return Boolean(user && (user.role === 'FOUNDER' || user.userRoles.some((item) => item.role === 'FOUNDER')))
+}
+
 export async function getCoinBalance(userId: string) {
   const wallet = await getWallet(userId)
   return wallet.balance
@@ -79,6 +87,24 @@ export async function removeCoins(
   validateAmount(amount)
 
   return prisma.$transaction(async (tx) => {
+    const account = await tx.user.findUnique({
+      where: { id: userId },
+      select: { role: true, userRoles: { select: { role: true } } },
+    })
+    const isFounder = Boolean(account && (account.role === 'FOUNDER' || account.userRoles.some((item) => item.role === 'FOUNDER')))
+
+    if (isFounder) {
+      const wallet = await tx.coinWallet.upsert({
+        where: { userId },
+        create: { userId, balance: 0 },
+        update: {},
+      })
+      await tx.coinTransaction.create({
+        data: { userId, type, amount: -amount, balance: wallet.balance, description: description ? 'Founder unlimited: ' + description : 'Founder unlimited Coin usage', referenceId },
+      })
+      return wallet
+    }
+
     const updated = await tx.coinWallet.updateMany({
       where: {
         userId,
@@ -201,6 +227,7 @@ export async function addCoinsInTransaction(
 const WalletService = {
   getWallet,
   getCoinBalance,
+  hasUnlimitedCoins,
   addCoins,
   removeCoins,
   transferCoins,
