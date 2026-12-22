@@ -88,7 +88,7 @@ function getStatus(status: string) {
     case 'SENT':
       return {
         label: 'Sudah dikirim',
-        color: 'text-violet-200 bg-violet-300/10 border-violet-200/15',
+        color: 'text-sky-200 bg-sky-300/10 border-sky-200/15',
       }
     case 'COMPLETED':
       return {
