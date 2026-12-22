@@ -8,13 +8,16 @@ console.log(
   `Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment} PRISMA_MIGRATE_PREVIEW=${skipPreviewMigrations}`,
 )
 
-// Preview deployments share the production Neon database, so only skip when
-// Vercel identifies a Preview build or the Preview-only project flag is set.
-// Production builds must run migrations even if VERCEL_ENV is unavailable.
-if (
-  isVercelBuild &&
-  (vercelEnvironment === 'preview' || skipPreviewMigrations)
-) {
+// GitHub Actions and local builds validate the application but must not mutate
+// the shared Neon database. Production migrations are owned by Vercel only.
+if (!isVercelBuild) {
+  console.log('Skipping Prisma migrations outside Vercel; database migrations are deployment-managed.')
+  process.exit(0)
+}
+
+// Preview deployments share the production Neon database, so never migrate
+// from Preview. Production builds continue to run pending migrations.
+if (vercelEnvironment === 'preview' || skipPreviewMigrations) {
   console.log('Skipping Prisma migrations on Vercel Preview to protect the shared production database.')
   process.exit(0)
 }
