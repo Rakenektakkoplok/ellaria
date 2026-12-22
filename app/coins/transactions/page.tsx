@@ -120,11 +120,11 @@ export default function CoinTransactionsPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#0a1420] px-4 py-8 text-slate-100">
       <div className="mx-auto max-w-4xl">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm text-violet-400">
+            <div className="mb-2 flex items-center gap-2 text-sm text-sky-200">
               <Coins className="h-4 w-4" />
               Ellaria Wallet
             </div>
@@ -133,7 +133,7 @@ export default function CoinTransactionsPage() {
               Riwayat Transaksi Koin
             </h1>
 
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mt-2 text-sm text-slate-300/55">
               Lihat semua aktivitas koin di akunmu.
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function CoinTransactionsPage() {
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
           <div className="border-b border-white/10 px-4 py-4">
             <h2 className="font-semibold">Aktivitas Koin</h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-slate-400/45">
               Transaksi terbaru ditampilkan lebih dahulu.
             </p>
           </div>
