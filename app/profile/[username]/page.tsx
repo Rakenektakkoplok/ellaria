@@ -60,6 +60,16 @@ export default async function PublicProfilePage({ params }: Props) {
       translatorProfile: {
         select: { displayName: true, bio: true, languages: true },
       },
+      titles: {
+        where: { isActive: true },
+        select: { title: { select: { id: true, name: true, color: true } } },
+        take: 1,
+      },
+      frames: {
+        where: { isActive: true },
+        select: { frame: { select: { id: true, image: true, name: true } } },
+        take: 1,
+      },
     },
   })
 
@@ -202,17 +212,27 @@ export default async function PublicProfilePage({ params }: Props) {
 
           <div className="px-5 pb-7 md:px-8">
             <div className="-mt-11 md:-mt-14">
-              {user.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={user.username}
-                  className="h-24 w-24 rounded-full border-4 border-[#22364B] bg-[#172A3D] object-cover md:h-28 md:w-28"
-                />
-              ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE] md:h-28 md:w-28">
-                  {initial}
-                </div>
-              )}
+              <div className="relative h-24 w-24 md:h-28 md:w-28">
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.username}
+                    className="h-full w-full rounded-full border-4 border-[#22364B] bg-[#172A3D] object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
+                    {initial}
+                  </div>
+                )}
+                {user.frames[0]?.frame.image && (
+                  <img
+                    src={user.frames[0].frame.image}
+                    alt={user.frames[0].frame.name}
+                    title={user.frames[0].frame.name}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  />
+                )}
+              </div>
             </div>
 
             <div className="mt-5">
@@ -224,6 +244,15 @@ export default async function PublicProfilePage({ params }: Props) {
                     className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
                   >
                     {ROLE_LABELS[role] ?? role}
+                  </span>
+                ))}
+                {user.titles.map(({ title }) => (
+                  <span
+                    key={title.id}
+                    style={{ color: title.color || '#C3DCF7', borderColor: title.color ? `${title.color}55` : undefined }}
+                    className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
+                  >
+                    {title.name}
                   </span>
                 ))}
               </div>
