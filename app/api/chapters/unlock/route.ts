@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db/prisma'
 import { Prisma } from '@prisma/client'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const policySchema = z.object({
   minCreatorSharePercent: z.number().min(0).max(100),
@@ -42,6 +43,14 @@ export async function POST(req: Request) {
     }
 
     const userId = session.user.id
+
+    if (!(await isActiveUser(userId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membuka chapter.' },
+        { status: 403 }
+      )
+    }
+
     const isUnlimited = await hasUnlimitedCoins(userId)
 
     const chapter = await prisma.chapter.findUnique({
