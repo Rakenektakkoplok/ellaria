@@ -89,6 +89,7 @@ function getStatusLabel(status: string) {
     REJECTED: 'Pembayaran ditolak',
     EXPIRED: 'Kedaluwarsa',
     FAILED: 'Pembayaran gagal',
+    CANCELLED: 'Dibatalkan',
   }
 
   return labels[status] || status
@@ -472,7 +473,7 @@ export default function CoinsPage() {
     !isExpired
 
   return (
-    <main className="min-h-screen bg-[#080B11] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#0a1420] px-4 py-8 text-white">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/shop"
