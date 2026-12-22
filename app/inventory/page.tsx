@@ -128,7 +128,7 @@ export default function InventoryPage() {
 
   async function equip(kind: 'frames' | 'titles', id: string | null) {
     if (saving) return
-    setSaving(id)
+    setSaving(id ?? '__unequip__')
     setError('')
     setNotice('')
 
