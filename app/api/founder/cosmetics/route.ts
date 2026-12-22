@@ -90,7 +90,7 @@ export async function PATCH(req: Request) {
     const updated = data.kind === 'frame'
       ? await prisma.avatarFrame.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null,
-          category: data.category || 'GENERAL', price: data.price, isAvailable: data.isAvailable,
+          category: data.category || 'GENERAL', image: data.image || null, price: data.price, isAvailable: data.isAvailable,
         } })
       : await prisma.title.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null,
