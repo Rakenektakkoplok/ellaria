@@ -129,6 +129,33 @@ export default function ChatPage() {
     }
   }, [status, loadConversations])
 
+  // Keep unread counts, message previews, and message requests fresh while Chat is open.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadConversations()
+      }
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void loadConversations()
+      }
+    }
+
+    const interval = window.setInterval(refreshWhenVisible, 30_000)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [status, loadConversations])
+
   const updateRequest = async (conversationId: string, action: 'accept' | 'decline') => {
     try {
       const response = await fetch('/api/messages/requests', {

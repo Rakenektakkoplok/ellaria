@@ -75,16 +75,22 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
       script = null
     }
 
+    const shouldAppend = !script
+
     if (!script) {
       script = document.createElement('script')
       script.src = 'https://cdn.ably.com/lib/ably.min-2.js'
       script.async = true
       script.dataset.ellariaAblySdk = 'true'
-      document.head.appendChild(script)
     }
 
+    // Attach listeners before appending: a fast cached response must not beat them.
     script.addEventListener('load', handleLoad, { once: true })
     script.addEventListener('error', handleError, { once: true })
+
+    if (shouldAppend) {
+      document.head.appendChild(script)
+    }
 
     if (window.Ably?.Realtime) {
       handleLoad()
