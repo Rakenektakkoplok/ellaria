@@ -138,19 +138,6 @@ export default function StoriesPage() {
     }
   }, [status, router, loadStories])
 
-  useEffect(() => {
-    if (activeId || stories.length === 0) return
-
-    const requestedStoryId = new URLSearchParams(window.location.search).get('story')
-    if (!requestedStoryId) return
-
-    const requestedStory = stories.find(story => story.id === requestedStoryId)
-    if (requestedStory) {
-      setActiveId(requestedStory.id)
-      void markViewed(requestedStory)
-    }
-  }, [stories, activeId, markViewed])
-
   const markViewed = useCallback(async (story: Story) => {
     try {
       const response = await fetch(
@@ -180,6 +167,19 @@ export default function StoriesPage() {
       // Story tetap bisa dibuka jika pencatatan tayangan gagal.
     }
   }, [])
+
+  useEffect(() => {
+    if (activeId || stories.length === 0) return
+
+    const requestedStoryId = new URLSearchParams(window.location.search).get('story')
+    if (!requestedStoryId) return
+
+    const requestedStory = stories.find(story => story.id === requestedStoryId)
+    if (requestedStory) {
+      setActiveId(requestedStory.id)
+      void markViewed(requestedStory)
+    }
+  }, [stories, activeId, markViewed])
 
   const resetViewers = useCallback(() => {
     setShowViewers(false)
