@@ -111,7 +111,7 @@ export default function DiscoverPage() {
                 <span className="w-full truncate text-center text-[11px] text-[#C7D5E3]">Story kamu</span>
               </Link>
               {stories.map(story => (
-                <Link key={story.id} href="/discover/stories" className="flex w-[72px] shrink-0 flex-col items-center gap-2">
+                <Link key={story.id} href={`/discover/stories?story=${encodeURIComponent(story.id)}`} className="flex w-[72px] shrink-0 flex-col items-center gap-2">
                   <span className={`flex h-[66px] w-[66px] items-center justify-center rounded-full p-[3px] ${story.hasViewed ? 'bg-white/20' : 'bg-gradient-to-br from-[#B8D8F8] via-[#7EAAD6] to-[#45698D]'}`}>
                     <span className="h-full w-full overflow-hidden rounded-full border-2 border-[#22364B] bg-[#192838]">
                       {story.user.avatar ? <img src={story.user.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-[#A8C9EE]">{(story.user.displayName || story.user.username).slice(0, 1).toUpperCase()}</span>}
