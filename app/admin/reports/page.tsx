@@ -218,7 +218,7 @@ export default function ModeratorReportsPage() {
             </p>
 
             <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-              <ShieldCheck className="h-7 w-7 text-[#C4B5FD]" />
+              <ShieldCheck className="h-7 w-7 text-[#D6E8FA]" />
               Pusat Laporan
             </h1>
 
@@ -238,10 +238,10 @@ export default function ModeratorReportsPage() {
           </button>
         </div>
 
-        <section className="mb-5 rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.10] to-white/[0.02] p-4 sm:p-5">
+        <section className="mb-5 rounded-2xl border border-sky-400/15 bg-gradient-to-br from-sky-500/[0.10] to-white/[0.02] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-              <AlertTriangle className="h-4 w-4 text-violet-300" />
+              <AlertTriangle className="h-4 w-4 text-sky-300" />
               {visibleReports.length} laporan ditampilkan
             </div>
 
@@ -258,7 +258,7 @@ export default function ModeratorReportsPage() {
                 onClick={() => setStatus(filter.value)}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   status === filter.value
-                    ? 'border-violet-300/40 bg-violet-400/20 text-violet-100'
+                    ? 'border-sky-300/40 bg-sky-400/20 text-sky-100'
                     : 'border-white/10 bg-black/10 text-white/50 hover:bg-white/[0.07] hover:text-white/80'
                 }`}
               >
@@ -274,7 +274,7 @@ export default function ModeratorReportsPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari alasan, pelapor, konten, atau ID..."
-              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50"
+              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-sky-400/50"
             />
           </div>
         </section>
@@ -351,7 +351,7 @@ export default function ModeratorReportsPage() {
               return (
                 <article
                   key={reportKey}
-                  className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.06] to-white/[0.02] p-4 sm:p-5"
+                  className="rounded-2xl border border-sky-400/15 bg-gradient-to-br from-sky-500/[0.06] to-white/[0.02] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -409,7 +409,7 @@ export default function ModeratorReportsPage() {
                   </div>
 
                   <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/65">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-200/65">
                       Alasan laporan
                     </p>
 
