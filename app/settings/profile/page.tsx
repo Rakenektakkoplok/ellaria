@@ -416,15 +416,17 @@ export default function EditProfilePage() {
               </label>
 
               <div className="liquid-glass flex flex-col items-center gap-4 rounded-xl p-5 sm:flex-row">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#AEC9E5]/20 bg-[#101D2C]/70">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#AEC9E5]/25 bg-[#101D2C]/70 p-1">
                   {form.avatar ? (
                     <img
                       src={form.avatar}
                       alt="Pratinjau foto profil"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full rounded-full border-2 border-[#22364B] object-cover"
                     />
                   ) : (
-                    <User className="h-10 w-10 text-white/30" />
+                    <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#22364B]">
+                      <User className="h-10 w-10 text-white/30" />
+                    </span>
                   )}
                 </div>
 
@@ -461,7 +463,7 @@ export default function EditProfilePage() {
                   )}
 
                   <p className="text-center text-xs text-white/40 sm:text-left">
-                    JPEG, PNG, atau WebP. Maksimal 3 MB.
+                    JPEG, PNG, WebP, atau GIF. Maksimal 3 MB.
                   </p>
                 </div>
               </div>
