@@ -14,11 +14,13 @@ import type { GroupInfo, GroupMember } from '@/components/chat/group/types'
 import {
   ArrowLeft,
   Check,
+  Copy,
   Flame,
   Loader2,
   MoreVertical,
   Phone,
   Plus,
+  Search,
   Send,
   Video,
   Users,
@@ -106,6 +108,20 @@ function timeOf(value: string) {
   }).format(new Date(value))
 }
 
+function dayKey(value: string) {
+  const date = new Date(value)
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+function dayLabel(value: string) {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(value))
+}
+
 export default function DirectMessagePage() {
   const params = useParams()
   const router = useRouter()
@@ -119,9 +135,38 @@ export default function DirectMessagePage() {
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [content, setContent] = useState('')
+  const [draftReadyFor, setDraftReadyFor] = useState('')
+
+  useEffect(() => {
+    setDraftReadyFor('')
+    try {
+      const savedDraft = window.localStorage.getItem(`ellaria:chat-draft:${conversationId}`) || ''
+      setContent(savedDraft)
+    } catch {
+      setContent('')
+    }
+    setDraftReadyFor(conversationId)
+  }, [conversationId])
+
+  useEffect(() => {
+    if (!conversationId || draftReadyFor !== conversationId) return
+    try {
+      const key = `ellaria:chat-draft:${conversationId}`
+      if (content.trim()) {
+        window.localStorage.setItem(key, content)
+      } else {
+        window.localStorage.removeItem(key)
+      }
+    } catch {
+      // Draft tetap bisa diketik meski penyimpanan lokal tidak tersedia.
+    }
+  }, [content, conversationId, draftReadyFor])
+  const [messageSearchOpen, setMessageSearchOpen] = useState(false)
+  const [messageSearch, setMessageSearch] = useState('')
   const [replyTo, setReplyTo] = useState<Message | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [requestActionLoading, setRequestActionLoading] = useState(false)
   const [typing, setTyping] = useState(false)
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({})
   const [online, setOnline] = useState(false)
@@ -140,8 +185,15 @@ export default function DirectMessagePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const typingUserTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
 
   const ownId = session?.user?.id
+  const visibleMessages = messages.filter((message) => {
+    const keyword = messageSearch.trim().toLocaleLowerCase('id-ID')
+    if (!keyword) return true
+    return message.content.toLocaleLowerCase('id-ID').includes(keyword) ||
+      nameOf(message.sender).toLocaleLowerCase('id-ID').includes(keyword)
+  })
 
   const loadMessages = useCallback(async () => {
     if (!conversationId) return
@@ -310,6 +362,41 @@ export default function DirectMessagePage() {
       // Status terbaca diperbarui saat koneksi tersedia.
     }
   }, [conversationId])
+
+  async function respondToMessageRequest(action: 'accept' | 'decline') {
+    if (!conversationId || requestActionLoading) return
+
+    setRequestActionLoading(true)
+    setError('')
+    try {
+      const response = await fetch('/api/messages/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationId, action }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Permintaan pesan gagal diperbarui.')
+      }
+
+      if (action === 'decline') {
+        router.replace('/chat')
+        return
+      }
+
+      setConversation((current) =>
+        current ? { ...current, requestStatus: 'ACCEPTED' } : current
+      )
+      await loadMessages()
+      await markRead()
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Permintaan pesan gagal diperbarui.'
+      )
+    } finally {
+      setRequestActionLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (status !== 'authenticated' || !conversationId) return
@@ -510,24 +597,41 @@ export default function DirectMessagePage() {
           const payload = event.data
           if (!payload?.userId || payload.userId === ownId) return
 
-          setTyping(Boolean(payload.isTyping))
-          setTypingUsers((current) => {
-            if (!payload.isTyping) {
-              if (!(payload.userId in current)) return current
+          const userId = String(payload.userId)
+          const previousTimer = typingUserTimers.current[userId]
+          if (previousTimer) clearTimeout(previousTimer)
+
+          if (!payload.isTyping) {
+            setTyping(false)
+            setTypingUsers((current) => {
+              if (!(userId in current)) return current
               const next = { ...current }
-              delete next[payload.userId]
+              delete next[userId]
               return next
-            }
+            })
+            delete typingUserTimers.current[userId]
+            return
+          }
 
-            const displayName =
-              typeof payload.displayName === 'string' && payload.displayName.trim()
-                ? payload.displayName.trim()
-                : typeof payload.username === 'string' && payload.username.trim()
-                  ? payload.username.trim()
-                  : 'Anggota'
+          setTyping(true)
+          const displayName =
+            typeof payload.displayName === 'string' && payload.displayName.trim()
+              ? payload.displayName.trim()
+              : typeof payload.username === 'string' && payload.username.trim()
+                ? payload.username.trim()
+                : 'Anggota'
 
-            return { ...current, [payload.userId]: displayName }
-          })
+          setTypingUsers((current) => ({ ...current, [userId]: displayName }))
+          typingUserTimers.current[userId] = setTimeout(() => {
+            setTypingUsers((current) => {
+              if (!(userId in current)) return current
+              const next = { ...current }
+              delete next[userId]
+              return next
+            })
+            setTyping(false)
+            delete typingUserTimers.current[userId]
+          }, 5000)
         })
 
         channel.subscribe('streak:updated', (event: any) => {
@@ -613,6 +717,8 @@ export default function DirectMessagePage() {
     return () => {
       if (typingTimer.current) clearTimeout(typingTimer.current)
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current)
+      Object.values(typingUserTimers.current).forEach((timer) => clearTimeout(timer))
+      typingUserTimers.current = {}
     }
   }, [])
 
@@ -863,6 +969,16 @@ export default function DirectMessagePage() {
     }
   }
 
+  async function copyMessage(message: Message) {
+    if (message.isDeleted || !message.content.trim()) return
+
+    try {
+      await navigator.clipboard.writeText(message.content)
+    } catch {
+      setError('Pesan tidak dapat disalin di perangkat ini.')
+    }
+  }
+
   async function editMessage(message: Message) {
     const nextContent = window.prompt('Edit pesan:', message.content)
     if (nextContent === null || !nextContent.trim()) return
@@ -1066,6 +1182,18 @@ export default function DirectMessagePage() {
           </p>
         </div>
 
+        <button
+          type="button"
+          aria-label="Cari pesan"
+          onClick={() => {
+            setMessageSearchOpen((current) => !current)
+            setMessageSearch('')
+          }}
+          className={`rounded-lg p-2 hover:bg-white/[0.06] ${messageSearchOpen ? 'text-sky-200' : 'text-white/45'}`}
+          title="Cari dalam percakapan"
+        >
+          <Search size={17} />
+        </button>
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan suara"
@@ -1092,6 +1220,23 @@ export default function DirectMessagePage() {
         </button>
       </header>
 
+      {messageSearchOpen && (
+        <div className="shrink-0 border-b border-white/[0.06] bg-[#0c1421] px-3 py-2">
+          <label className="mx-auto flex max-w-2xl items-center gap-2 rounded-xl border border-sky-100/10 bg-white/[0.04] px-3 py-2">
+            <Search size={14} className="shrink-0 text-white/35" />
+            <input
+              autoFocus
+              value={messageSearch}
+              onChange={(event) => setMessageSearch(event.target.value)}
+              placeholder="Cari isi pesan atau nama pengirim..."
+              className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/30"
+            />
+            <button type="button" onClick={() => { setMessageSearch(''); setMessageSearchOpen(false) }} aria-label="Tutup pencarian" className="rounded-md p-1 text-white/40 hover:bg-white/[0.06]">
+              <X size={14} />
+            </button>
+          </label>
+        </div>
+      )}
       <section
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
@@ -1099,7 +1244,29 @@ export default function DirectMessagePage() {
         {(isIncomingPending || isOutgoingPending) && (
           <div className="mx-auto mb-4 max-w-2xl rounded-xl border border-sky-100/15 bg-sky-100/[0.05] px-4 py-3 text-xs leading-5 text-sky-100/75">
             {isIncomingPending
-              ? 'Ini adalah pesan pembuka. Terima permintaan dari halaman Chat untuk mulai membalas.'
+              ? (
+                <>
+                  <p>Ini adalah pesan pembuka. Terima permintaan untuk mulai membalas.</p>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={requestActionLoading}
+                      onClick={() => void respondToMessageRequest('accept')}
+                      className="rounded-lg bg-sky-100 px-3 py-2 text-[11px] font-semibold text-[#0c1421] disabled:opacity-50"
+                    >
+                      {requestActionLoading ? 'Memproses...' : 'Terima'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={requestActionLoading}
+                      onClick={() => void respondToMessageRequest('decline')}
+                      className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-white/65 disabled:opacity-50"
+                    >
+                      Tolak
+                    </button>
+                  </div>
+                </>
+              )
               : messages.length > 0
                 ? 'Pesan pembuka sudah terkirim. Tunggu sampai penerima menerima permintaanmu.'
                 : 'Kirim satu pesan pembuka. Kamu bisa mengirim pesan lain setelah permintaan diterima.'}
@@ -1129,7 +1296,12 @@ export default function DirectMessagePage() {
           </div>
         ) : (
           <div className="mx-auto max-w-2xl space-y-3">
-            {hasMoreMessages && (
+            {messageSearch.trim() && (
+              <p className="text-center text-[11px] text-white/40">
+                {visibleMessages.length} pesan ditemukan
+              </p>
+            )}
+            {hasMoreMessages && !messageSearch.trim() && (
               <div className="flex justify-center pb-2">
                 <button
                   type="button"
@@ -1147,14 +1319,28 @@ export default function DirectMessagePage() {
               </div>
             )}
 
-            {messages.map((message) => {
+            {visibleMessages.length === 0 && messageSearch.trim() ? (
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] px-4 py-8 text-center text-xs text-white/40">
+                Tidak ada pesan yang cocok dengan “{messageSearch}”.
+              </div>
+            ) : visibleMessages.map((message, index) => {
               const own = message.senderId === ownId
+              const isNewDay =
+                index === 0 ||
+                dayKey(visibleMessages[index - 1].createdAt) !== dayKey(message.createdAt)
               const isLastReadMessage =
                 own && message.id === lastReadMessageId
 
               return (
+                <div key={message.id} className="space-y-2">
+                {isNewDay && (
+                  <div className="flex justify-center py-2">
+                    <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-[10px] font-medium text-white/45">
+                      {dayLabel(message.createdAt)}
+                    </span>
+                  </div>
+                )}
                 <article
-                  key={message.id}
                   className={`flex ${own ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className="group relative max-w-[84%] sm:max-w-[72%]">
@@ -1263,6 +1449,18 @@ export default function DirectMessagePage() {
                         >
                           Balas
                         </button>
+                        {message.content && (
+                          <button
+                            type="button"
+                            onClick={() => void copyMessage(message)}
+                            className="inline-flex items-center gap-1 hover:text-sky-200"
+                            aria-label="Salin pesan"
+                            title="Salin pesan"
+                          >
+                            <Copy size={11} />
+                            Salin
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
@@ -1312,6 +1510,7 @@ export default function DirectMessagePage() {
                     )}
                   </div>
                 </article>
+                </div>
               )
             })}
             <div ref={bottomRef} />

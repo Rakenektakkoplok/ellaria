@@ -23,6 +23,7 @@ type ChatUser = {
 }
 
 type LastMessage = {
+  createdAt?: string
   content?: string | null
   messageType?: string
   sender?: {
@@ -76,6 +77,23 @@ function previewMessage(message: LastMessage | null, ownId?: string) {
   return `${prefix}${message.content || 'Pesan'}`
 }
 
+function formatMessageTime(value?: string) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return ''
+
+  const now = new Date()
+  const sameDay = date.toDateString() === now.toDateString()
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+
+  if (sameDay) {
+    return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  }
+  if (date.toDateString() === yesterday.toDateString()) return 'Kemarin'
+  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+}
+
 function isOnline(lastActiveAt?: string | null) {
   if (!lastActiveAt) return false
 
@@ -93,6 +111,7 @@ export default function ChatPage() {
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'groups'>('all')
   const [createGroupOpen, setCreateGroupOpen] = useState(false)
+  const [requestBusyId, setRequestBusyId] = useState<string | null>(null)
 
   const loadConversations = useCallback(async () => {
     try {
@@ -129,7 +148,37 @@ export default function ChatPage() {
     }
   }, [status, loadConversations])
 
+  // Keep unread counts, message previews, and message requests fresh while Chat is open.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadConversations()
+      }
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void loadConversations()
+      }
+    }
+
+    const interval = window.setInterval(refreshWhenVisible, 30_000)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [status, loadConversations])
+
   const updateRequest = async (conversationId: string, action: 'accept' | 'decline') => {
+    if (requestBusyId) return
+    setRequestBusyId(conversationId)
+    setError('')
     try {
       const response = await fetch('/api/messages/requests', {
         method: 'POST',
@@ -142,6 +191,8 @@ export default function ChatPage() {
       if (action === 'accept') void loadConversations()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Permintaan gagal diperbarui.')
+    } finally {
+      setRequestBusyId(null)
     }
   }
 
@@ -277,8 +328,8 @@ export default function ChatPage() {
                     <span className="text-[11px] text-sky-100/70">Lihat</span>
                   </Link>
                   <div className="mt-3 flex gap-2 pl-[52px]">
-                    <button type="button" onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-sky-100 px-3 py-1.5 text-[11px] font-semibold text-[#0c1421]">Terima</button>
-                    <button type="button" onClick={() => void updateRequest(request.id, 'decline')} className="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] text-white/55 hover:bg-white/[0.05]">Tolak</button>
+                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-sky-100 px-3 py-1.5 text-[11px] font-semibold text-[#0c1421] disabled:opacity-50">{requestBusyId === request.id ? 'Memproses...' : 'Terima'}</button>
+                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'decline')} className="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] text-white/55 hover:bg-white/[0.05] disabled:opacity-50">Tolak</button>
                   </div>
                 </div>
               )
@@ -314,24 +365,30 @@ export default function ChatPage() {
             )}
 
             <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025]">
-              {activeTab === 'groups' ? (
+              {filteredConversations.length === 0 ? (
                 <div className="px-5 py-12 text-center">
-                  <Users className="mx-auto h-7 w-7 text-white/20" />
-                  <p className="mt-3 text-sm text-white/60">Belum ada percakapan grup.</p>
-                  <p className="mt-1 text-xs text-white/35">Buat grup dan tambahkan minimal dua anggota.</p>
-                  <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-xs font-semibold text-[#0c1421]">Buat Grup</button>
-                </div>
-              ) : filteredConversations.length === 0 ? (
-                <div className="px-5 py-12 text-center">
-                  <MessageCircle className="mx-auto h-7 w-7 text-white/20" />
+                  {activeTab === 'groups' ? (
+                    <Users className="mx-auto h-7 w-7 text-white/20" />
+                  ) : (
+                    <MessageCircle className="mx-auto h-7 w-7 text-white/20" />
+                  )}
                   <p className="mt-3 text-sm text-white/60">
                     {search
                       ? 'Percakapan tidak ditemukan.'
+                      : activeTab === 'groups'
+                      ? 'Belum ada percakapan grup.'
+                      : activeTab === 'unread'
+                      ? 'Tidak ada pesan yang belum dibaca.'
                       : 'Belum ada pesan pribadi.'}
                   </p>
                   <p className="mt-1 text-xs text-white/35">
-                    Kunjungi profil pengguna untuk memulai percakapan.
+                    {activeTab === 'groups'
+                      ? 'Buat grup dan tambahkan anggota untuk mulai mengobrol.'
+                      : 'Kunjungi profil pengguna untuk memulai percakapan.'}
                   </p>
+                  {activeTab === 'groups' && (
+                    <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-xs font-semibold text-[#0c1421]">Buat Grup</button>
+                  )}
                 </div>
               ) : (
                 filteredConversations.map((conversation) => {
@@ -383,7 +440,10 @@ export default function ChatPage() {
                         </span>
                       </span>
 
-                      <span className="flex shrink-0 items-center justify-center">
+                      <span className="flex shrink-0 flex-col items-end justify-center gap-1">
+                        <span className="text-[10px] text-white/30">
+                          {formatMessageTime(conversation.lastMessage?.createdAt)}
+                        </span>
                         {conversation.unreadCount > 0 ? (
                           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-200 px-1.5 text-[10px] font-bold text-[#0c1421]">
                             {conversation.unreadCount > 99
@@ -391,7 +451,7 @@ export default function ChatPage() {
                               : conversation.unreadCount}
                           </span>
                         ) : (
-                          <Camera size={16} className="text-white/25" />
+                          <Camera size={15} className="text-white/25" />
                         )}
                       </span>
                     </Link>
