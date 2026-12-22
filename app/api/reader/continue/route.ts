@@ -27,6 +27,7 @@ export async function GET() {
       await prisma.readingProgress.findMany({
         where: {
           userId: session.user.id,
+          series: { is18Plus: false },
         },
 
         include: {

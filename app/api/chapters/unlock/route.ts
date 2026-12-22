@@ -70,9 +70,9 @@ export async function POST(req: Request) {
       },
     })
 
-    if (!chapter) {
+    if (!chapter || chapter.series.is18Plus) {
       return NextResponse.json(
-        { success: false, message: 'Chapter tidak ditemukan' },
+        { success: false, message: 'Chapter tidak tersedia' },
         { status: 404 }
       )
     }

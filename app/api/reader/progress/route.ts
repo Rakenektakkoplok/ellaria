@@ -28,6 +28,7 @@ async function getReaderAccess(
       series: {
         select: {
           published: true,
+          is18Plus: true,
           ownerId: true,
           creator: {
             select: { userId: true },
@@ -37,7 +38,7 @@ async function getReaderAccess(
     },
   })
 
-  if (!chapter || chapter.seriesId !== seriesId) {
+  if (!chapter || chapter.seriesId !== seriesId || chapter.series.is18Plus) {
     return { allowed: false, status: 404 }
   }
 
