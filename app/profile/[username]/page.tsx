@@ -85,6 +85,7 @@ export default async function PublicProfilePage({ params }: Props) {
   const series = await prisma.series.findMany({
     where: {
       published: true,
+      is18Plus: false,
       OR: [
         { ownerId: user.id },
         ...(user.creatorProfile ? [{ creatorId: user.creatorProfile.id }] : []),
