@@ -1,11 +1,10 @@
-
 import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export class MissionService {
   static async checkAndCompleteMissions(userId: string) {
-    const userMissions = await prisma.userMission.findMany({
+    const pendingMissions = await prisma.userMission.findMany({
       where: {
         userId,
         completed: false,
@@ -14,103 +13,102 @@ export class MissionService {
       include: { mission: true },
     })
 
-    for (const um of userMissions) {
-      if (um.progress >= um.mission.requirement) {
-        const canNotify = await shouldSendNotification(
-          userId,
-          'MISSION_COMPLETED'
-        )
+    for (const userMission of pendingMissions) {
+      if (userMission.progress < userMission.mission.requirement) continue
 
-        await prisma.$transaction(async (tx) => {
-          const result = await tx.userMission.updateMany({
-            where: {
-              id: um.id,
-              userId,
-              completed: false,
-            },
+      const completedNow = await prisma.$transaction(async (tx) => {
+        const updated = await tx.userMission.updateMany({
+          where: {
+            id: userMission.id,
+            userId,
+            completed: false,
+            progress: { gte: userMission.mission.requirement },
+          },
+          data: {
+            completed: true,
+            completedAt: new Date(),
+          },
+        })
+
+        if (updated.count !== 1) return false
+
+        if (userMission.mission.rewardCoins > 0) {
+          await WalletService.addCoinsInTransaction(
+            tx,
+            userId,
+            userMission.mission.rewardCoins,
+            'REWARD',
+            userMission.id,
+            `Mission: ${userMission.mission.title}`
+          )
+        }
+
+        if (userMission.mission.rewardExp > 0) {
+          await tx.user.update({
+            where: { id: userId },
+            data: { exp: { increment: userMission.mission.rewardExp } },
+          })
+        }
+
+        if (userMission.mission.rewardItem) {
+          await tx.userInventory.create({
             data: {
-              completed: true,
-              completedAt: new Date(),
+              userId,
+              itemId: userMission.mission.rewardItem,
             },
           })
+        }
 
-          if (result.count === 0) return
+        return true
+      })
 
-          if (um.mission.rewardCoins > 0) {
-            await WalletService.addCoinsInTransaction(
-              tx,
-              userId,
-              um.mission.rewardCoins,
-              'REWARD',
-              um.id,
-              `Mission: ${um.mission.title}`
-            )
-          }
-
-          if (um.mission.rewardExp > 0) {
-            await tx.user.update({
-              where: { id: userId },
-              data: { exp: { increment: um.mission.rewardExp } },
-            })
-          }
-
-          if (um.mission.rewardItem) {
-            await tx.userInventory.create({
-              data: {
-                userId,
-                itemId: um.mission.rewardItem,
-              },
-            })
-          }
-
+      if (completedNow) {
+        try {
+          const canNotify = await shouldSendNotification(userId, 'MISSION_COMPLETED')
           if (canNotify) {
-            await tx.notification.create({
+            await prisma.notification.create({
               data: {
                 userId,
                 type: 'MISSION_COMPLETED',
                 title: 'Misi Selesai',
-                message: `Anda menyelesaikan misi: ${um.mission.title}`,
+                message: `Kamu menyelesaikan misi: ${userMission.mission.title}`,
+                data: {
+                  missionId: userMission.missionId,
+                  userMissionId: userMission.id,
+                },
               },
             })
           }
-        })
+        } catch (notificationError) {
+          console.error('Mission notification error:', notificationError)
+        }
       }
     }
   }
 
-  static async updateProgress(
-    userId: string,
-    missionType: string,
-    increment = 1
-  ) {
+  static async updateProgress(userId: string, missionType: string, increment = 1) {
+    if (!userId || !missionType || !Number.isSafeInteger(increment) || increment <= 0) return
+
     const missions = await prisma.mission.findMany({
-      where: {
-        type: missionType,
-        isActive: true,
-      },
+      where: { type: missionType, isActive: true },
+      select: { id: true },
     })
 
     for (const mission of missions) {
-      const userMission = await prisma.userMission.upsert({
+      await prisma.userMission.upsert({
         where: {
-          userId_missionId: {
-            userId,
-            missionId: mission.id,
-          },
+          userId_missionId: { userId, missionId: mission.id },
         },
-        update: {
-          progress: { increment },
-        },
-        create: {
-          userId,
-          missionId: mission.id,
-          progress: increment,
-        },
+        update: {},
+        create: { userId, missionId: mission.id, progress: 0 },
       })
 
-      if (userMission.progress >= mission.requirement) {
-        // Will be handled by checkAndCompleteMissions
-      }
+      await prisma.userMission.updateMany({
+        where: { userId, missionId: mission.id, completed: false },
+        data: { progress: { increment } },
+      })
     }
+
+    await this.checkAndCompleteMissions(userId)
   }
 }
