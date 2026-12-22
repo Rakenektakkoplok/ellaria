@@ -109,6 +109,7 @@ model User {
   directMessagesSent       DirectMessage[] @relation("DirectMessageSender")
   directMessageReactions   DirectMessageReaction[]
   conversationStreakDays   ConversationStreakDay[]
+  roleApplications        RoleApplication[]
 }
 
 model UserRole {
@@ -962,6 +963,27 @@ model BackupRecord {
   path      String
   meta      Json?
   createdAt DateTime @default(now())
+}
+
+model RoleApplication {
+  id           String   @id @default(cuid())
+  userId       String
+  requestedRole Role
+  motivation   String   @db.Text
+  experience   String?  @db.Text
+  portfolioUrl String?
+  languages    String[] @default([])
+  status       String   @default("PENDING")
+  reviewerId   String?
+  reviewedAt   DateTime?
+  reviewNote   String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, requestedRole, createdAt])
 }
 
 model ModeratorApplication {
