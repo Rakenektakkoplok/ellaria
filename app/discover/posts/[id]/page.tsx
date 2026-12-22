@@ -41,6 +41,8 @@ type Comment = {
   replies?: Comment[]
   media?: Array<{ id: string; url: string; type: string; altText?: string | null }>
   mentions?: Array<{ mentionedUser: User }>
+  myReaction?: string | null
+  reactionCounts?: Record<string, number>
 }
 
 type Post = {
@@ -113,6 +115,8 @@ export default function PostDetailPage() {
   const [post, setPost] = useState<Post | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [content, setContent] = useState('')
+  const [mentionUsers, setMentionUsers] = useState<User[]>([])
+  const [selectedMentions, setSelectedMentions] = useState<string[]>([])
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
   const [commentImages, setCommentImages] = useState<Array<{ file: File; preview: string }>>([])
   const commentImageInputRef = useRef<HTMLInputElement>(null)
@@ -210,6 +214,22 @@ export default function PostDetailPage() {
     })
   }
 
+  async function findMentionUsers(value: string) {
+    const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{1,30})$/)
+    if (!match?.[1]) { setMentionUsers([]); return }
+    try {
+      const response = await fetch(`/api/search?type=user&q=${encodeURIComponent(match[1])}&limit=6`, { cache: 'no-store' })
+      const data = await response.json()
+      setMentionUsers(response.ok && data.success ? (data.data?.users || []) : [])
+    } catch { setMentionUsers([]) }
+  }
+
+  function chooseMention(user: User) {
+    setContent(value => value.replace(/@[a-zA-Z0-9_]{1,30}$/, `@${user.username} `))
+    setSelectedMentions(value => value.includes(user.id) ? value : [...value, user.id])
+    setMentionUsers([])
+  }
+
   async function submitComment() {
     if ((!content.trim() && commentImages.length === 0) || sending) return
 
@@ -227,6 +247,7 @@ export default function PostDetailPage() {
           content: content.trim(),
           parentId: replyTo?.id || null,
           media: mediaUrls.map(url => ({ type: 'IMAGE', url })),
+          mentions: selectedMentions,
         }),
       })
 
@@ -237,6 +258,8 @@ export default function PostDetailPage() {
       }
 
       setContent('')
+      setSelectedMentions([])
+      setMentionUsers([])
       setReplyTo(null)
       commentImages.forEach(image => URL.revokeObjectURL(image.preview))
       setCommentImages([])
@@ -488,6 +511,18 @@ export default function PostDetailPage() {
     }
   }
 
+  async function toggleCommentReaction(commentId: string, reaction: string | null) {
+    if (busyAction) return
+    setBusyAction(`reaction-${commentId}`)
+    try {
+      const response = await fetch(`/api/posts/comments/${commentId}/reaction`, { method: reaction ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, ...(reaction ? { body: JSON.stringify({ reaction }) } : {}) })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Gagal memperbarui reaksi')
+      await loadData()
+    } catch (err) { setError(err instanceof Error ? err.message : 'Gagal memperbarui reaksi') }
+    finally { setBusyAction('') }
+  }
+
   function renderComment(comment: Comment, isReply = false) {
     const isEditingThis = editingCommentId === comment.id
     const isDeletingThis = deletingCommentId === comment.id
@@ -578,25 +613,14 @@ export default function PostDetailPage() {
               )}
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-4 px-2 text-xs text-white/45">
-              <button
-                type="button"
-                disabled={busyAction === `comment-${comment.id}`}
-                onClick={() =>
-                  toggleCommentLike(comment.id, comment.isLiked)
-                }
-                className={`inline-flex items-center gap-1 transition disabled:opacity-40 ${
-                  comment.isLiked
-                    ? 'text-pink-300'
-                    : 'hover:text-pink-200'
-                }`}
-              >
-                <Heart
-                  size={14}
-                  fill={comment.isLiked ? 'currentColor' : 'none'}
-                />
-                {comment._count.likes}
-              </button>
+            <div className="mt-2 flex flex-wrap items-center gap-2 px-2 text-xs text-white/45">
+              {(['LIKE', 'LOVE', 'LAUGH', 'WOW', 'SAD', 'SUPPORT'] as const).map((reaction) => {
+                const symbols: Record<string, string> = { LIKE: '👍', LOVE: '❤️', LAUGH: '😂', WOW: '😮', SAD: '😢', SUPPORT: '🤝' }
+                const active = comment.myReaction === reaction
+                const count = comment.reactionCounts?.[reaction] || 0
+                return <button key={reaction} type="button" title={reaction} disabled={busyAction === `reaction-${comment.id}`} onClick={() => toggleCommentReaction(comment.id, active ? null : reaction)} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 transition ${active ? 'border-sky-200/30 bg-sky-200/10 text-sky-100' : 'border-white/[0.06] hover:bg-white/[0.06]'}`}><span>{symbols[reaction]}</span>{count > 0 && <span>{count}</span>}</button>
+              })}
+              <button type="button" disabled={busyAction === `comment-${comment.id}`} onClick={() => toggleCommentLike(comment.id, comment.isLiked)} className="inline-flex items-center gap-1 hover:text-pink-200"><Heart size={13} fill={comment.isLiked ? 'currentColor' : 'none'} />{comment._count.likes}</button>
 
               {!isReply && (
                 <button
@@ -938,7 +962,7 @@ export default function PostDetailPage() {
 
             <textarea
               value={content}
-              onChange={(event) => setContent(event.target.value)}
+              onChange={(event) => { setContent(event.target.value); void findMentionUsers(event.target.value) }}
               placeholder={
                 replyTo ? 'Tulis balasan...' : 'Tulis komentar...'
               }
@@ -946,6 +970,12 @@ export default function PostDetailPage() {
               rows={3}
               className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#111b29]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-sky-300/30"
             />
+
+            {mentionUsers.length > 0 && (
+              <div className="mb-2 overflow-hidden rounded-xl border border-sky-200/10 bg-[#111b29]">
+                {mentionUsers.map(user => <button key={user.id} type="button" onClick={() => chooseMention(user)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-white/[0.06]">{user.avatar ? <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-200/10">{user.username[0]?.toUpperCase()}</span>}<span><b>{user.displayName || user.username}</b><span className="block text-white/40">@{user.username}</span></span></button>)}
+              </div>
+            )}
 
             {commentImages.length > 0 && (
               <div className="mt-3 grid grid-cols-4 gap-2">
