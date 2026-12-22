@@ -325,7 +325,7 @@ export default function ManageSharingGiveawayPage() {
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             <span className="flex-1">{error}</span>
             <button
-              onClick={loadData}
+              onClick={() => loadData()}
               className="underline"
             >
               Coba lagi
@@ -434,7 +434,7 @@ export default function ManageSharingGiveawayPage() {
                 </div>
 
                 <button
-                  onClick={loadData}
+                  onClick={() => loadData()}
                   disabled={busy || loading}
                   className="inline-flex items-center gap-1.5 text-xs text-[#D6E8FA]/70 disabled:opacity-40"
                 >
