@@ -40,6 +40,11 @@ const libraryLinks = [
   { href: ROUTES.history, label: 'Reading History', icon: History },
 ]
 
+const infoLinks = [
+  { href: '/about', label: 'Tentang Ellaria', icon: Users },
+  { href: '/panduan', label: 'Panduan & Bantuan', icon: BookOpen },
+]
+
 const rewardLinks = [
   { href: ROUTES.coins, label: 'Ellaria Coins', icon: Coins },
   { href: ROUTES.dailyReward, label: 'Daily Reward', icon: Gift },
@@ -281,6 +286,17 @@ export function Navbar() {
           <div className="mx-auto max-w-7xl space-y-5">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
+                <MenuLink
+                  key={item.href}
+                  {...item}
+                  active={isActive(item.href)}
+                  onClick={closeMenus}
+                />
+              ))}
+            </MenuSection>
+
+            <MenuSection title="Ellaria">
+              {infoLinks.map((item) => (
                 <MenuLink
                   key={item.href}
                   {...item}
