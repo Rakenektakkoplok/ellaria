@@ -143,7 +143,7 @@ function decodeImage(
 function decodeVideo(input: string, expectedMime: string): Buffer | null {
   let base64 = input
   if (input.startsWith('data:')) {
-    const match = input.match(/^data:(video\\/(?:mp4|webm));base64,([A-Za-z0-9+/]+={0,2})$/)
+    const match = input.match(/^data:(video\/(?:mp4|webm));base64,([A-Za-z0-9+/]+={0,2})$/)
     if (!match || match[1] !== expectedMime) return null
     base64 = match[2]
   }
