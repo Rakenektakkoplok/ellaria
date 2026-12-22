@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
-import { getCoinBalance } from '@/lib/coins/wallet.service'
+import { getCoinBalance, hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 
 export async function GET() {
   try {
@@ -17,11 +17,15 @@ export async function GET() {
       )
     }
 
-    const balance = await getCoinBalance(session.user.id)
+    const [balance, isUnlimited] = await Promise.all([
+      getCoinBalance(session.user.id),
+      hasUnlimitedCoins(session.user.id),
+    ])
 
     return NextResponse.json({
       success: true,
       balance,
+      isUnlimited,
     })
   } catch (error) {
     console.error('GET /api/coins/balance error:', error)
