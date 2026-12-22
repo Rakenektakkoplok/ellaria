@@ -23,6 +23,7 @@ const uploadSchema = z.object({
     'chapters',
     'avatars',
     'posts',
+    'cosmetics',
   ]).default('proofs'),
   chapterId: z.string().optional(),
 })
@@ -302,7 +303,8 @@ export async function POST(req: Request) {
     if (
       data.folder === 'avatars' ||
       data.folder === 'covers' ||
-      data.folder === 'posts'
+      data.folder === 'posts' ||
+      data.folder === 'cosmetics'
     ) {
       const uploaded = await uploadToCloudinary(
         buffer,
