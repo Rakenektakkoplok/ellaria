@@ -156,7 +156,7 @@ export default function EditProfilePage() {
     ]
 
     if (!allowedTypes.includes(file.type)) {
-      setError('Gunakan gambar JPEG, PNG, atau WebP.')
+      setError('Gunakan gambar JPEG, PNG, WebP, atau GIF.')
       return
     }
 
