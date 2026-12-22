@@ -119,10 +119,10 @@ export default function CommunityPage() {
           </button>
         </div>
 
-        <section className="mb-6 rounded-3xl border border-[#A78BFA]/20 bg-gradient-to-br from-[#A78BFA]/[0.13] via-white/[0.04] to-transparent p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-6">
+        <section className="mb-6 rounded-3xl border border-[#A8C9EE]/20 bg-gradient-to-br from-[#A8C9EE]/[0.13] via-white/[0.04] to-transparent p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="rounded-2xl border border-[#A78BFA]/20 bg-[#A78BFA]/10 p-3 text-[#C4B5FD]">
+              <div className="rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-[#D6E8FA]">
                 <MessageCircle className="h-6 w-6" />
               </div>
               <div>
@@ -139,7 +139,7 @@ export default function CommunityPage() {
               type="button"
               onClick={setupGlobalChat}
               disabled={creatingGlobal || hasGlobal}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-4 py-3 text-sm font-semibold text-[#171023] transition hover:bg-[#C4B5FD] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-3 text-sm font-semibold text-[#102033] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {creatingGlobal ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               {hasGlobal ? 'Global Chat sudah ada' : creatingGlobal ? 'Menyiapkan...' : 'Buat Global Chat'}
@@ -169,9 +169,9 @@ export default function CommunityPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{community.name}</h3>
-                    <p className="mt-1 text-[10px] uppercase tracking-wider text-[#C4B5FD]">{community.type}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-wider text-[#D6E8FA]">{community.type}</p>
                   </div>
-                  <MessageCircle className="h-5 w-5 text-[#A78BFA]" />
+                  <MessageCircle className="h-5 w-5 text-[#A8C9EE]" />
                 </div>
                 <p className="mt-3 min-h-10 text-sm leading-5 text-white/45">{community.description || 'Belum ada deskripsi.'}</p>
                 <div className="mt-4 flex items-center gap-4 text-xs text-white/35">
@@ -181,7 +181,7 @@ export default function CommunityPage() {
                 <button
                   type="button"
                   onClick={() => joinCommunity(community.id)}
-                  className="mt-4 w-full rounded-xl border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-4 py-2.5 text-sm font-medium text-[#DDD6FE] transition hover:bg-[#A78BFA]/20"
+                  className="mt-4 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-4 py-2.5 text-sm font-medium text-[#DDD6FE] transition hover:bg-[#A8C9EE]/20"
                 >
                   Gabung
                 </button>
