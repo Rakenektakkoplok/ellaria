@@ -8,6 +8,7 @@ import { Role, Prisma } from '@prisma/client'
 type AdminCheckResult = {
   authorized: boolean
   isFounder: boolean
+  isAdmin: boolean
   session: Session | null
 }
 
@@ -17,7 +18,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
   const session = await getServerSession(authOptions)
 
   if (!session?.user?.id) {
-    return { authorized: false, isFounder: false, session: null }
+    return { authorized: false, isFounder: false, isAdmin: false, session: null }
   }
 
   const user = await prisma.user.findUnique({
@@ -43,6 +44,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
       (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
     ),
     isFounder,
+    isAdmin: roles.has(Role.ADMIN),
     session,
   }
 }
@@ -184,6 +186,13 @@ export async function PATCH(req: Request) {
 
     if (banValue === true && targetRoles.has(Role.FOUNDER)) {
       return NextResponse.json({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini' }, { status: 403 })
+    }
+
+    if (action === 'COINS' && !auth.isFounder && !auth.isAdmin) {
+      return NextResponse.json(
+        { success: false, message: 'Hanya Admin atau Founder yang dapat mengubah saldo Coin.' },
+        { status: 403 }
+      )
     }
 
     const amount = action === 'COINS' ? Number(body.amount) : 0
