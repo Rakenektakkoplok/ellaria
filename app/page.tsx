@@ -185,7 +185,7 @@ export default async function HomePage() {
   }))
 
   return (
-    <main className="relative z-[1] min-h-screen text-white">
+    <main className="relative z-[1] min-h-screen pt-[72px] text-white sm:pt-20">
       <Announcement />
       <HomeShowcase />
       <Community />
