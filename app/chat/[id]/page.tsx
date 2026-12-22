@@ -1017,7 +1017,7 @@ export default function DirectMessagePage() {
   }
 
   return (
-    <main className="flex h-[calc(100dvh-64px)] min-h-[480px] flex-col bg-[#0c1421] text-white">
+    <main className="flex h-[100dvh] min-h-[480px] flex-col bg-[#0c1421] text-white">
       <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#0c1421]/95 px-3 py-3">
         <button
           type="button"
@@ -1069,7 +1069,8 @@ export default function DirectMessagePage() {
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan suara"
-          className="rounded-lg p-2 text-white/45 hover:bg-white/[0.06]"
+          disabled
+          className="cursor-not-allowed rounded-lg p-2 text-white/30"
           title="Panggilan suara belum tersedia"
         >
           <Phone size={17} />
@@ -1077,7 +1078,8 @@ export default function DirectMessagePage() {
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan video"
-          className="rounded-lg p-2 text-white/45 hover:bg-white/[0.06]"
+          disabled
+          className="cursor-not-allowed rounded-lg p-2 text-white/30"
           title="Panggilan video belum tersedia"
         >
           <Video size={18} />
