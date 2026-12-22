@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -15,6 +15,7 @@ import {
   X,
   Check,
   RefreshCw,
+  ImagePlus,
 } from 'lucide-react'
 import ReportButton from '../report-button'
 import ShareButton from '../share-button'
@@ -38,6 +39,8 @@ type Comment = {
   }
   user: User
   replies?: Comment[]
+  media?: Array<{ id: string; url: string; type: string; altText?: string | null }>
+  mentions?: Array<{ mentionedUser: User }>
 }
 
 type Post = {
@@ -111,6 +114,8 @@ export default function PostDetailPage() {
   const [comments, setComments] = useState<Comment[]>([])
   const [content, setContent] = useState('')
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
+  const [commentImages, setCommentImages] = useState<Array<{ file: File; preview: string }>>([])
+  const commentImageInputRef = useRef<HTMLInputElement>(null)
 
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -166,19 +171,62 @@ export default function PostDetailPage() {
     loadData()
   }, [loadData])
 
+  async function uploadCommentImage(file: File): Promise<string> {
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Gagal membaca gambar.'))
+      reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+      reader.readAsDataURL(file)
+    })
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: base64, fileName: file.name, mimeType: file.type, folder: 'comments' }),
+    })
+    const data = await response.json()
+    if (!response.ok || !data.success || !data.data?.url) throw new Error(data.message || 'Gagal mengunggah gambar komentar.')
+    return data.data.url
+  }
+
+  function addCommentImages(files: FileList | null) {
+    if (!files) return
+    const available = 4 - commentImages.length
+    const next: Array<{ file: File; preview: string }> = []
+    for (const file of Array.from(files).slice(0, available)) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
+        setError('Komentar menerima gambar JPEG, PNG, atau WebP maksimal 3 MB.')
+        continue
+      }
+      next.push({ file, preview: URL.createObjectURL(file) })
+    }
+    setCommentImages(current => [...current, ...next])
+  }
+
+  function removeCommentImage(index: number) {
+    setCommentImages(current => {
+      const target = current[index]
+      if (target) URL.revokeObjectURL(target.preview)
+      return current.filter((_, itemIndex) => itemIndex !== index)
+    })
+  }
+
   async function submitComment() {
-    if (!content.trim() || sending) return
+    if ((!content.trim() && commentImages.length === 0) || sending) return
 
     setSending(true)
     setError('')
 
     try {
+      const mediaUrls: string[] = []
+      for (const image of commentImages) mediaUrls.push(await uploadCommentImage(image.file))
+
       const response = await fetch(`/api/posts/${postId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           content: content.trim(),
           parentId: replyTo?.id || null,
+          media: mediaUrls.map(url => ({ type: 'IMAGE', url })),
         }),
       })
 
@@ -190,6 +238,8 @@ export default function PostDetailPage() {
 
       setContent('')
       setReplyTo(null)
+      commentImages.forEach(image => URL.revokeObjectURL(image.preview))
+      setCommentImages([])
       await loadData()
     } catch (err) {
       setError(
@@ -507,6 +557,24 @@ export default function PostDetailPage() {
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">
                   {comment.content}
                 </p>
+              )}
+
+              {comment.media && comment.media.length > 0 && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {comment.media.map((item) => (
+                    <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-white/10 bg-black/20">
+                      <img src={item.url} alt={item.altText || 'Media komentar'} loading="lazy" className="max-h-64 w-full object-contain" />
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {comment.mentions && comment.mentions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {comment.mentions.map(({ mentionedUser }) => (
+                    <Link key={mentionedUser.id} href={`/profile/${mentionedUser.username}`} className="rounded-full border border-sky-200/10 bg-sky-200/[0.06] px-2 py-1 text-[10px] text-sky-200">@{mentionedUser.username}</Link>
+                  ))}
+                </div>
               )}
             </div>
 
@@ -879,15 +947,28 @@ export default function PostDetailPage() {
               className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#111b29]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-sky-300/30"
             />
 
+            {commentImages.length > 0 && (
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {commentImages.map((image, index) => (
+                  <div key={`${image.file.name}-${index}`} className="relative aspect-square overflow-hidden rounded-lg bg-black/20">
+                    <img src={image.preview} alt="Pratinjau media komentar" className="h-full w-full object-cover" />
+                    <button type="button" onClick={() => removeCommentImage(index)} disabled={sending} aria-label="Hapus gambar" className="absolute right-1 top-1 rounded-full bg-black/70 p-1 text-white"><X size={12} /></button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-[10px] text-white/35">
-                {content.length}/2000
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] text-white/35">{content.length}/2000</span>
+                <button type="button" onClick={() => commentImageInputRef.current?.click()} disabled={sending || commentImages.length >= 4} className="inline-flex items-center gap-1.5 text-[11px] text-sky-200/75 transition hover:text-sky-100 disabled:opacity-40"><ImagePlus size={14} /> Foto {commentImages.length}/4</button>
+                <input ref={commentImageInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={event => { addCommentImages(event.target.files); event.target.value = '' }} />
+              </div>
 
               <button
                 type="button"
                 onClick={submitComment}
-                disabled={!content.trim() || sending}
+                disabled={(!content.trim() && commentImages.length === 0) || sending}
                 className="flex items-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-200 disabled:opacity-40"
               >
                 <Send size={14} />
