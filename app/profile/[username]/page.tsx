@@ -212,15 +212,15 @@ export default async function PublicProfilePage({ params }: Props) {
 
           <div className="px-5 pb-7 md:px-8">
             <div className="-mt-11 md:-mt-14">
-              <div className="relative h-24 w-24 md:h-28 md:w-28">
+              <div className="relative h-24 w-24 rounded-2xl border border-[#A8C9EE]/25 bg-[#172A3D] p-1 md:h-28 md:w-28">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className="h-full w-full rounded-full border-4 border-[#22364B] bg-[#172A3D] object-cover"
+                    className="h-full w-full rounded-full border-2 border-[#22364B] bg-[#172A3D] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
                     {initial}
                   </div>
                 )}
