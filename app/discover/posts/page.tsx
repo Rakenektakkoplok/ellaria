@@ -72,6 +72,7 @@ export default function PostsPage() {
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
   const feedRequestRef = useRef(0)
+  const lastFocusRefreshRef = useRef(0)
 
   const loadPosts = useCallback(async (append = false) => {
     if (append && (loadingMore || !hasMore)) return
@@ -138,6 +139,23 @@ export default function PostsPage() {
   useEffect(() => {
     void loadPosts(false)
   }, [feed])
+
+  useEffect(() => {
+    const refreshWhenActive = () => {
+      if (document.visibilityState !== 'visible') return
+      const now = Date.now()
+      if (now - lastFocusRefreshRef.current < 15000) return
+      lastFocusRefreshRef.current = now
+      void loadPosts(false)
+    }
+
+    window.addEventListener('focus', refreshWhenActive)
+    document.addEventListener('visibilitychange', refreshWhenActive)
+    return () => {
+      window.removeEventListener('focus', refreshWhenActive)
+      document.removeEventListener('visibilitychange', refreshWhenActive)
+    }
+  }, [loadPosts])
 
   async function toggleLike(postId: string, liked: boolean) {
     if (busyId) return

@@ -130,11 +130,7 @@ export async function GET(req: Request, { params }: Context) {
               },
             }
           : {}),
-        reactions: {
-          include: {
-            user: { select: userSelect },
-          },
-        },
+        reactions: { select: { userId: true, reaction: true } },
       },
     })
 
@@ -145,6 +141,8 @@ export async function GET(req: Request, { params }: Context) {
         ...comment,
         isOwner: Boolean(userId && comment.userId === userId),
         isLiked: 'likes' in comment ? comment.likes.length > 0 : false,
+        myReaction: userId ? comment.reactions.find((item: any) => item.userId === userId)?.reaction || null : null,
+        reactionCounts: comment.reactions.reduce((counts: Record<string, number>, item: any) => { counts[item.reaction] = (counts[item.reaction] || 0) + 1; return counts }, {}),
         replies: [],
       })
     }

@@ -98,8 +98,8 @@ export default function NotificationsPage() {
     message: string
   } | null>(null)
 
-  const loadNotifications = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true)
+  const loadNotifications = useCallback(async (signal?: AbortSignal, silent = false) => {
+    if (!silent) setLoading(true)
     setErrorMessage(null)
     setIsUnauthorized(false)
 
@@ -161,6 +161,25 @@ export default function NotificationsPage() {
     loadNotifications(controller.signal)
 
     return () => controller.abort()
+  }, [loadNotifications])
+
+  useEffect(() => {
+    let lastRefresh = 0
+    const refreshWhenActive = () => {
+      if (document.visibilityState !== 'visible') return
+      const now = Date.now()
+      if (now - lastRefresh < 15000) return
+      lastRefresh = now
+      void loadNotifications(undefined, true)
+    }
+    const interval = window.setInterval(refreshWhenActive, 30000)
+    window.addEventListener('focus', refreshWhenActive)
+    document.addEventListener('visibilitychange', refreshWhenActive)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenActive)
+      document.removeEventListener('visibilitychange', refreshWhenActive)
+    }
   }, [loadNotifications])
 
   const isProcessing = markingAll || processingId !== null
@@ -331,18 +350,18 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05070a] px-4 py-8 text-white sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A78BFA]/10 blur-3xl" />
+    <main className="relative min-h-screen overflow-hidden bg-[#192838] px-4 py-8 text-white sm:px-6 lg:px-8">
+      <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-4xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A78BFA]/80">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A8C9EE]/80">
               Ellaria Updates
             </p>
 
             <h1 className="mt-2 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              <span className="h-7 w-1 rounded-full bg-[#A78BFA]" />
+              <span className="h-7 w-1 rounded-full bg-[#A8C9EE]" />
               Notifikasi
             </h1>
 
@@ -351,12 +370,17 @@ export default function NotificationsPage() {
             </p>
           </div>
 
-          {!loading && !errorMessage && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A78BFA]/25 bg-[#A78BFA]/10 px-3 py-1 text-xs font-semibold text-[#A78BFA]">
-              <Bell className="h-3.5 w-3.5" />
-              {unreadCount} Belum Dibaca
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => loadNotifications()} disabled={loading} className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/70 transition hover:bg-white/[0.08] disabled:opacity-40">
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Segarkan
+            </button>
+            {!loading && !errorMessage && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-3 py-1 text-xs font-semibold text-[#D6E8FA]">
+                <Bell className="h-3.5 w-3.5" />
+                {unreadCount} Belum Dibaca
+              </span>
+            )}
+          </div>
         </div>
 
         {feedback && (
@@ -379,7 +403,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={markAllAsRead}
               disabled={isProcessing || unreadCount === 0}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#A78BFA]/25 bg-[#A78BFA]/10 px-4 text-xs font-semibold text-[#C4B5FD] transition hover:bg-[#A78BFA]/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-4 text-xs font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {markingAll ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -392,8 +416,8 @@ export default function NotificationsPage() {
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-16 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#A78BFA]" />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#1b2c3e]/90 px-6 py-16 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-[#A8C9EE]" />
             <p className="mt-3 text-sm font-medium text-white/70">
               Memuat notifikasi...
             </p>
@@ -401,7 +425,7 @@ export default function NotificationsPage() {
         ) : errorMessage ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-400/25 bg-[#090f18]/90 px-6 py-12 text-center shadow-xl"
+            className="rounded-2xl border border-red-400/25 bg-[#1b2c3e]/90 px-6 py-12 text-center shadow-xl"
           >
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-red-300">
               <Bell className="h-5 w-5" />
@@ -419,7 +443,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => loadNotifications()}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-4 text-sm font-semibold text-black"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 text-sm font-semibold text-black"
               >
                 <RefreshCw className="h-4 w-4" />
                 Coba Lagi
@@ -436,8 +460,8 @@ export default function NotificationsPage() {
             </div>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-14 text-center shadow-xl">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#A78BFA]">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#1b2c3e]/90 px-6 py-14 text-center shadow-xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 text-[#A8C9EE]">
               <Inbox className="h-5 w-5" />
             </div>
 
@@ -451,7 +475,7 @@ export default function NotificationsPage() {
 
             <Link
               href="/"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-[#A78BFA] px-5 text-sm font-semibold text-black"
+              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-[#A8C9EE] px-5 text-sm font-semibold text-black"
             >
               Kembali ke Beranda
             </Link>
@@ -467,8 +491,8 @@ export default function NotificationsPage() {
                   key={item.id}
                   className={`rounded-2xl border p-4 transition ${
                     item.isRead
-                      ? 'border-white/[0.07] bg-[#090f18]/90'
-                      : 'border-[#A78BFA]/30 bg-[#A78BFA]/[0.06]'
+                      ? 'border-white/[0.07] bg-[#1b2c3e]/90'
+                      : 'border-[#A8C9EE]/30 bg-[#A8C9EE]/[0.06]'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -476,7 +500,7 @@ export default function NotificationsPage() {
                       className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                         item.isRead
                           ? 'border-white/10 bg-white/[0.04] text-white/50'
-                          : 'border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#A78BFA]'
+                          : 'border-[#A8C9EE]/25 bg-[#A8C9EE]/10 text-[#A8C9EE]'
                       }`}
                     >
                       <Bell className="h-5 w-5" />
@@ -489,7 +513,7 @@ export default function NotificationsPage() {
                         </h2>
 
                         {!item.isRead && (
-                          <span className="rounded-full border border-[#A78BFA]/30 bg-[#A78BFA]/10 px-2 py-0.5 text-[10px] font-semibold text-[#C4B5FD]">
+                          <span className="rounded-full border border-[#A8C9EE]/30 bg-[#A8C9EE]/10 px-2 py-0.5 text-[10px] font-semibold text-[#D6E8FA]">
                             BARU
                           </span>
                         )}
@@ -525,7 +549,7 @@ export default function NotificationsPage() {
                             type="button"
                             onClick={() => markAsRead(item.id)}
                             disabled={isProcessing}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#A78BFA]/25 bg-[#A78BFA]/10 px-3 text-xs font-medium text-[#C4B5FD] transition hover:bg-[#A78BFA]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-3 text-xs font-medium text-[#D6E8FA] transition hover:bg-[#A8C9EE]/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {isProcessingThis ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -1,102 +1,187 @@
-
 'use client'
 
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight, BookOpen, Compass, Gift, Image as ImageIcon,
   Search, Sparkles, TrendingUp, Users, Clock3, PenSquare,
+  Heart, MessageCircle, RefreshCw, Plus, Loader2,
 } from 'lucide-react'
 
-const quickExplore = [
-  { title: 'Trending', description: 'Lihat yang sedang ramai dibaca.', href: '/trending', icon: TrendingUp },
-  { title: 'New Series', description: 'Temukan komik yang baru hadir.', href: '/new-series', icon: Sparkles },
-  { title: 'New Updates', description: 'Ikuti chapter terbaru.', href: '/new-update', icon: Clock3 },
-]
+type Story = {
+  id: string
+  caption: string | null
+  mediaUrl: string
+  user: {
+    id: string
+    username: string
+    displayName: string | null
+    avatar: string | null
+  }
+  hasViewed: boolean
+}
+
+type Post = {
+  id: string
+  content: string | null
+  mediaUrls: string[]
+  createdAt: string
+  user: {
+    username: string
+    displayName: string | null
+    avatar: string | null
+  }
+  _count: { likes: number; comments: number }
+}
 
 const exploreItems = [
   { title: 'Comics', description: 'Jelajahi manga, manhwa, dan berbagai series.', href: '/search?type=series', icon: BookOpen },
   { title: 'People', description: 'Temukan creator dan pengguna Ellaria.', href: '/search?type=user', icon: Users },
+  { title: 'Trending', description: 'Lihat komik dan komunitas yang sedang ramai.', href: '/trending', icon: TrendingUp },
+  { title: 'New Updates', description: 'Ikuti chapter terbaru dari series favorit.', href: '/new-update', icon: Clock3 },
 ]
 
 export default function DiscoverPage() {
+  const [stories, setStories] = useState<Story[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const loadHighlights = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const [storyResponse, postResponse] = await Promise.all([
+        fetch('/api/stories?limit=12', { cache: 'no-store' }),
+        fetch('/api/posts?feed=popular&limit=3&skip=0', { cache: 'no-store' }),
+      ])
+      const [storyData, postData] = await Promise.all([
+        storyResponse.json(),
+        postResponse.json(),
+      ])
+      if (!storyResponse.ok || !storyData.success) {
+        throw new Error(storyData.message || 'Gagal memuat Story.')
+      }
+      if (!postResponse.ok || !postData.success) {
+        throw new Error(postData.message || 'Gagal memuat postingan.')
+      }
+      setStories(Array.isArray(storyData.stories) ? storyData.stories : [])
+      setPosts(Array.isArray(postData.posts) ? postData.posts : [])
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Gagal memuat Discover.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadHighlights()
+  }, [loadHighlights])
+
   return (
     <main className="min-h-screen bg-[#192838] text-[#F5F7FB]">
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24">
-        <section className="space-y-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#A8C9EE]">Explore Ellaria</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Discover</h1>
-            <p className="mt-1 text-sm text-[#AAB9C9]">Temukan cerita, creator, dan komunitas baru.</p>
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-28 pt-20 sm:px-6 sm:pt-24">
+        <section className="relative overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F] via-[#22364B] to-[#1B2B3D] p-5 shadow-xl shadow-black/10 sm:p-7">
+          <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
+          <div className="relative">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A8C9EE]">Explore Ellaria</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Discover</h1>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-[#C1D0DF]">Temukan cerita baru, kenali creator, dan ikut meramaikan komunitas Ellaria.</p>
+            <form action="/search" method="GET" className="relative mt-5 max-w-2xl">
+              <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#91A8C1]" />
+              <input type="search" name="q" placeholder="Cari komik, creator, atau pengguna..." className="h-12 w-full rounded-2xl border border-white/10 bg-[#142334]/70 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-[#91A2B5] focus:border-[#A8C9EE]/60" />
+            </form>
           </div>
-          <form action="/search" method="GET" className="relative">
-            <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#91A8C1]" />
-            <input type="search" name="q" placeholder="Cari komik, creator, atau pengguna..." className="h-11 w-full rounded-xl border border-[#A8C9EE]/15 bg-[#22364B] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-[#91A2B5] focus:border-[#A8C9EE]/60" />
-          </form>
         </section>
 
-        <section className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><ImageIcon size={20} /></div>
-              <div><h2 className="font-semibold">Posts & Stories</h2><p className="text-xs text-[#AAB9C9]">Community Feed</p></div>
+        <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 backdrop-blur-xl sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold">Stories</h2>
+              <p className="mt-1 text-xs text-[#AAB9C9]">Cerita komunitas yang tayang selama 24 jam.</p>
             </div>
-            <Link href="/discover/posts" className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#A8C9EE] hover:text-white">Lihat Posts <ArrowRight size={14} /></Link>
+            <Link href="/discover/stories" className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8C9EE]">Semua <ArrowRight size={14} /></Link>
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-[#C0CCDA]">Bagikan cerita, ilustrasi, foto, dan aktivitasmu bersama komunitas Ellaria.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/discover/posts" className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#A8C9EE] px-3 text-xs font-semibold text-[#192838]"><Compass size={15} /> Buka Community Feed</Link>
-            <Link href="/discover/posts/create" className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#A8C9EE]/20 bg-[#192838]/40 px-3 text-xs font-medium text-[#DCE9F7]"><PenSquare size={15} /> Buat Post</Link>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href="/discover/stories" className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#A8C9EE]/20 bg-[#192838]/40 px-3 text-xs font-semibold text-[#C5DDF0] hover:bg-[#192838]">
-              <ImageIcon size={15} /> Lihat Stories
-            </Link>
-            <Link href="/discover/stories/create" className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#A8C9EE]/20 bg-[#192838]/40 px-3 text-xs font-semibold text-[#C5DDF0] hover:bg-[#192838]">
-              <PenSquare size={15} /> Buat Story
-            </Link>
-          </div>
+          {loading ? (
+            <div className="flex items-center gap-2 py-5 text-xs text-[#AAB9C9]"><Loader2 size={16} className="animate-spin" /> Memuat Stories...</div>
+          ) : stories.length ? (
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              <Link href="/discover/stories/create" className="flex w-[72px] shrink-0 flex-col items-center gap-2">
+                <span className="flex h-[66px] w-[66px] items-center justify-center rounded-full border border-dashed border-[#A8C9EE]/50 bg-[#192838] text-[#A8C9EE]"><Plus size={24} /></span>
+                <span className="w-full truncate text-center text-[11px] text-[#C7D5E3]">Story kamu</span>
+              </Link>
+              {stories.map(story => (
+                <Link key={story.id} href={`/discover/stories?story=${encodeURIComponent(story.id)}`} className="flex w-[72px] shrink-0 flex-col items-center gap-2">
+                  <span className={`flex h-[66px] w-[66px] items-center justify-center rounded-full p-[3px] ${story.hasViewed ? 'bg-white/20' : 'bg-gradient-to-br from-[#B8D8F8] via-[#7EAAD6] to-[#45698D]'}`}>
+                    <span className="h-full w-full overflow-hidden rounded-full border-2 border-[#22364B] bg-[#192838]">
+                      {story.user.avatar ? <img src={story.user.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-[#A8C9EE]">{(story.user.displayName || story.user.username).slice(0, 1).toUpperCase()}</span>}
+                    </span>
+                  </span>
+                  <span className="w-full truncate text-center text-[11px] text-[#C7D5E3]">{story.user.displayName || story.user.username}</span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#192838]/60 p-3">
+              <p className="text-xs text-[#AAB9C9]">Belum ada Story baru. Jadilah yang pertama berbagi.</p>
+              <Link href="/discover/stories/create" className="shrink-0 rounded-lg bg-[#A8C9EE] px-3 py-2 text-xs font-semibold text-[#192838]">Buat Story</Link>
+            </div>
+          )}
         </section>
 
-        <section className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><Gift size={20} /></div>
-              <div><h2 className="font-semibold">Sharing Community</h2><p className="text-xs text-[#AAB9C9]">Berbagi bersama komunitas</p></div>
+        <section className="grid gap-3 sm:grid-cols-2">
+          <Link href="/discover/posts" className="group rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 transition hover:border-[#A8C9EE]/35 hover:bg-[#29415A] sm:p-5">
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><Compass size={20} /></span>
+              <ArrowRight size={17} className="text-[#829BB5] transition group-hover:translate-x-1 group-hover:text-[#A8C9EE]" />
             </div>
-            <Link href="/discover/sharing" aria-label="Buka Sharing Community" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#A8C9EE] transition hover:bg-[#A8C9EE]/10"><ArrowRight size={18} /></Link>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-[#C0CCDA]">Temukan giveaway dan kesempatan berbagi dari pengguna Ellaria.</p>
-          <Link href="/discover/sharing" className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-[#A8C9EE]/20 bg-[#192838]/40 px-3 text-xs font-medium text-[#DCE9F7] transition hover:bg-[#192838]">Jelajahi Sharing Community <ArrowRight size={14} /></Link>
+            <h2 className="mt-4 font-semibold">Community Feed</h2>
+            <p className="mt-1 text-xs leading-5 text-[#AAB9C9]">Posts, ilustrasi, diskusi, dan aktivitas pengguna Ellaria.</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#A8C9EE]"><PenSquare size={14} /> Buka Feed</span>
+          </Link>
+          <Link href="/discover/sharing" className="group rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 transition hover:border-[#A8C9EE]/35 hover:bg-[#29415A] sm:p-5">
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><Gift size={20} /></span>
+              <ArrowRight size={17} className="text-[#829BB5] transition group-hover:translate-x-1 group-hover:text-[#A8C9EE]" />
+            </div>
+            <h2 className="mt-4 font-semibold">Sharing Community</h2>
+            <p className="mt-1 text-xs leading-5 text-[#AAB9C9]">Temukan giveaway dan kesempatan berbagi dari komunitas.</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#A8C9EE]"><Gift size={14} /> Jelajahi Sharing</span>
+          </Link>
         </section>
 
         <section className="space-y-3">
-          <div><h2 className="text-lg font-semibold">Explore</h2><p className="text-xs text-[#AAB9C9]">Jelajahi dunia Ellaria.</p></div>
+          <div className="flex items-end justify-between gap-3">
+            <div><h2 className="text-base font-semibold">Popular in Community</h2><p className="mt-1 text-xs text-[#AAB9C9]">Postingan yang sedang mendapat perhatian.</p></div>
+            <Link href="/discover/posts" className="shrink-0 text-xs font-semibold text-[#A8C9EE]">Lihat feed</Link>
+          </div>
+          {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-300/15 bg-rose-300/5 p-3 text-xs text-rose-100"><span>{error}</span><button onClick={() => void loadHighlights()} className="inline-flex shrink-0 items-center gap-1 text-[#A8C9EE]"><RefreshCw size={13} /> Coba lagi</button></div>}
+          {loading ? <div className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" /> : posts.length ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {posts.map(post => (
+                <Link key={post.id} href="/discover/posts" className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/75 p-4 transition hover:border-[#A8C9EE]/30 hover:bg-[#29415A]">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#A8C9EE]/10 text-xs font-semibold text-[#A8C9EE]">{post.user.avatar ? <img src={post.user.avatar} alt="" className="h-full w-full object-cover" /> : (post.user.displayName || post.user.username).slice(0, 1).toUpperCase()}</span>
+                    <span className="min-w-0 truncate text-xs font-medium text-[#DCE9F7]">{post.user.displayName || post.user.username}</span>
+                  </div>
+                  <p className="mt-3 line-clamp-3 min-h-[54px] text-sm leading-5 text-[#C3D0DE]">{post.content || (post.mediaUrls.length ? 'Membagikan gambar' : 'Postingan komunitas')}</p>
+                  <div className="mt-3 flex items-center gap-4 text-[11px] text-[#91A8C1]"><span className="inline-flex items-center gap-1"><Heart size={13} /> {post._count.likes}</span><span className="inline-flex items-center gap-1"><MessageCircle size={13} /> {post._count.comments}</span></div>
+                </Link>
+              ))}
+            </div>
+          ) : <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/60 p-5 text-center text-xs text-[#AAB9C9]">Belum ada postingan populer.</div>}
+        </section>
+
+        <section className="space-y-3">
+          <div><h2 className="text-base font-semibold">Explore Ellaria</h2><p className="mt-1 text-xs text-[#AAB9C9]">Temukan lebih banyak hal menarik.</p></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {exploreItems.map(item => {
               const Icon = item.icon
-              return (
-                <Link key={item.title} href={item.href} className="group flex items-center gap-3 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 transition hover:border-[#A8C9EE]/35 hover:bg-[#29415A]">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><Icon size={21} /></div>
-                  <div className="min-w-0 flex-1"><h3 className="text-sm font-semibold">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-[#AAB9C9]">{item.description}</p></div>
-                  <ArrowRight size={16} className="shrink-0 text-[#829BB5] transition group-hover:translate-x-1 group-hover:text-[#A8C9EE]" />
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-
-        <section className="space-y-3">
-          <div><h2 className="text-lg font-semibold">Quick Explore</h2><p className="text-xs text-[#AAB9C9]">Temukan pilihan menarik dengan cepat.</p></div>
-          <div className="overflow-hidden rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]">
-            {quickExplore.map((item, index) => {
-              const Icon = item.icon
-              return (
-                <Link key={item.title} href={item.href} className={`group flex items-center gap-3 px-4 py-3 transition hover:bg-[#29415A] ${index !== quickExplore.length - 1 ? 'border-b border-[#A8C9EE]/10' : ''}`}>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#A8C9EE]/10 text-[#A8C9EE]"><Icon size={18} /></div>
-                  <div className="min-w-0 flex-1"><h3 className="text-sm font-medium">{item.title}</h3><p className="mt-0.5 text-xs text-[#AAB9C9]">{item.description}</p></div>
-                  <ArrowRight size={16} className="shrink-0 text-[#829BB5] transition group-hover:translate-x-1 group-hover:text-[#A8C9EE]" />
-                </Link>
-              )
+              return <Link key={item.title} href={item.href} className="group flex items-center gap-3 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B] p-4 transition hover:border-[#A8C9EE]/35 hover:bg-[#29415A]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#A8C9EE]"><Icon size={20} /></div>
+                <div className="min-w-0 flex-1"><h3 className="text-sm font-semibold">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-[#AAB9C9]">{item.description}</p></div>
+                <ArrowRight size={16} className="shrink-0 text-[#829BB5] transition group-hover:translate-x-1 group-hover:text-[#A8C9EE]" />
+              </Link>
             })}
           </div>
         </section>
@@ -104,4 +189,3 @@ export default function DiscoverPage() {
     </main>
   )
 }
-    
