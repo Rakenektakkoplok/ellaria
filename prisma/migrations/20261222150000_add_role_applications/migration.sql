@@ -21,3 +21,7 @@ CREATE INDEX "RoleApplication_status_requestedRole_createdAt_idx" ON "RoleApplic
 ALTER TABLE "RoleApplication"
 ADD CONSTRAINT "RoleApplication_userId_fkey"
 FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE UNIQUE INDEX "RoleApplication_one_pending_per_user_role_idx"
+ON "RoleApplication" ("userId", "requestedRole")
+WHERE "status" = 'PENDING';
