@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
 
@@ -21,6 +22,13 @@ export async function POST(req: Request) {
           message: 'Silakan login terlebih dahulu',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
       )
     }
 

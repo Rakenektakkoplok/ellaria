@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function POST(req: Request) {
@@ -13,6 +14,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Anda harus login' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
       )
     }
 
@@ -149,6 +157,13 @@ export async function DELETE(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
+      )
+    }
+
     const body = await req.json()
     const followerId = session.user.id
     const followingId = body.followingId
@@ -221,6 +236,13 @@ export async function GET(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Anda harus login' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
       )
     }
 

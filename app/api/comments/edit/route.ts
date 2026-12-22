@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const schema = z.object({
   commentId: z.string().min(1),
@@ -19,6 +20,13 @@ export async function PATCH(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
       )
     }
 

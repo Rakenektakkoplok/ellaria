@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
 const ratingSchema = z.object({
@@ -88,12 +89,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isBanned: true },
-    })
-
-    if (!user || user.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi rating' },
         { status: 403 }

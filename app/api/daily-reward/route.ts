@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -111,6 +112,13 @@ export async function GET() {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
+      )
+    }
+
     const timezone = await getUserTimezone(session.user.id)
     const today = getLocalClaimDate(timezone)
 
@@ -175,6 +183,13 @@ export async function POST() {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
       )
     }
 
