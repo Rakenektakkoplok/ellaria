@@ -95,21 +95,18 @@ export async function POST(req: Request) {
     if (entitlement) return NextResponse.json({ success: true, unlocked: true })
 
     if (action === 'start') {
-      const existing = await prisma.chapterWait.findUnique({
+      const availableAt = new Date(Date.now() + Math.max(0, context.chapter.waitSeconds) * 1000)
+      const wait = await prisma.chapterWait.upsert({
         where: { userId_chapterId: { userId: auth.userId, chapterId } },
+        create: { userId: auth.userId, chapterId, unlockedAt: availableAt },
+        update: {},
         select: { unlockedAt: true },
       })
-      const availableAt = existing?.unlockedAt ?? new Date(Date.now() + Math.max(0, context.chapter.waitSeconds) * 1000)
-      if (!existing) {
-        await prisma.chapterWait.create({
-          data: { userId: auth.userId, chapterId, unlockedAt: availableAt },
-        })
-      }
       return NextResponse.json({
         success: true,
         waiting: true,
-        availableAt: availableAt.toISOString(),
-        remainingSeconds: Math.max(0, Math.ceil((availableAt.getTime() - Date.now()) / 1000)),
+        availableAt: wait.unlockedAt.toISOString(),
+        remainingSeconds: Math.max(0, Math.ceil((wait.unlockedAt.getTime() - Date.now()) / 1000)),
       })
     }
 
