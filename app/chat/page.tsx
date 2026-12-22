@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import ChatStatusStrip from '@/components/chat/ChatStatusStrip'
 import Link from 'next/link'
 import GroupCreateModal from '@/components/chat/group/GroupCreateModal'
 import {
@@ -265,6 +266,8 @@ export default function ChatPage() {
           </Link>
           </div>
         </header>
+
+        <ChatStatusStrip userId={session?.user?.id ?? ''} />
 
         <div className="mb-3 grid grid-cols-3 rounded-xl border border-white/[0.08] bg-white/[0.025] p-1">
           {([
