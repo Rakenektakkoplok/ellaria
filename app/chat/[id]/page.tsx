@@ -14,12 +14,17 @@ import type { GroupInfo, GroupMember } from '@/components/chat/group/types'
 import {
   ArrowLeft,
   Check,
+  Crown,
   Flame,
+  Languages,
   Loader2,
   MoreVertical,
+  Palette,
   Phone,
   Plus,
   Send,
+  Shield,
+  ShieldCheck,
   Video,
   Users,
   X,
@@ -30,6 +35,8 @@ type ChatUser = {
   username: string
   displayName?: string | null
   avatar?: string | null
+  role?: string
+  userRoles?: { role: string }[]
   lastActiveAt?: string | null
 }
 
@@ -97,6 +104,26 @@ const mediaLimits: Record<string, number> = {
 
 function nameOf(user?: ChatUser | null) {
   return user?.displayName?.trim() || user?.username || 'Pengguna'
+}
+
+const ROLE_META: Record<string, { label: string; Icon: typeof Crown }> = {
+  FOUNDER: { label: 'Founder', Icon: Crown },
+  ADMIN: { label: 'Admin', Icon: ShieldCheck },
+  MODERATOR: { label: 'Moderator', Icon: Shield },
+  CREATOR: { label: 'Creator', Icon: Palette },
+  TRANSLATOR: { label: 'Translator', Icon: Languages },
+}
+
+function getRoleBadges(user?: ChatUser | null) {
+  if (!user) return []
+  const roles = Array.from(new Set([
+    user.role,
+    ...(user.userRoles ?? []).map((item) => item.role),
+  ].filter((role): role is string => Boolean(role) && role !== 'USER')))
+  return roles.map((role) => ({
+    role,
+    ...(ROLE_META[role] ?? { label: role, Icon: Shield }),
+  }))
 }
 
 function timeOf(value: string) {
@@ -1064,12 +1091,24 @@ export default function DirectMessagePage() {
                   : `${conversation.memberCount || conversation.members?.length || 0} anggota`
               : typing ? 'Sedang mengetik...' : online ? 'Sedang aktif' : 'Tidak aktif'}
           </p>
+          {!conversation.isGroup && getRoleBadges(user).length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {getRoleBadges(user).map(({ role, label, Icon }) => (
+                <span key={role} className="inline-flex items-center gap-1 rounded-md border border-sky-100/15 bg-sky-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-sky-100/75">
+                  <Icon size={10} />
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan suara"
-          className="rounded-lg p-2 text-white/45 hover:bg-white/[0.06]"
+          disabled
+          aria-disabled="true"
+          className="cursor-not-allowed rounded-lg p-2 text-white/30 disabled:opacity-50"
           title="Panggilan suara belum tersedia"
         >
           <Phone size={17} />
@@ -1077,7 +1116,9 @@ export default function DirectMessagePage() {
         {!conversation.isGroup && <button
           type="button"
           aria-label="Panggilan video"
-          className="rounded-lg p-2 text-white/45 hover:bg-white/[0.06]"
+          disabled
+          aria-disabled="true"
+          className="cursor-not-allowed rounded-lg p-2 text-white/30 disabled:opacity-50"
           title="Panggilan video belum tersedia"
         >
           <Video size={18} />

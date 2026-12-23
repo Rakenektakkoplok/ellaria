@@ -16,79 +16,74 @@ export const dynamic = 'force-dynamic'
 
 const getCachedHomeData = unstable_cache(
   async () => {
-    const [
-      trendingSeries,
-      newSeries,
-      latestChapters,
-      genres,
-    ] = await Promise.all([
-      prisma.series.findMany({
-        where: { published: true },
-        orderBy: [
-          { readingCount: 'desc' },
-          { views: 'desc' },
-        ],
-        take: 10,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          cover: true,
-          type: true,
-          is18Plus: true,
-        },
-      }),
+    // Keep database reads sequential: the Neon pool has a small per-instance
+    // connection limit, and parallel queries here can exhaust it under load.
+    const trendingSeries = await prisma.series.findMany({
+      where: { published: true },
+      orderBy: [
+        { readingCount: 'desc' },
+        { views: 'desc' },
+      ],
+      take: 10,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        cover: true,
+        type: true,
+        is18Plus: true,
+      },
+    })
 
-      prisma.series.findMany({
-        where: { published: true },
-        orderBy: { createdAt: 'desc' },
-        take: 10,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          cover: true,
-          type: true,
-          description: true,
-          is18Plus: true,
-        },
-      }),
+    const newSeries = await prisma.series.findMany({
+      where: { published: true },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        cover: true,
+        type: true,
+        description: true,
+        is18Plus: true,
+      },
+    })
 
-      prisma.chapter.findMany({
-        where: {
-          isPublished: true,
-          series: { published: true },
-        },
-        orderBy: { createdAt: 'desc' },
-        distinct: ['seriesId'],
-        take: 12,
-        select: {
-          id: true,
-          chapterNumber: true,
-          series: {
-            select: {
-              id: true,
-              title: true,
-              slug: true,
-              cover: true,
-              type: true,
-              is18Plus: true,
-            },
+    const latestChapters = await prisma.chapter.findMany({
+      where: {
+        isPublished: true,
+        series: { published: true },
+      },
+      orderBy: { createdAt: 'desc' },
+      distinct: ['seriesId'],
+      take: 12,
+      select: {
+        id: true,
+        chapterNumber: true,
+        series: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            cover: true,
+            type: true,
+            is18Plus: true,
           },
         },
-      }),
+      },
+    })
 
-      prisma.genre.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-        take: 24,
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-        },
-      }),
-    ])
+    const genres = await prisma.genre.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+      take: 24,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    })
 
     return {
       trendingSeries,

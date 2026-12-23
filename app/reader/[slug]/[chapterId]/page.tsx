@@ -114,6 +114,8 @@ export default async function ReaderPage({ params }: PageProps) {
         <UnlockChapter
           chapterId={chapter.id}
           coinPrice={coinPrice}
+          waitEnabled={chapter.waitEnabled}
+          waitSeconds={chapter.waitSeconds}
         />
       )
     }

@@ -99,9 +99,14 @@ export default function ChapterSettingsPage() {
     if (
       !Number.isFinite(chapterNumber) || chapterNumber < 0 ||
       !Number.isInteger(coinPrice) || coinPrice < 0 ||
-      !Number.isInteger(waitSeconds) || waitSeconds < 0
+      !Number.isInteger(waitSeconds) || waitSeconds < 0 || waitSeconds > 31536000
     ) {
-      setError('Periksa kembali nomor chapter, harga, dan durasi tunggu.')
+      setError('Periksa kembali nomor chapter, harga, dan durasi tunggu. Durasi maksimal satu tahun.')
+      return
+    }
+
+    if (form.waitEnabled && ((!form.isPremium && !form.isLocked) || coinPrice <= 0 || waitSeconds <= 0)) {
+      setError('Sistem tunggu hanya dapat digunakan pada chapter terkunci dengan harga lebih dari 0 Coin dan durasi lebih dari 0 detik.')
       return
     }
 
@@ -217,7 +222,7 @@ export default function ChapterSettingsPage() {
                 />
               </label>
 
-              {form.isPremium && (
+              {(form.isPremium || form.isLocked) && (
                 <label className="mt-3 block text-sm text-white/65">
                   Harga Ellaria Coins
                   <input
@@ -248,17 +253,24 @@ export default function ChapterSettingsPage() {
                 <input
                   type="checkbox"
                   checked={form.waitEnabled}
+                  disabled={(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0}
                   onChange={(e) => change('waitEnabled', e.target.checked)}
-                  className="h-5 w-5 accent-sky-300"
+                  className="h-5 w-5 accent-sky-300 disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </label>
+              {(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0 ? (
+                <p className="mt-1 text-xs leading-5 text-white/40">
+                  Aktifkan Premium atau kunci chapter dan tentukan harga Coin lebih dari 0 untuk menggunakan sistem tunggu.
+                </p>
+              ) : null}
 
               {form.waitEnabled && (
                 <label className="mt-3 block text-sm text-white/65">
                   Durasi tunggu (detik)
                   <input
                     type="number"
-                    min="0"
+                    min="1"
+                    max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
                     className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"

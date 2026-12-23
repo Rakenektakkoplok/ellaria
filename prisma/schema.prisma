@@ -31,6 +31,7 @@ model User {
   email          String   @unique
   passwordHash   String
   avatar         String?
+  coverImage     String?
   bio            String?
   role           Role     @default(USER)
   coins          Int      @default(0)
@@ -762,6 +763,8 @@ model Comment {
   seriesId  String?
   chapterId String?
   content   String   @db.Text
+  mediaUrl  String?
+  mediaType String?
   isSpoiler Boolean  @default(false)
   isHidden  Boolean  @default(false)
   createdAt DateTime @default(now())

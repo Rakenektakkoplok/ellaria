@@ -44,6 +44,10 @@ const updateSchema = z.object({
     .nullable()
     .optional(),
 
+  coverImage: avatarSchema
+    .nullable()
+    .optional(),
+
   bio: z
     .string()
     .max(500)
@@ -117,6 +121,7 @@ export async function PATCH(req: Request) {
           username: true,
           email: true,
           avatar: true,
+          coverImage: true,
           bio: true,
           role: true,
 

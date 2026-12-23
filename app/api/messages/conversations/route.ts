@@ -98,6 +98,8 @@ export async function GET(req: Request) {
                 username: true,
                 displayName: true,
                 avatar: true,
+                role: true,
+                userRoles: { select: { role: true } },
                 lastActiveAt: true,
               },
             },

@@ -13,6 +13,10 @@ import {
   Users,
   User,
   Languages,
+  Crown,
+  ShieldCheck,
+  Shield,
+  Palette,
 } from 'lucide-react'
 
 import { authOptions } from '@/lib/auth/auth'
@@ -23,13 +27,13 @@ type Props = {
   params: Promise<{ username: string }>
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  FOUNDER: 'Founder',
-  ADMIN: 'Admin',
-  MODERATOR: 'Moderator',
-  CREATOR: 'Creator',
-  TRANSLATOR: 'Translator',
-  USER: 'Reader',
+const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
+  FOUNDER: { label: 'Founder', Icon: Crown },
+  ADMIN: { label: 'Admin', Icon: ShieldCheck },
+  MODERATOR: { label: 'Moderator', Icon: Shield },
+  CREATOR: { label: 'Creator', Icon: Palette },
+  TRANSLATOR: { label: 'Translator', Icon: Languages },
+  USER: { label: 'Reader', Icon: BookOpen },
 }
 
 export default async function PublicProfilePage({ params }: Props) {
@@ -45,6 +49,7 @@ export default async function PublicProfilePage({ params }: Props) {
       displayName: true,
       username: true,
       avatar: true,
+      coverImage: true,
       bio: true,
       role: true,
       isBanned: true,
@@ -206,21 +211,21 @@ export default async function PublicProfilePage({ params }: Props) {
         </Link>
 
         <section className="overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-[#22364B]/85 shadow-xl shadow-black/10 backdrop-blur-xl">
-          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />
+          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36" style={user.coverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${user.coverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+            {!user.coverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
           </div>
 
           <div className="px-5 pb-7 md:px-8">
             <div className="-mt-11 md:-mt-14">
-              <div className="relative h-24 w-24 md:h-28 md:w-28">
+              <div className="relative h-24 w-24 rounded-2xl border border-[#A8C9EE]/25 bg-[#172A3D] p-1 md:h-28 md:w-28">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className="h-full w-full rounded-full border-4 border-[#22364B] bg-[#172A3D] object-cover"
+                    className="h-full w-full rounded-full border-2 border-[#22364B] bg-[#172A3D] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
                     {initial}
                   </div>
                 )}
@@ -238,14 +243,19 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="mt-5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl">{displayName}</h1>
-                {visibleRoles.map(role => (
-                  <span
-                    key={role}
-                    className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
-                  >
-                    {ROLE_LABELS[role] ?? role}
-                  </span>
-                ))}
+                {visibleRoles.map(role => {
+                  const meta = ROLE_META[role] ?? { label: role, Icon: User }
+                  const RoleIcon = meta.Icon
+                  return (
+                    <span
+                      key={role}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
+                    >
+                      <RoleIcon size={11} />
+                      {meta.label}
+                    </span>
+                  )
+                })}
                 {user.titles.map(({ title }) => (
                   <span
                     key={title.id}
