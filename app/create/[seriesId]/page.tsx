@@ -81,6 +81,7 @@ export default function SeriesManagementPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
+  const [publishingChapterId, setPublishingChapterId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -225,6 +226,39 @@ export default function SeriesManagementPage() {
       setError(err instanceof Error ? err.message : 'Gagal membuat chapter.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function toggleChapterPublish(chapter: Chapter) {
+    setPublishingChapterId(chapter.id)
+    setError('')
+    setSuccess('')
+
+    try {
+      const response = await fetch('/api/creator/publish', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chapterId: chapter.id,
+          published: !chapter.isPublished,
+        }),
+      })
+
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal mengubah publikasi chapter.')
+      }
+
+      setSuccess(
+        chapter.isPublished
+          ? 'Chapter berhasil dijadikan draft.'
+          : 'Chapter berhasil diterbitkan.'
+      )
+      await loadData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengubah publikasi chapter.')
+    } finally {
+      setPublishingChapterId(null)
     }
   }
 
@@ -496,6 +530,20 @@ export default function SeriesManagementPage() {
                         <span className="text-xs text-white/35">
                           {chapter.isLocked ? 'Locked' : 'Open'}
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => toggleChapterPublish(chapter)}
+                          disabled={publishingChapterId === chapter.id}
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition disabled:opacity-50 ${
+                            chapter.isPublished
+                              ? 'border-amber-200/20 bg-amber-200/[0.07] text-amber-100 hover:bg-amber-200/15'
+                              : 'border-emerald-200/20 bg-emerald-200/[0.07] text-emerald-100 hover:bg-emerald-200/15'
+                          }`}
+                        >
+                          {publishingChapterId === chapter.id
+                            ? <Loader2 size={14} className="animate-spin" />
+                            : chapter.isPublished ? 'Jadikan Draft' : 'Terbitkan'}
+                        </button>
                         <Link
                           href={`/create/${seriesId}/chapters/${chapter.id}`}
                           className="inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-200/20"
