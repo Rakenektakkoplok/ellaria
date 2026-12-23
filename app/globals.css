@@ -286,4 +286,25 @@
     transition-duration: 0.01ms !important;
   }
 }
-    
+
+/* Keep all page surfaces on the agreed Ellaria blue-gray base, even where
+   older route-level utility classes still declare near-black backgrounds. */
+main.min-h-screen {
+  min-width: 0;
+  background-color: var(--background);
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(168, 201, 238, 0.8);
+  outline-offset: 3px;
+}
