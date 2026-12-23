@@ -23,6 +23,7 @@ export async function GET(
           id: true,
           username: true,
           avatar: true,
+          coverImage: true,
           bio: true,
           role: true,
           userRoles: {

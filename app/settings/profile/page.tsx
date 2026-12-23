@@ -21,6 +21,7 @@ import {
 type ProfileData = {
   username: string
   avatar: string | null
+  coverImage: string | null
   bio: string | null
 }
 
@@ -28,16 +29,19 @@ export default function EditProfilePage() {
   const router = useRouter()
   const { data: session, status, update } = useSession()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const coverInputRef = useRef<HTMLInputElement>(null)
 
   const [form, setForm] = useState({
     username: '',
     avatar: '',
+    coverImage: '',
     bio: '',
   })
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [uploadingCover, setUploadingCover] = useState(false)
   const [storyArchiveEnabled, setStoryArchiveEnabled] = useState(true)
   const [savingArchive, setSavingArchive] = useState(false)
   const [message, setMessage] = useState('')
@@ -83,6 +87,7 @@ export default function EditProfilePage() {
         setForm({
           username: profile.username || '',
           avatar: profile.avatar || '',
+          coverImage: profile.coverImage || '',
           bio: profile.bio || '',
         })
 
@@ -229,14 +234,35 @@ export default function EditProfilePage() {
   }
 
   function removeAvatar() {
-    setForm((current) => ({
-      ...current,
-      avatar: '',
-    }))
-
+    setForm((current) => ({ ...current, avatar: '' }))
     setMessage('')
     setError('')
   }
+
+  async function handleCoverSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    event.target.value = ''
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { setError('Gunakan gambar JPEG, PNG, WebP, atau GIF untuk cover.'); return }
+    if (file.size > 5 * 1024 * 1024) { setError('Ukuran cover maksimal 5 MB.'); return }
+    setUploadingCover(true); setError(''); setMessage('')
+    try {
+      const fileData = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Gagal membaca gambar.'))
+        reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+        reader.readAsDataURL(file)
+      })
+      const response = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: fileData, fileName: file.name, mimeType: file.type, folder: 'covers' }) })
+      const result = await response.json()
+      if (!response.ok || !result.success || !result.data?.url) throw new Error(result.message || 'Gagal mengunggah cover.')
+      setForm(current => ({ ...current, coverImage: result.data.url }))
+      setMessage('Cover profil berhasil diunggah. Simpan profil untuk menerapkannya.')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat mengunggah cover.') }
+    finally { setUploadingCover(false) }
+  }
+
+  function removeCover() { setForm(current => ({ ...current, coverImage: '' })); setMessage(''); setError('') }
 
   async function handleArchiveToggle() {
     const nextValue = !storyArchiveEnabled
@@ -300,6 +326,7 @@ export default function EditProfilePage() {
         body: JSON.stringify({
           username: form.username.trim(),
           avatar: form.avatar.trim() || null,
+          coverImage: form.coverImage.trim() || null,
           bio: form.bio.trim() || null,
         }),
       })
@@ -475,6 +502,17 @@ export default function EditProfilePage() {
                 onChange={handleAvatarSelect}
                 className="hidden"
               />
+            </div>
+
+            <div>
+              <label className="mb-3 flex items-center gap-2 text-sm font-medium text-white/85"><ImageIcon className="h-4 w-4 text-[#C3DCF7]" />Cover Profil</label>
+              <div className="liquid-glass space-y-3 rounded-xl p-4">
+                <div className="h-28 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D]">{form.coverImage && <img src={form.coverImage} alt="Pratinjau cover profil" className="h-full w-full object-cover" />}</div>
+                <button type="button" onClick={() => coverInputRef.current?.click()} disabled={uploadingCover || saving} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-4 py-3 text-sm font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/20 disabled:opacity-50">{uploadingCover ? <><Loader2 className="h-4 w-4 animate-spin" />Mengunggah cover...</> : <><Upload className="h-4 w-4" />Pilih Cover dari Gallery</>}</button>
+                {form.coverImage && <button type="button" onClick={removeCover} disabled={uploadingCover || saving} className="w-full rounded-xl border border-red-300/20 px-4 py-2 text-xs text-red-200 hover:bg-red-400/10 disabled:opacity-50">Hapus cover</button>}
+                <p className="text-xs text-white/40">JPEG, PNG, WebP, atau GIF. Maksimal 5 MB.</p>
+                <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverSelect} className="hidden" />
+              </div>
             </div>
 
             <div>
