@@ -15,6 +15,22 @@ const schema = z.object({
   isLocked: z.boolean(),
   waitEnabled: z.boolean(),
   waitSeconds: z.number().int().min(0).max(31536000),
+}).superRefine((data, context) => {
+  if (data.waitEnabled && (!data.isPremium && !data.isLocked)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['waitEnabled'],
+      message: 'Sistem tunggu hanya tersedia untuk chapter terkunci.',
+    })
+  }
+
+  if (data.waitEnabled && data.coinPrice <= 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['coinPrice'],
+      message: 'Harga chapter harus lebih dari 0 Coin untuk sistem tunggu.',
+    })
+  }
 })
 
 async function getAccess(userId: string) {
