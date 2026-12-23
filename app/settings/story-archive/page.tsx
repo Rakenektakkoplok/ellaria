@@ -253,7 +253,7 @@ export default function StoryArchivePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-20 text-[#F5F7FB] sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-[#F5F7FB] sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex items-center justify-between gap-3">
           <Link

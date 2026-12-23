@@ -206,7 +206,7 @@ export default function SharingGiveawayDetailPage() {
   const isFull = remaining <= 0
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6">
           <Link
@@ -388,7 +388,7 @@ export default function SharingGiveawayDetailPage() {
                 </div>
 
                 <div className="rounded-xl bg-white/[0.035] p-3">
-                  <Gift size={15} className="mb-2 text-violet-200/60" />
+                  <Gift size={15} className="mb-2 text-sky-200/60" />
                   <p className="text-lg font-bold tabular-nums">
                     {giveaway.claimLimit}
                   </p>

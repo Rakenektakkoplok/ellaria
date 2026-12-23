@@ -26,7 +26,7 @@ export default async function NewSeriesPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#171321] px-3 py-7 text-white sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-7 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E8C477]/70">
@@ -80,7 +80,7 @@ export default async function NewSeriesPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-violet-200">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-sky-200">
                   {item.title}
                 </h2>
 

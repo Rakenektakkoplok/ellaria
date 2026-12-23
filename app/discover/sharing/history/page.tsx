@@ -88,7 +88,7 @@ function getStatus(status: string) {
     case 'SENT':
       return {
         label: 'Sudah dikirim',
-        color: 'text-violet-200 bg-violet-300/10 border-violet-200/15',
+        color: 'text-sky-200 bg-sky-300/10 border-sky-200/15',
       }
     case 'COMPLETED':
       return {
@@ -292,7 +292,7 @@ export default function SharingHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6">
           <Link

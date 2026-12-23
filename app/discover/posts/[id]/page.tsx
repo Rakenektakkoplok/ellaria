@@ -559,7 +559,7 @@ export default function PostDetailPage() {
                     }
                     maxLength={2000}
                     rows={3}
-                    className="w-full resize-y rounded-xl border border-white/10 bg-[#111b29] p-2 text-sm leading-6 outline-none focus:border-sky-300/50"
+                    className="w-full resize-y rounded-xl border border-white/10 bg-[#192838] p-2 text-sm leading-6 outline-none focus:border-sky-300/50"
                   />
 
                   <div className="mt-2 flex justify-end gap-2">
@@ -677,7 +677,7 @@ export default function PostDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#111b29] px-4 pb-24 pt-24 text-white">
+      <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white">
         <div className="mx-auto max-w-2xl animate-pulse space-y-4">
           <div className="h-8 w-32 rounded-lg bg-white/[0.06]" />
           <div className="rounded-2xl border border-white/[0.08] bg-[#192638] p-4">
@@ -699,7 +699,7 @@ export default function PostDetailPage() {
 
   if (!post) {
     return (
-      <main className="min-h-screen bg-[#111b29] px-4 pb-24 pt-24 text-white">
+      <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white">
         <div className="mx-auto max-w-2xl rounded-2xl border border-white/[0.08] bg-[#192638] px-5 py-16 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.04]">
             <MessageCircle size={24} className="text-sky-200/60" />
@@ -724,7 +724,7 @@ export default function PostDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111b29] px-4 pb-28 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-2xl">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
@@ -819,7 +819,7 @@ export default function PostDetailPage() {
                 maxLength={5000}
                 rows={5}
                 placeholder="Tulis sesuatu..."
-                className="w-full resize-y rounded-xl border border-white/10 bg-[#111b29] p-3 text-sm leading-7 outline-none focus:border-sky-300/50"
+                className="w-full resize-y rounded-xl border border-white/10 bg-[#192838] p-3 text-sm leading-7 outline-none focus:border-sky-300/50"
               />
 
               <div className="mt-2 flex items-center justify-between">
@@ -968,11 +968,11 @@ export default function PostDetailPage() {
               }
               maxLength={2000}
               rows={3}
-              className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#111b29]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-sky-300/30"
+              className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#192838]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-sky-300/30"
             />
 
             {mentionUsers.length > 0 && (
-              <div className="mb-2 overflow-hidden rounded-xl border border-sky-200/10 bg-[#111b29]">
+              <div className="mb-2 overflow-hidden rounded-xl border border-sky-200/10 bg-[#192838]">
                 {mentionUsers.map(user => <button key={user.id} type="button" onClick={() => chooseMention(user)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-white/[0.06]">{user.avatar ? <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-200/10">{user.username[0]?.toUpperCase()}</span>}<span><b>{user.displayName || user.username}</b><span className="block text-white/40">@{user.username}</span></span></button>)}
               </div>
             )}
