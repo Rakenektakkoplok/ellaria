@@ -78,7 +78,12 @@ export function BottomNav() {
   if (shouldHide || isConversationRoom) return null
 
   return (
-    <nav
+    <>
+      <div
+        aria-hidden="true"
+        className="h-[calc(86px+env(safe-area-inset-bottom))] md:hidden"
+      />
+      <nav
       aria-label="Navigasi utama"
       className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-sky-100/15 bg-[#0c1421]/95 shadow-[0_8px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl md:hidden"
     >
@@ -124,7 +129,8 @@ export function BottomNav() {
           )
         })}
       </div>
-    </nav>
+      </nav>
+    </>
   )
 }
       
