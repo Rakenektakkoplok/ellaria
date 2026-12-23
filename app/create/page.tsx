@@ -720,27 +720,27 @@ export default function CreatePage() {
             <div className="mb-4">
               <h2 className="font-semibold">Translator Studio</h2>
               <p className="mt-1 text-xs text-white/45">
-                Ruang kerja penerjemahan.
+                Kelola tugas, simpan draft terjemahan, kirim hasil, dan pantau pemeriksaan Creator.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#101d2b]/80 p-5">
-              <div className="flex items-start gap-4">
+            <Link
+              href="/translator"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-sky-200/15 bg-[#101d2b]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#142538]"
+            >
+              <div className="flex min-w-0 items-center gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
                   <Languages size={22} />
                 </div>
-                <div>
-                  <h3 className="font-semibold">
-                    Pusat Penerjemahan
-                  </h3>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">Buka Pusat Penerjemahan</h3>
                   <p className="mt-2 text-sm leading-6 text-white/50">
-                    Pusat penerjemahan sedang disiapkan. Fitur penugasan,
-                    penyuntingan, dan pengiriman hasil akan dibuka setelah
-                    alur kerja tim translator siap digunakan.
+                    Lihat tugas baru, pekerjaan berjalan, hasil yang menunggu pemeriksaan, dan revisi.
                   </p>
                 </div>
               </div>
-            </div>
+              <ArrowUpRight size={19} className="shrink-0 text-white/40 transition group-hover:text-sky-200" />
+            </Link>
           </section>
         )}
 
