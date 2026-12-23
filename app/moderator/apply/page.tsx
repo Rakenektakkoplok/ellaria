@@ -87,7 +87,7 @@ export default function ModeratorApplyPage() {
   const hasPending = applications.some((item) => item.status === 'PENDING')
 
   return (
-    <main className="min-h-screen bg-[#05070a] px-4 py-10 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 py-10 text-white">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="text-sm text-[#A78BFA] hover:underline">← Kembali ke Ellaria</Link>
         <Link href="/team/apply" className="ml-4 text-sm text-sky-200 hover:underline">Pengajuan Creator / Translator</Link>

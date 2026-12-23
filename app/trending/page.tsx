@@ -40,7 +40,7 @@ export default async function TrendingPage() {
         </div>
 
         {series.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#292039]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#263d54]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada komik trending
             </p>
@@ -56,7 +56,7 @@ export default async function TrendingPage() {
                 href={`/series/${item.slug}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#292039]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#263d54]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -70,9 +70,9 @@ export default async function TrendingPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171321] via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#292039]/90 px-2 py-1 text-[10px] font-bold text-violet-200">
+                  <span className="absolute left-2 top-2 rounded-md bg-[#263d54]/90 px-2 py-1 text-[10px] font-bold text-sky-200">
                     #{index + 1}
                   </span>
 
@@ -81,7 +81,7 @@ export default async function TrendingPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-violet-200">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-sky-200">
                   {item.title}
                 </h2>
 

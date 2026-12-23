@@ -233,7 +233,7 @@ export default function CoinsPage() {
         },
         body: JSON.stringify({
           packageId: selectedId,
-          method: 'QRIS2',
+          method: 'BANK_TRANSFER',
         }),
       })
 
