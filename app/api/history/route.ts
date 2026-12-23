@@ -33,6 +33,7 @@ export async function GET(req: Request) {
     const history = await prisma.readingHistory.findMany({
       where: {
         userId: session.user.id,
+        series: { is18Plus: false },
       },
       include: {
         series: {
@@ -172,6 +173,7 @@ export async function POST(req: Request) {
         series: {
           select: {
             ownerId: true,
+            is18Plus: true,
             creator: { select: { userId: true } },
           },
         },
@@ -184,6 +186,13 @@ export async function POST(req: Request) {
           success: false,
           message: 'Chapter atau karya tidak ditemukan atau belum dipublikasikan',
         },
+        { status: 404 }
+      )
+    }
+
+    if (chapter.series.is18Plus) {
+      return privateJson(
+        { success: false, message: 'Konten ini tidak tersedia di reader umum.' },
         { status: 404 }
       )
     }
