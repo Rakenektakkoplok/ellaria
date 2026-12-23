@@ -15,7 +15,33 @@ const chapterSchema = z.object({
   isPremium: z.boolean().default(false),
   isLocked: z.boolean().default(false),
   waitEnabled: z.boolean().default(false),
-  waitSeconds: z.number().min(0).default(6),
+  waitSeconds: z.number().min(0).max(31_536_000).default(6),
+}).superRefine((value, ctx) => {
+  if (!value.waitEnabled) return
+
+  if (!value.isPremium && !value.isLocked) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['waitEnabled'],
+      message: 'Sistem waktu tunggu hanya berlaku untuk chapter Premium atau terkunci.',
+    })
+  }
+
+  if (value.coinPrice <= 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['coinPrice'],
+      message: 'Harga Coin harus lebih dari 0 saat waktu tunggu diaktifkan.',
+    })
+  }
+
+  if (value.waitSeconds <= 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['waitSeconds'],
+      message: 'Durasi waktu tunggu harus lebih dari 0 detik.',
+    })
+  }
 })
 
 const revenuePolicySchema = z.object({
