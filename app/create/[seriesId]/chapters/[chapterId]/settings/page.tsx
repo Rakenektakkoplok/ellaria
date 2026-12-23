@@ -222,7 +222,7 @@ export default function ChapterSettingsPage() {
                 />
               </label>
 
-              {form.isPremium && (
+              {(form.isPremium || form.isLocked) && (
                 <label className="mt-3 block text-sm text-white/65">
                   Harga Ellaria Coins
                   <input
