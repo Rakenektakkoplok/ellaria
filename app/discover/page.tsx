@@ -80,7 +80,7 @@ export default function DiscoverPage() {
 
   return (
     <main className="min-h-screen bg-[#192838] text-[#F5F7FB]">
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-28 pt-20 sm:px-6 sm:pt-24">
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-28 pt-6 sm:px-6 sm:pt-8">
         <section className="relative overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F] via-[#22364B] to-[#1B2B3D] p-5 shadow-xl shadow-black/10 sm:p-7">
           <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
           <div className="relative">

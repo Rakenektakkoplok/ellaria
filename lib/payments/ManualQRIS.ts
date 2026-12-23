@@ -15,7 +15,7 @@ export class ManualQRISProvider implements PaymentProvider {
     const bankAccount = process.env.MANUAL_BANK_ACCOUNT?.trim()
     const bankHolder = process.env.MANUAL_BANK_HOLDER?.trim()
     const hasBankDetails = Boolean(bankName && bankAccount && bankHolder)
-    const hasQr = Boolean(qrImage && /^https:\/\//i.test(qrImage))
+    const hasQr = !hasBankDetails && Boolean(qrImage && /^https:\/\//i.test(qrImage))
 
     if (!hasBankDetails && !hasQr) {
       throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')

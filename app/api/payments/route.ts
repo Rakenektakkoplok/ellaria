@@ -133,7 +133,7 @@ export async function POST(req: Request) {
 
     const method =
       body.method === undefined
-        ? 'QRIS2'
+        ? 'BANK_TRANSFER'
         : typeof body.method === 'string'
           ? body.method.trim().toUpperCase()
           : ''

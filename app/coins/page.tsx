@@ -604,7 +604,7 @@ export default function CoinsPage() {
             )}
 
             {payment.instructions && isManual && isPending && (
-              <p className="mt-4 rounded-xl bg-sky-500/10 p-4 text-sm leading-6 text-sky-200">
+              <p className="mt-4 whitespace-pre-line rounded-xl bg-sky-500/10 p-4 text-sm leading-6 text-sky-200">
                 {payment.instructions}
               </p>
             )}
