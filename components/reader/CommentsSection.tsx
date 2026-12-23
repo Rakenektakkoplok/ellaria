@@ -332,9 +332,9 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
   return (
     <section className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 sm:px-6">
       <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035] shadow-[0_16px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
-        <div className="border-b border-white/[0.08] bg-gradient-to-r from-[#A78BFA]/10 via-transparent to-transparent px-5 py-5 sm:px-7">
+        <div className="border-b border-white/[0.08] bg-gradient-to-r from-[#A8C9EE]/10 via-transparent to-transparent px-5 py-5 sm:px-7">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#A78BFA]/20 bg-[#A78BFA]/10 text-[#C4B5FD]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-[#D6E8FA]">
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
@@ -357,14 +357,14 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                 maxLength={2000}
                 rows={3}
                 placeholder="Bagaimana pendapatmu tentang chapter ini?"
-                className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/50 focus:ring-2 focus:ring-[#A78BFA]/10"
+                className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50 focus:ring-2 focus:ring-[#A8C9EE]/10"
               />
               <div className="mt-2 flex items-center justify-between gap-3">
                 <span className="text-[11px] text-white/30">{content.length}/2000</span>
                 <button
                   type="submit"
                   disabled={!content.trim() || sending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#A78BFA] px-4 py-2.5 text-xs font-semibold text-[#171023] transition hover:bg-[#C4B5FD] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#171023] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   Kirim Komentar
@@ -373,12 +373,12 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
             </form>
           ) : (
             <div className="mb-7 rounded-2xl border border-white/[0.08] bg-black/20 p-4 text-sm text-white/55">
-              Silakan <a href="/login" className="font-semibold text-[#C4B5FD] hover:underline">login</a> untuk ikut berdiskusi.
+              Silakan <a href="/login" className="font-semibold text-[#D6E8FA] hover:underline">login</a> untuk ikut berdiskusi.
             </div>
           )}
 
           {message && (
-            <p role="status" className="mb-4 rounded-xl border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-3 py-2 text-xs text-[#DDD6FE]">
+            <p role="status" className="mb-4 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-3 py-2 text-xs text-[#D6E8FA]">
               {message}
             </p>
           )}
@@ -430,7 +430,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                 return (
                   <article key={comment.id} className="rounded-2xl border border-white/[0.07] bg-black/15 p-4 sm:p-5">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#A78BFA]/20 bg-[#A78BFA]/10 text-sm font-bold text-[#DDD6FE]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-sm font-bold text-[#D6E8FA]">
                         {comment.user.avatar ? (
                           <img src={comment.user.avatar} alt="" className="h-full w-full object-cover" />
                         ) : displayName(comment.user).slice(0, 1).toUpperCase()}
@@ -438,7 +438,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="text-sm font-semibold text-white">{displayName(comment.user)}</span>
-                          <a href={`/profile/${encodeURIComponent(comment.user.username)}`} className="text-xs text-[#B9A6F8] hover:underline">@{comment.user.username}</a>
+                          <a href={`/profile/${encodeURIComponent(comment.user.username)}`} className="text-xs text-[#C3DCF7] hover:underline">@{comment.user.username}</a>
                           {Array.from(new Set([
                             comment.user.role,
                             ...(comment.user.userRoles ?? []).map(item => item.role),
@@ -453,7 +453,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                             <Heart className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} /> {comment.likes.length}
                           </button>
                           {session?.user?.id && (
-                            <button type="button" onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)} className="inline-flex items-center gap-1.5 text-xs text-white/40 transition hover:text-[#C4B5FD]">
+                            <button type="button" onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)} className="inline-flex items-center gap-1.5 text-xs text-white/40 transition hover:text-[#D6E8FA]">
                               <CornerDownRight className="h-4 w-4" /> Balas
                             </button>
                           )}
@@ -479,10 +479,10 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                         {canReport && isReportingThis && (
                           <form
                             onSubmit={event => submitReport(event, comment.id)}
-                            className="mt-4 rounded-2xl border border-[#A78BFA]/20 bg-[#120e24]/80 p-4"
+                            className="mt-4 rounded-2xl border border-[#A8C9EE]/20 bg-[#120e24]/80 p-4"
                           >
                             <div className="mb-3 flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#DDD6FE]">
+                              <span className="text-xs font-semibold text-[#D6E8FA]">
                                 Laporkan Komentar
                               </span>
                               <button
@@ -504,7 +504,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                                     key={reasonOption}
                                     className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs transition ${
                                       checked
-                                        ? 'border-[#A78BFA]/40 bg-[#A78BFA]/15 text-white'
+                                        ? 'border-[#A8C9EE]/40 bg-[#A8C9EE]/15 text-white'
                                         : 'border-white/[0.07] bg-black/20 text-white/70 hover:border-white/15 hover:text-white'
                                     }`}
                                   >
@@ -520,7 +520,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                                           error: '',
                                         })
                                       }
-                                      className="accent-[#A78BFA]"
+                                      className="accent-[#A8C9EE]"
                                     />
                                     <span>{reasonOption}</span>
                                   </label>
@@ -549,7 +549,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                                   maxLength={500}
                                   rows={2}
                                   placeholder="Jelaskan alasan laporan secara singkat..."
-                                  className="w-full resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-[#A78BFA]/50 disabled:opacity-50"
+                                  className="w-full resize-y rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50 disabled:opacity-50"
                                 />
                                 <div className="mt-1 flex justify-end">
                                   <span className="text-[10px] text-white/35">
@@ -577,7 +577,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                               <button
                                 type="submit"
                                 disabled={formState.submitting || !isReasonValid}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A78BFA] px-3.5 py-2 text-xs font-semibold text-[#171023] transition hover:bg-[#C4B5FD] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A8C9EE] px-3.5 py-2 text-xs font-semibold text-[#171023] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 {formState.submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                 {formState.submitting ? 'Mengirim...' : 'Kirim Laporan'}
@@ -593,14 +593,14 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                               onChange={event => setReplyContent(current => ({ ...current, [comment.id]: event.target.value }))}
                               maxLength={2000}
                               placeholder="Tulis balasan..."
-                              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/25 focus:border-[#A78BFA]/50"
+                              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/25 focus:border-[#A8C9EE]/50"
                             />
-                            <button type="submit" disabled={!(replyContent[comment.id] || '').trim() || sending} className="rounded-xl bg-[#A78BFA]/15 px-4 py-2.5 text-xs font-semibold text-[#DDD6FE] hover:bg-[#A78BFA]/25 disabled:opacity-40">Balas</button>
+                            <button type="submit" disabled={!(replyContent[comment.id] || '').trim() || sending} className="rounded-xl bg-[#A8C9EE]/15 px-4 py-2.5 text-xs font-semibold text-[#D6E8FA] hover:bg-[#A8C9EE]/25 disabled:opacity-40">Balas</button>
                           </form>
                         )}
 
                         {comment.replies?.length > 0 && (
-                          <div className="mt-4 space-y-3 border-l border-[#A78BFA]/20 pl-3 sm:pl-4">
+                          <div className="mt-4 space-y-3 border-l border-[#A8C9EE]/20 pl-3 sm:pl-4">
                             {comment.replies.map(reply => (
                               <div key={reply.id} className="flex items-start gap-2.5">
                                 <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/[0.07] text-[10px] font-bold text-white/60">
@@ -609,7 +609,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span className="text-xs font-semibold text-white/85">{displayName(reply.user)}</span>
-                                    <a href={`/profile/${encodeURIComponent(reply.user.username)}`} className="text-[11px] text-[#B9A6F8] hover:underline">@{reply.user.username}</a>
+                                    <a href={`/profile/${encodeURIComponent(reply.user.username)}`} className="text-[11px] text-[#C3DCF7] hover:underline">@{reply.user.username}</a>
                                     <span className="text-[10px] text-white/25">{formatDate(reply.createdAt)}</span>
                                   </div>
                                   <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-white/65">{reply.content}</p>
