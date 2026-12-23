@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import CreatorRevenueSchemePanel from './CreatorRevenueSchemePanel'
 import {
   BookOpen,
@@ -80,6 +81,7 @@ function formatNumber(value: number) {
 
 export default function CreatePage() {
   const { data: session, status } = useSession()
+  const router = useRouter()
 
   const roles = useMemo(
     () =>
@@ -249,19 +251,14 @@ export default function CreatePage() {
         )
       }
 
-      setSuccess('Komik berhasil dibuat sebagai draft.')
-      setShowForm(false)
-      setForm({
-        title: '',
-        alternativeTitle: '',
-        description: '',
-        author: '',
-        artist: '',
-        type: 'MANHWA',
-        status: 'ONGOING',
-      })
+      const createdSeriesId = result.data?.id
 
-      await loadCreatorData()
+      if (!createdSeriesId) {
+        throw new Error('Komik dibuat, tetapi halaman pengelolaan belum dapat dibuka. Muat ulang Create Studio.')
+      }
+
+      setShowForm(false)
+      router.push(`/create/${createdSeriesId}`)
     } catch (err) {
       setError(
         err instanceof Error
@@ -737,11 +734,9 @@ export default function CreatePage() {
                     Pusat Penerjemahan
                   </h3>
                   <p className="mt-2 text-sm leading-6 text-white/50">
-                    Area penugasan, pengelolaan proyek terjemahan,
-                    dan pengiriman hasil akan disiapkan pada tahap
-                    berikutnya. Sistem penugasan saat ini masih perlu
-                    disesuaikan agar karya yang tampil benar-benar
-                    sesuai dengan tugas masing-masing translator.
+                    Pusat penerjemahan sedang disiapkan. Fitur penugasan,
+                    penyuntingan, dan pengiriman hasil akan dibuka setelah
+                    alur kerja tim translator siap digunakan.
                   </p>
                 </div>
               </div>
