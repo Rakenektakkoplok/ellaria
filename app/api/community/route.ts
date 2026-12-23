@@ -13,6 +13,40 @@ const createSchema = z.object({
 
 export async function GET() {
   try {
+    // Ensure the official Global Chat exists without requiring a manual
+    // Founder setup step. Creation is idempotent for normal requests.
+    const session = await getServerSession(authOptions)
+    if (session?.user?.id) {
+      let globalRoom = await prisma.community.findFirst({
+        where: { type: 'global', isActive: true },
+      })
+
+      if (!globalRoom) {
+        globalRoom = await prisma.community.create({
+          data: {
+            name: 'Global Chat',
+            description: 'Ruang obrolan resmi komunitas Ellaria.',
+            type: 'global',
+          },
+        })
+      }
+
+      await prisma.communityMember.upsert({
+        where: {
+          communityId_userId: {
+            communityId: globalRoom.id,
+            userId: session.user.id,
+          },
+        },
+        update: {},
+        create: {
+          communityId: globalRoom.id,
+          userId: session.user.id,
+          role: 'MEMBER',
+        },
+      })
+    }
+
     const communities = await prisma.community.findMany({
       where: { isActive: true },
       include: {
