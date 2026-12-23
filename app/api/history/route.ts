@@ -92,6 +92,13 @@ export async function POST(req: Request) {
       )
     }
 
+    if (session.user.isBanned) {
+      return privateJson(
+        { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
+        { status: 403 }
+      )
+    }
+
     let body: {
       seriesId?: unknown
       chapterId?: unknown
@@ -159,6 +166,15 @@ export async function POST(req: Request) {
       select: {
         id: true,
         seriesId: true,
+        isPremium: true,
+        isLocked: true,
+        coinPrice: true,
+        series: {
+          select: {
+            ownerId: true,
+            creator: { select: { userId: true } },
+          },
+        },
       },
     })
 
@@ -170,6 +186,37 @@ export async function POST(req: Request) {
         },
         { status: 404 }
       )
+    }
+
+    const roles = new Set([
+      session.user.role,
+      ...(Array.isArray(session.user.roles) ? session.user.roles : []),
+    ])
+    const isPrivileged = roles.has('ADMIN') || roles.has('FOUNDER')
+    const isOwner =
+      chapter.series.ownerId === session.user.id ||
+      chapter.series.creator?.userId === session.user.id
+    const requiresUnlock =
+      Boolean(chapter.isPremium || chapter.isLocked) &&
+      Number(chapter.coinPrice || 0) > 0
+
+    if (requiresUnlock && !isOwner && !isPrivileged) {
+      const entitlement = await prisma.chapterEntitlement.findUnique({
+        where: {
+          userId_chapterId: {
+            userId: session.user.id,
+            chapterId: chapter.id,
+          },
+        },
+        select: { id: true },
+      })
+
+      if (!entitlement) {
+        return privateJson(
+          { success: false, message: 'Chapter Premium belum dibuka.' },
+          { status: 403 }
+        )
+      }
     }
 
     
