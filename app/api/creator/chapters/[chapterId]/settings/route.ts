@@ -31,6 +31,14 @@ const schema = z.object({
       message: 'Harga chapter harus lebih dari 0 Coin untuk sistem tunggu.',
     })
   }
+
+  if (data.waitEnabled && data.waitSeconds <= 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['waitSeconds'],
+      message: 'Durasi sistem tunggu harus lebih dari 0 detik.',
+    })
+  }
 })
 
 async function getAccess(userId: string) {

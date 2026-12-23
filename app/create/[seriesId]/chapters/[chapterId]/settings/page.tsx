@@ -105,8 +105,8 @@ export default function ChapterSettingsPage() {
       return
     }
 
-    if (form.waitEnabled && ((!form.isPremium && !form.isLocked) || coinPrice <= 0)) {
-      setError('Sistem tunggu hanya dapat digunakan pada chapter terkunci dengan harga lebih dari 0 Coin.')
+    if (form.waitEnabled && ((!form.isPremium && !form.isLocked) || coinPrice <= 0 || waitSeconds <= 0)) {
+      setError('Sistem tunggu hanya dapat digunakan pada chapter terkunci dengan harga lebih dari 0 Coin dan durasi lebih dari 0 detik.')
       return
     }
 
@@ -269,7 +269,7 @@ export default function ChapterSettingsPage() {
                   Durasi tunggu (detik)
                   <input
                     type="number"
-                    min="0"
+                    min="1"
                     max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
