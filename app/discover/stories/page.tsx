@@ -615,6 +615,21 @@ export default function StoriesPage() {
                     <p className="truncate text-xs font-semibold">
                       {active.user.displayName || active.user.username}
                     </p>
+                    {Array.from(new Set([
+                      active.user.role,
+                      ...(active.user.userRoles ?? []).map(item => item.role),
+                    ].filter((role): role is string => Boolean(role) && role !== 'USER'))).length > 0 && (
+                      <div className="mt-0.5 flex flex-wrap gap-1">
+                        {Array.from(new Set([
+                          active.user.role,
+                          ...(active.user.userRoles ?? []).map(item => item.role),
+                        ].filter((role): role is string => Boolean(role) && role !== 'USER'))).map(role => (
+                          <span key={role} className="rounded border border-sky-100/15 bg-sky-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-sky-100/80">
+                            {role}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <p className="text-[10px] text-white/60">
                       {formatDate(active.createdAt)}
                     </p>
