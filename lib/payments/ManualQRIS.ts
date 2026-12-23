@@ -15,9 +15,13 @@ export class ManualQRISProvider implements PaymentProvider {
     const bankAccount = process.env.MANUAL_BANK_ACCOUNT?.trim()
     const bankHolder = process.env.MANUAL_BANK_HOLDER?.trim()
     const hasBankDetails = Boolean(bankName && bankAccount && bankHolder)
-    const hasQr = !hasBankDetails && Boolean(qrImage && /^https:\/\//i.test(qrImage))
+    const hasQr = Boolean(qrImage && /^https:\/\//i.test(qrImage))
+    // Prefer the official Ellaria QRIS image when configured.
+    // Bank transfer remains the fallback if QRIS is not configured.
+    const useQr = hasQr
+    const useBank = !useQr && hasBankDetails
 
-    if (!hasBankDetails && !hasQr) {
+    if (!useBank && !useQr) {
       throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')
     }
 
@@ -47,7 +51,7 @@ export class ManualQRISProvider implements PaymentProvider {
     }
 
     const paymentId = params.merchantRef || `MANUAL-${Date.now()}-${(params.userId || 'user').slice(0, 8)}`
-    const instructions = hasBankDetails
+    const instructions = useBank
       ? [
           'Transfer manual Ellaria',
           `Bank: ${bankName}`,
@@ -66,7 +70,7 @@ export class ManualQRISProvider implements PaymentProvider {
       paymentId,
       providerReference: paymentId,
       amount: totalAmount,
-      qrImage: hasQr ? qrImage : undefined,
+      qrImage: useQr ? qrImage : undefined,
       metadata: { instructions, bankName: bankName || null, bankAccount: bankAccount || null, bankHolder: bankHolder || null },
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       success: true,
