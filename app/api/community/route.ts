@@ -17,6 +17,18 @@ export async function GET() {
     // Founder setup step. Creation is idempotent for normal requests.
     const session = await getServerSession(authOptions)
     if (session?.user?.id) {
+      const account = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { isBanned: true },
+      })
+
+      if (!account || account.isBanned) {
+        return NextResponse.json(
+          { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
+          { status: 403 }
+        )
+      }
+
       let globalRoom = await prisma.community.findFirst({
         where: { type: 'global', isActive: true },
       })
