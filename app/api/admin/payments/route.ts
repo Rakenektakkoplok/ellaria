@@ -220,8 +220,8 @@ export async function PATCH(request: NextRequest) {
 
       if (
         payment.package.coins <= 0 ||
-        payment.amount <= 0 ||
-        payment.amount !== payment.package.price
+        payment.amount < payment.package.price ||
+        payment.amount > payment.package.price + 999
       ) {
         return NextResponse.json(
           {

@@ -122,6 +122,11 @@ export class PaymentService {
         where: { id: payment.id },
         data: {
           providerRef,
+          ...(typeof providerResult.amount === 'number' &&
+            Number.isSafeInteger(providerResult.amount) &&
+            providerResult.amount > 0
+            ? { amount: providerResult.amount }
+            : {}),
           expiresAt: providerResult.expiresAt
             ? typeof providerResult.expiresAt === 'string'
               ? new Date(providerResult.expiresAt)

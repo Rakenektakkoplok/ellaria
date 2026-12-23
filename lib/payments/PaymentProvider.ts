@@ -30,6 +30,8 @@ export interface PaymentResult {
   qrImage?: string
   // local generated payment id (merchantRef/orderId)
   paymentId?: string
+  // Final payable amount; may include a manual unique transfer suffix.
+  amount?: number
   // provider status (optional)
   status?: PaymentStatus
   // expiry as Date or ISO string

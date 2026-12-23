@@ -63,8 +63,23 @@ export async function GET(request: Request) {
 }
 
 export async function POST(req: Request) {
-  // Payment initiation stays disabled until the account owner and guardian explicitly approve setup.
-  if (process.env.PAYMENTS_ENABLED !== 'true') {
+  const configuredProvider = (process.env.PAYMENT_PROVIDER || 'manual').toLowerCase()
+  const manualBankConfigured = Boolean(
+    process.env.MANUAL_BANK_NAME?.trim() &&
+    process.env.MANUAL_BANK_ACCOUNT?.trim() &&
+    process.env.MANUAL_BANK_HOLDER?.trim()
+  )
+  const manualQrConfigured = Boolean(
+    process.env.QRIS_IMAGE_URL?.trim() &&
+    /^https:\/\//i.test(process.env.QRIS_IMAGE_URL.trim())
+  )
+
+  // Manual transfer is the initial payment method. It only opens after official
+  // bank/QR details are configured; automated providers remain disabled.
+  if (
+    (configuredProvider === 'manual' && !manualBankConfigured && !manualQrConfigured) ||
+    (configuredProvider !== 'manual' && process.env.PAYMENTS_ENABLED !== 'true')
+  ) {
     return NextResponse.json(
       { success: false, message: 'Fitur pembayaran belum diaktifkan.' },
       { status: 503 }

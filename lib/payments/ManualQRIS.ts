@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto'
+import { prisma } from '@/lib/db/prisma'
 import type {
   PaymentProvider,
   CreatePaymentParams,
@@ -7,32 +9,65 @@ import type {
 export class ManualQRISProvider implements PaymentProvider {
   name = 'manual'
 
-  async createPayment(
-    params: CreatePaymentParams
-  ): Promise<PaymentResult> {
+  async createPayment(params: CreatePaymentParams): Promise<PaymentResult> {
     const qrImage = process.env.QRIS_IMAGE_URL?.trim()
+    const bankName = process.env.MANUAL_BANK_NAME?.trim()
+    const bankAccount = process.env.MANUAL_BANK_ACCOUNT?.trim()
+    const bankHolder = process.env.MANUAL_BANK_HOLDER?.trim()
+    const hasBankDetails = Boolean(bankName && bankAccount && bankHolder)
+    const hasQr = Boolean(qrImage && /^https:\/\//i.test(qrImage))
 
-    // Never create a payable order with a fake placeholder QR.
-    // The manual payment flow must be explicitly configured by the project owner.
-    if (!qrImage || !/^https:\/\//i.test(qrImage)) {
-      throw new Error(
-        'Top up belum tersedia. Pembayaran manual Ellaria belum dikonfigurasi.'
-      )
+    if (!hasBankDetails && !hasQr) {
+      throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')
     }
 
-    const userId = params.userId ?? 'anonymous'
-    const paymentId =
-      params.merchantRef ??
-      `MANUAL-${Date.now()}-${userId.slice(0, 8)}`
+    let totalAmount = Math.round(params.amount)
+    let uniqueAmountFound = false
+
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const candidate = Math.round(params.amount) + randomInt(100, 1000)
+      const existing = await prisma.payment.findFirst({
+        where: {
+          provider: 'manual',
+          status: 'PENDING',
+          amount: candidate,
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      })
+      if (!existing) {
+        totalAmount = candidate
+        uniqueAmountFound = true
+        break
+      }
+    }
+
+    if (!uniqueAmountFound) {
+      throw new Error('Nominal unik sedang penuh. Silakan coba beberapa saat lagi.')
+    }
+
+    const paymentId = params.merchantRef || `MANUAL-${Date.now()}-${(params.userId || 'user').slice(0, 8)}`
+    const instructions = hasBankDetails
+      ? [
+          'Transfer manual Ellaria',
+          `Bank: ${bankName}`,
+          `Nomor rekening: ${bankAccount}`,
+          `Atas nama: ${bankHolder}`,
+          `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
+          'Gunakan nominal tepat termasuk tiga angka unik. Setelah transfer, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
+        ].join('\n')
+      : [
+          'Pembayaran manual Ellaria',
+          `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
+          'Pindai QRIS resmi Ellaria dan pastikan nominal tepat. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
+        ].join('\n')
 
     return {
       paymentId,
       providerReference: paymentId,
-      qrImage,
-      metadata: {
-        instructions:
-          'Gunakan QR resmi Ellaria yang ditampilkan. Pastikan nominal sesuai pesanan, lalu unggah bukti pembayaran. Coins baru ditambahkan setelah admin memverifikasi pembayaran.',
-      },
+      amount: totalAmount,
+      qrImage: hasQr ? qrImage : undefined,
+      metadata: { instructions, bankName: bankName || null, bankAccount: bankAccount || null, bankHolder: bankHolder || null },
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       success: true,
     }
