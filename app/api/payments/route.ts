@@ -206,7 +206,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         paymentId: payment.id,
-        amount: coinPackage.price,
+        amount: payment.amount,
         status: payment.status,
         provider: 'manual',
         checkoutUrl: payment.paymentUrl || null,
