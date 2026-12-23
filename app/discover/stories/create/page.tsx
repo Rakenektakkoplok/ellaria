@@ -115,7 +115,7 @@ export default function CreateStoryPage() {
   const isVideo = Boolean(file && VIDEO_TYPES.includes(file.type))
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-20 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-xl">
         <Link href="/discover/stories" className="mb-5 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/70">
           <ArrowLeft size={15} /> Kembali ke Stories

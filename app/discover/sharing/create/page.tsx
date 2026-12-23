@@ -268,7 +268,7 @@ export default function CreateGiveawayPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#111b29] px-4 pb-24 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-2xl">
         <header className="mb-6">
           <Link
