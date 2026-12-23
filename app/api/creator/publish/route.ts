@@ -184,6 +184,21 @@ export async function PUT(req: Request) {
       }
 
       if (validated.published) {
+        const publishedChapterCount = await prisma.chapter.count({
+          where: { seriesId: series.id, isPublished: true },
+        })
+
+        if (publishedChapterCount === 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'PUBLISHED_CHAPTER_REQUIRED',
+              message: 'Terbitkan minimal satu chapter sebelum mempublikasikan series.',
+            },
+            { status: 409 }
+          )
+        }
+
         const premiumChapters = await prisma.chapter.count({
           where: {
             seriesId: series.id,
@@ -225,7 +240,7 @@ export async function PUT(req: Request) {
     if (validated.chapterId) {
       const chapter = await prisma.chapter.findUnique({
         where: { id: validated.chapterId },
-        include: { series: true },
+        include: { series: true, images: { select: { id: true } } },
       })
 
       if (!chapter) {
@@ -240,6 +255,26 @@ export async function PUT(req: Request) {
           { success: false, message: 'Forbidden' },
           { status: 403 }
         )
+      }
+
+      if (validated.published) {
+        const isNovel = String(chapter.contentType || '').toUpperCase() === 'NOVEL'
+        const hasContent = isNovel
+          ? Boolean(chapter.content?.trim())
+          : chapter.images.length > 0
+
+        if (!hasContent) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: 'CHAPTER_CONTENT_REQUIRED',
+              message: isNovel
+                ? 'Isi Novel masih kosong. Simpan isi chapter sebelum menerbitkannya.'
+                : 'Tambahkan minimal satu halaman gambar sebelum menerbitkan chapter.',
+            },
+            { status: 409 }
+          )
+        }
       }
 
       if (
