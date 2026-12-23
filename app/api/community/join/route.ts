@@ -22,6 +22,17 @@ export async function POST(req: Request) {
       )
     }
 
+    const account = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { isBanned: true },
+    })
+    if (!account || account.isBanned) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
+        { status: 403 }
+      )
+    }
+
     const body = await req.json()
     const { communityId } = schema.parse(body)
 
