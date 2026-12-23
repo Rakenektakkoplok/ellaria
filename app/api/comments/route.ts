@@ -19,6 +19,7 @@ const commentUserSelect = {
   username: true,
   avatar: true,
   role: true,
+  userRoles: { select: { role: true } },
   level: true,
 }
 

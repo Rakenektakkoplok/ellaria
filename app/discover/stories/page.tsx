@@ -37,6 +37,8 @@ type Story = {
     username: string
     displayName: string | null
     avatar: string | null
+    role?: string
+    userRoles?: { role: string }[]
   }
   _count: { views: number; saves: number }
 }

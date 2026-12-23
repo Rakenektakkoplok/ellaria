@@ -33,6 +33,8 @@ const userSelect = {
   username: true,
   displayName: true,
   avatar: true,
+  role: true,
+  userRoles: { select: { role: true } },
   level: true,
 }
 

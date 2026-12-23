@@ -19,6 +19,7 @@ type CommentUser = {
   username: string
   avatar?: string | null
   role?: string
+  userRoles?: { role: string }[]
   level?: number
 }
 
@@ -438,9 +439,12 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="text-sm font-semibold text-white">{displayName(comment.user)}</span>
                           <a href={`/profile/${encodeURIComponent(comment.user.username)}`} className="text-xs text-[#B9A6F8] hover:underline">@{comment.user.username}</a>
-                          {comment.user.role && comment.user.role !== 'USER' && (
-                            <span className="rounded-full border border-[#A78BFA]/20 bg-[#A78BFA]/10 px-2 py-0.5 text-[9px] font-semibold text-[#C4B5FD]">{comment.user.role}</span>
-                          )}
+                          {Array.from(new Set([
+                            comment.user.role,
+                            ...(comment.user.userRoles ?? []).map(item => item.role),
+                          ].filter((role): role is string => Boolean(role) && role !== 'USER'))).map(role => (
+                            <span key={role} className="rounded-full border border-sky-100/15 bg-sky-100/[0.06] px-2 py-0.5 text-[9px] font-semibold text-sky-100/75">{role}</span>
+                          ))}
                           <span className="text-[10px] text-white/25">{formatDate(comment.createdAt)}</span>
                         </div>
                         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{comment.content}</p>
