@@ -142,7 +142,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[100] border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
         scrolled || menuOpen || profileOpen
           ? 'border-sky-100/15 bg-[#0c1421]/95 shadow-lg backdrop-blur-xl'
           : 'border-sky-100/[0.08] bg-[#0c1421]/80 backdrop-blur-xl'
