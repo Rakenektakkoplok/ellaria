@@ -120,7 +120,7 @@ export default function CoinTransactionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0a1420] px-4 py-8 text-slate-100">
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-slate-100">
       <div className="mx-auto max-w-4xl">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div>

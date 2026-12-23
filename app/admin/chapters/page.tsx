@@ -348,7 +348,7 @@ export default function AdminChaptersPage() {
   const queued = pending.filter(x => x.status === 'queued' || x.status === 'error').length
 
   return (
-    <main className="min-h-screen bg-[#090611] px-3 py-5 text-slate-100 sm:px-5 md:px-8 md:py-7">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-slate-100 sm:px-5 md:px-8 md:py-7">
       <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(124,58,237,0.18),transparent_42%),radial-gradient(ellipse_at_90%_35%,rgba(167,139,250,0.10),transparent_38%)]" />
       <div className="relative z-10 mx-auto max-w-7xl">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

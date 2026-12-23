@@ -100,7 +100,7 @@ export default function CommunityPage() {
   const hasGlobal = communities.some(item => item.type?.toLowerCase() === 'global')
 
   return (
-    <main className="min-h-screen bg-[#070611] px-4 py-7 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 py-7 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>

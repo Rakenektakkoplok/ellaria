@@ -160,7 +160,7 @@ export default function AdminBannersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#05070a] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
       <div className="mx-auto max-w-7xl">
 
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

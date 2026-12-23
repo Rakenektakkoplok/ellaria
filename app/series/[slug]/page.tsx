@@ -127,7 +127,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
 
   return (
-    <main className="min-h-screen bg-[#101c2b] px-3 py-6 text-[#edf5ff] sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-6 text-[#edf5ff] sm:px-5">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"

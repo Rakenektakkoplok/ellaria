@@ -162,7 +162,7 @@ export default function ModeratorApplicationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#090713] px-4 py-8 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white sm:px-6">
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => router.push('/admin/dashboard')}

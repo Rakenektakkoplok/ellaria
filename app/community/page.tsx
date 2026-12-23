@@ -72,7 +72,7 @@ export default function CommunityPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#08111d] px-4 py-6 text-white sm:px-6 sm:py-9">
+    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white sm:px-6 sm:py-9">
       <div className="mx-auto max-w-6xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div>

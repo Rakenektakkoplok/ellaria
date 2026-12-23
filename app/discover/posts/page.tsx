@@ -233,7 +233,7 @@ export default function PostsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-24 text-[#F5F7FB] sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-6 text-[#F5F7FB] sm:px-6">
       <div className="mx-auto max-w-2xl">
         <header className="mb-6 flex items-center justify-between gap-3">
           <div className="min-w-0">

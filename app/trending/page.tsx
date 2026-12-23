@@ -27,7 +27,7 @@ export default async function TrendingPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#171321] px-3 py-7 text-white sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-7 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-300/70">

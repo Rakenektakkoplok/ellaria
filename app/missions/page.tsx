@@ -58,7 +58,7 @@ export default function MissionsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#060b12] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/coins" className="text-sm text-white/55 transition hover:text-white">← Kembali ke Coin Center</Link>

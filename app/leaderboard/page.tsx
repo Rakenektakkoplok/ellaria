@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-12 pt-[88px] text-white md:px-6 md:pt-[96px]">
+    <main className="min-h-screen bg-[#192838] px-4 pb-12 pt-6 text-white md:px-6 md:pt-8">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"

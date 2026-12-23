@@ -228,7 +228,7 @@ export default function BookmarkPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05070a] px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-[#192838] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A78BFA]/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-6xl">

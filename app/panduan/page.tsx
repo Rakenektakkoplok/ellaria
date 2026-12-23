@@ -41,7 +41,7 @@ const sections = [
 
 export default function GuidePage() {
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-sky-100/60 transition hover:text-white"><ArrowLeft size={16}/> Kembali ke Beranda</Link>
         <header className="mt-5 overflow-hidden rounded-3xl border border-sky-100/10 bg-gradient-to-br from-[#304d67] via-[#243c53] to-[#192b3d] p-6 shadow-xl sm:p-9">

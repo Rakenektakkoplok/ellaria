@@ -146,7 +146,7 @@ export default function AdminCoinPackagesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#07111d] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
       <div className="mx-auto max-w-6xl">
         <Link href="/admin/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm text-sky-200/70 transition hover:text-sky-100">
           <ArrowLeft className="h-4 w-4" /> Kembali ke Dashboard

@@ -90,7 +90,7 @@ export default function DailyRewardPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#060b12] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
       <div className="mx-auto max-w-3xl">
         <a
           href="/profile"

@@ -61,7 +61,7 @@ export default function NotificationsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-black px-4 py-6 text-white">
+      <main className="min-h-screen bg-[#192838] px-4 py-6 text-white">
         <p>Memuat notifikasi...</p>
       </main>
     )

@@ -43,7 +43,7 @@ export default function ShopPage() {
     }catch(cause){setError(cause instanceof Error?cause.message:'Pembelian gagal.')}
     finally{setBusy('')}
   }
-  return <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-24 text-white sm:px-6">
+  return <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
     <div className="mx-auto max-w-6xl">
       <section className="relative overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F] via-[#22364B] to-[#1B2B3D] p-6 shadow-xl shadow-black/10 sm:p-9">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#A8C9EE]/10 blur-3xl"/>

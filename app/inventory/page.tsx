@@ -186,7 +186,7 @@ export default function InventoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#C3D9EF]/75 transition hover:text-white">
           <ArrowLeft size={15} /> Kembali ke Shop
