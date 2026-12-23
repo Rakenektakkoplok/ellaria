@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useEffect, useState } from 'react'
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 
 type Banner = {
   id: string
@@ -17,6 +17,9 @@ export default function AdminBannersPage() {
   const [saving, setSaving] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState('')
 
   const [form, setForm] = useState({
     title: '',
@@ -58,8 +61,58 @@ export default function AdminBannersPage() {
     loadBanners()
   }, [])
 
+  async function uploadBannerImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Gunakan gambar JPG, PNG, atau WEBP.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Ukuran gambar maksimal 5 MB.')
+      event.target.value = ''
+      return
+    }
+    setError('')
+    setImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+    setUploading(true)
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          const value = String(reader.result || '')
+          const encoded = value.split(',')[1]
+          if (!encoded) reject(new Error('Gagal membaca gambar.'))
+          else resolve(encoded)
+        }
+        reader.onerror = () => reject(new Error('Gagal membaca gambar.'))
+        reader.readAsDataURL(file)
+      })
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: base64, fileName: file.name, mimeType: file.type, folder: 'banners' }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success || !result.data?.url) throw new Error(result.message || 'Upload banner gagal.')
+      setForm(current => ({ ...current, image: result.data.url }))
+    } catch (err) {
+      setImageFile(null)
+      setImagePreview('')
+      setError(err instanceof Error ? err.message : 'Upload banner gagal.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   async function createBanner(event: FormEvent) {
     event.preventDefault()
+    if (!form.image) {
+      setError('Unggah gambar banner terlebih dahulu.')
+      return
+    }
 
     try {
       setSaving(true)
@@ -89,6 +142,8 @@ export default function AdminBannersPage() {
         link: '',
         order: '0',
       })
+      setImageFile(null)
+      setImagePreview('')
 
       setShowForm(false)
 
@@ -123,7 +178,7 @@ export default function AdminBannersPage() {
             onClick={() =>
               setShowForm(current => !current)
             }
-            className="rounded-xl bg-[#A78BFA] px-5 py-3 text-sm font-semibold text-black"
+            className="rounded-xl border border-sky-200/20 bg-sky-200/10 px-5 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15"
           >
             {showForm
               ? 'Tutup Form'
@@ -154,17 +209,14 @@ export default function AdminBannersPage() {
                 className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none"
               />
 
-              <input
-                value={form.image}
-                onChange={event =>
-                  setForm(current => ({
-                    ...current,
-                    image: event.target.value,
-                  }))
-                }
-                placeholder="URL gambar banner"
-                className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none"
-              />
+              <div className="rounded-xl border border-white/10 bg-[#0b1725]/70 p-4">
+                <label className="mb-2 block text-sm font-medium text-slate-200">Gambar banner</label>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-200/10 file:px-3 file:py-2 file:text-sky-100" />
+                <p className="mt-2 text-xs text-slate-400">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>
+                {uploading && <p className="mt-2 text-xs text-sky-200">Mengunggah gambar...</p>}
+                {imagePreview && <img src={imagePreview} alt="Pratinjau banner" className="mt-3 aspect-video max-h-56 w-full rounded-lg object-cover" />}
+                {form.image && !imagePreview && <p className="mt-2 break-all text-xs text-emerald-300">Gambar berhasil diunggah.</p>}
+              </div>
 
               <input
                 value={form.link}
@@ -195,7 +247,7 @@ export default function AdminBannersPage() {
 
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploading || !form.image}
               className="mt-5 rounded-xl bg-[#A78BFA] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
               {saving

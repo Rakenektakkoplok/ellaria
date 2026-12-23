@@ -28,6 +28,7 @@ const uploadSchema = z.object({
     'posts',
     'comments',
     'cosmetics',
+    'banners',
   ]).default('proofs'),
   chapterId: z.string().optional(),
 })
@@ -227,6 +228,14 @@ export async function POST(req: Request) {
 
     const data = validated.data
 
+    if (data.folder === 'banners') {
+      const roles = await getCurrentUserRoles(user.id)
+      const canManageBanners = roles?.some(role => [Role.ADMIN, Role.MODERATOR, Role.FOUNDER].includes(role as Role))
+      if (!canManageBanners) {
+        return NextResponse.json({ success: false, message: 'Hanya tim pengelola yang dapat mengunggah banner.' }, { status: 403 })
+      }
+    }
+
     if (data.folder === 'cosmetics') {
       const roles = await getCurrentUserRoles(user.id)
       if (!roles?.includes(Role.FOUNDER)) {
@@ -363,7 +372,8 @@ export async function POST(req: Request) {
       data.folder === 'covers' ||
       data.folder === 'posts' ||
       data.folder === 'comments' ||
-      data.folder === 'cosmetics'
+      data.folder === 'cosmetics' ||
+      data.folder === 'banners'
     ) {
       const uploaded = await uploadToCloudinary(
         buffer,
