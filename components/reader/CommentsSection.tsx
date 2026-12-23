@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import {
   MessageCircle,
+  Image as ImageIcon,
   Heart,
   Send,
   Trash2,
@@ -33,6 +34,8 @@ type CommentReply = {
 type CommentItem = {
   id: string
   content: string
+  mediaUrl?: string | null
+  mediaType?: string | null
   createdAt: string
   isSpoiler?: boolean
   user: CommentUser
@@ -91,6 +94,9 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
   const { data: session, status } = useSession()
   const [comments, setComments] = useState<CommentItem[]>([])
   const [content, setContent] = useState('')
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null)
+  const [uploadingMedia, setUploadingMedia] = useState(false)
+  const [mediaInputKey, setMediaInputKey] = useState(0)
   const [replyContent, setReplyContent] = useState<Record<string, string>>({})
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [reportingCommentId, setReportingCommentId] = useState<string | null>(null)
@@ -228,14 +234,14 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
   async function submitComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmed = content.trim()
-    if (!trimmed || sending) return
+    if ((!trimmed && !mediaUrl) || sending || uploadingMedia) return
     setSending(true)
     setMessage('')
     try {
       const response = await fetch('/api/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chapterId, content: trimmed }),
+        body: JSON.stringify({ chapterId, content: trimmed, mediaUrl, mediaType: mediaUrl ? 'image' : null }),
       })
       const data = await response.json()
       if (!response.ok || !data.success) {
@@ -243,6 +249,8 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
         return
       }
       setContent('')
+      setMediaUrl(null)
+      setMediaInputKey(key => key + 1)
       await loadComments()
     } catch {
       setMessage('Komentar gagal dikirim. Coba lagi.')
@@ -359,11 +367,13 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                 placeholder="Bagaimana pendapatmu tentang chapter ini?"
                 className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50 focus:ring-2 focus:ring-[#A8C9EE]/10"
               />
+              {mediaUrl && <div className="mt-3 flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 p-2"><img src={mediaUrl} alt="Pratinjau lampiran komentar" className="h-20 w-20 rounded-lg object-cover" /><button type="button" onClick={() => setMediaUrl(null)} className="rounded-lg px-3 py-2 text-xs text-red-200 hover:bg-red-400/10">Hapus gambar</button></div>}
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[11px] text-white/30">{content.length}/2000</span>
+                <div className="flex items-center gap-3"><span className="text-[11px] text-white/30">{content.length}/2000</span>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] text-white/60 hover:border-[#A8C9EE]/30 hover:text-[#D6E8FA]">{uploadingMedia ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}{uploadingMedia ? 'Mengunggah...' : 'Tambah gambar'}<input key={mediaInputKey} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploadingMedia || sending} onChange={async event => { const file=event.target.files?.[0]; if(!file)return; if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){setMessage('Gunakan JPG, PNG, atau WebP maksimal 5 MB.');event.target.value='';return} setUploadingMedia(true);setMessage('');try{const encoded=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>typeof reader.result==='string'?resolve(reader.result):reject(new Error('Gagal membaca gambar.'));reader.onerror=()=>reject(new Error('Gagal membaca gambar.'));reader.readAsDataURL(file)});const upload=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:encoded,fileName:file.name,mimeType:file.type,folder:'comments'})});const result=await upload.json();if(!upload.ok||!result.success||!result.data?.url)throw new Error(result.message||'Upload gambar gagal.');setMediaUrl(result.data.url)}catch(error){setMessage(error instanceof Error?error.message:'Upload gambar gagal.')}finally{setUploadingMedia(false);event.target.value=''}}}/></label></div>
                 <button
                   type="submit"
-                  disabled={!content.trim() || sending}
+                  disabled={(!content.trim() && !mediaUrl) || sending || uploadingMedia}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#171023] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -447,7 +457,8 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                           ))}
                           <span className="text-[10px] text-white/25">{formatDate(comment.createdAt)}</span>
                         </div>
-                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{comment.content}</p>
+                        {comment.content && <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-white/75">{comment.content}</p>}
+                        {comment.mediaUrl && <a href={comment.mediaUrl} target="_blank" rel="noreferrer" className="mt-3 block max-w-lg overflow-hidden rounded-xl border border-white/10"><img src={comment.mediaUrl} alt="Lampiran komentar" loading="lazy" className="max-h-[420px] w-full object-contain" /></a>}
                         <div className="mt-3 flex flex-wrap items-center gap-4">
                           <button type="button" onClick={() => toggleLike(comment.id)} className={`inline-flex items-center gap-1.5 text-xs transition ${liked ? 'text-pink-300' : 'text-white/40 hover:text-pink-300'}`}>
                             <Heart className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} /> {comment.likes.length}

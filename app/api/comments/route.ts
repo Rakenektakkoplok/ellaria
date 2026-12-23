@@ -9,7 +9,9 @@ import { z } from 'zod'
 const createCommentSchema = z.object({
   seriesId: z.string().optional(),
   chapterId: z.string().optional(),
-  content: z.string().min(1).max(2000),
+  content: z.string().max(2000).optional().default(''),
+  mediaUrl: z.string().url().max(2048).optional().nullable(),
+  mediaType: z.enum(['image']).optional().nullable(),
   isSpoiler: z.boolean().optional().default(false),
 })
 
@@ -95,6 +97,9 @@ export async function POST(req: Request) {
     const body = await req.json()
     const data = createCommentSchema.parse(body)
 
+    if (!data.content.trim() && !data.mediaUrl) return NextResponse.json({ success: false, message: 'Tulis komentar atau lampirkan gambar.' }, { status: 400 })
+    if (data.mediaUrl && (!data.mediaUrl.startsWith('https://') || data.mediaType !== 'image')) return NextResponse.json({ success: false, message: 'Lampiran gambar tidak valid.' }, { status: 400 })
+
     if (!data.seriesId && !data.chapterId) {
       return NextResponse.json(
         {
@@ -157,7 +162,9 @@ export async function POST(req: Request) {
         userId: session.user.id,
         seriesId,
         chapterId: data.chapterId,
-        content: data.content,
+        content: data.content.trim(),
+        mediaUrl: data.mediaUrl ?? null,
+        mediaType: data.mediaUrl ? 'image' : null,
         isSpoiler: data.isSpoiler,
       },
       include: {
