@@ -66,6 +66,9 @@ export default async function ReaderPage({ params }: PageProps) {
 
   if (!chapter) notFound()
 
+  // Konten berlabel 18+ tidak boleh disajikan melalui reader umum.
+  if (chapter.series.is18Plus) notFound()
+
   const session = await getServerSession(authOptions)
   const userId = session?.user?.id
   const userRoles = Array.isArray(session?.user?.roles)
