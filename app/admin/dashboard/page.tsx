@@ -197,86 +197,44 @@ export default async function AdminDashboard() {
             Quick Actions
           </h2>
 
-          <div className="space-y-2">
-            <a
-              href="/admin/series"
-              className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-            >
-              Manage Series
-            </a>
+          <div className="space-y-5">
+            <section>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Konten & komunitas</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link href="/admin/series" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Series</Link>
+                <Link href="/admin/chapters" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Chapter</Link>
+                {isAdminOrFounder && <>
+                  <Link href="/admin/banners" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Banner Home</Link>
+                  <Link href="/admin/community" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Komunitas</Link>
+                  <Link href="/admin/notifications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Notifikasi Admin</Link>
+                </>}
+              </div>
+            </section>
 
-            <a
-              href="/admin/users"
-              className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-            >
-              Manage Users
-            </a>
+            <section>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Pengguna & operasional</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link href="/admin/users" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Pengguna</Link>
+                {canAccessReports && <Link href="/admin/reports" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pusat Laporan</Link>}
+                {isAdminOrFounder && <>
+                  <Link href="/admin/payments" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Verifikasi Pembayaran</Link>
+                  <Link href="/admin/coins/packages" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Paket Coins</Link>
+                  <Link href="/admin/vouchers" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Redeem Code</Link>
+                  <Link href="/admin/settings" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengaturan Sistem</Link>
+                </>}
+              </div>
+            </section>
 
-            {canAccessReports && (
-              <a
-                href="/admin/reports"
-                className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-              >
-                Pusat Laporan
-              </a>
-            )}
-
-            {isAdminOrFounder && (
-              <>
-                <a
-                  href="/admin/payments"
-                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-                >
-                  Review Payments
-                </a>
-
-                <a
-                  href="/admin/coins/packages"
-                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-                >
-                  Kelola Paket Coin
-                </a>
-
-                <a
-                  href="/admin/vouchers"
-                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-                >
-                  Kelola Redeem Code
-                </a>
-
-                <a
-                  href="/admin/settings"
-                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-                >
-                  System Settings
-                </a>
-              </>
-            )}
-
-            {isFounder && (
-              <>
-                <a
-                  href="/admin/moderator-applications"
-                  className="block w-full rounded-lg px-4 py-2 text-left transition-colors hover:bg-white/10"
-                >
-                  Review Moderator Applications
-                </a>
-
-                <Link
-                  href="/founder/role-applications"
-                  className="block w-full rounded-lg border border-sky-300/15 bg-sky-400/[0.07] px-4 py-2 text-left text-sky-100 transition-colors hover:bg-sky-400/[0.13]"
-                >
-                  Review Creator & Translator Applications
-                </Link>
-
-                <Link
-                  href="/founder"
-                  className="block w-full rounded-lg border border-sky-200/15 bg-sky-200/[0.07] px-4 py-2 text-left text-sky-100 transition-colors hover:bg-sky-200/[0.13]"
-                >
-                  Founder Control — Reading Maintenance
-                </Link>
-              </>
-            )}
+            {isFounder && <section>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Founder control</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link href="/admin/moderator-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengajuan Moderator</Link>
+                <Link href="/founder/role-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengajuan Creator & Translator</Link>
+                <Link href="/founder/rewards" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Misi & Daily Reward</Link>
+                <Link href="/founder/cosmetics" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Shop & Kosmetik</Link>
+                <Link href="/founder" className="rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-medium text-sky-100 transition hover:bg-sky-200/[0.12]">Reading Maintenance</Link>
+              </div>
+            </section>}
           </div>
         </div>
 
