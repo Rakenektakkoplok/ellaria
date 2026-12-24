@@ -245,7 +245,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="min-h-[calc(100dvh-166px-2*env(safe-area-inset-bottom))] md:min-h-[calc(100dvh-64px)] bg-[#0c1421] px-3 pb-8 pt-20 text-white sm:px-5">
+    <main className="min-h-0 bg-[#0c1421] px-3 pb-8 pt-5 text-white sm:px-5">
       <section className="mx-auto max-w-2xl">
         <header className="mb-5 flex items-center justify-between gap-3">
           <div>
