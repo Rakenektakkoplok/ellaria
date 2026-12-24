@@ -27,7 +27,7 @@ export async function GET() {
       )
     }
 
-    const [items, frames, titles, banners, balance] = await Promise.all([
+    const [items, frames, titles, banners, bannerEffects, balance] = await Promise.all([
       prisma.userInventory.findMany({
         where: { userId },
         select: {
@@ -93,12 +93,13 @@ export async function GET() {
         select: { id: true, bannerId: true, isActive: true, awardedAt: true, banner: { select: { id: true, name: true, image: true, description: true } } },
         orderBy: { awardedAt: 'desc' }, take: 100,
       }),
+      prisma.userBannerEffect.findMany({ where: { userId }, select: { id: true, effectId: true, isActive: true, awardedAt: true, effect: { select: { id: true, name: true, description: true, style: true } } }, orderBy: { awardedAt: 'desc' }, take: 100 }),
       getCoinBalance(userId),
     ])
     return NextResponse.json(
       {
         success: true,
-        data: { items, frames, titles, banners, balance },
+        data: { items, frames, titles, banners, bannerEffects, balance },
       },
       { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
