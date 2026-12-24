@@ -24,6 +24,7 @@ type Task = {
   targetLanguage: string
   status: string
   updatedAt: string
+  translator?: { username: string }
   chapter: {
     id: string
     chapterNumber: number
@@ -101,7 +102,8 @@ export default function TranslatorDashboard() {
         task.chapter.series.title.toLowerCase().includes(keyword) ||
         String(task.chapter.chapterNumber).includes(keyword) ||
         (task.chapter.title || '').toLowerCase().includes(keyword) ||
-        task.targetLanguage.toLowerCase().includes(keyword)
+        task.targetLanguage.toLowerCase().includes(keyword) ||
+        (task.translator?.username || '').toLowerCase().includes(keyword)
 
       return matchesFilter && matchesSearch
     })
@@ -428,7 +430,12 @@ export default function TranslatorDashboard() {
                         {task.chapter.title ? ` · ${task.chapter.title}` : ''}
                       </p>
 
-                      <p className="mt-2 text-[11px] text-white/30">
+                      {task.translator?.username && (
+                        <p className="mt-2 text-[11px] text-sky-100/55">
+                          Penerjemah: {task.translator.username}
+                        </p>
+                      )}
+                      <p className="mt-1 text-[11px] text-white/30">
                         Terakhir diperbarui {formatDate(task.updatedAt)}
                       </p>
                     </div>
