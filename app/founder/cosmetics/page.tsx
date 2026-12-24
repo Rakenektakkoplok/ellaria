@@ -39,7 +39,7 @@ export default function FounderCosmeticsPage() {
 
   function edit(kind: Kind, item: Cosmetic) {
     setEditing(item.id)
-    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', image: item.image || '', style: item.style || 'aurora', price: item.price, isAvailable: item.isAvailable })
+    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', image: item.image || '', style: item.style || (kind === 'chatBubble' ? 'ice-glass' : 'aurora'), price: item.price, isAvailable: item.isAvailable })
     setNotice(''); setError('')
   }
 
@@ -111,7 +111,7 @@ export default function FounderCosmeticsPage() {
     <section className="rounded-2xl border border-sky-200/10 bg-slate-900/55 p-4">
       <h2 className="mb-4 font-semibold">{editing ? 'Edit kosmetik' : 'Tambah kosmetik'}</h2>
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs text-white/55">Jenis<select className={field+' mt-1'} value={draft.kind} onChange={e=>setDraft({...draft,kind:e.target.value as Kind})}><option value="frame">Avatar Frame</option><option value="title">Title</option><option value="banner">Profile Banner</option><option value="bannerEffect">Banner Effect</option><option value="chatBubble">Chat Bubble</option></select></label>
+        <label className="text-xs text-white/55">Jenis<select className={field+' mt-1'} value={draft.kind} onChange={e=>{const kind=e.target.value as Kind;setDraft({...draft,kind,style:kind==='chatBubble'?'ice-glass':kind==='bannerEffect'?'aurora':draft.style})}}><option value="frame">Avatar Frame</option><option value="title">Title</option><option value="banner">Profile Banner</option><option value="bannerEffect">Banner Effect</option><option value="chatBubble">Chat Bubble</option></select></label>
         <label className="text-xs text-white/55">Nama<input required minLength={2} maxLength={80} className={field+' mt-1'} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
         <label className="text-xs text-white/55 sm:col-span-2">Deskripsi<textarea rows={2} maxLength={300} className={field+' mt-1'} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>
         {draft.kind === 'bannerEffect' || draft.kind === 'chatBubble' ? <label className="text-xs text-white/55">{draft.kind === 'chatBubble' ? 'Gaya border bubble' : 'Jenis animasi'}<select className={field+' mt-1'} value={draft.style} onChange={e=>setDraft({...draft,style:e.target.value})}>{draft.kind === 'chatBubble' ? <><option value="ice-glass">Ice Glass</option><option value="frost-line">Frost Line</option><option value="silver-wave">Silver Wave</option><option value="midnight">Midnight</option></> : <><option value="aurora">Aurora</option><option value="shimmer">Shimmer</option><option value="ice-flow">Ice Flow</option><option value="soft-glow">Soft Glow</option></>}</select></label> : draft.kind === 'frame' ? <label className="text-xs text-white/55">Kategori<input className={field+' mt-1'} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})}/></label> : draft.kind === 'title' ? <label className="text-xs text-white/55">Warna Title<input type="color" className={field+' mt-1 h-10'} value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></label> : <div className="hidden" />}
