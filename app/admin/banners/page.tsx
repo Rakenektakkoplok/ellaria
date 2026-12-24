@@ -8,7 +8,7 @@ type Banner = {
   image: string
   link: string | null
   order: number
-  active: boolean
+  isActive: boolean
 }
 
 export default function AdminBannersPage() {
@@ -104,6 +104,33 @@ export default function AdminBannersPage() {
       setError(err instanceof Error ? err.message : 'Upload banner gagal.')
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function updateBannerStatus(id: string, isActive: boolean) {
+    try {
+      const response = await fetch('/api/admin/banners', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, isActive }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memperbarui banner.')
+      await loadBanners()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui banner.')
+    }
+  }
+
+  async function deleteBanner(id: string) {
+    if (!window.confirm('Hapus banner ini?')) return
+    try {
+      const response = await fetch(`/api/admin/banners?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menghapus banner.')
+      await loadBanners()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus banner.')
     }
   }
 
@@ -248,7 +275,7 @@ export default function AdminBannersPage() {
             <button
               type="submit"
               disabled={saving || uploading || !form.image}
-              className="mt-5 rounded-xl bg-[#A78BFA] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
+              className="mt-5 rounded-xl bg-sky-200 px-6 py-3 text-sm font-semibold text-[#192838] disabled:opacity-50"
             >
               {saving
                 ? 'Menyimpan...'
@@ -297,10 +324,27 @@ export default function AdminBannersPage() {
                   </p>
 
                   <p className="mt-1 text-xs text-gray-500">
-                    {banner.active
+                    {banner.isActive
                       ? 'Aktif'
                       : 'Nonaktif'}
                   </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateBannerStatus(banner.id, !banner.isActive)}
+                      className="rounded-lg border border-sky-200/20 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-100 transition hover:bg-sky-200/15"
+                    >
+                      {banner.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteBanner(banner.id)}
+                      className="rounded-lg border border-red-300/20 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-400/15"
+                    >
+                      Hapus
+                    </button>
+                  </div>
                 </div>
               </div>
             ))
