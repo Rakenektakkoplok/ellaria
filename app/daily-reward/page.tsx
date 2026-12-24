@@ -8,6 +8,7 @@ type Reward = {
   day: number
   coins: number
   exp: number
+  item: string | null
 }
 
 type RewardData = {
@@ -229,6 +230,7 @@ export default function DailyRewardPage() {
                           </p>
                         </div>
                       </div>
+                      {data.reward.item && <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white/75">Termasuk hadiah item inventori.</p>}
                     </>
                   ) : (
                     <p className="mt-3 text-sm text-white/50">
