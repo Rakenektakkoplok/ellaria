@@ -74,6 +74,7 @@ model User {
   frames                 UserAvatarFrame[]
   profileBanners         UserProfileBanner[]
   bannerEffects          UserBannerEffect[]
+  chatBubbles             UserChatBubble[]
   inventory              UserInventory[]
   missions               UserMission[]
   rewards                UserDailyReward[]
@@ -1531,4 +1532,32 @@ model TranslationAssignment {
   @@unique([chapterId, translatorId])
   @@index([translatorId, status])
   @@index([chapterId])
+}
+
+
+model ChatBubble {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  style       String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owners UserChatBubble[]
+}
+
+model UserChatBubble {
+  id        String   @id @default(cuid())
+  userId    String
+  bubbleId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bubble ChatBubble @relation(fields: [bubbleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bubbleId])
+  @@index([userId, awardedAt])
 }
