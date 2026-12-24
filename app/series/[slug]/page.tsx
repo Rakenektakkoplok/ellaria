@@ -1,5 +1,6 @@
 
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import type { SeriesStatus, SeriesType } from '@prisma/client'
@@ -57,6 +58,52 @@ function formatNumber(value: number) {
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`
   if (value >= 1000) return `${(value / 1000).toFixed(1)}K`
   return String(value)
+}
+
+export async function generateMetadata({ params }: SeriesPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const series = await prisma.series.findFirst({
+    where: { slug, published: true },
+    select: {
+      title: true,
+      description: true,
+      cover: true,
+      is18Plus: true,
+    },
+  })
+
+  if (!series) {
+    return {
+      title: 'Cerita tidak ditemukan',
+      robots: { index: false, follow: false },
+    }
+  }
+
+  const description = (series.description || `Baca ${series.title} di Ellaria.`).slice(0, 160)
+  const canonical = `/series/${slug}`
+
+  return {
+    title: series.title,
+    description,
+    alternates: { canonical },
+    robots: series.is18Plus
+      ? { index: false, follow: false }
+      : { index: true, follow: true },
+    openGraph: {
+      type: 'website',
+      title: `${series.title} | Ellaria`,
+      description,
+      url: canonical,
+      siteName: 'Ellaria',
+      images: series.cover ? [{ url: series.cover, alt: series.title }] : undefined,
+    },
+    twitter: {
+      card: series.cover ? 'summary_large_image' : 'summary',
+      title: `${series.title} | Ellaria`,
+      description,
+      images: series.cover ? [series.cover] : undefined,
+    },
+  }
 }
 
 export default async function SeriesPage({ params }: SeriesPageProps) {
