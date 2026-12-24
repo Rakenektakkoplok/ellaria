@@ -1,8 +1,8 @@
 
 import 'server-only'
-import Ably from 'ably'
+import { createHttpClient } from '@ably/pubsub-server'
 
-let ablyClient: Ably.Rest | null = null
+let ablyClient: ReturnType<typeof createHttpClient> | null = null
 
 function getAblyClient() {
   const apiKey = process.env.ABLY_API_KEY
@@ -12,7 +12,7 @@ function getAblyClient() {
   }
 
   if (!ablyClient) {
-    ablyClient = new Ably.Rest({ key: apiKey })
+    ablyClient = createHttpClient({ key: apiKey })
   }
 
   return ablyClient
