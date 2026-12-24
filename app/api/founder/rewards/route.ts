@@ -45,6 +45,7 @@ const dailyRewardSchema = z.object({
   day: z.number().int().min(1).max(7),
   coins: z.number().int().min(0).max(100000000),
   exp: z.number().int().min(0).max(100000000),
+  item: z.string().trim().max(128).nullable().optional(),
 })
 
 function fail(message: string, status = 400) {
@@ -125,11 +126,15 @@ export async function POST(req: Request) {
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data hadiah harian tidak valid.')
 
       const data = parsed.data
+      if (data.item) {
+        const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
+        if (!item) return fail('Item hadiah tidak ditemukan.')
+      }
       const reward = await prisma.$transaction(async (tx) => {
         const existing = await tx.dailyReward.findFirst({ where: { day: data.day }, orderBy: { createdAt: 'asc' } })
         const saved = existing
-          ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp } })
-          : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp } })
+          ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp, item: data.item || null } })
+          : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null } })
 
         await tx.auditLog.create({
           data: {
@@ -137,7 +142,7 @@ export async function POST(req: Request) {
             action: 'DAILY_REWARD_UPDATED',
             targetType: 'DAILY_REWARD',
             targetId: saved.id,
-            details: { day: data.day, coins: data.coins, exp: data.exp },
+            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
           },
         })
         return saved
