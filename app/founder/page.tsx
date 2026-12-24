@@ -206,6 +206,12 @@ export default function FounderPage() {
       >
         Pengajuan Creator & Translator
       </Link>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link href="/admin/series" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Kelola & Hapus Karya</Link>
+        <Link href="/admin/chapters" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Kelola Chapter</Link>
+        <Link href="/admin/announcements" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Edit Pengumuman</Link>
+        <Link href="/moderator" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Moderator Panel</Link>
+      </div>
 
       <header className="mb-6">
         <div className="flex items-center gap-2 text-[#A8C9EE]">
