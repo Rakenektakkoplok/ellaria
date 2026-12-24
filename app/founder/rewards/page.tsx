@@ -42,7 +42,7 @@ export default function FounderRewardsPage() {
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat data.')
       setMissions(result.data.missions); setRewards(result.data.dailyRewards); setItems(result.data.inventoryItems); setFrames(result.data.avatarFrames || []); setTitles(result.data.titles || []); setBanners(result.data.profileBanners || [])
-      const draft: Record<number, { coins: number; exp: number; item: string }> = {}
+      const draft: Record<number, { coins: number; exp: number; item: string; frame: string; title: string; banner: string }> = {}
       for (let day = 1; day <= 7; day++) {
         const reward = result.data.dailyRewards.find((entry: DailyReward) => entry.day === day)
         draft[day] = { coins: reward?.coins ?? 0, exp: reward?.exp ?? 0, item: reward?.item ?? '', frame: reward?.frame ?? '', title: reward?.title ?? '', banner: reward?.banner ?? '' }
