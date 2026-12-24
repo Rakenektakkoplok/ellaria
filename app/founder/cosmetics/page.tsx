@@ -5,15 +5,16 @@ import Link from 'next/link'
 import { ArrowLeft, Frame, BadgeCheck, Save, RefreshCw } from 'lucide-react'
 
 type Cosmetic = { id: string; name: string; description: string | null; price: number; isAvailable: boolean; category?: string; color?: string | null; image?: string | null }
-type Kind = 'frame' | 'title' | 'banner'
-type Draft = { kind: Kind; name: string; description: string; category: string; color: string; image: string; price: number; isAvailable: boolean }
-const empty: Draft = { kind: 'frame', name: '', description: '', category: 'GENERAL', color: '#C3D9EF', image: '', price: 0, isAvailable: false }
+type Kind = 'frame' | 'title' | 'banner' | 'bannerEffect'
+type Draft = { kind: Kind; name: string; description: string; category: string; color: string; image: string; style: string; price: number; isAvailable: boolean }
+const empty: Draft = { kind: 'frame', name: '', description: '', category: 'GENERAL', color: '#C3D9EF', image: '', style: 'aurora', price: 0, isAvailable: false }
 const field = 'w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/50'
 
 export default function FounderCosmeticsPage() {
   const [frames, setFrames] = useState<Cosmetic[]>([])
   const [titles, setTitles] = useState<Cosmetic[]>([])
   const [banners, setBanners] = useState<Cosmetic[]>([])
+  const [bannerEffects, setBannerEffects] = useState<Cosmetic[]>([])
   const [draft, setDraft] = useState<Draft>(empty)
   const [editing, setEditing] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -28,7 +29,7 @@ export default function FounderCosmeticsPage() {
       const response = await fetch('/api/founder/cosmetics', { cache: 'no-store' })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat katalog.')
-      setFrames(result.data.frames); setTitles(result.data.titles); setBanners(result.data.banners || [])
+      setFrames(result.data.frames); setTitles(result.data.titles); setBanners(result.data.banners || []); setBannerEffects(result.data.bannerEffects || [])
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.') }
     finally { setLoading(false) }
   }, [])
@@ -37,7 +38,7 @@ export default function FounderCosmeticsPage() {
 
   function edit(kind: Kind, item: Cosmetic) {
     setEditing(item.id)
-    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', image: item.image || '', price: item.price, isAvailable: item.isAvailable })
+    setDraft({ kind, name: item.name, description: item.description || '', category: item.category || 'GENERAL', color: item.color || '#C3D9EF', image: item.image || '', style: item.style || 'aurora', price: item.price, isAvailable: item.isAvailable })
     setNotice(''); setError('')
   }
 
@@ -92,7 +93,7 @@ export default function FounderCosmeticsPage() {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
     try {
       if (draft.kind === 'banner' && !draft.image) { setError('Gambar banner wajib diunggah.'); setSaving(false); return }
-      const payload = { kind: draft.kind, name: draft.name.trim(), description: draft.description.trim() || null, category: draft.category, color: draft.color, image: draft.image || null, price: draft.price, isAvailable: draft.isAvailable }
+      const payload = { kind: draft.kind, name: draft.name.trim(), description: draft.description.trim() || null, category: draft.category, color: draft.color, image: draft.image || null, style: draft.style, price: draft.price, isAvailable: draft.isAvailable }
       const response = await fetch('/api/founder/cosmetics', { method: editing ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editing ? { id: editing, data: payload } : payload) })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menyimpan kosmetik.')
@@ -103,16 +104,16 @@ export default function FounderCosmeticsPage() {
 
   return <main className="mx-auto min-h-screen max-w-5xl px-4 py-8 text-white">
     <Link href="/founder" className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft size={16}/> Founder Control</Link>
-    <header className="mb-6"><p className="text-xs font-semibold uppercase tracking-[.18em] text-sky-300">Founder Control</p><h1 className="mt-2 text-2xl font-bold">Shop & Kosmetik</h1><p className="mt-2 text-sm text-white/50">Atur katalog Avatar Frame, Profile Banner, dan Title, harga Ellaria Coin, serta ketersediaan di Shop.</p></header>
+    <header className="mb-6"><p className="text-xs font-semibold uppercase tracking-[.18em] text-sky-300">Founder Control</p><h1 className="mt-2 text-2xl font-bold">Shop & Kosmetik</h1><p className="mt-2 text-sm text-white/50">Atur katalog Avatar Frame, Profile Banner, Banner Effects, dan Title, harga Ellaria Coin, serta ketersediaan di Shop.</p></header>
     {error && <p role="alert" className="mb-4 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
     {notice && <p role="status" className="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{notice}</p>}
     <section className="rounded-2xl border border-sky-200/10 bg-slate-900/55 p-4">
       <h2 className="mb-4 font-semibold">{editing ? 'Edit kosmetik' : 'Tambah kosmetik'}</h2>
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs text-white/55">Jenis<select className={field+' mt-1'} value={draft.kind} onChange={e=>setDraft({...draft,kind:e.target.value as Kind})}><option value="frame">Avatar Frame</option><option value="title">Title</option><option value="banner">Profile Banner</option></select></label>
+        <label className="text-xs text-white/55">Jenis<select className={field+' mt-1'} value={draft.kind} onChange={e=>setDraft({...draft,kind:e.target.value as Kind})}><option value="frame">Avatar Frame</option><option value="title">Title</option><option value="banner">Profile Banner</option><option value="bannerEffect">Banner Effect</option></select></label>
         <label className="text-xs text-white/55">Nama<input required minLength={2} maxLength={80} className={field+' mt-1'} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
         <label className="text-xs text-white/55 sm:col-span-2">Deskripsi<textarea rows={2} maxLength={300} className={field+' mt-1'} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>
-        {draft.kind === 'frame' ? <label className="text-xs text-white/55">Kategori<input className={field+' mt-1'} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})}/></label> : draft.kind === 'title' ? <label className="text-xs text-white/55">Warna Title<input type="color" className={field+' mt-1 h-10'} value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></label> : <div className="hidden" />}
+        {draft.kind === 'bannerEffect' ? <label className="text-xs text-white/55">Jenis animasi<select className={field+' mt-1'} value={draft.style} onChange={e=>setDraft({...draft,style:e.target.value})}><option value="aurora">Aurora</option><option value="shimmer">Shimmer</option><option value="ice-flow">Ice Flow</option><option value="soft-glow">Soft Glow</option></select></label> : draft.kind === 'frame' ? <label className="text-xs text-white/55">Kategori<input className={field+' mt-1'} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})}/></label> : draft.kind === 'title' ? <label className="text-xs text-white/55">Warna Title<input type="color" className={field+' mt-1 h-10'} value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></label> : <div className="hidden" />}
         {(draft.kind === 'frame' || draft.kind === 'banner') && <div className="text-xs text-white/55 sm:col-span-2"><span>{draft.kind === 'banner' ? 'Gambar Profile Banner' : 'Gambar Avatar Frame'}</span><div className="mt-2 flex flex-wrap items-center gap-3"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-slate-950/50">{draft.image ? <img src={draft.image} alt="Preview frame" className="h-full w-full object-contain"/> : <Frame size={24} className="text-white/30"/>}</div><div className="min-w-0 flex-1"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploadingImage} className="block w-full text-xs text-white/60 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-300/15 file:px-3 file:py-2 file:text-xs file:text-sky-100" onChange={e=>{const file=e.target.files?.[0];if(file)void uploadFrameImage(file);e.currentTarget.value=''}}/><p className="mt-1 text-[10px] text-white/35">{uploadingImage?'Mengunggah gambar...':'JPG, PNG, WebP, GIF · Maksimal 5 MB'}</p>{draft.image&&<button type="button" onClick={()=>setDraft({...draft,image:''})} className="mt-1 text-[10px] text-red-200/70">Hapus gambar</button>}</div></div></div>}
         <label className="text-xs text-white/55">Harga (Coins)<input type="number" min={0} max={100000000} required className={field+' mt-1'} value={draft.price} onChange={e=>setDraft({...draft,price:Math.max(0,Number(e.target.value)||0)})}/></label>
         <label className="flex items-center gap-2 self-end pb-2 text-sm text-white/70"><input type="checkbox" checked={draft.isAvailable} onChange={e=>setDraft({...draft,isAvailable:e.target.checked})} className="accent-sky-400"/> Tampilkan di Shop</label>
@@ -124,6 +125,7 @@ export default function FounderCosmeticsPage() {
       <Catalog title="Avatar Frame" kind="frame" icon="frame" items={frames} onEdit={item=>edit('frame',item)} onArchive={archive}/>
       <Catalog title="Title" kind="title" icon="title" items={titles} onEdit={item=>edit('title',item)} onArchive={archive}/>
       <Catalog title="Profile Banner" kind="banner" icon="frame" items={banners} onEdit={item=>edit('banner',item)} onArchive={archive}/>
+      <Catalog title="Banner Effects" kind="bannerEffect" icon="frame" items={bannerEffects} onEdit={item=>edit('bannerEffect',item)} onArchive={archive}/>
     </div>}
     <p className="mt-5 text-xs leading-5 text-white/35">Produk baru disembunyikan dari Shop secara default. Aktifkan ketersediaan setelah harga dan aset kosmetik siap. Item yang sudah dibeli tetap tersimpan di Inventory meskipun katalog dinonaktifkan.</p>
   </main>
