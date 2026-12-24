@@ -35,7 +35,7 @@ export default function StartChatButton({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="mt-5">
+    <div>
       <button
         type="button"
         onClick={() => void startChat()}
