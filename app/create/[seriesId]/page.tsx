@@ -561,8 +561,8 @@ export default function SeriesManagementPage() {
         )}
 
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#101d2b] p-5 sm:rounded-3xl sm:p-7">
+          <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4 sm:pb-4">
+            <div className="max-h-[calc(90dvh-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#101d2b] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-[90dvh] sm:rounded-3xl sm:p-7">
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold">Chapter Baru</h2>
