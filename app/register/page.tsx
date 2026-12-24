@@ -47,11 +47,11 @@ export default function RegisterPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(167,139,250,0.16),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(124,58,237,0.12),transparent_35%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.13),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(84,129,174,0.12),transparent_35%)]" />
 
       <section className="glass-card relative z-10 w-full max-w-md rounded-3xl border border-white/10 p-6 shadow-2xl shadow-slate-950/20 sm:p-8">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-cinzel font-bold text-gradient">
+          <h1 className="text-3xl font-bold tracking-[0.18em] text-white">
             ELLARIA
           </h1>
           <p className="mt-2 text-sm text-white/50">
@@ -152,7 +152,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-[#739AC7] to-[#A8C9EE] px-4 py-3 font-semibold text-white shadow-lg shadow-slate-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-gradient-to-r from-[#739AC7] to-[#A8C9EE] px-4 py-3 font-semibold text-[#142337] shadow-lg shadow-slate-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? 'Membuat akun...' : 'Daftar'}
           </button>
