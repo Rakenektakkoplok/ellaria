@@ -6,15 +6,15 @@ import { ArrowLeft, CalendarDays, Gift, Save, ShieldCheck, ToggleLeft } from 'lu
 
 type Mission = {
   id: string; title: string; description: string | null; type: 'DAILY' | 'WEEKLY' | 'SPECIAL' | string
-  requirement: number; rewardCoins: number; rewardExp: number; rewardItem: string | null; isActive: boolean
+  requirement: number; rewardCoins: number; rewardExp: number; rewardItem: string | null; rewardFrame: string | null; rewardTitle: string | null; rewardBanner: string | null; isActive: boolean
 }
-type DailyReward = { id: string; day: number; coins: number; exp: number; item: string | null }
+type DailyReward = { id: string; day: number; coins: number; exp: number; item: string | null; frame: string | null; title: string | null; banner: string | null }
 type InventoryItem = { id: string; name: string; type: string }
 type FormState = {
   title: string; description: string; type: 'DAILY' | 'WEEKLY' | 'SPECIAL'; requirement: number
-  rewardCoins: number; rewardExp: number; rewardItem: string; isActive: boolean
+  rewardCoins: number; rewardExp: number; rewardItem: string; rewardFrame: string; rewardTitle: string; rewardBanner: string; isActive: boolean
 }
-const EMPTY_FORM: FormState = { title: '', description: '', type: 'DAILY', requirement: 1, rewardCoins: 0, rewardExp: 0, rewardItem: '', isActive: true }
+const EMPTY_FORM: FormState = { title: '', description: '', type: 'DAILY', requirement: 1, rewardCoins: 0, rewardExp: 0, rewardItem: '', rewardFrame: '', rewardTitle: '', rewardBanner: '', isActive: true }
 const field = 'w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-sm text-white outline-none transition focus:border-sky-300/50'
 const panel = 'rounded-2xl border border-sky-200/10 bg-slate-900/55 p-4 shadow-[0_12px_40px_rgba(2,12,28,0.18)]'
 
@@ -22,9 +22,12 @@ export default function FounderRewardsPage() {
   const [missions, setMissions] = useState<Mission[]>([])
   const [rewards, setRewards] = useState<DailyReward[]>([])
   const [items, setItems] = useState<InventoryItem[]>([])
+  const [frames, setFrames] = useState<Array<{ id: string; name: string }>>([])
+  const [titles, setTitles] = useState<Array<{ id: string; name: string }>>([])
+  const [banners, setBanners] = useState<Array<{ id: string; name: string }>>([])
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [dailyDraft, setDailyDraft] = useState<Record<number, { coins: number; exp: number; item: string }>>({})
+  const [dailyDraft, setDailyDraft] = useState<Record<number, { coins: number; exp: number; item: string; frame: string; title: string; banner: string }>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -36,11 +39,11 @@ export default function FounderRewardsPage() {
       const response = await fetch('/api/founder/rewards', { cache: 'no-store' })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat data.')
-      setMissions(result.data.missions); setRewards(result.data.dailyRewards); setItems(result.data.inventoryItems)
+      setMissions(result.data.missions); setRewards(result.data.dailyRewards); setItems(result.data.inventoryItems); setFrames(result.data.avatarFrames || []); setTitles(result.data.titles || []); setBanners(result.data.profileBanners || [])
       const draft: Record<number, { coins: number; exp: number; item: string }> = {}
       for (let day = 1; day <= 7; day++) {
         const reward = result.data.dailyRewards.find((entry: DailyReward) => entry.day === day)
-        draft[day] = { coins: reward?.coins ?? 0, exp: reward?.exp ?? 0, item: reward?.item ?? '' }
+        draft[day] = { coins: reward?.coins ?? 0, exp: reward?.exp ?? 0, item: reward?.item ?? '', frame: reward?.frame ?? '', title: reward?.title ?? '', banner: reward?.banner ?? '' }
       }
       setDailyDraft(draft)
     } catch (err) { setError(err instanceof Error ? err.message : 'Terjadi kesalahan.') }
@@ -59,7 +62,7 @@ export default function FounderRewardsPage() {
   async function saveMission(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(''); setMessage('')
     try {
-      const data = { ...form, title: form.title.trim(), description: form.description.trim() || null, rewardItem: form.rewardItem || null }
+      const data = { ...form, title: form.title.trim(), description: form.description.trim() || null, rewardItem: form.rewardItem || null, rewardFrame: form.rewardFrame || null, rewardTitle: form.rewardTitle || null, rewardBanner: form.rewardBanner || null }
       await send(editingId ? 'PATCH' : 'POST', { kind: 'mission', ...(editingId ? { id: editingId } : {}), data })
       setMessage(editingId ? 'Misi berhasil diperbarui.' : 'Misi berhasil dibuat.')
       setForm(EMPTY_FORM); setEditingId(null); await load()
@@ -73,7 +76,7 @@ export default function FounderRewardsPage() {
       title: mission.title, description: mission.description || '',
       type: mission.type === 'WEEKLY' || mission.type === 'SPECIAL' ? mission.type : 'DAILY',
       requirement: mission.requirement, rewardCoins: mission.rewardCoins, rewardExp: mission.rewardExp,
-      rewardItem: mission.rewardItem || '', isActive: mission.isActive,
+      rewardItem: mission.rewardItem || '', rewardFrame: mission.rewardFrame || '', rewardTitle: mission.rewardTitle || '', rewardBanner: mission.rewardBanner || '', isActive: mission.isActive,
     })
     setMessage(''); setError('')
   }
@@ -82,7 +85,7 @@ export default function FounderRewardsPage() {
     setSaving(true); setError(''); setMessage('')
     try {
       const existing = rewards.find((reward) => reward.day === day)
-      const data = { day, coins: dailyDraft[day]?.coins ?? 0, exp: dailyDraft[day]?.exp ?? 0, item: dailyDraft[day]?.item || null }
+      const data = { day, coins: dailyDraft[day]?.coins ?? 0, exp: dailyDraft[day]?.exp ?? 0, item: dailyDraft[day]?.item || null, frame: dailyDraft[day]?.frame || null, title: dailyDraft[day]?.title || null, banner: dailyDraft[day]?.banner || null }
       await send(existing ? 'PATCH' : 'POST', { kind: 'dailyReward', ...(existing ? { id: existing.id } : {}), data })
       setMessage('Hadiah hari ke-' + day + ' berhasil disimpan.'); await load()
     } catch (err) { setError(err instanceof Error ? err.message : 'Gagal menyimpan hadiah harian.') }
@@ -118,6 +121,18 @@ export default function FounderRewardsPage() {
                 <option value="">Tanpa item</option>
                 {items.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type}</option>)}
               </select>
+              <label className="mb-1 mt-3 block text-xs text-white/50">Avatar Frame (opsional)</label>
+              <select className={field} value={dailyDraft[day]?.frame ?? ''} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], frame: e.target.value } }))}>
+                <option value="">Tanpa Avatar Frame</option>{frames.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+              <label className="mb-1 mt-3 block text-xs text-white/50">Title (opsional)</label>
+              <select className={field} value={dailyDraft[day]?.title ?? ''} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], title: e.target.value } }))}>
+                <option value="">Tanpa Title</option>{titles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+              <label className="mb-1 mt-3 block text-xs text-white/50">Profile Banner (opsional)</label>
+              <select className={field} value={dailyDraft[day]?.banner ?? ''} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], banner: e.target.value } }))}>
+                <option value="">Tanpa Profile Banner</option>{banners.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
               <button type="button" onClick={() => void saveDailyReward(day)} disabled={saving} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-400/15 disabled:opacity-50"><Save size={14} /> Simpan Hari {day}</button>
             </div>
           })}
@@ -134,6 +149,9 @@ export default function FounderRewardsPage() {
           <div><label className="mb-1 block text-xs text-white/50">Reward Coins</label><input className={field} type="number" min={0} max={100000000} value={form.rewardCoins} onChange={(e) => setForm({ ...form, rewardCoins: Number(e.target.value) })} /></div>
           <div><label className="mb-1 block text-xs text-white/50">Reward EXP</label><input className={field} type="number" min={0} max={100000000} value={form.rewardExp} onChange={(e) => setForm({ ...form, rewardExp: Number(e.target.value) })} /></div>
           <div><label className="mb-1 block text-xs text-white/50">Hadiah item (opsional)</label><select className={field} value={form.rewardItem} onChange={(e) => setForm({ ...form, rewardItem: e.target.value })}><option value="">Tanpa item</option>{items.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs text-white/50">Reward Avatar Frame</label><select className={field} value={form.rewardFrame} onChange={(e) => setForm({ ...form, rewardFrame: e.target.value })}><option value="">Tanpa Avatar Frame</option>{frames.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs text-white/50">Reward Title</label><select className={field} value={form.rewardTitle} onChange={(e) => setForm({ ...form, rewardTitle: e.target.value })}><option value="">Tanpa Title</option>{titles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+          <div><label className="mb-1 block text-xs text-white/50">Reward Profile Banner</label><select className={field} value={form.rewardBanner} onChange={(e) => setForm({ ...form, rewardBanner: e.target.value })}><option value="">Tanpa Profile Banner</option>{banners.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <label className="flex items-center gap-2 self-end pb-2 text-sm text-white/70"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} className="accent-sky-400" /> Misi aktif</label>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <button disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-400 disabled:opacity-50"><Save size={16} /> {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Buat Misi'}</button>
@@ -146,7 +164,7 @@ export default function FounderRewardsPage() {
         <div className="mb-4 flex items-center gap-2"><ToggleLeft className="text-sky-300" size={19} /><div><h2 className="font-semibold">Daftar Misi</h2><p className="text-xs text-white/45">{missions.length} misi terdaftar · pilih edit untuk mengubah hadiah atau status.</p></div></div>
         {missions.length === 0 ? <p className="py-6 text-center text-sm text-white/40">Belum ada misi. Buat misi pertama di atas.</p> : <div className="space-y-2">
           {missions.map((mission) => <article key={mission.id} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{mission.title}</h3><span className="rounded-full bg-sky-300/10 px-2 py-0.5 text-[10px] text-sky-200">{mission.type}</span><span className={'rounded-full px-2 py-0.5 text-[10px] ' + (mission.isActive ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/10 text-white/45')}>{mission.isActive ? 'Aktif' : 'Nonaktif'}</span></div><p className="mt-1 text-xs text-white/45">Target {mission.requirement} · {mission.rewardCoins} Coins · {mission.rewardExp} EXP{mission.rewardItem ? ' · Item' : ''}</p></div>
+            <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{mission.title}</h3><span className="rounded-full bg-sky-300/10 px-2 py-0.5 text-[10px] text-sky-200">{mission.type}</span><span className={'rounded-full px-2 py-0.5 text-[10px] ' + (mission.isActive ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/10 text-white/45')}>{mission.isActive ? 'Aktif' : 'Nonaktif'}</span></div><p className="mt-1 text-xs text-white/45">Target {mission.requirement} · {mission.rewardCoins} Coins · {mission.rewardExp} EXP{mission.rewardItem ? ' · Item' : ''}{mission.rewardFrame ? ' · Avatar Frame' : ''}{mission.rewardTitle ? ' · Title' : ''}{mission.rewardBanner ? ' · Profile Banner' : ''}</p></div>
             <button type="button" onClick={() => editMission(mission)} className="rounded-lg border border-sky-300/20 px-3 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-400/10">Edit Misi</button>
           </article>)}
         </div>}
