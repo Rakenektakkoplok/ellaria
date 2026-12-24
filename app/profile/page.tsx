@@ -20,6 +20,7 @@ export default async function ProfilePage() {
       username: true,
       email: true,
       avatar: true,
+      coverImage: true,
       bio: true,
       role: true,
       coins: true,
@@ -28,6 +29,8 @@ export default async function ProfilePage() {
       followersCount: true,
       followingCount: true,
       createdAt: true,
+      titles: { where: { isActive: true }, select: { title: { select: { id: true, name: true, color: true } } }, take: 1 },
+      frames: { where: { isActive: true }, select: { frame: { select: { id: true, image: true, name: true } } }, take: 1 },
     },
   })
 
@@ -42,7 +45,7 @@ export default async function ProfilePage() {
     <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]/90 shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
-          <div className="h-32 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016]" />
+          <div className="h-32 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016]" style={user.coverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${user.coverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-6 pb-8">
             <div className="-mt-12 mb-6 flex items-end justify-between">
@@ -57,6 +60,7 @@ export default async function ProfilePage() {
                   {initial}
                 </div>
               )}
+              {user.frames[0]?.frame.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name} className="pointer-events-none absolute -ml-0.5 -mt-0.5 h-24 w-24 object-contain" />}
 
               <a
                 href="/settings/profile"
@@ -67,7 +71,7 @@ export default async function ProfilePage() {
             </div>
 
             <div>
-              <h1 className="break-words text-2xl font-bold">{displayName}</h1>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-2xl font-bold">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
               <p className="mt-2 text-xs uppercase tracking-wider text-[#A8C9EE]">
                 {user.role}
