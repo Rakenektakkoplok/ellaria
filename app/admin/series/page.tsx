@@ -25,6 +25,7 @@ export default function AdminSeriesPage() {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState('')
 
   const [form, setForm] = useState({
@@ -113,8 +114,8 @@ export default function AdminSeriesPage() {
     try {
       setSaving(true)
 
-      const response = await fetch('/api/admin/series', {
-        method: 'POST',
+      const response = await fetch(editingId ? '/api/admin/series/' + editingId : '/api/admin/series', {
+        method: editingId ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -138,6 +139,7 @@ export default function AdminSeriesPage() {
       })
 
       setShowForm(false)
+      setEditingId(null)
       setPage(1)
       await loadSeries()
     } catch (err) {
@@ -151,6 +153,27 @@ export default function AdminSeriesPage() {
     }
   }
 
+  function startEdit(item: Series) {
+    setEditingId(item.id)
+    setForm({ title: item.title, slug: item.slug, type: item.type, description: item.description || '', cover: item.cover || '' })
+    setShowForm(true)
+    setError('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function deleteSeries(item: Series) {
+    const confirmed = window.confirm('Hapus karya "' + item.title + '" beserta seluruh chapter dan data bacaan terkait? Tindakan ini tidak dapat dibatalkan.')
+    if (!confirmed) return
+    setError('')
+    try {
+      const response = await fetch('/api/admin/series/' + item.id, { method: 'DELETE' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menghapus karya.')
+      await loadSeries()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus karya.')
+    }
+  }
   function handleSearch(event: FormEvent) {
     event.preventDefault()
     setPage(1)
@@ -192,7 +215,7 @@ export default function AdminSeriesPage() {
             className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
           >
             <h2 className="mb-4 text-lg font-semibold">
-              Tambah Series
+              {editingId ? 'Edit Karya' : 'Tambah Series'}
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -297,7 +320,7 @@ export default function AdminSeriesPage() {
               disabled={saving}
               className="mt-5 rounded-xl bg-[#A8C9EE] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
-              {saving ? 'Menyimpan...' : 'Simpan Series'}
+              {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Series'}
             </button>
           </form>
         )}
@@ -420,7 +443,10 @@ export default function AdminSeriesPage() {
                           {item._count?.bookmarks || 0} Bookmarks
                         </span>
                       </div>
-
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => startEdit(item)} className="rounded-lg border border-sky-200/20 px-3 py-2 text-xs text-sky-100 hover:bg-sky-200/10">Edit Karya</button>
+                        <button type="button" onClick={() => void deleteSeries(item)} className="rounded-lg border border-red-300/20 px-3 py-2 text-xs text-red-200 hover:bg-red-400/10">Hapus Karya</button>
+                      </div>
                     </div>
 
                   </div>
