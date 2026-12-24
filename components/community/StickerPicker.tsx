@@ -15,7 +15,7 @@ const stickers: Sticker[] = [
   { id: 'love', label: 'Suka', text: 'SUKA!', style: 'bg-rose-300/15 text-rose-200' },
   { id: 'laugh', label: 'Lucu', text: 'HAHA!', style: 'bg-amber-300/15 text-amber-200' },
   { id: 'wow', label: 'Terkejut', text: 'WOW!', style: 'bg-teal-300/15 text-teal-200' },
-  { id: 'sad', label: 'Sedih', text: 'HUHU...', style: 'bg-indigo-300/15 text-indigo-200' },
+  { id: 'sad', label: 'Sedih', text: 'HUHU...', style: 'bg-sky-200/15 text-sky-100' },
   { id: 'congrats', label: 'Selamat', text: 'SELAMAT!', style: 'bg-emerald-300/15 text-emerald-200' },
 ]
 
