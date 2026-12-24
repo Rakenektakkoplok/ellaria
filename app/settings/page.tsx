@@ -18,6 +18,12 @@ import {
 
 const SETTINGS_ITEMS = [
   {
+    title: 'Keamanan Akun',
+    description: 'Lihat langkah perlindungan akun dan kelola privasi.',
+    href: '/settings/security',
+    icon: ShieldCheck,
+  },
+  {
     title: 'Pengaturan Profil',
     description: 'Ubah informasi profil, foto, dan bio akunmu.',
     href: '/settings/profile',
