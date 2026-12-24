@@ -51,11 +51,11 @@ export default function RootLayout({
           <Navbar />
           <main className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
             {children}
+            <BottomNav />
           </main>
           <div className="pb-3 md:pb-0">
             <Footer />
           </div>
-          <BottomNav />
         </Providers>
       </body>
     </html>
