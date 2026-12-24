@@ -9,6 +9,9 @@ type Reward = {
   coins: number
   exp: number
   item: string | null
+  frame: string | null
+  title: string | null
+  banner: string | null
 }
 
 type RewardData = {
@@ -230,7 +233,7 @@ export default function DailyRewardPage() {
                           </p>
                         </div>
                       </div>
-                      {data.reward.item && <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white/75">Termasuk hadiah item inventori.</p>}
+                      {(data.reward.item || data.reward.frame || data.reward.title || data.reward.banner) && <div className="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white/75">{data.reward.item && <p>Termasuk hadiah item inventori.</p>}{data.reward.frame && <p>Termasuk Avatar Frame.</p>}{data.reward.title && <p>Termasuk Title profil.</p>}{data.reward.banner && <p>Termasuk Profile Banner.</p>}</div>}
                     </>
                   ) : (
                     <p className="mt-3 text-sm text-white/50">
