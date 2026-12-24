@@ -154,9 +154,17 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
+    const userRoles = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, userRoles: { select: { role: true } } },
+    })
+    const canManageAll = [userRoles?.role, ...(userRoles?.userRoles.map(item => item.role) ?? [])]
+      .some(role => role === 'ADMIN' || role === 'FOUNDER')
+
     const assignment = await getAssignment(
       routeParams.assignmentId,
-      session.user.id
+      session.user.id,
+      canManageAll
     )
 
     if (!assignment) {
