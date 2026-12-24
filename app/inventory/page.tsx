@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Sparkles,
   Tag,
+  Share2,
 } from 'lucide-react'
 
 type InventoryData = {
@@ -347,7 +348,17 @@ export default function InventoryPage() {
                       {item.isActive && <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-2 py-1 text-[9px] text-emerald-100">Aktif</span>}
                     </div>
                     {item.item.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.item.description}</p>}
-                    <p className="mt-3 text-[10px] text-white/35">Diperoleh {date(item.acquiredAt)}{item.item.isTransferable ? ' · Dapat dibagikan' : ''}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10px] text-white/35">Diperoleh {date(item.acquiredAt)}{item.item.isTransferable ? ' · Dapat dibagikan' : ' · Tidak dapat dipindahtangankan'}</p>
+                      {item.item.isTransferable && (
+                        <Link
+                          href="/discover/sharing/create"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.07] px-2.5 py-1.5 text-[10px] font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[.13]"
+                        >
+                          <Share2 size={12} /> Bagikan di Sharing
+                        </Link>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>
