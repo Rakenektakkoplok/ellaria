@@ -6,7 +6,7 @@ Workflow: `.github/workflows/database-backup.yml`
 
 Configure these in the repository's **Settings → Secrets and variables → Actions**:
 
-- `DATABASE_URL`: the production Neon/PostgreSQL connection URL. Use the same protected secret already used by the database workflow.
+- `DIRECT_URL`: the direct production Neon/PostgreSQL connection URL. The backup uses the direct connection rather than the pooled application URL.
 - `BACKUP_ENCRYPTION_KEY`: a randomly generated passphrase of at least 32 characters. Keep a secure copy outside GitHub. Without this key, an encrypted backup cannot be restored.
 
 Never commit either value or paste it into chat, issues, or logs.
