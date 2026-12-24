@@ -452,7 +452,7 @@ export async function PATCH(req: Request) {
         })
         if (!target) return { notFound: true as const }
         const targetRoles = new Set<Role>([target.role, ...target.userRoles.map(item => item.role)])
-        if (targetRoles.has(Role.FOUNDER) || targetRoles.has(Role.ADMIN)) return { protected: true as const }
+        if (targetRoles.has(Role.FOUNDER) || targetRoles.has(Role.ADMIN) || targetRoles.has(Role.MODERATOR)) return { protected: true as const }
         const shouldSuspend = rawAction === 'SUSPEND_ACCOUNT'
         if (target.isBanned === shouldSuspend) return { notFound: false as const, unchanged: true as const, isBanned: target.isBanned }
         const updated = await tx.user.update({
