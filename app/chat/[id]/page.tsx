@@ -38,6 +38,7 @@ type ChatUser = {
   role?: string
   userRoles?: { role: string }[]
   lastActiveAt?: string | null
+  chatBubbles?: Array<{ bubble: { style: string } }>
 }
 
 type Reaction = {
@@ -1215,7 +1216,7 @@ export default function DirectMessagePage() {
                         own
                           ? 'rounded-br-md bg-sky-200 text-[#0c1421]'
                           : 'rounded-bl-md border border-white/[0.08] bg-white/[0.055] text-white/90'
-                      }`}
+                      } ${message.sender?.chatBubbles?.[0]?.bubble?.style ? `chat-bubble--${message.sender.chatBubbles[0].bubble.style}` : ''}`}
                     >
                       {message.isDeleted ? (
                         <p className="text-xs italic opacity-55">
