@@ -174,10 +174,10 @@ export default function ChapterEditorPage() {
 
     if (
       selected.some(
-        (file) => file.size > 5 * 1024 * 1024
+        (file) => file.size > 3 * 1024 * 1024
       )
     ) {
-      setError('Ukuran setiap gambar maksimal 5 MB.')
+      setError('Ukuran setiap gambar maksimal 3 MB agar tidak melewati batas kiriman server.')
       return
     }
 
@@ -217,7 +217,15 @@ export default function ChapterEditorPage() {
           }),
         })
 
-        const uploadResult = await uploadResponse.json()
+        let uploadResult: any
+        try {
+          uploadResult = await uploadResponse.json()
+        } catch {
+          if (uploadResponse.status === 413) {
+            throw new Error('Gambar terlalu besar untuk dikirim ke server. Maksimal 3 MB per halaman.')
+          }
+          throw new Error('Server tidak memberikan respons upload yang valid. Coba lagi.')
+        }
 
         if (
           !uploadResponse.ok ||
@@ -568,7 +576,7 @@ export default function ChapterEditorPage() {
           )}
 
           <p className="mt-4 text-xs leading-5 text-white/35">
-            Format JPG, PNG, WebP. Maksimal 5 MB per gambar.
+            Format JPG, PNG, WebP. Maksimal 3 MB per gambar.
           </p>
         </section>
 
