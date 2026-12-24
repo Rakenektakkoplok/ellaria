@@ -2,12 +2,12 @@
 'use client'
 
 type AblyBrowserSdk = {
-  Realtime: new (options: Record<string, unknown>) => any
+  createClient: (options: Record<string, unknown>) => any
 }
 
 declare global {
   interface Window {
-    Ably?: AblyBrowserSdk
+    AblyPubSub?: AblyBrowserSdk
   }
 }
 
@@ -20,7 +20,7 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
     )
   }
 
-  if (window.Ably?.Realtime) {
+  if (window.AblyPubSubPubSub?.createClient) {
     return Promise.resolve(window.Ably)
   }
 
@@ -52,7 +52,7 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
       if (script) cleanup(script)
 
       reject(
-        new Error('SDK Ably berhasil dimuat tetapi tidak tersedia.')
+        new Error('SDK Ably v3 berhasil dimuat tetapi tidak tersedia.')
       )
     }
 
@@ -79,7 +79,7 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
 
     if (!script) {
       script = document.createElement('script')
-      script.src = 'https://cdn.ably.com/lib/ably.min-2.js'
+      script.src = 'https://cdn.ably.com/lib/ably.min-3.js'
       script.async = true
       script.dataset.ellariaAblySdk = 'true'
     }
