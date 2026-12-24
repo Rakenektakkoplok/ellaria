@@ -20,13 +20,13 @@ async function founder() {
 }
 
 const schema = z.object({
-  kind: z.enum(['frame', 'title', 'banner', 'bannerEffect']),
+  kind: z.enum(['frame', 'title', 'banner', 'bannerEffect', 'chatBubble']),
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(300).nullable().optional(),
   category: z.string().trim().min(2).max(40).optional(),
   color: z.string().trim().max(32).nullable().optional(),
   image: z.string().url().max(2048).nullable().optional(),
-  style: z.enum(['aurora', 'shimmer', 'ice-flow', 'soft-glow']).optional(),
+  style: z.enum(['aurora', 'shimmer', 'ice-flow', 'soft-glow', 'ice-glass', 'frost-line', 'silver-wave', 'midnight']).optional(),
   price: z.number().int().min(0).max(100000000),
   isAvailable: z.boolean(),
 })
@@ -39,13 +39,14 @@ export async function GET() {
   try {
     const auth = await founder()
     if (!auth.ok) return fail(auth.message, auth.status)
-    const [frames, titles, banners, bannerEffects] = await Promise.all([
+    const [frames, titles, banners, bannerEffects, chatBubbles] = await Promise.all([
       prisma.avatarFrame.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.title.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.profileBanner.findMany({ orderBy: { createdAt: 'desc' } }),
       prisma.bannerEffect.findMany({ orderBy: { createdAt: 'desc' } }),
+      prisma.chatBubble.findMany({ orderBy: { createdAt: 'desc' } }),
     ])
-    return NextResponse.json({ success: true, data: { frames, titles, banners, bannerEffects } }, { headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.json({ success: true, data: { frames, titles, banners, bannerEffects, chatBubbles } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     console.error('FOUNDER_COSMETICS_GET:', error)
     return fail('Gagal memuat katalog kosmetik.', 500)
@@ -60,8 +61,10 @@ export async function POST(req: Request) {
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
-    if (data.kind === 'bannerEffect' && !data.style) return fail('Pilih gaya efek banner.')
-    const created = data.kind === 'bannerEffect'
+    if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail('Pilih gaya kosmetik.')
+    const created = data.kind === 'chatBubble'
+      ? await prisma.chatBubble.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+      : data.kind === 'bannerEffect'
       ? await prisma.bannerEffect.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'frame'
       ? await prisma.avatarFrame.create({ data: {
@@ -79,7 +82,7 @@ export async function POST(req: Request) {
           } })
     await prisma.auditLog.create({ data: {
       userId: auth.userId, action: 'COSMETIC_CREATED',
-      targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : data.kind === 'bannerEffect' ? 'BANNER_EFFECT' : 'PROFILE_BANNER',
+      targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : data.kind === 'bannerEffect' ? 'BANNER_EFFECT' : data.kind === 'chatBubble' ? 'CHAT_BUBBLE' : 'PROFILE_BANNER',
       targetId: created.id,
       details: { name: data.name, price: data.price, isAvailable: data.isAvailable },
     } })
@@ -101,7 +104,9 @@ export async function PATCH(req: Request) {
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
     if (data.kind === 'bannerEffect' && !data.style) return fail('Pilih gaya efek banner.')
-    const updated = data.kind === 'bannerEffect'
+    const updated = data.kind === 'chatBubble'
+      ? await prisma.chatBubble.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+      : data.kind === 'bannerEffect'
       ? await prisma.bannerEffect.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'frame'
       ? await prisma.avatarFrame.update({ where: { id: id.data }, data: {
@@ -119,7 +124,7 @@ export async function PATCH(req: Request) {
           } })
     await prisma.auditLog.create({ data: {
       userId: auth.userId, action: 'COSMETIC_UPDATED',
-      targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : 'PROFILE_BANNER',
+      targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : data.kind === 'bannerEffect' ? 'BANNER_EFFECT' : data.kind === 'chatBubble' ? 'CHAT_BUBBLE' : 'PROFILE_BANNER',
       targetId: updated.id,
       details: { name: data.name, price: data.price, isAvailable: data.isAvailable },
     } })
@@ -143,7 +148,9 @@ export async function DELETE(req: Request) {
     const { kind, id } = parsed.data
 
     // Keep ownership and purchase history intact: archive instead of hard-delete.
-    const updated = kind === 'bannerEffect'
+    const updated = kind === 'chatBubble'
+      ? await prisma.chatBubble.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
+      : kind === 'bannerEffect'
       ? await prisma.bannerEffect.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
       : kind === 'frame'
       ? await prisma.avatarFrame.update({
