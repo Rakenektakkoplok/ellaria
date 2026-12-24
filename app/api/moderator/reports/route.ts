@@ -200,9 +200,10 @@ export async function GET(req: Request) {
         }),
       ])
 
-    const storyIds = generalReports
-      .filter((report) => report.targetType === 'STORY')
-      .map((report) => report.targetId)
+    const storyIds = generalReports.filter((report) => report.targetType === 'STORY').map((report) => report.targetId)
+    const postIds = generalReports.filter((report) => report.targetType === 'POST').map((report) => report.targetId)
+    const postCommentIds = generalReports.filter((report) => report.targetType === 'POST_COMMENT').map((report) => report.targetId)
+    const seriesIds = generalReports.filter((report) => report.targetType === 'SERIES').map((report) => report.targetId)
 
     const reportedUserIds = generalReports
       .filter((report) => report.targetType === 'USER')
@@ -249,14 +250,33 @@ export async function GET(req: Request) {
       reportedStories.map((story) => [story.id, story])
     )
 
+    const [reportedPosts, reportedPostComments, reportedSeries] = await Promise.all([
+      postIds.length ? prisma.post.findMany({
+        where: { id: { in: postIds } },
+        select: { id: true, content: true, mediaUrls: true, user: { select: { id: true, username: true, avatar: true } } },
+      }) : Promise.resolve([]),
+      postCommentIds.length ? prisma.postComment.findMany({
+        where: { id: { in: postCommentIds } },
+        select: { id: true, content: true, user: { select: { id: true, username: true, avatar: true } }, post: { select: { id: true } } },
+      }) : Promise.resolve([]),
+      seriesIds.length ? prisma.series.findMany({
+        where: { id: { in: seriesIds } },
+        select: { id: true, title: true, type: true, owner: { select: { id: true, username: true, avatar: true } } },
+      }) : Promise.resolve([]),
+    ])
+    const postById = new Map(reportedPosts.map(item => [item.id, item]))
+    const postCommentById = new Map(reportedPostComments.map(item => [item.id, item]))
+    const seriesById = new Map(reportedSeries.map(item => [item.id, item]))
+
     const reports = [
       ...generalReports.map((report) => {
         const story = report.targetType === 'STORY'
           ? storyById.get(report.targetId)
           : null
-        const reportedUser = report.targetType === 'USER'
-          ? userById.get(report.targetId)
-          : null
+        const reportedUser = report.targetType === 'USER' ? userById.get(report.targetId) : null
+        const post = report.targetType === 'POST' ? postById.get(report.targetId) : null
+        const postComment = report.targetType === 'POST_COMMENT' ? postCommentById.get(report.targetId) : null
+        const series = report.targetType === 'SERIES' ? seriesById.get(report.targetId) : null
 
         return ({
         id: report.id,
@@ -279,15 +299,14 @@ export async function GET(req: Request) {
               chapter: null,
             }
           : reportedUser
-            ? {
-                id: reportedUser.id,
-                content: `Akun @${reportedUser.username}${reportedUser.displayName ? ` · ${reportedUser.displayName}` : ''} · Role ${reportedUser.role}`,
-                isHidden: reportedUser.isBanned,
-                author: reportedUser,
-                series: null,
-                chapter: null,
-              }
-            : null,
+            ? { id: reportedUser.id, content: `Akun @${reportedUser.username}${reportedUser.displayName ? ` · ${reportedUser.displayName}` : ''} · Role ${reportedUser.role}`, isHidden: reportedUser.isBanned, author: reportedUser, series: null, chapter: null }
+            : post
+              ? { id: post.id, content: post.content || `Postingan dengan ${post.mediaUrls.length} media`, isHidden: false, author: post.user, series: null, chapter: null }
+              : postComment
+                ? { id: postComment.id, content: postComment.content, isHidden: false, author: postComment.user, series: null, chapter: null }
+                : series
+                  ? { id: series.id, content: `Karya: ${series.title} · ${series.type}`, isHidden: false, author: series.owner, series: null, chapter: null }
+                  : null,
       })
       }),
 
