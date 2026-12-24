@@ -47,7 +47,7 @@ export default async function NewUpdatePage() {
         </div>
 
         {chapters.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#292039]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#22364B]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada update terbaru
             </p>
@@ -63,7 +63,7 @@ export default async function NewUpdatePage() {
                 href={`/reader/${chapter.series.slug}/${chapter.id}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#292039]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#22364B]">
                   {chapter.series.cover ? (
                     <img
                       src={chapter.series.cover}
@@ -77,13 +77,13 @@ export default async function NewUpdatePage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171321] via-transparent to-black/10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/10" />
 
                   <span className="absolute left-2 top-2 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-[9px] text-white/80">
                     {String(chapter.series.type).replace('_', ' ')}
                   </span>
 
-                  <span className="absolute bottom-2 left-2 rounded-md bg-[#B98AFF]/90 px-2 py-1 text-[10px] font-semibold text-[#171321]">
+                  <span className="absolute bottom-2 left-2 rounded-md bg-[#A8C9EE]/90 px-2 py-1 text-[10px] font-semibold text-[#192838]">
                     Chapter {chapter.chapterNumber}
                   </span>
                 </div>
