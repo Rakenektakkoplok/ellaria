@@ -84,6 +84,11 @@ export default async function PublicProfilePage({ params }: Props) {
         select: { banner: { select: { id: true, image: true, name: true } } },
         take: 1,
       },
+      bannerEffects: {
+        where: { isActive: true },
+        select: { effect: { select: { id: true, name: true, style: true } } },
+        take: 1,
+      },
     },
   })
 
@@ -211,6 +216,7 @@ export default async function PublicProfilePage({ params }: Props) {
   const expProgress = Math.min((user.exp % 1000) / 10, 100)
   const activeProfileBanner = user.profileBanners[0]?.banner
   const profileCoverImage = activeProfileBanner?.image || user.coverImage
+  const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
     <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-[88px] text-white md:px-6 md:pt-[96px]">
