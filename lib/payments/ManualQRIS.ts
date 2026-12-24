@@ -14,7 +14,7 @@ export class ManualQRISProvider implements PaymentProvider {
     const bankName = process.env.MANUAL_BANK_NAME?.trim()
     const bankAccount = process.env.MANUAL_BANK_ACCOUNT?.trim()
     const bankHolder = process.env.MANUAL_BANK_HOLDER?.trim()
-    const hasBankDetails = Boolean(bankName && bankAccount && bankHolder)
+    const hasBankDetails = Boolean(bankName && bankAccount)
     const hasQr = Boolean(qrImage && /^https:\/\//i.test(qrImage))
     // Prefer the official Ellaria QRIS image when configured.
     // A configured bank or e-wallet account is the fallback.
@@ -57,7 +57,7 @@ export class ManualQRISProvider implements PaymentProvider {
           'Pembayaran manual Ellaria',
           isEWallet ? `Metode pembayaran: ${bankName}` : `Bank tujuan: ${bankName}`,
           isEWallet ? `Nomor akun: ${bankAccount}` : `Nomor rekening: ${bankAccount}`,
-          `Nama penerima: ${bankHolder}`,
+          ...(bankHolder ? [`Nama penerima: ${bankHolder}`] : []),
           `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
           'Transfer sesuai nominal tepat termasuk tiga angka unik. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
         ].join('\n')
