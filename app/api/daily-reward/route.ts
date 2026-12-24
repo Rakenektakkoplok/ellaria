@@ -101,6 +101,16 @@ function isUniqueConstraintError(error: unknown): boolean {
   )
 }
 
+async function getRewardDetails(reward: { item: string | null; frame: string | null; title: string | null; banner: string | null }) {
+  const [item, frame, title, banner] = await Promise.all([
+    reward.item ? prisma.inventoryItem.findUnique({ where: { id: reward.item }, select: { name: true } }) : null,
+    reward.frame ? prisma.avatarFrame.findUnique({ where: { id: reward.frame }, select: { name: true } }) : null,
+    reward.title ? prisma.title.findUnique({ where: { id: reward.title }, select: { name: true } }) : null,
+    reward.banner ? prisma.profileBanner.findUnique({ where: { id: reward.banner }, select: { name: true } }) : null,
+  ])
+  return { item: item?.name ?? null, frame: frame?.name ?? null, title: title?.name ?? null, banner: banner?.name ?? null }
+}
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions)
@@ -143,6 +153,7 @@ export async function GET() {
         data: {
           claimed: true,
           reward: existingClaim.reward,
+          rewardDetails: await getRewardDetails(existingClaim.reward),
           claimedAt: existingClaim.claimedAt,
           streak,
         },
@@ -163,6 +174,7 @@ export async function GET() {
         streak,
         day,
         reward,
+        rewardDetails: reward ? await getRewardDetails(reward) : null,
       },
     })
   } catch (error) {
