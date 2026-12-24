@@ -336,6 +336,81 @@ export async function POST(
   }
 }
 
+export async function PATCH(
+  req: Request,
+  { params }: RouteParams
+) {
+  const routeParams = await params
+
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+    }
+
+    const access = await getAccess(session.user.id, routeParams.chapterId)
+    if (!access.allowed) {
+      return NextResponse.json({ success: false, message: 'Akses ditolak atau chapter tidak ditemukan.' }, { status: 403 })
+    }
+
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+
+    const parsed = z.object({
+      imageIds: z.array(z.string().min(1)).min(1).max(500),
+    }).safeParse(body)
+
+    if (!parsed.success || new Set(parsed.data.imageIds).size !== parsed.data.imageIds.length) {
+      return NextResponse.json({ success: false, message: 'Urutan halaman tidak valid.' }, { status: 400 })
+    }
+
+    const currentImages = await prisma.chapterImage.findMany({
+      where: { chapterId: routeParams.chapterId },
+      select: { id: true },
+    })
+
+    if (
+      currentImages.length !== parsed.data.imageIds.length ||
+      currentImages.some((image) => !parsed.data.imageIds.includes(image.id))
+    ) {
+      return NextResponse.json({ success: false, message: 'Daftar halaman berubah. Muat ulang editor lalu coba lagi.' }, { status: 409 })
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // Move every row to a temporary unique range first to avoid the
+      // chapterId_pageNumber unique constraint while swapping page numbers.
+      for (let index = 0; index < parsed.data.imageIds.length; index++) {
+        await tx.chapterImage.update({
+          where: { id: parsed.data.imageIds[index] },
+          data: { pageNumber: 1000000 + index },
+        })
+      }
+
+      for (let index = 0; index < parsed.data.imageIds.length; index++) {
+        await tx.chapterImage.update({
+          where: { id: parsed.data.imageIds[index] },
+          data: { pageNumber: index + 1 },
+        })
+      }
+    })
+
+    const images = await prisma.chapterImage.findMany({
+      where: { chapterId: routeParams.chapterId },
+      orderBy: { pageNumber: 'asc' },
+      select: { id: true, pageNumber: true, storageKey: true, url: true, width: true, height: true },
+    })
+
+    return NextResponse.json({ success: true, data: images, message: 'Urutan halaman berhasil disimpan.' })
+  } catch (error) {
+    console.error('CHAPTER_IMAGES_REORDER_ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal menyimpan urutan halaman.' }, { status: 500 })
+  }
+}
+
 export async function DELETE(
   req: Request,
   { params }: RouteParams
