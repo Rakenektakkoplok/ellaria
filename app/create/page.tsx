@@ -42,6 +42,8 @@ type Series = {
   }
 }
 
+type GenreOption = { id: string; name: string; slug: string }
+
 type CreatorStats = {
   seriesCount: number
   chapterCount: number
@@ -109,6 +111,9 @@ export default function CreatePage() {
   )
 
   const [series, setSeries] = useState<Series[]>([])
+  const [genres, setGenres] = useState<GenreOption[]>([])
+  const [genreSearch, setGenreSearch] = useState('')
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [stats, setStats] = useState<CreatorStats>(emptyStats)
 
   const [loading, setLoading] = useState(true)
@@ -136,13 +141,16 @@ export default function CreatePage() {
     setLoading(true)
 
     try {
-      const [seriesResponse, statsResponse] = await Promise.all([
+      const [seriesResponse, statsResponse, genresResponse] = await Promise.all([
         fetch('/api/creator/series', { cache: 'no-store' }),
         fetch('/api/creator/stats', { cache: 'no-store' }),
+        fetch('/api/creator/genres', { cache: 'no-store' }),
       ])
 
       const seriesResult = await seriesResponse.json()
       const statsResult = await statsResponse.json()
+      const genresResult = await genresResponse.json()
+      if (genresResponse.ok && genresResult.success) setGenres(genresResult.data ?? [])
 
       if (!seriesResponse.ok || !seriesResult.success) {
         throw new Error(
@@ -239,7 +247,7 @@ export default function CreatePage() {
           label: 'NORMAL',
           is18Plus: false,
           isPremium: false,
-          genres: [],
+          genres: selectedGenres,
         }),
       })
 
@@ -258,6 +266,8 @@ export default function CreatePage() {
       }
 
       setShowForm(false)
+      setSelectedGenres([])
+      setGenreSearch('')
       router.push(`/create/${createdSeriesId}`)
     } catch (err) {
       setError(
@@ -920,6 +930,27 @@ export default function CreatePage() {
                     <option value="HIATUS">Hiatus</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-medium text-white/65">Genre Karya</label>
+                <input
+                  value={genreSearch}
+                  onChange={(event) => setGenreSearch(event.target.value)}
+                  placeholder="Cari genre, misalnya Action atau Romance..."
+                  className="w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                />
+                <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#192838] p-2">
+                  <div className="flex flex-wrap gap-2">
+                    {genres.filter((genre) => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map((genre) => {
+                      const selected = selectedGenres.includes(genre.id)
+                      return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.07]'}`}>{genre.name}</button>
+                    })}
+                    {genres.length === 0 && <p className="px-2 py-3 text-xs text-white/40">Genre belum tersedia. Periksa pengaturan genre di Admin.</p>}
+                    {genres.length > 0 && !genres.some(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
+                  </div>
+                </div>
+                <p className="mt-2 text-[11px] text-white/40">{selectedGenres.length} genre dipilih. Kamu bisa memilih lebih dari satu.</p>
               </div>
 
               <p className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-3 text-xs leading-5 text-white/50">
