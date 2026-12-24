@@ -20,8 +20,8 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
     )
   }
 
-  if (window.AblyPubSubPubSub?.createClient) {
-    return Promise.resolve(window.Ably)
+  if (window.AblyPubSub?.createClient) {
+    return Promise.resolve(window.AblyPubSub!)
   }
 
   if (loadingPromise) {
@@ -39,13 +39,13 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
     }
 
     const handleLoad = () => {
-      if (window.Ably?.Realtime) {
+      if (window.AblyPubSub?.createClient) {
         if (script) {
           script.dataset.ellariaAblyLoaded = 'true'
           cleanup(script)
         }
 
-        resolve(window.Ably)
+        resolve(window.AblyPubSub)
         return
       }
 
@@ -92,7 +92,7 @@ export function loadAblyBrowserSdk(): Promise<AblyBrowserSdk> {
       document.head.appendChild(script)
     }
 
-    if (window.Ably?.Realtime) {
+    if (window.AblyPubSub?.createClient) {
       handleLoad()
     }
   }).catch((error) => {
