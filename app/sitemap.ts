@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const series = await prisma.series.findMany({
-      where: { published: true },
+      where: { published: true, is18Plus: false },
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
       take: 5000,
