@@ -39,7 +39,7 @@ export default async function NewSeriesPage() {
         </div>
 
         {series.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#292039]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#22364B]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada seri baru
             </p>
@@ -55,7 +55,7 @@ export default async function NewSeriesPage() {
                 href={`/series/${item.slug}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#292039]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#22364B]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -69,9 +69,9 @@ export default async function NewSeriesPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171321] via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#E8C477]/90 px-2 py-1 text-[9px] font-bold text-[#171321]">
+                  <span className="absolute left-2 top-2 rounded-md bg-[#E8C477]/90 px-2 py-1 text-[9px] font-bold text-[#192838]">
                     BARU
                   </span>
 
