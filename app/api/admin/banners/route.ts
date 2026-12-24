@@ -78,3 +78,47 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, message: 'Gagal membuat banner' }, { status: 500 })
   }
 }
+
+
+export async function PATCH(req: Request) {
+  try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    }
+
+    const body = await req.json()
+    const id = String(body.id || '').trim()
+    if (!id || typeof body.isActive !== 'boolean') {
+      return NextResponse.json({ success: false, message: 'ID dan status banner wajib diisi' }, { status: 400 })
+    }
+
+    const banner = await prisma.banner.update({
+      where: { id },
+      data: { isActive: body.isActive },
+    })
+
+    return NextResponse.json({ success: true, data: banner })
+  } catch (error) {
+    console.error(error)
+    return NextResponse.json({ success: false, message: 'Gagal memperbarui banner' }, { status: 500 })
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    }
+
+    const id = new URL(req.url).searchParams.get('id')?.trim()
+    if (!id) {
+      return NextResponse.json({ success: false, message: 'ID banner wajib diisi' }, { status: 400 })
+    }
+
+    await prisma.banner.delete({ where: { id } })
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error(error)
+    return NextResponse.json({ success: false, message: 'Gagal menghapus banner' }, { status: 500 })
+  }
+}
