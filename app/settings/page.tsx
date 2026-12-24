@@ -71,7 +71,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-12 pt-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-8 text-white">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/profile"
