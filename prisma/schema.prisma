@@ -72,6 +72,7 @@ model User {
   badges                 UserBadge[]
   titles                 UserTitle[]
   frames                 UserAvatarFrame[]
+  profileBanners         UserProfileBanner[]
   inventory              UserInventory[]
   missions               UserMission[]
   rewards                UserDailyReward[]
@@ -488,6 +489,32 @@ model UserBadge {
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
 
   @@unique([userId, badgeId])
+}
+
+model ProfileBanner {
+  id          String   @id @default(cuid())
+  name        String
+  image       String
+  description String?
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userBanners UserProfileBanner[]
+}
+
+model UserProfileBanner {
+  id        String   @id @default(cuid())
+  userId    String
+  bannerId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  banner ProfileBanner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bannerId])
+  @@index([userId, awardedAt])
 }
 
 model Title {
