@@ -141,7 +141,7 @@ export async function DELETE(req: Request) {
     if (!auth.ok) return fail(auth.message, auth.status)
     const body = await req.json()
     const parsed = z.object({
-      kind: z.enum(['frame', 'title', 'banner', 'bannerEffect']),
+      kind: z.enum(['frame', 'title', 'banner', 'bannerEffect', 'chatBubble']),
       id: z.string().min(1).max(191),
     }).safeParse(body)
     if (!parsed.success) return fail('Item kosmetik tidak valid.')
@@ -170,7 +170,7 @@ export async function DELETE(req: Request) {
       data: {
         userId: auth.userId,
         action: 'COSMETIC_ARCHIVED',
-        targetType: kind === 'frame' ? 'AVATAR_FRAME' : kind === 'title' ? 'TITLE' : kind === 'bannerEffect' ? 'BANNER_EFFECT' : 'PROFILE_BANNER',
+        targetType: kind === 'frame' ? 'AVATAR_FRAME' : kind === 'title' ? 'TITLE' : kind === 'bannerEffect' ? 'BANNER_EFFECT' : kind === 'chatBubble' ? 'CHAT_BUBBLE' : 'PROFILE_BANNER',
         targetId: updated.id,
         details: { name: updated.name },
       },
