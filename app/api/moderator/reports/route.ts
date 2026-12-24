@@ -197,8 +197,40 @@ export async function GET(req: Request) {
         }),
       ])
 
+    const storyIds = generalReports
+      .filter((report) => report.targetType === 'STORY')
+      .map((report) => report.targetId)
+
+    const reportedStories = storyIds.length
+      ? await prisma.story.findMany({
+          where: { id: { in: storyIds } },
+          select: {
+            id: true,
+            caption: true,
+            mediaType: true,
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+              },
+            },
+          },
+        })
+      : []
+
+    const storyById = new Map(
+      reportedStories.map((story) => [story.id, story])
+    )
+
     const reports = [
-      ...generalReports.map((report) => ({
+      ...generalReports.map((report) => {
+        const story = report.targetType === 'STORY'
+          ? storyById.get(report.targetId)
+          : null
+
+        return ({
+        id: report.id,
         id: report.id,
         reportType: 'REPORT' as const,
         targetType: report.targetType,
@@ -209,8 +241,18 @@ export async function GET(req: Request) {
         resolvedBy: report.resolvedBy,
         resolvedAt: report.resolvedAt,
         reporter: report.user,
-        target: null,
-      })),
+        target: story
+          ? {
+              id: story.id,
+              content: story.caption || `Story ${story.mediaType.toLowerCase()}`,
+              isHidden: false,
+              author: story.user,
+              series: null,
+              chapter: null,
+            }
+          : null,
+      })
+      }),
 
       ...commentReports.map((report) => ({
         id: report.id,
