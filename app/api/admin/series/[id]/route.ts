@@ -225,6 +225,20 @@ export async function DELETE(
       )
     }
 
+    const earningsCount = await prisma.creatorEarning.count({
+      where: { seriesId: id },
+    })
+
+    if (earningsCount > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Karya ini memiliki riwayat pendapatan. Arsipkan dengan menonaktifkan publikasi agar catatan transaksi tetap aman.',
+        },
+        { status: 409 }
+      )
+    }
+
     await prisma.series.delete({
       where: { id: id },
     })
