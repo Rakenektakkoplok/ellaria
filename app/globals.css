@@ -350,3 +350,33 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .profile-banner::after { animation: none !important; }
 }
+
+/* Chat bubble cosmetics: border-only treatments keep message contrast readable. */
+.chat-bubble-preview {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.9);
+  padding: .7rem .9rem;
+  font-size: .75rem;
+}
+.chat-bubble--ice-glass {
+  border: 1px solid rgba(190,225,255,.62) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 14px rgba(132,195,255,.12);
+}
+.chat-bubble--frost-line {
+  border: 1px solid rgba(167,215,255,.5) !important;
+  box-shadow: inset 0 0 0 1px rgba(225,243,255,.12);
+  background-image: linear-gradient(135deg, rgba(174,220,255,.08), transparent 55%);
+}
+.chat-bubble--silver-wave {
+  border: 1px solid transparent !important;
+  background: linear-gradient(rgba(255,255,255,.055), rgba(255,255,255,.055)) padding-box,
+    linear-gradient(115deg, rgba(220,236,250,.3), rgba(143,190,230,.8), rgba(220,236,250,.35)) border-box !important;
+}
+.chat-bubble--midnight {
+  border: 1px solid rgba(116,164,210,.48) !important;
+  box-shadow: inset 0 0 16px rgba(44,91,137,.16), 0 0 10px rgba(71,127,179,.08);
+}
