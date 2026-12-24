@@ -258,7 +258,7 @@ export default function ModeratorReportsPage() {
                 onClick={() => setStatus(filter.value)}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   status === filter.value
-                    ? 'border-violet-300/40 bg-violet-400/20 text-violet-100'
+                    ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#C3DCF7]'
                     : 'border-white/10 bg-black/10 text-white/50 hover:bg-white/[0.07] hover:text-white/80'
                 }`}
               >
@@ -274,7 +274,7 @@ export default function ModeratorReportsPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari alasan, pelapor, konten, atau ID..."
-              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50"
+              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50"
             />
           </div>
         </section>
@@ -351,7 +351,7 @@ export default function ModeratorReportsPage() {
               return (
                 <article
                   key={reportKey}
-                  className="rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.06] to-white/[0.02] p-4 sm:p-5"
+                  className="rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.035] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -409,7 +409,7 @@ export default function ModeratorReportsPage() {
                   </div>
 
                   <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-200/65">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8C9EE]/65">
                       Alasan laporan
                     </p>
 
