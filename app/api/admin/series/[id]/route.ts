@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { Role, SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
+import { getStorageProvider } from '@/lib/storage/provider'
 
 const updateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -219,6 +220,7 @@ export async function DELETE(
     const series = await prisma.series.findUnique({
       where: { id: id },
       include: {
+        chapters: { include: { images: { select: { storageKey: true } } } },
         owner: {
           select: {
             role: true,
@@ -267,13 +269,27 @@ export async function DELETE(
       )
     }
 
-    await prisma.series.delete({
-      where: { id: id },
-    })
+    const storageKeys = series.chapters.flatMap(chapter => chapter.images.map(image => image.storageKey)).filter(Boolean)
+
+    await prisma.series.delete({ where: { id } })
+
+    let storageWarning: string | null = null
+    if (storageKeys.length) {
+      try {
+        const storage = getStorageProvider()
+        const results = await Promise.allSettled(storageKeys.map(key => storage.delete(key)))
+        const failed = results.filter(result => result.status === 'rejected').length
+        if (failed) storageWarning = `${failed} file halaman belum berhasil dibersihkan dari storage.`
+      } catch (cleanupError) {
+        console.error('SERIES STORAGE CLEANUP ERROR:', cleanupError)
+        storageWarning = 'Data karya sudah dihapus, tetapi sebagian file halaman mungkin masih tersimpan di storage.'
+      }
+    }
 
     return NextResponse.json({
       success: true,
-      message: 'Series dihapus',
+      message: 'Karya dan data chapter berhasil dihapus.',
+      warning: storageWarning,
     })
   } catch (error) {
     return NextResponse.json(
