@@ -45,17 +45,18 @@ export async function GET() {
       )
     }
 
+    const canManageAll = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+
     const tasks =
       await prisma.translationAssignment.findMany({
-        where: {
-          translatorId: session.user.id,
-        },
+        where: canManageAll ? {} : { translatorId: session.user.id },
         select: {
           id: true,
           sourceLanguage: true,
           targetLanguage: true,
           status: true,
           updatedAt: true,
+          translator: { select: { username: true } },
           chapter: {
             select: {
               id: true,
