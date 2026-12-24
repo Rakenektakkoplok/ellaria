@@ -22,7 +22,6 @@ const dmSerif = DM_Serif_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ellaria-nine.vercel.app'),
-  alternates: { canonical: '/' },
   robots: {
     index: true,
     follow: true,
