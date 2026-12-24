@@ -26,7 +26,6 @@ async function isAdmin(): Promise<boolean> {
 
   return (
     roles.has(Role.ADMIN) ||
-    roles.has(Role.MODERATOR) ||
     roles.has(Role.FOUNDER)
   )
 }
