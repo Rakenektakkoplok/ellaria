@@ -15,13 +15,15 @@ export async function GET() {
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
     const isUnlimited = await hasUnlimitedCoins(userId)
-    const [frames, titles, banners, ownedFrames, ownedTitles, ownedBanners, balance] = await Promise.all([
+    const [frames, titles, banners, items, ownedFrames, ownedTitles, ownedBanners, ownedItems, balance] = await Promise.all([
       prisma.avatarFrame.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.title.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.profileBanner.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      prisma.inventoryItem.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.userAvatarFrame.findMany({ where: { userId }, select: { frameId: true } }),
       prisma.userTitle.findMany({ where: { userId }, select: { titleId: true } }),
       prisma.userProfileBanner.findMany({ where: { userId }, select: { bannerId: true } }),
+      prisma.userInventory.findMany({ where: { userId }, select: { itemId: true } }),
       getCoinBalance(userId),
     ])
     return NextResponse.json({
@@ -30,6 +32,7 @@ export async function GET() {
         frames: frames.map((item) => ({ ...item, owned: ownedFrames.some((owned) => owned.frameId === item.id) })),
         titles: titles.map((item) => ({ ...item, owned: ownedTitles.some((owned) => owned.titleId === item.id) })),
         banners: banners.map((item) => ({ ...item, owned: ownedBanners.some((owned) => owned.bannerId === item.id) })),
+        items: items.map((item) => ({ ...item, owned: ownedItems.some((owned) => owned.itemId === item.id) })),
         balance,
         isUnlimited,
       },
@@ -50,12 +53,29 @@ export async function POST(req: Request) {
     const body = await req.json()
     const kind = body?.kind
     const id = typeof body?.id === 'string' ? body.id.trim() : ''
-    if (!['frame', 'title', 'banner'].includes(kind) || !id || id.length > 191) {
+    if (!['frame', 'title', 'banner', 'item'].includes(kind) || !id || id.length > 191) {
       return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
     }
 
     const isUnlimited = await hasUnlimitedCoins(userId)
     const result = await prisma.$transaction(async (tx) => {
+
+      if (kind === 'item') {
+        const product = await tx.inventoryItem.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        const existing = await tx.userInventory.findFirst({ where: { userId, itemId: id }, select: { id: true } })
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
+        if (!isUnlimited) {
+          const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
+          if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
+          await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
+        }
+        const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
+        if (product.price > 0) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: (isUnlimited ? 'Founder unlimited · ' : '') + 'Shop Item: ' + product.name } })
+        await tx.userInventory.create({ data: { userId, itemId: id } })
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+      }
 
       if (kind === 'banner') {
         const product = await tx.profileBanner.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
