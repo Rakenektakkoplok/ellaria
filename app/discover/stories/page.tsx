@@ -65,6 +65,9 @@ export default function StoriesPage() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [reporting, setReporting] = useState(false)
+  const [showReportDialog, setShowReportDialog] = useState(false)
+  const [reportReason, setReportReason] = useState('SPAM')
+  const [reportDetails, setReportDetails] = useState('')
   const [notice, setNotice] = useState('')
 
   const [showViewers, setShowViewers] = useState(false)
@@ -385,11 +388,6 @@ export default function StoriesPage() {
   async function reportActiveStory() {
     if (!active || isOwner || reporting) return
 
-    const confirmed = window.confirm(
-      'Laporkan Story ini kepada tim moderasi Ellaria?'
-    )
-    if (!confirmed) return
-
     setReporting(true)
     setNotice('')
 
@@ -399,7 +397,10 @@ export default function StoriesPage() {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: 'OTHER' }),
+          body: JSON.stringify({
+            reason: reportReason,
+            details: reportDetails.trim() || undefined,
+          }),
         }
       )
       const data = await response.json()
@@ -408,6 +409,8 @@ export default function StoriesPage() {
         throw new Error(data.message || 'Gagal mengirim laporan.')
       }
 
+      setShowReportDialog(false)
+      setReportDetails('')
       setNotice('Laporan terkirim. Tim moderasi akan meninjaunya.')
     } catch (error) {
       setNotice(
@@ -757,7 +760,11 @@ export default function StoriesPage() {
                 {!isOwner && (
                   <button
                     type="button"
-                    onClick={() => void reportActiveStory()}
+                    onClick={() => {
+                      setReportReason('SPAM')
+                      setReportDetails('')
+                      setShowReportDialog(true)
+                    }}
                     disabled={reporting}
                     className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 transition hover:bg-white/5 disabled:opacity-40"
                   >
@@ -793,6 +800,82 @@ export default function StoriesPage() {
             {notice && (
               <div className="border-t border-white/10 bg-[#22364B] px-4 py-2 text-center text-xs text-[#C5DDF0]">
                 {notice}
+              </div>
+            )}
+
+            {showReportDialog && active && !isOwner && (
+              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="story-report-title"
+                  className="w-full max-w-md rounded-2xl border border-[#A8C9EE]/20 bg-[#20364B] p-4 shadow-2xl sm:p-5"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 id="story-report-title" className="text-sm font-semibold">
+                      Laporkan Story
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowReportDialog(false)}
+                      aria-label="Tutup formulir laporan"
+                      className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-white/50">
+                    Pilih alasan yang paling sesuai. Laporan akan ditinjau oleh tim moderasi.
+                  </p>
+                  <label className="mt-4 block text-xs font-medium text-white/75">
+                    Alasan laporan
+                  </label>
+                  <select
+                    value={reportReason}
+                    onChange={event => setReportReason(event.target.value)}
+                    className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#192838] px-3 text-sm text-white outline-none focus:border-[#A8C9EE]/50"
+                  >
+                    <option value="SPAM">Spam atau penipuan</option>
+                    <option value="HARASSMENT">Pelecehan atau perundungan</option>
+                    <option value="HATE">Ujaran kebencian</option>
+                    <option value="INAPPROPRIATE">Konten tidak pantas</option>
+                    <option value="COPYRIGHT">Pelanggaran hak cipta</option>
+                    <option value="MISINFORMATION">Informasi menyesatkan</option>
+                    <option value="OTHER">Lainnya</option>
+                  </select>
+                  <label className="mt-4 block text-xs font-medium text-white/75">
+                    Keterangan tambahan (opsional)
+                  </label>
+                  <textarea
+                    value={reportDetails}
+                    onChange={event => setReportDetails(event.target.value.slice(0, 1000))}
+                    rows={3}
+                    placeholder="Jelaskan masalahnya..."
+                    className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#192838] p-3 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#A8C9EE]/50"
+                  />
+                  <p className="mt-1 text-right text-[10px] text-white/35">
+                    {reportDetails.length}/1000
+                  </p>
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowReportDialog(false)}
+                      disabled={reporting}
+                      className="h-10 flex-1 rounded-xl border border-white/10 text-xs text-white/65 hover:bg-white/5"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void reportActiveStory()}
+                      disabled={reporting}
+                      className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] text-xs font-semibold text-[#192838] hover:bg-[#C2D9F2] disabled:opacity-50"
+                    >
+                      {reporting && <Loader2 size={14} className="animate-spin" />}
+                      {reporting ? 'Mengirim...' : 'Kirim laporan'}
+                    </button>
+                  </div>
+                </section>
               </div>
             )}
 
