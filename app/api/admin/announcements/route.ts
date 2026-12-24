@@ -134,6 +134,7 @@ export async function PUT(req: Request) {
         { status: 400 }
       )
     }
+    if (error instanceof Error && error.message === 'ANNOUNCEMENT_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengumuman tidak ditemukan.' }, { status: 404 })
     console.error('ADMIN ANNOUNCEMENTS PUT ERROR:', error)
     return NextResponse.json(
       { success: false, message: 'Gagal memperbarui pengumuman' },
@@ -172,6 +173,7 @@ export async function DELETE(req: Request) {
       message: 'Announcement dihapus',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ANNOUNCEMENT_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengumuman tidak ditemukan.' }, { status: 404 })
     console.error('ADMIN ANNOUNCEMENTS DELETE ERROR:', error)
     return NextResponse.json(
       { success: false, message: 'Gagal menghapus pengumuman' },
