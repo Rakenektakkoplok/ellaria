@@ -6,7 +6,7 @@ import { Role } from '@prisma/client'
 import { z } from 'zod'
 
 const announcementSchema = z.object({
-  content: z.string().min(1),
+  content: z.string().trim().min(1).max(2000),
   isActive: z.boolean().default(true),
 })
 
