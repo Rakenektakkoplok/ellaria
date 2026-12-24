@@ -108,3 +108,48 @@ export async function PATCH(req: Request) {
     return fail('Gagal memperbarui kosmetik.', 500)
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const auth = await founder()
+    if (!auth.ok) return fail(auth.message, auth.status)
+    const body = await req.json()
+    const parsed = z.object({
+      kind: z.enum(['frame', 'title']),
+      id: z.string().min(1).max(191),
+    }).safeParse(body)
+    if (!parsed.success) return fail('Item kosmetik tidak valid.')
+    const { kind, id } = parsed.data
+
+    // Keep ownership and purchase history intact: archive instead of hard-delete.
+    const updated = kind === 'frame'
+      ? await prisma.avatarFrame.update({
+          where: { id },
+          data: { isAvailable: false },
+          select: { id: true, name: true },
+        })
+      : await prisma.title.update({
+          where: { id },
+          data: { isAvailable: false },
+          select: { id: true, name: true },
+        })
+
+    await prisma.auditLog.create({
+      data: {
+        userId: auth.userId,
+        action: 'COSMETIC_ARCHIVED',
+        targetType: kind === 'frame' ? 'AVATAR_FRAME' : 'TITLE',
+        targetId: updated.id,
+        details: { name: updated.name },
+      },
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: 'Kosmetik diarsipkan dari Shop. Item yang sudah dimiliki pengguna tetap tersimpan.',
+    })
+  } catch (error) {
+    console.error('FOUNDER_COSMETICS_DELETE:', error)
+    return fail('Gagal mengarsipkan kosmetik.', 500)
+  }
+}
