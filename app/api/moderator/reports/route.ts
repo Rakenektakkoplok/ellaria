@@ -28,6 +28,7 @@ const ALLOWED_COMMENT_ACTIONS = [
 ] as const
 
 const ALLOWED_STORY_ACTIONS = ['ARCHIVE_STORY', 'RESTORE_STORY'] as const
+const ALLOWED_USER_ACTIONS = ['SUSPEND_ACCOUNT', 'RESTORE_ACCOUNT'] as const
 
 const FINAL_RESOLUTION_STATUSES = [
   'RESOLVED',
@@ -216,6 +217,7 @@ export async function GET(req: Request) {
             displayName: true,
             avatar: true,
             role: true,
+            isBanned: true,
           },
         })
       : []
@@ -280,7 +282,7 @@ export async function GET(req: Request) {
             ? {
                 id: reportedUser.id,
                 content: `Akun @${reportedUser.username}${reportedUser.displayName ? ` · ${reportedUser.displayName}` : ''} · Role ${reportedUser.role}`,
-                isHidden: false,
+                isHidden: reportedUser.isBanned,
                 author: reportedUser,
                 series: null,
                 chapter: null,
@@ -412,6 +414,53 @@ export async function PATCH(req: Request) {
 
     const reportType =
       rawReportType as ReportTypeInput
+
+    // MODERASI AKUN: BATASI / PULIHKAN AKSES
+    if (rawAction && ALLOWED_USER_ACTIONS.includes(rawAction as (typeof ALLOWED_USER_ACTIONS)[number])) {
+      if (reportType !== 'REPORT') {
+        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
+      }
+      const result = await prisma.$transaction(async (tx) => {
+        const report = await tx.report.findUnique({
+          where: { id },
+          select: { id: true, targetId: true, targetType: true, reason: true },
+        })
+        if (!report || report.targetType !== 'USER') return { notFound: true as const }
+        if (report.targetId === currentUser.id) return { protected: true as const }
+        const target = await tx.user.findUnique({
+          where: { id: report.targetId },
+          select: { id: true, role: true, isBanned: true, userRoles: { select: { role: true } } },
+        })
+        if (!target) return { notFound: true as const }
+        const targetRoles = new Set<Role>([target.role, ...target.userRoles.map(item => item.role)])
+        if (targetRoles.has(Role.FOUNDER) || targetRoles.has(Role.ADMIN)) return { protected: true as const }
+        const shouldSuspend = rawAction === 'SUSPEND_ACCOUNT'
+        if (target.isBanned === shouldSuspend) return { notFound: false as const, unchanged: true as const, isBanned: target.isBanned }
+        const updated = await tx.user.update({
+          where: { id: target.id },
+          data: { isBanned: shouldSuspend },
+          select: { id: true, isBanned: true },
+        })
+        await tx.auditLog.create({
+          data: {
+            userId: currentUser.id,
+            action: rawAction,
+            targetId: target.id,
+            targetType: 'USER',
+            details: { reportId: report.id, reason: report.reason, previousIsBanned: target.isBanned, newIsBanned: updated.isBanned },
+          },
+        })
+        return { notFound: false as const, unchanged: false as const, isBanned: updated.isBanned }
+      })
+      if ('protected' in result) return NextResponse.json({ success: false, message: 'Akun ini dilindungi dan tidak dapat dibatasi melalui panel Moderator.' }, { status: 403 })
+      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau akun tidak ditemukan' }, { status: 404 })
+      return NextResponse.json({
+        success: true,
+        unchanged: result.unchanged,
+        isHidden: result.isBanned,
+        message: result.unchanged ? 'Status akun sudah sesuai' : result.isBanned ? 'Akun berhasil dibatasi' : 'Akses akun berhasil dipulihkan',
+      })
+    }
 
     // MODERASI STORY: ARSIPKAN / PULIHKAN
     if (rawAction && ALLOWED_STORY_ACTIONS.includes(rawAction as (typeof ALLOWED_STORY_ACTIONS)[number])) {
