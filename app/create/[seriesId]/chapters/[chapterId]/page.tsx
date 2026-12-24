@@ -13,6 +13,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Pencil,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react'
 
 type Chapter = {
@@ -43,6 +45,7 @@ export default function ChapterEditorPage() {
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [reordering, setReordering] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [progress, setProgress] = useState({
@@ -151,7 +154,9 @@ export default function ChapterEditorPage() {
     setError('')
     setSuccess('')
 
-    const selected = Array.from(files)
+    const selected = Array.from(files).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+    )
 
     if (
       selected.some(
@@ -284,6 +289,40 @@ export default function ChapterEditorPage() {
       if (inputRef.current) {
         inputRef.current.value = ''
       }
+    }
+  }
+
+  async function moveImage(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction
+    if (targetIndex < 0 || targetIndex >= images.length || reordering) return
+
+    const reordered = [...images]
+    const [moved] = reordered.splice(index, 1)
+    reordered.splice(targetIndex, 0, moved)
+
+    setReordering(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      const response = await fetch(
+        `/api/creator/chapters/${encodeURIComponent(chapterId)}/images`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageIds: reordered.map((image) => image.id) }),
+        }
+      )
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal mengubah urutan halaman.')
+      }
+      setImages(result.data ?? [])
+      setSuccess('Urutan halaman berhasil disimpan.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengubah urutan halaman.')
+    } finally {
+      setReordering(false)
     }
   }
 
@@ -466,7 +505,7 @@ export default function ChapterEditorPage() {
               </h2>
 
               <p className="mt-1 text-xs text-white/45">
-                Pilih beberapa gambar sekaligus. Urutan mengikuti pilihan file.
+                File otomatis diurutkan berdasarkan angka pada nama file (misalnya 1, 2, 10). Kamu juga bisa mengubah urutan secara manual.
               </p>
             </div>
 
@@ -586,6 +625,26 @@ export default function ChapterEditorPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 p-3">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={index === 0 || reordering || uploading || deleting !== null}
+                        onClick={() => moveImage(index, -1)}
+                        aria-label={`Pindahkan halaman ${image.pageNumber} ke atas`}
+                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                      >
+                        <ChevronUp size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === images.length - 1 || reordering || uploading || deleting !== null}
+                        onClick={() => moveImage(index, 1)}
+                        aria-label={`Pindahkan halaman ${image.pageNumber} ke bawah`}
+                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                      >
+                        <ChevronDown size={15} />
+                      </button>
+                    </div>
                     <span className="truncate text-xs text-white/45">
                       {image.width && image.height
                         ? `${image.width} × ${image.height}`
@@ -595,7 +654,7 @@ export default function ChapterEditorPage() {
                     <button
                       type="button"
                       disabled={
-                        deleting === image.id || uploading
+                        deleting === image.id || uploading || reordering
                       }
                       onClick={() => deleteImage(image)}
                       aria-label={`Hapus halaman ${image.pageNumber}`}
