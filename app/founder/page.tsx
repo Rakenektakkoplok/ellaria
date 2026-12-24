@@ -329,7 +329,7 @@ export default function FounderPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#C3DCF7] disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-3 text-sm font-semibold text-[#192838] transition hover:bg-[#C3DCF7] disabled:opacity-50"
         >
           <Save size={17} />
           {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
