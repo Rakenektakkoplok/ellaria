@@ -50,6 +50,8 @@ const inventoryItemSchema = z.object({
   type: z.string().trim().min(2).max(40),
   itemId: z.string().trim().max(191).nullable().optional(),
   value: z.string().trim().max(500).nullable().optional(),
+  price: z.number().int().min(0).max(100000000).default(0),
+  isAvailable: z.boolean().default(false),
   isTransferable: z.boolean().default(false),
 })
 
@@ -75,7 +77,7 @@ export async function GET() {
     const [missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners] = await Promise.all([
       prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
       prisma.dailyReward.findMany({ orderBy: { day: 'asc' } }),
-      prisma.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
+      prisma.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, price: true, isAvailable: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.profileBanner.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
@@ -108,11 +110,13 @@ export async function POST(req: Request) {
           type: data.type,
           itemId: data.itemId || null,
           value: data.value || null,
+          price: data.price,
+          isAvailable: data.isAvailable,
           isTransferable: data.isTransferable,
         } })
         await tx.auditLog.create({ data: {
           userId: auth.userId, action: 'INVENTORY_ITEM_CREATED', targetType: 'INVENTORY_ITEM', targetId: created.id,
-          details: { name: created.name, type: created.type, isTransferable: created.isTransferable },
+          details: { name: created.name, type: created.type, price: created.price, isAvailable: created.isAvailable, isTransferable: created.isTransferable },
         } })
         return created
       })
@@ -222,11 +226,11 @@ export async function PATCH(req: Request) {
       const item = await prisma.$transaction(async (tx) => {
         const updated = await tx.inventoryItem.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null, type: data.type,
-          itemId: data.itemId || null, value: data.value || null, isTransferable: data.isTransferable,
+          itemId: data.itemId || null, value: data.value || null, price: data.price, isAvailable: data.isAvailable, isTransferable: data.isTransferable,
         } })
         await tx.auditLog.create({ data: {
           userId: auth.userId, action: 'INVENTORY_ITEM_UPDATED', targetType: 'INVENTORY_ITEM', targetId: updated.id,
-          details: { name: updated.name, type: updated.type, isTransferable: updated.isTransferable },
+          details: { name: updated.name, type: updated.type, price: updated.price, isAvailable: updated.isAvailable, isTransferable: updated.isTransferable },
         } })
         return updated
       })
