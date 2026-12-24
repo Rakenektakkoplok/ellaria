@@ -9,7 +9,7 @@ type Mission = {
   requirement: number; rewardCoins: number; rewardExp: number; rewardItem: string | null; rewardFrame: string | null; rewardTitle: string | null; rewardBanner: string | null; isActive: boolean
 }
 type DailyReward = { id: string; day: number; coins: number; exp: number; item: string | null; frame: string | null; title: string | null; banner: string | null }
-type InventoryItem = { id: string; name: string; type: string }
+type InventoryItem = { id: string; name: string; description: string | null; type: string; isTransferable: boolean }
 type FormState = {
   title: string; description: string; type: 'DAILY' | 'WEEKLY' | 'SPECIAL'; requirement: number
   rewardCoins: number; rewardExp: number; rewardItem: string; rewardFrame: string; rewardTitle: string; rewardBanner: string; isActive: boolean
@@ -26,6 +26,8 @@ export default function FounderRewardsPage() {
   const [titles, setTitles] = useState<Array<{ id: string; name: string }>>([])
   const [banners, setBanners] = useState<Array<{ id: string; name: string }>>([])
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
+  const [itemDraft, setItemDraft] = useState({ name: '', description: '', type: 'COLLECTIBLE', isTransferable: false })
+  const [editingItemId, setEditingItemId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [dailyDraft, setDailyDraft] = useState<Record<number, { coins: number; exp: number; item: string; frame: string; title: string; banner: string }>>({})
   const [loading, setLoading] = useState(true)
@@ -57,6 +59,17 @@ export default function FounderRewardsPage() {
     const result = await response.json()
     if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menyimpan.')
     return result
+  }
+
+  async function saveInventoryItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(''); setMessage('')
+    try {
+      const data = { ...itemDraft, name: itemDraft.name.trim(), description: itemDraft.description.trim() || null, itemId: null, value: null }
+      await send(editingItemId ? 'PATCH' : 'POST', { kind: 'inventoryItem', ...(editingItemId ? { id: editingItemId } : {}), data })
+      setMessage(editingItemId ? 'Item hadiah berhasil diperbarui.' : 'Item hadiah berhasil ditambahkan.')
+      setItemDraft({ name: '', description: '', type: 'COLLECTIBLE', isTransferable: false }); setEditingItemId(null); await load()
+    } catch (err) { setError(err instanceof Error ? err.message : 'Gagal menyimpan item.') }
+    finally { setSaving(false) }
   }
 
   async function saveMission(event: FormEvent<HTMLFormElement>) {
@@ -105,6 +118,18 @@ export default function FounderRewardsPage() {
       {error && <p role="alert" className="mb-4 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
       {message && <p role="status" className="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{message}</p>}
 
+      <section className={panel + ' mb-5'}>
+        <div className="mb-4 flex items-center gap-2"><Gift className="text-sky-300" size={19} /><div><h2 className="font-semibold">Katalog Item Hadiah</h2><p className="text-xs text-white/45">Buat item yang bisa dipilih sebagai hadiah misi dan Daily Reward.</p></div></div>
+        <form onSubmit={saveInventoryItem} className="grid gap-3 sm:grid-cols-2">
+          <label className="text-xs text-white/50">Nama item<input className={field + ' mt-1'} required minLength={2} maxLength={80} value={itemDraft.name} onChange={e => setItemDraft({ ...itemDraft, name: e.target.value })} placeholder="Contoh: Tiket Bonus" /></label>
+          <label className="text-xs text-white/50">Jenis item<input className={field + ' mt-1'} required minLength={2} maxLength={40} value={itemDraft.type} onChange={e => setItemDraft({ ...itemDraft, type: e.target.value })} placeholder="COLLECTIBLE" /></label>
+          <label className="text-xs text-white/50 sm:col-span-2">Deskripsi<textarea className={field + ' mt-1'} rows={2} maxLength={300} value={itemDraft.description} onChange={e => setItemDraft({ ...itemDraft, description: e.target.value })} placeholder="Keterangan item yang tampil di Inventory" /></label>
+          <label className="flex items-center gap-2 text-xs text-white/60"><input type="checkbox" checked={itemDraft.isTransferable} onChange={e => setItemDraft({ ...itemDraft, isTransferable: e.target.checked })} className="accent-sky-400" /> Bisa dibagikan melalui Sharing</label>
+          <div className="flex flex-wrap gap-2"><button disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold disabled:opacity-50"><Save size={14} />{saving ? 'Menyimpan...' : editingItemId ? 'Simpan Item' : 'Tambah Item'}</button>{editingItemId && <button type="button" onClick={() => { setEditingItemId(null); setItemDraft({ name: '', description: '', type: 'COLLECTIBLE', isTransferable: false }) }} className="rounded-xl border border-white/10 px-3 text-xs text-white/70">Batal</button>}</div>
+        </form>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">{items.length ? items.map(item => <article key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{item.name}</p><p className="mt-1 text-[10px] text-white/40">{item.type}{item.isTransferable ? ' · Bisa dibagikan' : ' · Tidak dapat dibagikan'}</p></div><button type="button" onClick={() => { setEditingItemId(item.id); setItemDraft({ name: item.name, description: item.description || '', type: item.type, isTransferable: item.isTransferable }) }} className="shrink-0 rounded-lg border border-sky-300/20 px-3 py-2 text-xs text-sky-100">Edit</button></article>) : <p className="text-xs text-white/40 sm:col-span-2">Belum ada item. Tambahkan item di atas agar bisa dipilih sebagai hadiah.</p>}</div>
+      </section>
+
       <section className={panel}>
         <div className="mb-4 flex items-center gap-2"><CalendarDays className="text-sky-300" size={19} /><div><h2 className="font-semibold">Daily Reward</h2><p className="text-xs text-white/45">Hadiah streak untuk tujuh hari.</p></div></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -118,7 +143,7 @@ export default function FounderRewardsPage() {
               <input className={field} type="number" min={0} max={100000000} value={dailyDraft[day]?.exp ?? 0} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], exp: Math.max(0, Number(e.target.value) || 0) } }))} />
               <label className="mb-1 mt-3 block text-xs text-white/50">Hadiah item (opsional)</label>
               <select className={field} value={dailyDraft[day]?.item ?? ''} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], item: e.target.value } }))}>
-                <option value="">Tanpa item</option>
+                <option value="">Tidak memberi item</option>
                 {items.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type}</option>)}
               </select>
               <label className="mb-1 mt-3 block text-xs text-white/50">Avatar Frame (opsional)</label>
