@@ -231,7 +231,6 @@ export async function GET(req: Request) {
 
         return ({
         id: report.id,
-        id: report.id,
         reportType: 'REPORT' as const,
         targetType: report.targetType,
         targetId: report.targetId,
