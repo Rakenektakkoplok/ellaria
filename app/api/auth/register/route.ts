@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
+import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 const registerSchema = z.object({
   displayName: z
@@ -29,6 +30,17 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const forwardedFor = req.headers.get('x-forwarded-for')
+    const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
+    const attemptIdentifier = `register:${clientIp}`
+
+    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+      return NextResponse.json(
+        { success: false, message: 'Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam 15 menit.' },
+        { status: 429 }
+      )
+    }
+
     const body = await req.json()
 
     const parsed = registerSchema.safeParse({
@@ -39,6 +51,7 @@ export async function POST(req: Request) {
     })
 
     if (!parsed.success) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         {
           success: false,
@@ -57,6 +70,7 @@ export async function POST(req: Request) {
     })
 
     if (existingEmail) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Email sudah digunakan' },
         { status: 409 }
@@ -74,6 +88,7 @@ export async function POST(req: Request) {
     })
 
     if (existingUsername) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Username sudah digunakan. Coba username lain.' },
         { status: 409 }
@@ -105,6 +120,8 @@ export async function POST(req: Request) {
 
       return newUser
     })
+
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
 
     return NextResponse.json(
       {
