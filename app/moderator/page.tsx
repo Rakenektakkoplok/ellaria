@@ -1,0 +1,53 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { getServerSession } from 'next-auth'
+import { Role } from '@prisma/client'
+import { AlertTriangle, ArrowLeft, ClipboardList, ShieldCheck } from 'lucide-react'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+
+export default async function ModeratorDashboardPage() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) redirect('/login')
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
+  if (!user || user.isBanned || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some(role => roles.has(role))) redirect('/')
+
+  const [pendingAccountContent, pendingComments, reviewedReports] = await Promise.all([
+    prisma.report.count({ where: { status: 'PENDING' } }),
+    prisma.commentReport.count({ where: { status: 'PENDING' } }),
+    prisma.report.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
+  ])
+
+  return (
+    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200"><ArrowLeft size={16}/> Dashboard</Link>
+        <header className="mb-7">
+          <div className="flex items-center gap-2 text-sky-200"><ShieldCheck size={19}/><span className="text-xs font-semibold uppercase tracking-[0.2em]">Ellaria Trust & Safety</span></div>
+          <h1 className="mt-2 text-3xl font-bold">Moderator Panel</h1>
+          <p className="mt-2 text-sm text-white/55">Pusat kerja moderator untuk meninjau laporan pengguna dan menjaga keamanan komunitas.</p>
+        </header>
+        <section className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun & konten menunggu</p><p className="mt-2 text-3xl font-bold">{pendingAccountContent}</p></div>
+          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-2 text-3xl font-bold">{pendingComments}</p></div>
+          <div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun/konten sudah ditinjau</p><p className="mt-2 text-3xl font-bold">{reviewedReports}</p></div>
+        </section>
+        <section className="mt-6 grid gap-4 md:grid-cols-2">
+          <Link href="/admin/reports" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
+            <div className="flex items-center justify-between"><AlertTriangle className="text-sky-200" size={22}/><span className="text-xs text-sky-200">Buka pusat laporan →</span></div>
+            <h2 className="mt-4 font-semibold">Pusat Laporan</h2><p className="mt-1 text-sm leading-6 text-white/50">Tinjau laporan akun, postingan, Story, komentar, dan konten. Tandai ditinjau, selesaikan, atau tolak laporan.</p>
+          </Link>
+          <Link href="/admin/dashboard" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
+            <div className="flex items-center justify-between"><ClipboardList className="text-sky-200" size={22}/><span className="text-xs text-sky-200">Buka dashboard →</span></div>
+            <h2 className="mt-4 font-semibold">Ringkasan Operasional</h2><p className="mt-1 text-sm leading-6 text-white/50">Lihat ringkasan aktivitas dan antrean yang memang tersedia untuk role moderator.</p>
+          </Link>
+        </section>
+        <p className="mt-6 rounded-xl border border-white/10 bg-white/[0.025] p-4 text-xs leading-5 text-white/45">Akses tindakan dibatasi di server berdasarkan role. Panel ini tidak memberikan akses pengelolaan pembayaran, Coins, atau pengaturan Founder.</p>
+      </div>
+    </main>
+  )
+}
