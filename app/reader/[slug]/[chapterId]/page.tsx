@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getServerSession } from 'next-auth'
@@ -11,6 +12,17 @@ import UnlockChapter from '@/components/reader/UnlockChapter'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { getReadingMaintenance } from '@/lib/maintenance/reading'
 import { ROUTES } from '@/lib/routes'
+
+export const metadata: Metadata = {
+  title: 'Reader',
+  description: 'Baca chapter di Ellaria.',
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  },
+}
 
 type PageProps = {
   params: Promise<{
