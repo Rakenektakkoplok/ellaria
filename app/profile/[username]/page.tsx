@@ -25,6 +25,7 @@ import ProfileStories from '@/components/profile/ProfileStories'
 import StartChatButton from '@/components/profile/StartChatButton'
 import FollowButton from '@/components/profile/FollowButton'
 import ReportUserButton from '@/components/profile/ReportUserButton'
+import BlockUserButton from '@/components/profile/BlockUserButton'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -289,6 +290,7 @@ export default async function PublicProfilePage({ params }: Props) {
                     </>
                   )}
                   <ReportUserButton userId={user.id} />
+                  <BlockUserButton userId={user.id} />
                 </div>
               )}
 
