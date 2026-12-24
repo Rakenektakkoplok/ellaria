@@ -16,6 +16,7 @@ type Mission = {
   rewardFrame: string | null
   rewardTitle: string | null
   rewardBanner: string | null
+  rewardDetails?: { item: string | null; frame: string | null; title: string | null; banner: string | null }
   userMissions: UserMission[]
 }
 type Tab = 'ALL' | 'DAILY' | 'WEEKLY' | 'SPECIAL'
@@ -145,10 +146,10 @@ export default function MissionsPage() {
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/55">
                           {mission.rewardCoins > 0 && <span>+{mission.rewardCoins} Coin</span>}
                           {mission.rewardExp > 0 && <span>+{mission.rewardExp} EXP</span>}
-                          {mission.rewardItem && <span>Hadiah item</span>}
-                          {mission.rewardFrame && <span>Avatar Frame</span>}
-                          {mission.rewardTitle && <span>Title profil</span>}
-                          {mission.rewardBanner && <span>Profile Banner</span>}
+                          {mission.rewardItem && <span>Item: {mission.rewardDetails?.item || 'Item inventori'}</span>}
+                          {mission.rewardFrame && <span>Frame: {mission.rewardDetails?.frame || 'Avatar Frame'}</span>}
+                          {mission.rewardTitle && <span>Title: {mission.rewardDetails?.title || 'Title profil'}</span>}
+                          {mission.rewardBanner && <span>Banner: {mission.rewardDetails?.banner || 'Profile Banner'}</span>}
                           {mission.rewardCoins <= 0 && mission.rewardExp <= 0 && !mission.rewardItem && !mission.rewardFrame && !mission.rewardTitle && !mission.rewardBanner && <span>Reward khusus</span>}
                         </div>
                         <span className="text-[11px] text-sky-100/50">{completed ? 'Hadiah sudah diberikan' : 'Hadiah otomatis saat selesai'}</span>
