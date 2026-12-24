@@ -205,8 +205,10 @@ export async function DELETE(
 ) {
   const { id } = await params
   try {
+    const actorSession = await getServerSession(authOptions)
     const actorRoles = await getAdminRoles()
     if (
+      !actorSession?.user?.id ||
       !actorRoles ||
       (!actorRoles.has(Role.ADMIN) &&
         !actorRoles.has(Role.FOUNDER))
@@ -274,7 +276,7 @@ export async function DELETE(
     await prisma.$transaction(async (tx) => {
       await tx.auditLog.create({
         data: {
-          userId: (await getServerSession(authOptions))!.user!.id!,
+          userId: actorSession.user.id,
           action: 'SERIES_DELETED',
           targetId: series.id,
           targetType: 'SERIES',
