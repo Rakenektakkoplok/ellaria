@@ -26,10 +26,8 @@ export async function PUT(req: Request) {
       if (typeof bannerId === 'string') {
         await tx.userProfileBanner.update({ where: { userId_bannerId: { userId, bannerId } }, data: { isActive: true } })
       }
-      const selected = typeof bannerId === 'string'
-        ? await tx.profileBanner.findUnique({ where: { id: bannerId }, select: { image: true } })
-        : null
-      await tx.user.update({ where: { id: userId }, data: { coverImage: selected?.image ?? null } })
+      // Keep the user's uploaded coverImage separate from the equipped Shop banner.
+      // Profile pages render the active cosmetic banner first and fall back to coverImage.
     })
     return NextResponse.json({ success: true, message: bannerId === null ? 'Banner profil dilepas.' : 'Banner profil berhasil dipakai.' })
   } catch (error) {
