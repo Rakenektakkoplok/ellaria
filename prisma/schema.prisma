@@ -73,6 +73,7 @@ model User {
   titles                 UserTitle[]
   frames                 UserAvatarFrame[]
   profileBanners         UserProfileBanner[]
+  bannerEffects          UserBannerEffect[]
   inventory              UserInventory[]
   missions               UserMission[]
   rewards                UserDailyReward[]
@@ -514,6 +515,32 @@ model UserProfileBanner {
   banner ProfileBanner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bannerId])
+  @@index([userId, awardedAt])
+}
+
+model BannerEffect {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  style       String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userEffects UserBannerEffect[]
+}
+
+model UserBannerEffect {
+  id        String   @id @default(cuid())
+  userId    String
+  effectId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  effect BannerEffect @relation(fields: [effectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, effectId])
   @@index([userId, awardedAt])
 }
 
