@@ -33,8 +33,8 @@ async function hasTranslatorAccess(userId: string) {
 
   if (!user || user.isBanned) return false
 
-  return [user.role, ...user.userRoles.map((item) => item.role)].includes(
-    'TRANSLATOR'
+  return [user.role, ...user.userRoles.map((item) => item.role)].some((role) =>
+    ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
   )
 }
 
