@@ -42,8 +42,32 @@ export async function GET(req: Request) {
       take: 100,
     })
 
+    const itemIds = [...new Set(missions.map((mission) => mission.rewardItem).filter((id): id is string => Boolean(id)))]
+    const frameIds = [...new Set(missions.map((mission) => mission.rewardFrame).filter((id): id is string => Boolean(id)))]
+    const titleIds = [...new Set(missions.map((mission) => mission.rewardTitle).filter((id): id is string => Boolean(id)))]
+    const bannerIds = [...new Set(missions.map((mission) => mission.rewardBanner).filter((id): id is string => Boolean(id)))]
+    const [items, frames, titles, banners] = await Promise.all([
+      prisma.inventoryItem.findMany({ where: { id: { in: itemIds } }, select: { id: true, name: true } }),
+      prisma.avatarFrame.findMany({ where: { id: { in: frameIds } }, select: { id: true, name: true } }),
+      prisma.title.findMany({ where: { id: { in: titleIds } }, select: { id: true, name: true } }),
+      prisma.profileBanner.findMany({ where: { id: { in: bannerIds } }, select: { id: true, name: true } }),
+    ])
+    const itemNames = new Map(items.map((item) => [item.id, item.name]))
+    const frameNames = new Map(frames.map((item) => [item.id, item.name]))
+    const titleNames = new Map(titles.map((item) => [item.id, item.name]))
+    const bannerNames = new Map(banners.map((item) => [item.id, item.name]))
+    const data = missions.map((mission) => ({
+      ...mission,
+      rewardDetails: {
+        item: mission.rewardItem ? itemNames.get(mission.rewardItem) ?? null : null,
+        frame: mission.rewardFrame ? frameNames.get(mission.rewardFrame) ?? null : null,
+        title: mission.rewardTitle ? titleNames.get(mission.rewardTitle) ?? null : null,
+        banner: mission.rewardBanner ? bannerNames.get(mission.rewardBanner) ?? null : null,
+      },
+    }))
+
     return NextResponse.json(
-      { success: true, data: missions },
+      { success: true, data },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
     )
   } catch (error) {
