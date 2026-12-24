@@ -374,7 +374,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                 <button
                   type="submit"
                   disabled={(!content.trim() && !mediaUrl) || sending || uploadingMedia}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#171023] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#192838] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   Kirim Komentar
@@ -490,7 +490,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                         {canReport && isReportingThis && (
                           <form
                             onSubmit={event => submitReport(event, comment.id)}
-                            className="mt-4 rounded-2xl border border-[#A8C9EE]/20 bg-[#120e24]/80 p-4"
+                            className="mt-4 rounded-2xl border border-[#A8C9EE]/20 bg-[#172A3D]/80 p-4"
                           >
                             <div className="mb-3 flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-[#D6E8FA]">
@@ -588,7 +588,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                               <button
                                 type="submit"
                                 disabled={formState.submitting || !isReasonValid}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A8C9EE] px-3.5 py-2 text-xs font-semibold text-[#171023] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#A8C9EE] px-3.5 py-2 text-xs font-semibold text-[#192838] transition hover:bg-[#D6E8FA] disabled:cursor-not-allowed disabled:opacity-40"
                               >
                                 {formState.submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                                 {formState.submitting ? 'Mengirim...' : 'Kirim Laporan'}
