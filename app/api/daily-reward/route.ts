@@ -251,6 +251,17 @@ export async function POST() {
         })
       }
 
+      if (reward.item) {
+        const item = await tx.inventoryItem.findUnique({
+          where: { id: reward.item },
+          select: { id: true },
+        })
+        if (!item) throw new Error('REWARD_ITEM_NOT_FOUND')
+        await tx.userInventory.create({
+          data: { userId: session.user.id, itemId: item.id },
+        })
+      }
+
       return { reward, streak, day }
     })
 
@@ -294,6 +305,13 @@ export async function POST() {
     if (error instanceof Error && error.message === 'ALREADY_CLAIMED') {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah mengklaim reward hari ini' },
+        { status: 409 }
+      )
+    }
+
+    if (error instanceof Error && error.message === 'REWARD_ITEM_NOT_FOUND') {
+      return NextResponse.json(
+        { success: false, message: 'Item hadiah sudah tidak tersedia.' },
         { status: 409 }
       )
     }
