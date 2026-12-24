@@ -210,10 +210,14 @@ export async function PATCH(req: Request) {
       if (!id.success || !parsed.success) return fail('Data hadiah harian tidak valid.')
 
       const data = parsed.data
+      if (data.item) {
+        const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
+        if (!item) return fail('Item hadiah tidak ditemukan.')
+      }
       const reward = await prisma.$transaction(async (tx) => {
         const saved = await tx.dailyReward.update({
           where: { id: id.data },
-          data: { day: data.day, coins: data.coins, exp: data.exp },
+          data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
         })
         await tx.auditLog.create({
           data: {
@@ -221,7 +225,7 @@ export async function PATCH(req: Request) {
             action: 'DAILY_REWARD_UPDATED',
             targetType: 'DAILY_REWARD',
             targetId: saved.id,
-            details: { day: data.day, coins: data.coins, exp: data.exp },
+            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
           },
         })
         return saved
