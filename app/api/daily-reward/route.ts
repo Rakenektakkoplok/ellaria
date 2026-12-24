@@ -262,6 +262,28 @@ export async function POST() {
         })
       }
 
+      if (reward.frame) {
+        await tx.userAvatarFrame.upsert({
+          where: { userId_frameId: { userId: session.user.id, frameId: reward.frame } },
+          create: { userId: session.user.id, frameId: reward.frame },
+          update: {},
+        })
+      }
+      if (reward.title) {
+        await tx.userTitle.upsert({
+          where: { userId_titleId: { userId: session.user.id, titleId: reward.title } },
+          create: { userId: session.user.id, titleId: reward.title },
+          update: {},
+        })
+      }
+      if (reward.banner) {
+        await tx.userProfileBanner.upsert({
+          where: { userId_bannerId: { userId: session.user.id, bannerId: reward.banner } },
+          create: { userId: session.user.id, bannerId: reward.banner },
+          update: {},
+        })
+      }
+
       return { reward, streak, day }
     })
 
