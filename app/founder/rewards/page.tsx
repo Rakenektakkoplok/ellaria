@@ -8,7 +8,7 @@ type Mission = {
   id: string; title: string; description: string | null; type: 'DAILY' | 'WEEKLY' | 'SPECIAL' | string
   requirement: number; rewardCoins: number; rewardExp: number; rewardItem: string | null; isActive: boolean
 }
-type DailyReward = { id: string; day: number; coins: number; exp: number }
+type DailyReward = { id: string; day: number; coins: number; exp: number; item: string | null }
 type InventoryItem = { id: string; name: string; type: string }
 type FormState = {
   title: string; description: string; type: 'DAILY' | 'WEEKLY' | 'SPECIAL'; requirement: number
@@ -24,7 +24,7 @@ export default function FounderRewardsPage() {
   const [items, setItems] = useState<InventoryItem[]>([])
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [dailyDraft, setDailyDraft] = useState<Record<number, { coins: number; exp: number }>>({})
+  const [dailyDraft, setDailyDraft] = useState<Record<number, { coins: number; exp: number; item: string }>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -37,10 +37,10 @@ export default function FounderRewardsPage() {
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat data.')
       setMissions(result.data.missions); setRewards(result.data.dailyRewards); setItems(result.data.inventoryItems)
-      const draft: Record<number, { coins: number; exp: number }> = {}
+      const draft: Record<number, { coins: number; exp: number; item: string }> = {}
       for (let day = 1; day <= 7; day++) {
         const reward = result.data.dailyRewards.find((entry: DailyReward) => entry.day === day)
-        draft[day] = { coins: reward?.coins ?? 0, exp: reward?.exp ?? 0 }
+        draft[day] = { coins: reward?.coins ?? 0, exp: reward?.exp ?? 0, item: reward?.item ?? '' }
       }
       setDailyDraft(draft)
     } catch (err) { setError(err instanceof Error ? err.message : 'Terjadi kesalahan.') }
@@ -82,7 +82,7 @@ export default function FounderRewardsPage() {
     setSaving(true); setError(''); setMessage('')
     try {
       const existing = rewards.find((reward) => reward.day === day)
-      const data = { day, coins: dailyDraft[day]?.coins ?? 0, exp: dailyDraft[day]?.exp ?? 0 }
+      const data = { day, coins: dailyDraft[day]?.coins ?? 0, exp: dailyDraft[day]?.exp ?? 0, item: dailyDraft[day]?.item || null }
       await send(existing ? 'PATCH' : 'POST', { kind: 'dailyReward', ...(existing ? { id: existing.id } : {}), data })
       setMessage('Hadiah hari ke-' + day + ' berhasil disimpan.'); await load()
     } catch (err) { setError(err instanceof Error ? err.message : 'Gagal menyimpan hadiah harian.') }
@@ -113,6 +113,11 @@ export default function FounderRewardsPage() {
               <input className={field} type="number" min={0} max={100000000} value={dailyDraft[day]?.coins ?? 0} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], coins: Math.max(0, Number(e.target.value) || 0) } }))} />
               <label className="mb-1 mt-3 block text-xs text-white/50">EXP</label>
               <input className={field} type="number" min={0} max={100000000} value={dailyDraft[day]?.exp ?? 0} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], exp: Math.max(0, Number(e.target.value) || 0) } }))} />
+              <label className="mb-1 mt-3 block text-xs text-white/50">Hadiah item (opsional)</label>
+              <select className={field} value={dailyDraft[day]?.item ?? ''} onChange={(e) => setDailyDraft((current) => ({ ...current, [day]: { ...current[day], item: e.target.value } }))}>
+                <option value="">Tanpa item</option>
+                {items.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.type}</option>)}
+              </select>
               <button type="button" onClick={() => void saveDailyReward(day)} disabled={saving} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-400/15 disabled:opacity-50"><Save size={14} /> Simpan Hari {day}</button>
             </div>
           })}
