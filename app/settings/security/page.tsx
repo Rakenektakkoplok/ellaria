@@ -12,6 +12,7 @@ import {
   Archive,
   Flag,
   LockKeyhole,
+  ChevronRight,
 } from 'lucide-react'
 
 const securityLinks = [
@@ -99,7 +100,7 @@ export default function AccountSecurityPage() {
                     {item.description}
                   </span>
                 </span>
-                <span className="text-lg text-white/30">›</span>
+                <ChevronRight size={18} className="shrink-0 text-white/30" />
               </Link>
             )
           })}
