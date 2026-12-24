@@ -231,7 +231,7 @@ export async function POST(req: Request) {
     if (data.folder === 'banners') {
       const roles = await getCurrentUserRoles(user.id)
       const canManageBanners = roles?.some(
-        (role) => role === Role.ADMIN || role === Role.MODERATOR || role === Role.FOUNDER
+        (role) => role === Role.ADMIN || role === Role.FOUNDER
       )
       if (!canManageBanners) {
         return NextResponse.json({ success: false, message: 'Hanya tim pengelola yang dapat mengunggah banner.' }, { status: 403 })
