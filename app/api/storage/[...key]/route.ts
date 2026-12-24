@@ -78,6 +78,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
     let viewerIdentity: { id: string; username: string } | null = null
     let isPrivileged = false
+    let isChapterPrivileged = false
 
     if (isProof || isChapterImage) {
       const session = await getServerSession(authOptions)
@@ -115,6 +116,8 @@ export async function GET(_request: Request, context: RouteContext) {
         ])
         isPrivileged =
           roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
+        isChapterPrivileged =
+          isPrivileged || roles.has(Role.MODERATOR)
 
         if (isProof) {
           const isOwner = key.startsWith('proofs/' + userId + '-')
@@ -157,7 +160,7 @@ export async function GET(_request: Request, context: RouteContext) {
           const isUploader =
             Boolean(userId) && key.startsWith('chapters/' + userId + '-')
 
-          if (!isUploader && !isPrivileged) {
+          if (!isUploader && !isChapterPrivileged) {
             return NextResponse.json(
               { success: false, message: 'File tidak ditemukan' },
               { status: 404 }
@@ -170,7 +173,7 @@ export async function GET(_request: Request, context: RouteContext) {
             chapter.series.ownerId === userId ||
             chapter.series.creator?.userId === userId
           )
-          const canManage = isPrivileged || isOwner
+          const canManage = isChapterPrivileged || isOwner
 
           if (chapter.series.is18Plus) {
             return NextResponse.json(
