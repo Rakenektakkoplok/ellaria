@@ -18,7 +18,8 @@ import {
 type ReportStatus = 'PENDING' | 'REVIEWED' | 'RESOLVED' | 'REJECTED' | string
 type ActionStatus = 'REVIEWED' | 'RESOLVED' | 'REJECTED'
 type CommentAction = 'HIDE_COMMENT' | 'UNHIDE_COMMENT'
-type ProcessingAction = ActionStatus | CommentAction
+type StoryAction = 'ARCHIVE_STORY' | 'RESTORE_STORY'
+type ProcessingAction = ActionStatus | CommentAction | StoryAction
 
 type ReportItem = {
   id: string
@@ -347,6 +348,8 @@ export default function ModeratorReportsPage() {
 
               const isUnhidingThis =
                 isThisReportProcessing && processingAction.action === 'UNHIDE_COMMENT'
+              const isArchivingStory = isThisReportProcessing && processingAction.action === 'ARCHIVE_STORY'
+              const isRestoringStory = isThisReportProcessing && processingAction.action === 'RESTORE_STORY'
 
               return (
                 <article
@@ -444,7 +447,7 @@ export default function ModeratorReportsPage() {
 
                         {report.target.isHidden && (
                           <span className="text-amber-200">
-                            Komentar sudah disembunyikan
+                            {report.targetType === 'STORY' ? 'Story sudah diarsipkan' : 'Komentar sudah disembunyikan'}
                           </span>
                         )}
                       </div>
@@ -457,6 +460,18 @@ export default function ModeratorReportsPage() {
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {report.reportType === 'REPORT' && report.targetType === 'STORY' && report.target && (
+                        <button
+                          type="button"
+                          disabled={Boolean(processingAction)}
+                          onClick={() => handleAction(report, report.target!.isHidden ? 'RESTORE_STORY' : 'ARCHIVE_STORY')}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-orange-400/25 bg-orange-400/10 px-3 py-2 text-xs font-semibold text-orange-200 transition hover:bg-orange-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          {report.target.isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                          {isArchivingStory ? 'Mengarsipkan...' : isRestoringStory ? 'Memulihkan...' : report.target.isHidden ? 'Pulihkan Story' : 'Arsipkan Story'}
+                        </button>
+                      )}
+
                       {report.reportType === 'COMMENT_REPORT' && report.target && (
                         <button
                           type="button"
