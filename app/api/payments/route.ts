@@ -66,8 +66,7 @@ export async function POST(req: Request) {
   const configuredProvider = (process.env.PAYMENT_PROVIDER || 'manual').toLowerCase()
   const manualBankConfigured = Boolean(
     process.env.MANUAL_BANK_NAME?.trim() &&
-    process.env.MANUAL_BANK_ACCOUNT?.trim() &&
-    process.env.MANUAL_BANK_HOLDER?.trim()
+    process.env.MANUAL_BANK_ACCOUNT?.trim()
   )
   const manualQrConfigured = Boolean(
     process.env.QRIS_IMAGE_URL?.trim() &&
