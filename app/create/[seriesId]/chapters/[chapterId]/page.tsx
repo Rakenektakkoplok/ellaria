@@ -600,7 +600,7 @@ export default function ChapterEditorPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {images.map((image) => (
+              {images.map((image, index) => (
                 <article
                   key={image.id}
                   className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]"
