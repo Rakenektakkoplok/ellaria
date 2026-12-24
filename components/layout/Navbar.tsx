@@ -25,6 +25,8 @@ import {
   TrendingUp,
   Sparkles,
   Package,
+  Languages,
+  ShieldCheck,
 } from 'lucide-react'
 import { ROUTES } from '@/lib/routes'
 
@@ -56,6 +58,14 @@ const rewardLinks = [
 export function Navbar() {
   const { data: session } = useSession()
   const pathname = usePathname()
+  const sessionRoles = Array.from(new Set([
+    session?.user?.role,
+    ...(session?.user?.roles ?? []),
+  ].filter(Boolean))) as string[]
+  const canOpenCreator = sessionRoles.some(role => ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role))
+  const canOpenTranslator = sessionRoles.some(role => ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role))
+  const canOpenModerator = sessionRoles.some(role => ['MODERATOR', 'ADMIN', 'FOUNDER'].includes(role))
+
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -329,6 +339,16 @@ export function Navbar() {
                     />
                   ))}
                 </MenuSection>
+
+                {(canOpenCreator || canOpenTranslator || canOpenModerator) && (
+                  <MenuSection title="Workspace">
+                    {canOpenCreator && <MenuLink href="/create" label="Creator Studio" icon={BookOpen} active={isActive('/create')} onClick={closeMenus} />}
+                    {canOpenTranslator && <MenuLink href="/translator" label="Translator Studio" icon={Languages} active={isActive('/translator')} onClick={closeMenus} />}
+                    {canOpenModerator && <MenuLink href="/moderator" label="Moderator Panel" icon={ShieldCheck} active={isActive('/moderator')} onClick={closeMenus} />}
+                    {sessionRoles.some(role => ['ADMIN', 'FOUNDER'].includes(role)) && <MenuLink href="/admin/dashboard" label="Admin Dashboard" icon={Settings} active={isActive('/admin/dashboard')} onClick={closeMenus} />}
+                    {sessionRoles.includes('FOUNDER') && <MenuLink href="/founder" label="Founder Control" icon={Crown} active={isActive('/founder')} onClick={closeMenus} />}
+                  </MenuSection>
+                )}
 
                 <MenuSection title="Akun">
                   <MenuLink
