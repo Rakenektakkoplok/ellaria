@@ -38,11 +38,11 @@ async function hasTranslatorAccess(userId: string) {
   )
 }
 
-async function getAssignment(assignmentId: string, userId: string) {
+async function getAssignment(assignmentId: string, userId: string, canManageAll = false) {
   return prisma.translationAssignment.findFirst({
     where: {
       id: assignmentId,
-      translatorId: userId,
+      ...(canManageAll ? {} : { translatorId: userId }),
     },
     select: {
       id: true,
@@ -93,9 +93,17 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
+    const userRoles = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, userRoles: { select: { role: true } } },
+    })
+    const canManageAll = [userRoles?.role, ...(userRoles?.userRoles.map(item => item.role) ?? [])]
+      .some(role => role === 'ADMIN' || role === 'FOUNDER')
+
     const assignment = await getAssignment(
       routeParams.assignmentId,
-      session.user.id
+      session.user.id,
+      canManageAll
     )
 
     if (!assignment) {
