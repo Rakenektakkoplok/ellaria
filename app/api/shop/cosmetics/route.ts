@@ -15,16 +15,18 @@ export async function GET() {
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
     const isUnlimited = await hasUnlimitedCoins(userId)
-    const [frames, titles, banners, bannerEffects, items, ownedFrames, ownedTitles, ownedBanners, ownedBannerEffects, ownedItems, balance] = await Promise.all([
+    const [frames, titles, banners, bannerEffects, chatBubbles, items, ownedFrames, ownedTitles, ownedBanners, ownedBannerEffects, ownedChatBubbles, ownedItems, balance] = await Promise.all([
       prisma.avatarFrame.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.title.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.profileBanner.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.bannerEffect.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      prisma.chatBubble.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.inventoryItem.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
       prisma.userAvatarFrame.findMany({ where: { userId }, select: { frameId: true } }),
       prisma.userTitle.findMany({ where: { userId }, select: { titleId: true } }),
       prisma.userProfileBanner.findMany({ where: { userId }, select: { bannerId: true } }),
       prisma.userBannerEffect.findMany({ where: { userId }, select: { effectId: true } }),
+      prisma.userChatBubble.findMany({ where: { userId }, select: { bubbleId: true } }),
       prisma.userInventory.findMany({ where: { userId }, select: { itemId: true } }),
       getCoinBalance(userId),
     ])
@@ -35,6 +37,7 @@ export async function GET() {
         titles: titles.map((item) => ({ ...item, owned: ownedTitles.some((owned) => owned.titleId === item.id) })),
         banners: banners.map((item) => ({ ...item, owned: ownedBanners.some((owned) => owned.bannerId === item.id) })),
         bannerEffects: bannerEffects.map((item) => ({ ...item, owned: ownedBannerEffects.some((owned) => owned.effectId === item.id) })),
+        chatBubbles: chatBubbles.map((item) => ({ ...item, owned: ownedChatBubbles.some((owned) => owned.bubbleId === item.id) })),
         items: items.map((item) => ({ ...item, owned: ownedItems.some((owned) => owned.itemId === item.id) })),
         balance,
         isUnlimited,
@@ -56,7 +59,7 @@ export async function POST(req: Request) {
     const body = await req.json()
     const kind = body?.kind
     const id = typeof body?.id === 'string' ? body.id.trim() : ''
-    if (!['frame', 'title', 'banner', 'bannerEffect', 'item'].includes(kind) || !id || id.length > 191) {
+    if (!['frame', 'title', 'banner', 'bannerEffect', 'chatBubble', 'item'].includes(kind) || !id || id.length > 191) {
       return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
     }
 
@@ -111,6 +114,23 @@ export async function POST(req: Request) {
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
         if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Banner Effect: ' + product.name } })
         await tx.userBannerEffect.create({ data: { userId, effectId: id } })
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+      }
+
+      if (kind === 'chatBubble') {
+        const product = await tx.chatBubble.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        const existing = await tx.userChatBubble.findUnique({ where: { userId_bubbleId: { userId, bubbleId: id } } })
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
+        if (!isUnlimited) {
+          const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
+          if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
+          await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
+        }
+        const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
+        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Chat Bubble: ' + product.name } })
+        await tx.userChatBubble.create({ data: { userId, bubbleId: id } })
         return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
       }
 
