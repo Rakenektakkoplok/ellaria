@@ -38,6 +38,9 @@ const missionSchema = z.object({
   rewardCoins: z.number().int().min(0).max(100000000),
   rewardExp: z.number().int().min(0).max(100000000),
   rewardItem: z.string().trim().max(128).nullable().optional(),
+  rewardFrame: z.string().trim().max(128).nullable().optional(),
+  rewardTitle: z.string().trim().max(128).nullable().optional(),
+  rewardBanner: z.string().trim().max(128).nullable().optional(),
   isActive: z.boolean(),
 })
 
@@ -46,6 +49,9 @@ const dailyRewardSchema = z.object({
   coins: z.number().int().min(0).max(100000000),
   exp: z.number().int().min(0).max(100000000),
   item: z.string().trim().max(128).nullable().optional(),
+  frame: z.string().trim().max(128).nullable().optional(),
+  title: z.string().trim().max(128).nullable().optional(),
+  banner: z.string().trim().max(128).nullable().optional(),
 })
 
 function fail(message: string, status = 400) {
@@ -57,18 +63,17 @@ export async function GET() {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    const [missions, dailyRewards, inventoryItems] = await Promise.all([
+    const [missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners] = await Promise.all([
       prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
       prisma.dailyReward.findMany({ orderBy: { day: 'asc' } }),
-      prisma.inventoryItem.findMany({
-        select: { id: true, name: true, type: true },
-        orderBy: { name: 'asc' },
-        take: 200,
-      }),
+      prisma.inventoryItem.findMany({ select: { id: true, name: true, type: true }, orderBy: { name: 'asc' }, take: 200 }),
+      prisma.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
+      prisma.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
+      prisma.profileBanner.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
     ])
 
     return NextResponse.json(
-      { success: true, data: { missions, dailyRewards, inventoryItems } },
+      { success: true, data: { missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners } },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } },
     )
   } catch (error) {
@@ -92,6 +97,12 @@ export async function POST(req: Request) {
         const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
+      const [frame, title, banner] = await Promise.all([
+        data.rewardFrame ? prisma.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
+        data.rewardTitle ? prisma.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
+        data.rewardBanner ? prisma.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
+      ])
+      if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
         const created = await tx.mission.create({
@@ -103,6 +114,9 @@ export async function POST(req: Request) {
             rewardCoins: data.rewardCoins,
             rewardExp: data.rewardExp,
             rewardItem: data.rewardItem || null,
+            rewardFrame: data.rewardFrame || null,
+            rewardTitle: data.rewardTitle || null,
+            rewardBanner: data.rewardBanner || null,
             isActive: data.isActive,
           },
         })
@@ -130,11 +144,17 @@ export async function POST(req: Request) {
         const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
+      const [frame, title, banner] = await Promise.all([
+        data.frame ? prisma.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
+        data.title ? prisma.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
+        data.banner ? prisma.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
+      ])
+      if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
         const existing = await tx.dailyReward.findFirst({ where: { day: data.day }, orderBy: { createdAt: 'asc' } })
         const saved = existing
-          ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp, item: data.item || null } })
-          : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null } })
+          ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
+          : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
 
         await tx.auditLog.create({
           data: {
@@ -142,7 +162,7 @@ export async function POST(req: Request) {
             action: 'DAILY_REWARD_UPDATED',
             targetType: 'DAILY_REWARD',
             targetId: saved.id,
-            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
+            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null },
           },
         })
         return saved
@@ -174,6 +194,12 @@ export async function PATCH(req: Request) {
         const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
+      const [frame, title, banner] = await Promise.all([
+        data.rewardFrame ? prisma.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
+        data.rewardTitle ? prisma.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
+        data.rewardBanner ? prisma.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
+      ])
+      if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
         const saved = await tx.mission.update({
@@ -217,7 +243,7 @@ export async function PATCH(req: Request) {
       const reward = await prisma.$transaction(async (tx) => {
         const saved = await tx.dailyReward.update({
           where: { id: id.data },
-          data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
+          data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null },
         })
         await tx.auditLog.create({
           data: {
@@ -225,7 +251,7 @@ export async function PATCH(req: Request) {
             action: 'DAILY_REWARD_UPDATED',
             targetType: 'DAILY_REWARD',
             targetId: saved.id,
-            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null },
+            details: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null },
           },
         })
         return saved
