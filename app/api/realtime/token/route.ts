@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import Ably from 'ably'
+import { createHttpClient } from '@ably/pubsub-server'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const ably = new Ably.Rest({ key: apiKey })
+    const ably = createHttpClient({ key: apiKey })
     const channelName = `private-conversation:${conversationId}`
 
     const tokenRequest = await ably.auth.createTokenRequest({
