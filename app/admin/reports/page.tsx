@@ -223,7 +223,7 @@ export default function ModeratorReportsPage() {
             </h1>
 
             <p className="mt-2 text-sm text-white/45">
-              Pantau dan proses laporan pengguna serta laporan komentar di Ellaria.
+              Pantau dan proses laporan postingan, Story, komentar, dan konten Ellaria.
             </p>
           </div>
 
@@ -400,7 +400,7 @@ export default function ModeratorReportsPage() {
 
                       <p className="mt-1 break-all text-sm text-white/70">
                         {report.target?.author?.username
-                          ? `Komentar @${report.target.author.username}`
+                          ? `${report.targetType === 'STORY' ? 'Story' : report.targetType === 'POST' ? 'Postingan' : 'Komentar'} @${report.target.author.username}`
                           : report.targetType}
                         {' · '}
                         {report.targetId}
@@ -421,7 +421,7 @@ export default function ModeratorReportsPage() {
                   {report.target && (
                     <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">
-                        Isi komentar
+                        {report.targetType === 'STORY' ? 'Detail Story' : report.targetType === 'POST' ? 'Detail Postingan' : 'Isi komentar'}
                       </p>
 
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">
