@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import {
   ArrowLeft,
+  Image as ImageIconPlaceholder,
   BadgeCheck,
   Check,
   Coins,
@@ -45,6 +46,7 @@ type InventoryData = {
       category: string
     }
   }>
+  banners: Array<{ id: string; bannerId: string; isActive: boolean; awardedAt: string; banner: { id: string; name: string; image: string; description: string | null } }>
   titles: Array<{
     id: string
     titleId: string
@@ -60,11 +62,12 @@ type InventoryData = {
   balance: number
 }
 
-type Tab = 'all' | 'frames' | 'titles' | 'items'
+type Tab = 'all' | 'frames' | 'banners' | 'titles' | 'items'
 
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: 'all', label: 'Semua' },
   { id: 'frames', label: 'Avatar Frame' },
+  { id: 'banners', label: 'Profile Banner' },
   { id: 'titles', label: 'Title' },
   { id: 'items', label: 'Item' },
 ]
@@ -123,20 +126,20 @@ export default function InventoryPage() {
 
   const total = useMemo(() => {
     if (!data) return 0
-    return data.items.length + data.frames.length + data.titles.length
+    return data.items.length + data.frames.length + data.titles.length + data.banners.length
   }, [data])
 
-  async function equip(kind: 'frames' | 'titles', id: string | null) {
+  async function equip(kind: 'frames' | 'titles' | 'banners', id: string | null) {
     if (saving) return
     setSaving(id ?? '__unequip__')
     setError('')
     setNotice('')
 
     try {
-      const response = await fetch(kind === 'frames' ? '/api/frames' : '/api/titles', {
+      const response = await fetch(kind === 'frames' ? '/api/frames' : kind === 'titles' ? '/api/titles' : '/api/profile-banners', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(kind === 'frames' ? { frameId: id } : { titleId: id }),
+        body: JSON.stringify(kind === 'frames' ? { frameId: id } : kind === 'titles' ? { titleId: id } : { bannerId: id }),
       })
       const result = await response.json()
       if (!response.ok || !result.success) {
@@ -154,15 +157,13 @@ export default function InventoryPage() {
             })),
           }
         }
-        return {
+        if (kind === 'titles') return {
           ...current,
-          titles: current.titles.map(item => ({
-            ...item,
-            isActive: id !== null && item.titleId === id,
-          })),
+          titles: current.titles.map(item => ({ ...item, isActive: id !== null && item.titleId === id })),
         }
+        return { ...current, banners: current.banners.map(item => ({ ...item, isActive: id !== null && item.bannerId === id })) }
       })
-      setNotice(id === null ? (kind === 'frames' ? 'Avatar frame dilepas.' : 'Title dilepas.') : (kind === 'frames' ? 'Avatar frame berhasil dipakai.' : 'Title berhasil dipakai.'))
+      setNotice(id === null ? (kind === 'frames' ? 'Avatar frame dilepas.' : kind === 'titles' ? 'Title dilepas.' : 'Banner profil dilepas.') : (kind === 'frames' ? 'Avatar frame berhasil dipakai.' : kind === 'titles' ? 'Title berhasil dipakai.' : 'Banner profil berhasil dipakai.'))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
     } finally {
@@ -171,6 +172,7 @@ export default function InventoryPage() {
   }
 
   const showFrames = tab === 'all' || tab === 'frames'
+  const showBanners = tab === 'all' || tab === 'banners'
   const showTitles = tab === 'all' || tab === 'titles'
   const showItems = tab === 'all' || tab === 'items'
 
@@ -263,6 +265,23 @@ export default function InventoryPage() {
                     )}
                   </article>
                 ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {showBanners && (
+          <section className="mt-7">
+            <div className="mb-3 flex items-center gap-2"><ImageIconPlaceholder /><h2 className="text-sm font-bold">Profile Banner</h2><span className="text-[10px] text-white/35">{data?.banners.length || 0}</span></div>
+            {!data?.banners.length ? <Empty text="Belum ada banner profil di koleksimu." /> : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.banners.map(item => <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                  <img src={item.banner.image} alt={item.banner.name} className="h-28 w-full rounded-xl object-cover" />
+                  <h3 className="mt-3 text-sm font-semibold">{item.banner.name}</h3>
+                  {item.banner.description && <p className="mt-1 text-xs text-white/50">{item.banner.description}</p>}
+                  <button type="button" onClick={() => void equip('banners', item.bannerId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai banner'}</button>
+                  {item.isActive && <button type="button" onClick={() => void equip('banners', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas banner</button>}
+                </article>)}
               </div>
             )}
           </section>
