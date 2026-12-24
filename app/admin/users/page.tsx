@@ -163,7 +163,7 @@ export default function AdminUsersPage() {
                         {roles.map((role) => (
                           <span
                             key={role}
-                            className="rounded-lg border border-violet-300/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-xs font-semibold text-[#D6E8FA]"
+                            className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-xs font-semibold text-[#D6E8FA]"
                           >
                             {role}
                           </span>
