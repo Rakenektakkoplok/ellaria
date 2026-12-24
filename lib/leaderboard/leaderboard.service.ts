@@ -9,14 +9,19 @@ export class LeaderboardService {
 
     await prisma.$transaction(async (tx) => {
       // Entries must reference the real Leaderboard.id, not its category slug.
-      const leaderboard = await tx.leaderboard.upsert({
+      const existingLeaderboard = await tx.leaderboard.findFirst({
         where: { category: 'reader' },
-        update: {},
-        create: {
-          name: 'Reader Leaderboard',
-          category: 'reader',
-        },
+        select: { id: true },
       })
+      const leaderboard = existingLeaderboard
+        ? existingLeaderboard
+        : await tx.leaderboard.create({
+            data: {
+              name: 'Reader Leaderboard',
+              category: 'reader',
+            },
+            select: { id: true },
+          })
 
       // Reset only the reader board; never erase entries from other categories.
       await tx.leaderboardEntry.deleteMany({
