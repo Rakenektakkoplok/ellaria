@@ -213,12 +213,12 @@ export default function ModeratorReportsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B9A6F8]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]">
               Ellaria Control
             </p>
 
             <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-              <ShieldCheck className="h-7 w-7 text-[#C4B5FD]" />
+              <ShieldCheck className="h-7 w-7 text-[#C3DCF7]" />
               Pusat Laporan
             </h1>
 
@@ -238,10 +238,10 @@ export default function ModeratorReportsPage() {
           </button>
         </div>
 
-        <section className="mb-5 rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.10] to-white/[0.02] p-4 sm:p-5">
+        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.045] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-              <AlertTriangle className="h-4 w-4 text-violet-300" />
+              <AlertTriangle className="h-4 w-4 text-[#A8C9EE]" />
               {visibleReports.length} laporan ditampilkan
             </div>
 
