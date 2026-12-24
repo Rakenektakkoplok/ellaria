@@ -16,12 +16,13 @@ export default async function ModeratorDashboardPage() {
   const roles = new Set<Role>([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
   if (!user || user.isBanned || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some(role => roles.has(role))) redirect('/')
 
-  const [pendingAccounts, pendingContent, pendingComments, pendingPostComments, reviewedReports] = await Promise.all([
+  const [pendingAccounts, pendingContent, pendingComments, pendingPostComments, reviewedReports, reviewedCommentReports] = await Promise.all([
     prisma.report.count({ where: { status: 'PENDING', targetType: 'USER' } }),
     prisma.report.count({ where: { status: 'PENDING', targetType: { in: ['STORY', 'POST', 'SERIES'] } } }),
     prisma.commentReport.count({ where: { status: 'PENDING' } }),
     prisma.report.count({ where: { status: 'PENDING', targetType: 'POST_COMMENT' } }),
     prisma.report.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
+    prisma.commentReport.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
   ])
 
   return (
@@ -36,7 +37,7 @@ export default async function ModeratorDashboardPage() {
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun menunggu</p><p className="mt-2 text-3xl font-bold">{pendingAccounts}</p></div>
           <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan konten menunggu</p><p className="mt-2 text-3xl font-bold">{pendingContent}</p></div>
-          <div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-2 text-3xl font-bold">{pendingComments + pendingPostComments}</p></div><div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan selesai / ditinjau</p><p className="mt-2 text-3xl font-bold">{reviewedReports}</p></div>
+          <div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-2 text-3xl font-bold">{pendingComments + pendingPostComments}</p></div><div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan selesai / ditinjau</p><p className="mt-2 text-3xl font-bold">{reviewedReports + reviewedCommentReports}</p></div>
         </section>
         <section className="mt-6 grid gap-4 md:grid-cols-2">
           <Link href="/admin/reports" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
