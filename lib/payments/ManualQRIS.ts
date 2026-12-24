@@ -60,12 +60,12 @@ export class ManualQRISProvider implements PaymentProvider {
           `Nama penerima: ${bankHolder}`,
           `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
           'Transfer sesuai nominal tepat termasuk tiga angka unik. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
-        ].join('\\n')
+        ].join('\n')
       : [
           'Pembayaran manual Ellaria',
           `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
           'Pindai QRIS resmi Ellaria dan pastikan nominal tepat. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
-        ].join('\\n')
+        ].join('\n')
 
     return {
       paymentId,
