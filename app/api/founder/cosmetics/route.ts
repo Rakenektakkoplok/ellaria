@@ -136,7 +136,7 @@ export async function DELETE(req: Request) {
     if (!auth.ok) return fail(auth.message, auth.status)
     const body = await req.json()
     const parsed = z.object({
-      kind: z.enum(['frame', 'title', 'banner']),
+      kind: z.enum(['frame', 'title', 'banner', 'bannerEffect']),
       id: z.string().min(1).max(191),
     }).safeParse(body)
     if (!parsed.success) return fail('Item kosmetik tidak valid.')
