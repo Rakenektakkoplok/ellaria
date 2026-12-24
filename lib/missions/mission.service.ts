@@ -61,6 +61,28 @@ export class MissionService {
           })
         }
 
+        if (userMission.mission.rewardFrame) {
+          await tx.userAvatarFrame.upsert({
+            where: { userId_frameId: { userId, frameId: userMission.mission.rewardFrame } },
+            create: { userId, frameId: userMission.mission.rewardFrame },
+            update: {},
+          })
+        }
+        if (userMission.mission.rewardTitle) {
+          await tx.userTitle.upsert({
+            where: { userId_titleId: { userId, titleId: userMission.mission.rewardTitle } },
+            create: { userId, titleId: userMission.mission.rewardTitle },
+            update: {},
+          })
+        }
+        if (userMission.mission.rewardBanner) {
+          await tx.userProfileBanner.upsert({
+            where: { userId_bannerId: { userId, bannerId: userMission.mission.rewardBanner } },
+            create: { userId, bannerId: userMission.mission.rewardBanner },
+            update: {},
+          })
+        }
+
         return true
       })
 
