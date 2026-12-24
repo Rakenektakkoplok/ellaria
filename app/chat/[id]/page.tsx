@@ -395,7 +395,8 @@ export default function DirectMessagePage() {
         const sdk = await loadAblyBrowserSdk()
         if (cancelled) return
 
-        realtime = new sdk.Realtime({
+        realtime = sdk.createClient({
+          clientId: ownId,
           authCallback: async (_tokenParams: any, callback: any) => {
             try {
               const response = await fetch('/api/realtime/token', {
