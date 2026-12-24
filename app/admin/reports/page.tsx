@@ -45,7 +45,7 @@ type ReportItem = {
       id: string
       username: string
       avatar: string | null
-    }
+    } | null
     series: { id: string; title: string; slug: string } | null
     chapter: { id: string; chapterNumber: number; title: string | null } | null
   }
@@ -370,7 +370,7 @@ export default function ModeratorReportsPage() {
 
                         {report.reportType === 'COMMENT_REPORT'
                           ? 'Laporan Komentar'
-                          : `Laporan ${{ USER: 'Akun', STORY: 'Story', POST: 'Postingan', COMMENT: 'Komentar' }[report.targetType] || report.targetType}`}
+                          : `Laporan ${{ USER: 'Akun', STORY: 'Story', POST: 'Postingan', POST_COMMENT: 'Komentar Postingan', SERIES: 'Karya', COMMENT: 'Komentar' }[report.targetType] || report.targetType}`}
                       </span>
 
                       <span
@@ -406,7 +406,7 @@ export default function ModeratorReportsPage() {
 
                       <p className="mt-1 break-all text-sm text-white/70">
                         {report.target?.author?.username
-                          ? `${report.targetType === 'USER' ? 'Akun' : report.targetType === 'STORY' ? 'Story' : report.targetType === 'POST' ? 'Postingan' : 'Komentar'} @${report.target.author.username}`
+                          ? `${report.targetType === 'USER' ? 'Akun' : report.targetType === 'STORY' ? 'Story' : report.targetType === 'POST' ? 'Postingan' : report.targetType === 'POST_COMMENT' ? 'Komentar Postingan' : report.targetType === 'SERIES' ? 'Karya' : 'Komentar'} @${report.target.author.username}`
                           : report.targetType}
                         {' · '}
                         {report.targetId}
@@ -427,7 +427,7 @@ export default function ModeratorReportsPage() {
                   {report.target && (
                     <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">
-                        {report.targetType === 'USER' ? 'Detail Akun' : report.targetType === 'STORY' ? 'Detail Story' : report.targetType === 'POST' ? 'Detail Postingan' : 'Isi komentar'}
+                        {report.targetType === 'USER' ? 'Detail Akun' : report.targetType === 'STORY' ? 'Detail Story' : report.targetType === 'POST' ? 'Detail Postingan' : report.targetType === 'POST_COMMENT' ? 'Detail Komentar Postingan' : report.targetType === 'SERIES' ? 'Detail Karya' : 'Isi komentar'}
                       </p>
 
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">
