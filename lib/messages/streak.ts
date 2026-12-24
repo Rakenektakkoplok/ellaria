@@ -252,7 +252,7 @@ export async function updateConversationStreak({
               currentStreak: 1,
               longestStreak: 1,
               lastQualifiedDate: streakDate,
-              isActive: false,
+              isActive: true,
             },
             update: {
               currentStreak: nextStreak,
