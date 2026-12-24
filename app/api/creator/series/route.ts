@@ -130,6 +130,25 @@ export async function POST(req: Request) {
 
     const body = await req.json()
     const validated = seriesSchema.parse(body)
+    const genreIds = Array.from(new Set(validated.genres ?? []))
+    if (genreIds.length > 30) {
+      return NextResponse.json(
+        { success: false, message: 'Maksimal 30 genre untuk satu series.' },
+        { status: 400 }
+      )
+    }
+    if (genreIds.length) {
+      const activeGenres = await prisma.genre.findMany({
+        where: { id: { in: genreIds }, isActive: true },
+        select: { id: true },
+      })
+      if (activeGenres.length !== genreIds.length) {
+        return NextResponse.json(
+          { success: false, message: 'Ada genre yang tidak tersedia.' },
+          { status: 400 }
+        )
+      }
+    }
 
     const series = await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
@@ -174,9 +193,9 @@ export async function POST(req: Request) {
         },
       })
 
-      if (validated.genres?.length) {
+      if (genreIds.length) {
         await tx.seriesGenre.createMany({
-          data: validated.genres.map((genreId) => ({
+          data: genreIds.map((genreId) => ({
             seriesId: createdSeries.id,
             genreId,
           })),
