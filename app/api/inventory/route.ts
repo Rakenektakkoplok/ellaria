@@ -69,11 +69,6 @@ export async function GET() {
         orderBy: { awardedAt: 'desc' },
         take: 100,
       }),
-      prisma.userProfileBanner.findMany({
-        where: { userId },
-        select: { id: true, bannerId: true, isActive: true, awardedAt: true, banner: { select: { id: true, name: true, image: true, description: true } } },
-        orderBy: { awardedAt: 'desc' }, take: 100,
-      }),
       prisma.userTitle.findMany({
         where: { userId },
         select: {
@@ -93,9 +88,13 @@ export async function GET() {
         orderBy: { awardedAt: 'desc' },
         take: 100,
       }),
+      prisma.userProfileBanner.findMany({
+        where: { userId },
+        select: { id: true, bannerId: true, isActive: true, awardedAt: true, banner: { select: { id: true, name: true, image: true, description: true } } },
+        orderBy: { awardedAt: 'desc' }, take: 100,
+      }),
       getCoinBalance(userId),
     ])
-
     return NextResponse.json(
       {
         success: true,
