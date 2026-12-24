@@ -243,7 +243,7 @@ export async function updateConversationStreak({
             ? (current?.currentStreak ?? 0) + 1
             : 1
 
-          const active = nextStreak >= 3
+          const active = nextStreak >= 1
 
           const updated = await tx.conversationStreak.upsert({
             where: { conversationId },
