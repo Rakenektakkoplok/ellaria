@@ -155,7 +155,7 @@ export default function ModeratorApplicationsPage() {
 
   if (sessionStatus === 'loading') {
     return (
-      <main className="min-h-screen bg-[#090713] p-6 text-center text-white">
+      <main className="min-h-screen bg-[#192838] p-6 text-center text-white">
         Memuat...
       </main>
     )
@@ -166,13 +166,13 @@ export default function ModeratorApplicationsPage() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => router.push('/admin/dashboard')}
-          className="mb-5 text-sm text-violet-300 hover:text-violet-200"
+          className="mb-5 text-sm text-[#A8C9EE] hover:text-[#D6E8FA]"
         >
           ← Kembali ke Dashboard
         </button>
 
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-violet-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A8C9EE]">
             Ellaria Founder
           </p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
@@ -196,7 +196,7 @@ export default function ModeratorApplicationsPage() {
                   onClick={() => setFilter(value)}
                   className={`rounded-full px-4 py-2 text-sm transition ${
                     filter === value
-                      ? 'bg-violet-600 text-white'
+                      ? 'bg-[#A8C9EE] text-white'
                       : 'border border-white/10 bg-white/5 text-white/65 hover:bg-white/10'
                   }`}
                 >
@@ -218,7 +218,7 @@ export default function ModeratorApplicationsPage() {
             </div>
 
             {notice && (
-              <div className="mb-4 rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-100">
+              <div className="mb-4 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-sm text-[#D6E8FA]">
                 {notice}
               </div>
             )}
@@ -242,7 +242,7 @@ export default function ModeratorApplicationsPage() {
                 {visibleApplications.map((application) => (
                   <article
                     key={application.id}
-                    className="rounded-2xl border border-white/10 bg-[#151126] p-5"
+                    className="rounded-2xl border border-white/10 bg-[#101D2B] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -260,7 +260,7 @@ export default function ModeratorApplicationsPage() {
 
                     <div className="mt-4 space-y-3 text-sm">
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#A8C9EE]">
                           Alasan mendaftar
                         </p>
                         <p className="whitespace-pre-wrap text-white/80">
@@ -269,7 +269,7 @@ export default function ModeratorApplicationsPage() {
                       </div>
 
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#A8C9EE]">
                           Pengalaman
                         </p>
                         <p className="whitespace-pre-wrap text-white/75">
@@ -278,7 +278,7 @@ export default function ModeratorApplicationsPage() {
                       </div>
 
                       <div>
-                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#A8C9EE]">
                           Ketersediaan
                         </p>
                         <p className="whitespace-pre-wrap text-white/75">
@@ -318,14 +318,14 @@ export default function ModeratorApplicationsPage() {
                           maxLength={1000}
                           rows={2}
                           placeholder="Tulis catatan jika diperlukan..."
-                          className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white outline-none focus:border-violet-400"
+                          className="w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white outline-none focus:border-[#A8C9EE]"
                         />
 
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             disabled={busyId === application.id}
                             onClick={() => void review(application.id, 'APPROVE')}
-                            className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
+                            className="rounded-xl bg-[#A8C9EE] px-4 py-2 text-sm font-semibold hover:bg-[#A8C9EE] disabled:opacity-50"
                           >
                             {busyId === application.id
                               ? 'Memproses...'
