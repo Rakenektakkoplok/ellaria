@@ -223,7 +223,7 @@ export default function ModeratorReportsPage() {
             </h1>
 
             <p className="mt-2 text-sm text-white/45">
-              Pantau dan proses laporan postingan, Story, komentar, dan konten Ellaria.
+              Pantau dan proses laporan akun, postingan, Story, komentar, dan konten Ellaria.
             </p>
           </div>
 
@@ -364,7 +364,7 @@ export default function ModeratorReportsPage() {
 
                         {report.reportType === 'COMMENT_REPORT'
                           ? 'Laporan Komentar'
-                          : `Laporan ${report.targetType}`}
+                          : `Laporan ${{ USER: 'Akun', STORY: 'Story', POST: 'Postingan', COMMENT: 'Komentar' }[report.targetType] || report.targetType}`}
                       </span>
 
                       <span
