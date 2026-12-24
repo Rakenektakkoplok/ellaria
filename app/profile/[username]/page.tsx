@@ -118,6 +118,7 @@ export default async function PublicProfilePage({ params }: Props) {
 
   let canSeeStories = !user.isBanned
   let isFollowing = false
+  let hasBlock = false
 
   if (viewerId && !isOwner) {
     const [follow, block] = await Promise.all([
@@ -142,6 +143,7 @@ export default async function PublicProfilePage({ params }: Props) {
     ])
 
     isFollowing = Boolean(follow)
+    hasBlock = Boolean(block)
     if (block) canSeeStories = false
   }
 
@@ -283,7 +285,7 @@ export default async function PublicProfilePage({ params }: Props) {
 
               {!isOwner && viewerId && (
                 <div className="mt-5 flex flex-wrap items-start gap-2">
-                  {!user.isBanned && (
+                  {!user.isBanned && !hasBlock && (
                     <>
                       <FollowButton userId={user.id} initialFollowing={isFollowing} />
                       <StartChatButton userId={user.id} />
