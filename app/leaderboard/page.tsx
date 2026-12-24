@@ -109,7 +109,7 @@ export default function LeaderboardPage() {
           </h1>
 
           <p className="mt-2 text-sm text-white/45">
-            Peringkat pengguna berdasarkan pencapaian mereka.
+            Peringkat berdasarkan aktivitas membaca selama 7 hari terakhir.
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
               Ranking Pembaca
             </h2>
             <p className="mt-1 text-[11px] text-white/35">
-              Diurutkan berdasarkan EXP.
+              Diurutkan berdasarkan jumlah bab yang dibaca dalam 7 hari terakhir.
             </p>
           </div>
 
@@ -254,7 +254,7 @@ export default function LeaderboardPage() {
                       {entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-white/35">
-                      EXP
+                      BAB DIBACA
                     </p>
                   </div>
                 </Link>
