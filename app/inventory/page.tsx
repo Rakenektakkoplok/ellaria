@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react'
 import {
   ArrowLeft,
   Image as ImageIconPlaceholder,
+  MessageCircle,
   BadgeCheck,
   Check,
   Coins,
@@ -49,6 +50,7 @@ type InventoryData = {
   }>
   banners: Array<{ id: string; bannerId: string; isActive: boolean; awardedAt: string; banner: { id: string; name: string; image: string; description: string | null } }>
   bannerEffects: Array<{ id: string; effectId: string; isActive: boolean; awardedAt: string; effect: { id: string; name: string; description: string | null; style: string } }>
+  chatBubbles: Array<{ id: string; bubbleId: string; isActive: boolean; awardedAt: string; bubble: { id: string; name: string; description: string | null; style: string } }>
   titles: Array<{
     id: string
     titleId: string
@@ -64,13 +66,14 @@ type InventoryData = {
   balance: number
 }
 
-type Tab = 'all' | 'frames' | 'banners' | 'bannerEffects' | 'titles' | 'items'
+type Tab = 'all' | 'frames' | 'banners' | 'bannerEffects' | 'chatBubbles' | 'titles' | 'items'
 
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: 'all', label: 'Semua' },
   { id: 'frames', label: 'Avatar Frame' },
   { id: 'banners', label: 'Profile Banner' },
   { id: 'bannerEffects', label: 'Banner Effects' },
+  { id: 'chatBubbles', label: 'Chat Bubble' },
   { id: 'titles', label: 'Title' },
   { id: 'items', label: 'Item' },
 ]
@@ -129,20 +132,20 @@ export default function InventoryPage() {
 
   const total = useMemo(() => {
     if (!data) return 0
-    return data.items.length + data.frames.length + data.titles.length + data.banners.length + data.bannerEffects.length
+    return data.items.length + data.frames.length + data.titles.length + data.banners.length + data.bannerEffects.length + data.chatBubbles.length
   }, [data])
 
-  async function equip(kind: 'frames' | 'titles' | 'banners' | 'bannerEffects', id: string | null) {
+  async function equip(kind: 'frames' | 'titles' | 'banners' | 'bannerEffects' | 'chatBubbles', id: string | null) {
     if (saving) return
     setSaving(id ?? '__unequip__')
     setError('')
     setNotice('')
 
     try {
-      const response = await fetch(kind === 'frames' ? '/api/frames' : kind === 'titles' ? '/api/titles' : kind === 'banners' ? '/api/profile-banners' : '/api/banner-effects', {
+      const response = await fetch(kind === 'frames' ? '/api/frames' : kind === 'titles' ? '/api/titles' : kind === 'banners' ? '/api/profile-banners' : kind === 'bannerEffects' ? '/api/banner-effects' : '/api/chat-bubbles', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(kind === 'frames' ? { frameId: id } : kind === 'titles' ? { titleId: id } : kind === 'banners' ? { bannerId: id } : { effectId: id }),
+        body: JSON.stringify(kind === 'frames' ? { frameId: id } : kind === 'titles' ? { titleId: id } : kind === 'banners' ? { bannerId: id } : kind === 'bannerEffects' ? { effectId: id } : { bubbleId: id }),
       })
       const result = await response.json()
       if (!response.ok || !result.success) {
@@ -165,9 +168,10 @@ export default function InventoryPage() {
           titles: current.titles.map(item => ({ ...item, isActive: id !== null && item.titleId === id })),
         }
         if (kind === 'banners') return { ...current, banners: current.banners.map(item => ({ ...item, isActive: id !== null && item.bannerId === id })) }
-        return { ...current, bannerEffects: current.bannerEffects.map(item => ({ ...item, isActive: id !== null && item.effectId === id })) }
+        if (kind === 'bannerEffects') return { ...current, bannerEffects: current.bannerEffects.map(item => ({ ...item, isActive: id !== null && item.effectId === id })) }
+        return { ...current, chatBubbles: current.chatBubbles.map(item => ({ ...item, isActive: id !== null && item.bubbleId === id })) }
       })
-      setNotice(id === null ? (kind === 'frames' ? 'Avatar frame dilepas.' : kind === 'titles' ? 'Title dilepas.' : kind === 'banners' ? 'Banner profil dilepas.' : 'Efek banner dilepas.') : (kind === 'frames' ? 'Avatar frame berhasil dipakai.' : kind === 'titles' ? 'Title berhasil dipakai.' : kind === 'banners' ? 'Banner profil berhasil dipakai.' : 'Efek banner berhasil dipakai.'))
+      setNotice(id === null ? (kind === 'frames' ? 'Avatar frame dilepas.' : kind === 'titles' ? 'Title dilepas.' : kind === 'banners' ? 'Banner profil dilepas.' : kind === 'bannerEffects' ? 'Efek banner dilepas.' : 'Chat bubble dilepas.') : (kind === 'frames' ? 'Avatar frame berhasil dipakai.' : kind === 'titles' ? 'Title berhasil dipakai.' : kind === 'banners' ? 'Banner profil berhasil dipakai.' : kind === 'bannerEffects' ? 'Efek banner berhasil dipakai.' : 'Chat bubble berhasil dipakai.'))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Terjadi kesalahan.')
     } finally {
@@ -178,6 +182,7 @@ export default function InventoryPage() {
   const showFrames = tab === 'all' || tab === 'frames'
   const showBanners = tab === 'all' || tab === 'banners'
   const showBannerEffects = tab === 'all' || tab === 'bannerEffects'
+  const showChatBubbles = tab === 'all' || tab === 'chatBubbles'
   const showTitles = tab === 'all' || tab === 'titles'
   const showItems = tab === 'all' || tab === 'items'
 
@@ -304,6 +309,23 @@ export default function InventoryPage() {
                   {item.effect.description && <p className="mt-1 text-xs text-white/50">{item.effect.description}</p>}
                   <button type="button" onClick={() => void equip('bannerEffects', item.effectId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai efek'}</button>
                   {item.isActive && <button type="button" onClick={() => void equip('bannerEffects', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas efek</button>}
+                </article>)}
+              </div>
+            )}
+          </section>
+        )}
+
+        {showChatBubbles && (
+          <section className="mt-7">
+            <div className="mb-3 flex items-center gap-2"><MessageCircle size={17} className="text-[#C3D9EF]" /><h2 className="text-sm font-bold">Chat Bubble</h2><span className="text-[10px] text-white/35">{data?.chatBubbles.length || 0}</span></div>
+            {!data?.chatBubbles.length ? <Empty text="Belum ada chat bubble di koleksimu." /> : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.chatBubbles.map(item => <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                  <div className={"chat-bubble-preview chat-bubble--"+item.bubble.style}>Contoh pesan Ellaria</div>
+                  <h3 className="mt-3 text-sm font-semibold">{item.bubble.name}</h3>
+                  {item.bubble.description && <p className="mt-1 text-xs text-white/50">{item.bubble.description}</p>}
+                  <button type="button" onClick={() => void equip('chatBubbles', item.bubbleId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai bubble'}</button>
+                  {item.isActive && <button type="button" onClick={() => void equip('chatBubbles', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas bubble</button>}
                 </article>)}
               </div>
             )}
