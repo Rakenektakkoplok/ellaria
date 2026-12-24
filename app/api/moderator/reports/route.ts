@@ -27,6 +27,8 @@ const ALLOWED_COMMENT_ACTIONS = [
   'UNHIDE_COMMENT',
 ] as const
 
+const ALLOWED_STORY_ACTIONS = ['ARCHIVE_STORY', 'RESTORE_STORY'] as const
+
 const FINAL_RESOLUTION_STATUSES = [
   'RESOLVED',
   'REJECTED',
@@ -229,6 +231,7 @@ export async function GET(req: Request) {
             id: true,
             caption: true,
             mediaType: true,
+            isArchived: true,
             user: {
               select: {
                 id: true,
@@ -268,7 +271,7 @@ export async function GET(req: Request) {
           ? {
               id: story.id,
               content: story.caption || `Story ${story.mediaType.toLowerCase()}`,
-              isHidden: false,
+              isHidden: story.isArchived,
               author: story.user,
               series: null,
               chapter: null,
@@ -409,6 +412,49 @@ export async function PATCH(req: Request) {
 
     const reportType =
       rawReportType as ReportTypeInput
+
+    // MODERASI STORY: ARSIPKAN / PULIHKAN
+    if (rawAction && ALLOWED_STORY_ACTIONS.includes(rawAction as (typeof ALLOWED_STORY_ACTIONS)[number])) {
+      if (reportType !== 'REPORT') {
+        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
+      }
+      const result = await prisma.$transaction(async (tx) => {
+        const report = await tx.report.findUnique({
+          where: { id },
+          select: { id: true, targetId: true, targetType: true, reason: true },
+        })
+        if (!report || report.targetType !== 'STORY') return { notFound: true as const }
+        const story = await tx.story.findUnique({
+          where: { id: report.targetId },
+          select: { id: true, isArchived: true },
+        })
+        if (!story) return { notFound: true as const }
+        const shouldArchive = rawAction === 'ARCHIVE_STORY'
+        if (story.isArchived === shouldArchive) return { notFound: false as const, unchanged: true as const, isArchived: story.isArchived }
+        const updated = await tx.story.update({
+          where: { id: story.id },
+          data: { isArchived: shouldArchive },
+          select: { id: true, isArchived: true },
+        })
+        await tx.auditLog.create({
+          data: {
+            userId: currentUser.id,
+            action: rawAction,
+            targetId: story.id,
+            targetType: 'STORY',
+            details: { reportId: report.id, reason: report.reason, previousIsArchived: story.isArchived, newIsArchived: updated.isArchived },
+          },
+        })
+        return { notFound: false as const, unchanged: false as const, isArchived: updated.isArchived }
+      })
+      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau Story tidak ditemukan' }, { status: 404 })
+      return NextResponse.json({
+        success: true,
+        unchanged: result.unchanged,
+        isHidden: result.isArchived,
+        message: result.unchanged ? 'Status Story sudah sesuai' : result.isArchived ? 'Story berhasil diarsipkan' : 'Story berhasil dipulihkan',
+      })
+    }
 
     // MODERASI KOMENTAR: SEMBUNYIKAN / TAMPILKAN
     if (rawAction) {
