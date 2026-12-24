@@ -224,7 +224,7 @@ export async function PUT(request: Request, { params }: Context) {
     const updated = await prisma.translationAssignment.updateMany({
       where: {
         id: assignment.id,
-        translatorId: session.user.id,
+        ...(canManageAll ? {} : { translatorId: session.user.id }),
         status: {
           in: ['ASSIGNED', 'IN_PROGRESS', 'REVISION_REQUESTED'],
         },
