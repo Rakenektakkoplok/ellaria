@@ -16,9 +16,11 @@ export default async function ModeratorDashboardPage() {
   const roles = new Set<Role>([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
   if (!user || user.isBanned || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some(role => roles.has(role))) redirect('/')
 
-  const [pendingAccountContent, pendingComments, reviewedReports] = await Promise.all([
-    prisma.report.count({ where: { status: 'PENDING' } }),
+  const [pendingAccounts, pendingContent, pendingComments, pendingPostComments, reviewedReports] = await Promise.all([
+    prisma.report.count({ where: { status: 'PENDING', targetType: 'USER' } }),
+    prisma.report.count({ where: { status: 'PENDING', targetType: { in: ['STORY', 'POST', 'SERIES'] } } }),
     prisma.commentReport.count({ where: { status: 'PENDING' } }),
+    prisma.report.count({ where: { status: 'PENDING', targetType: 'POST_COMMENT' } }),
     prisma.report.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
   ])
 
@@ -31,15 +33,15 @@ export default async function ModeratorDashboardPage() {
           <h1 className="mt-2 text-3xl font-bold">Moderator Panel</h1>
           <p className="mt-2 text-sm text-white/55">Pusat kerja moderator untuk meninjau laporan pengguna dan menjaga keamanan komunitas.</p>
         </header>
-        <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun & konten menunggu</p><p className="mt-2 text-3xl font-bold">{pendingAccountContent}</p></div>
-          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-2 text-3xl font-bold">{pendingComments}</p></div>
-          <div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun/konten sudah ditinjau</p><p className="mt-2 text-3xl font-bold">{reviewedReports}</p></div>
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan akun menunggu</p><p className="mt-2 text-3xl font-bold">{pendingAccounts}</p></div>
+          <div className="rounded-2xl border border-amber-200/15 bg-amber-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan konten menunggu</p><p className="mt-2 text-3xl font-bold">{pendingContent}</p></div>
+          <div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-2 text-3xl font-bold">{pendingComments + pendingPostComments}</p></div><div className="rounded-2xl border border-sky-200/15 bg-sky-200/[0.06] p-5"><p className="text-xs text-white/55">Laporan selesai / ditinjau</p><p className="mt-2 text-3xl font-bold">{reviewedReports}</p></div>
         </section>
         <section className="mt-6 grid gap-4 md:grid-cols-2">
           <Link href="/admin/reports" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
             <div className="flex items-center justify-between"><AlertTriangle className="text-sky-200" size={22}/><span className="text-xs text-sky-200">Buka pusat laporan →</span></div>
-            <h2 className="mt-4 font-semibold">Pusat Laporan</h2><p className="mt-1 text-sm leading-6 text-white/50">Tinjau laporan akun, postingan, Story, komentar, dan konten. Tandai ditinjau, selesaikan, atau tolak laporan.</p>
+            <h2 className="mt-4 font-semibold">Pusat Laporan</h2><p className="mt-1 text-sm leading-6 text-white/50">Tinjau laporan akun, postingan, Story, karya, dan komentar. Batasi akun, arsipkan Story, sembunyikan komentar, lalu selesaikan atau tolak laporan.</p>
           </Link>
           <Link href="/admin/dashboard" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
             <div className="flex items-center justify-between"><ClipboardList className="text-sky-200" size={22}/><span className="text-xs text-sky-200">Buka dashboard →</span></div>
