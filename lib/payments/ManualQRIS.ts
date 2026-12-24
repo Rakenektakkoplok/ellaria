@@ -17,9 +17,10 @@ export class ManualQRISProvider implements PaymentProvider {
     const hasBankDetails = Boolean(bankName && bankAccount && bankHolder)
     const hasQr = Boolean(qrImage && /^https:\/\//i.test(qrImage))
     // Prefer the official Ellaria QRIS image when configured.
-    // Bank transfer remains the fallback if QRIS is not configured.
+    // A configured bank or e-wallet account is the fallback.
     const useQr = hasQr
     const useBank = !useQr && hasBankDetails
+    const isEWallet = /^(DANA|OVO|GOPAY|GOJEK|SHOPEEPAY|LINKAJA)$/i.test(bankName || '')
 
     if (!useBank && !useQr) {
       throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')
@@ -53,18 +54,18 @@ export class ManualQRISProvider implements PaymentProvider {
     const paymentId = params.merchantRef || `MANUAL-${Date.now()}-${(params.userId || 'user').slice(0, 8)}`
     const instructions = useBank
       ? [
-          'Transfer manual Ellaria',
-          `Bank: ${bankName}`,
-          `Nomor rekening: ${bankAccount}`,
-          `Atas nama: ${bankHolder}`,
+          'Pembayaran manual Ellaria',
+          isEWallet ? `Metode pembayaran: ${bankName}` : `Bank tujuan: ${bankName}`,
+          isEWallet ? `Nomor akun: ${bankAccount}` : `Nomor rekening: ${bankAccount}`,
+          `Nama penerima: ${bankHolder}`,
           `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
-          'Gunakan nominal tepat termasuk tiga angka unik. Setelah transfer, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
-        ].join('\n')
+          'Transfer sesuai nominal tepat termasuk tiga angka unik. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
+        ].join('\\n')
       : [
           'Pembayaran manual Ellaria',
           `Nominal tepat: Rp${totalAmount.toLocaleString('id-ID')}`,
           'Pindai QRIS resmi Ellaria dan pastikan nominal tepat. Setelah membayar, unggah bukti pembayaran. Coins ditambahkan setelah admin memverifikasi dana masuk.',
-        ].join('\n')
+        ].join('\\n')
 
     return {
       paymentId,
