@@ -510,7 +510,8 @@ export default function EditProfilePage() {
                 <div className="h-28 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D]">{form.coverImage && <img src={form.coverImage} alt="Pratinjau cover profil" className="h-full w-full object-cover" />}</div>
                 <button type="button" onClick={() => coverInputRef.current?.click()} disabled={uploadingCover || saving} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-4 py-3 text-sm font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/20 disabled:opacity-50">{uploadingCover ? <><Loader2 className="h-4 w-4 animate-spin" />Mengunggah cover...</> : <><Upload className="h-4 w-4" />Pilih Cover dari Gallery</>}</button>
                 {form.coverImage && <button type="button" onClick={removeCover} disabled={uploadingCover || saving} className="w-full rounded-xl border border-red-300/20 px-4 py-2 text-xs text-red-200 hover:bg-red-400/10 disabled:opacity-50">Hapus cover</button>}
-                <p className="text-xs text-white/40">JPEG, PNG, WebP, atau GIF. Maksimal 5 MB.</p>
+                <p className="text-xs text-white/40">JPEG, PNG, WebP, atau GIF. Maksimal 5 MB. Cover Gallery ini tetap tersimpan sebagai cover pribadi, terpisah dari Profile Banner yang dipakai melalui Inventory.</p>
+                <Link href="/inventory" className="inline-flex items-center gap-2 text-xs font-semibold text-[#D6E8FA] transition hover:text-white">Kelola Profile Banner di Inventory</Link>
                 <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverSelect} className="hidden" />
               </div>
             </div>
