@@ -575,6 +575,8 @@ model InventoryItem {
   type          String
   itemId        String?
   value         String?
+  price         Int      @default(0)
+  isAvailable   Boolean  @default(false)
   isTransferable Boolean @default(false)
   createdAt     DateTime @default(now())
 
