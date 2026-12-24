@@ -72,7 +72,7 @@ export async function POST(req: Request) {
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: (isUnlimited ? 'Founder unlimited · ' : '') + 'Shop Item: ' + product.name } })
+        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Item: ' + product.name } })
         await tx.userInventory.create({ data: { userId, itemId: id } })
         return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
       }
