@@ -69,6 +69,24 @@ export default function FounderCosmeticsPage() {
     }
   }
 
+  async function archive(kind: Kind, id: string) {
+    if (!window.confirm('Arsipkan kosmetik ini dari Shop? Item yang sudah dimiliki pengguna tetap tersimpan.')) return
+    setError(''); setNotice('')
+    try {
+      const response = await fetch('/api/founder/cosmetics', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, id }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal mengarsipkan kosmetik.')
+      setNotice(result.message || 'Kosmetik berhasil diarsipkan.')
+      await load()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Gagal mengarsipkan kosmetik.')
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
     try {
@@ -101,14 +119,14 @@ export default function FounderCosmeticsPage() {
     </section>
     <div className="mt-5 flex items-center justify-between"><h2 className="font-semibold">Katalog terdaftar</h2><button onClick={()=>void load()} disabled={loading} className="inline-flex items-center gap-2 text-xs text-white/55"><RefreshCw size={13}/> Segarkan</button></div>
     {loading ? <p className="py-8 text-center text-sm text-white/45">Memuat katalog...</p> : <div className="mt-3 grid gap-4 md:grid-cols-2">
-      <Catalog title="Avatar Frame" icon="frame" items={frames} onEdit={item=>edit('frame',item)}/>
-      <Catalog title="Title" icon="title" items={titles} onEdit={item=>edit('title',item)}/>
+      <Catalog title="Avatar Frame" kind="frame" icon="frame" items={frames} onEdit={item=>edit('frame',item)} onArchive={archive}/>
+      <Catalog title="Title" kind="title" icon="title" items={titles} onEdit={item=>edit('title',item)} onArchive={archive}/>
     </div>}
     <p className="mt-5 text-xs leading-5 text-white/35">Produk baru disembunyikan dari Shop secara default. Aktifkan ketersediaan setelah harga dan aset kosmetik siap. Item yang sudah dibeli tetap tersimpan di Inventory meskipun katalog dinonaktifkan.</p>
   </main>
 }
 
-function Catalog({title,icon,items,onEdit}:{title:string;icon:'frame'|'title';items:Cosmetic[];onEdit:(item:Cosmetic)=>void}) {
+function Catalog({title,kind,icon,items,onEdit,onArchive}:{title:string;kind:Kind;icon:'frame'|'title';items:Cosmetic[];onEdit:(item:Cosmetic)=>void;onArchive:(kind:Kind,id:string)=>void}) {
   const Icon = icon === 'frame' ? Frame : BadgeCheck
-  return <section className="rounded-2xl border border-white/10 bg-slate-900/45 p-4"><div className="mb-3 flex items-center gap-2"><Icon size={17} className="text-sky-300"/><h3 className="font-semibold">{title}</h3><span className="text-xs text-white/35">{items.length}</span></div>{items.length===0?<p className="py-5 text-center text-xs text-white/40">Belum ada produk.</p>:<div className="space-y-2">{items.map(item=><article key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.price.toLocaleString('id-ID')} Coins · {item.isAvailable?'Tampil di Shop':'Disembunyikan'}</p></div><button onClick={()=>onEdit(item)} className="rounded-lg border border-sky-300/20 px-3 py-2 text-xs text-sky-100">Edit</button></article>)}</div>}</section>
+  return <section className="rounded-2xl border border-white/10 bg-slate-900/45 p-4"><div className="mb-3 flex items-center gap-2"><Icon size={17} className="text-sky-300"/><h3 className="font-semibold">{title}</h3><span className="text-xs text-white/35">{items.length}</span></div>{items.length===0?<p className="py-5 text-center text-xs text-white/40">Belum ada produk.</p>:<div className="space-y-2">{items.map(item=><article key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3"><div className="min-w-0"><p className="truncate text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.price.toLocaleString('id-ID')} Coins · {item.isAvailable?'Tampil di Shop':'Disembunyikan'}</p></div><div className="flex shrink-0 gap-2"><button onClick={()=>onEdit(item)} className="rounded-lg border border-sky-300/20 px-3 py-2 text-xs text-sky-100">Edit</button><button onClick={()=>onArchive(kind,item.id)} disabled={!item.isAvailable} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 disabled:opacity-30">Arsipkan</button></div></article>)}</div>}</section>
 }
