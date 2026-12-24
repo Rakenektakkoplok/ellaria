@@ -19,6 +19,7 @@ type RewardData = {
   streak: number
   day?: number
   reward: Reward | null
+  rewardDetails?: { item: string | null; frame: string | null; title: string | null; banner: string | null } | null
 }
 
 export default function DailyRewardPage() {
@@ -78,6 +79,7 @@ export default function DailyRewardPage() {
         streak: result.data.streak,
         day: result.data.day,
         reward: result.data.reward,
+        rewardDetails: result.data.rewardDetails ?? null,
       })
     } catch (err) {
       setError(
@@ -233,7 +235,7 @@ export default function DailyRewardPage() {
                           </p>
                         </div>
                       </div>
-                      {(data.reward.item || data.reward.frame || data.reward.title || data.reward.banner) && <div className="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white/75">{data.reward.item && <p>Termasuk hadiah item inventori.</p>}{data.reward.frame && <p>Termasuk Avatar Frame.</p>}{data.reward.title && <p>Termasuk Title profil.</p>}{data.reward.banner && <p>Termasuk Profile Banner.</p>}</div>}
+                      {(data.reward.item || data.reward.frame || data.reward.title || data.reward.banner) && <div className="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white/75">{data.reward.item && <p>Item: {data.rewardDetails?.item || 'Item inventori'}</p>}{data.reward.frame && <p>Avatar Frame: {data.rewardDetails?.frame || 'Frame profil'}</p>}{data.reward.title && <p>Title: {data.rewardDetails?.title || 'Title profil'}</p>}{data.reward.banner && <p>Profile Banner: {data.rewardDetails?.banner || 'Banner profil'}</p>}</div>}
                     </>
                   ) : (
                     <p className="mt-3 text-sm text-white/50">
