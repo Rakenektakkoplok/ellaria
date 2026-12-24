@@ -212,6 +212,9 @@ export async function PATCH(req: Request) {
             rewardCoins: data.rewardCoins,
             rewardExp: data.rewardExp,
             rewardItem: data.rewardItem || null,
+            rewardFrame: data.rewardFrame || null,
+            rewardTitle: data.rewardTitle || null,
+            rewardBanner: data.rewardBanner || null,
             isActive: data.isActive,
           },
         })
@@ -240,6 +243,12 @@ export async function PATCH(req: Request) {
         const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
+      const [frame, title, banner] = await Promise.all([
+        data.frame ? prisma.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
+        data.title ? prisma.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
+        data.banner ? prisma.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
+      ])
+      if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
         const saved = await tx.dailyReward.update({
           where: { id: id.data },
