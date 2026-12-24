@@ -75,7 +75,7 @@ export async function GET() {
     const [missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners] = await Promise.all([
       prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
       prisma.dailyReward.findMany({ orderBy: { day: 'asc' } }),
-      prisma.inventoryItem.findMany({ select: { id: true, name: true, type: true }, orderBy: { name: 'asc' }, take: 200 }),
+      prisma.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.profileBanner.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
