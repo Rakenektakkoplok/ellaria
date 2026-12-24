@@ -23,6 +23,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import ProfileStories from '@/components/profile/ProfileStories'
 import StartChatButton from '@/components/profile/StartChatButton'
+import FollowButton from '@/components/profile/FollowButton'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -279,7 +280,10 @@ export default async function PublicProfilePage({ params }: Props) {
               )}
 
               {!isOwner && viewerId && !user.isBanned && (
-                <StartChatButton userId={user.id} />
+                <div className="mt-5 flex flex-wrap items-start gap-2">
+                  <FollowButton userId={user.id} initialFollowing={isFollowing} />
+                  <StartChatButton userId={user.id} />
+                </div>
               )}
 
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/40">
