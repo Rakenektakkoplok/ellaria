@@ -53,7 +53,7 @@ export async function POST(req: Request, { params }: Context) {
         expiresAt: { gt: new Date() },
         user: { isBanned: false },
       },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, visibility: true },
     })
 
     if (!story) {
@@ -68,6 +68,42 @@ export async function POST(req: Request, { params }: Context) {
         { success: false, message: 'Kamu tidak dapat melaporkan Story sendiri.' },
         { status: 400 }
       )
+    }
+
+    const blocked = await prisma.userBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: userId, blockedId: story.userId },
+          { blockerId: story.userId, blockedId: userId },
+        ],
+      },
+      select: { id: true },
+    })
+
+    if (blocked || story.visibility === 'PRIVATE') {
+      return NextResponse.json(
+        { success: false, message: 'Story tidak tersedia.' },
+        { status: 404 }
+      )
+    }
+
+    if (story.visibility === 'FOLLOWERS') {
+      const follows = await prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: userId,
+            followingId: story.userId,
+          },
+        },
+        select: { id: true },
+      })
+
+      if (!follows) {
+        return NextResponse.json(
+          { success: false, message: 'Kamu tidak memiliki akses ke Story ini.' },
+          { status: 403 }
+        )
+      }
     }
 
     const existing = await prisma.report.findFirst({
