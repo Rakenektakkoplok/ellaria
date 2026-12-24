@@ -14,6 +14,8 @@ import {
   Pencil,
 } from 'lucide-react'
 
+type GenreOption = { id: string; name: string; slug: string }
+
 type SeriesForm = {
   title: string
   alternativeTitle: string
@@ -55,6 +57,9 @@ export default function EditSeriesPage() {
   const canManage = roles.some((role) => allowedRoles.includes(role))
 
   const [form, setForm] = useState<SeriesForm>(initialForm)
+  const [genres, setGenres] = useState<GenreOption[]>([])
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [genreSearch, setGenreSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -78,12 +83,16 @@ export default function EditSeriesPage() {
           { cache: 'no-store' }
         )
         const result = await response.json()
+        const genresResponse = await fetch('/api/creator/genres', { cache: 'no-store' })
+        const genresResult = await genresResponse.json()
 
         if (!response.ok || !result.success) {
           throw new Error(result.message || 'Gagal memuat series.')
         }
 
         if (active) {
+          if (genresResponse.ok && genresResult.success) setGenres(genresResult.data ?? [])
+          setSelectedGenres((result.data.genres ?? []).map((genre: GenreOption) => genre.id))
           setForm({
             title: result.data.title ?? '',
             alternativeTitle: result.data.alternativeTitle ?? '',
@@ -145,6 +154,7 @@ export default function EditSeriesPage() {
             artist: form.artist.trim() || null,
             type: form.type,
             status: form.status,
+            genres: selectedGenres,
           }),
         }
       )
@@ -325,6 +335,22 @@ export default function EditSeriesPage() {
 
             <div className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-4 text-xs leading-5 text-white/45">
               Perubahan ini memperbarui informasi series. Slug/alamat series dan status publikasi tidak diubah dari formulir ini.
+            </div>
+
+            <div>
+              <label className="block text-sm text-white/65">Genre Series</label>
+              <input value={genreSearch} onChange={event => setGenreSearch(event.target.value)} placeholder="Cari genre..." className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50" />
+              <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#192838] p-2">
+                <div className="flex flex-wrap gap-2">
+                  {genres.filter(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map(genre => {
+                    const selected = selectedGenres.includes(genre.id)
+                    return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/60'}`}>{genre.name}</button>
+                  })}
+                  {genres.length === 0 && <p className="px-2 py-3 text-xs text-white/40">Genre belum tersedia.</p>}
+                  {genres.length > 0 && !genres.some(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-white/40">{selectedGenres.length} genre dipilih.</p>
             </div>
 
             <button
