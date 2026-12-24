@@ -397,7 +397,7 @@ export default function AdminChaptersPage() {
                       type="button"
                       key={s.id}
                       onClick={() => setForm(current => ({ ...current, seriesId: s.id }))}
-                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-violet-400/10 ${form.seriesId === s.id ? 'bg-violet-400/15 text-violet-100' : 'text-slate-300'}`}
+                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-sky-200/10 ${form.seriesId === s.id ? 'bg-violet-400/15 text-violet-100' : 'text-slate-300'}`}
                     >
                       <span className="min-w-0 truncate">{s.title}</span>
                       {form.seriesId === s.id && <Check size={16} className="shrink-0 text-sky-200" />}
@@ -475,7 +475,7 @@ export default function AdminChaptersPage() {
                   <p className="mt-1 break-words text-xs text-slate-500">{c.series?.title} {c.slug ? ` · /${c.slug}` : ''} · {c.coinPrice} Coin</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {c.contentType !== 'NOVEL' && <button type="button" onClick={() => openUpload(c.id)} className="rounded-lg border border-sky-200/25 bg-violet-400/10 px-3 py-2 text-sm text-sky-100"><UploadCloud size={15} className="mr-1 inline" />Halaman</button>}
+                  {c.contentType !== 'NOVEL' && <button type="button" onClick={() => openUpload(c.id)} className="rounded-lg border border-sky-200/25 bg-sky-200/10 px-3 py-2 text-sm text-sky-100"><UploadCloud size={15} className="mr-1 inline" />Halaman</button>}
                   <button type="button" onClick={() => togglePublish(c)} className="rounded-lg border border-white/10 px-3 py-2 text-sm hover:bg-white/5">{published ? 'Jadikan Draft' : 'Publikasikan'}</button>
                   <button type="button" onClick={() => deleteChapter(c)} className="rounded-lg border border-rose-300/20 px-3 py-2 text-sm text-rose-200"><Trash2 size={14} className="mr-1 inline" />Hapus</button>
                 </div>
@@ -494,7 +494,7 @@ export default function AdminChaptersPage() {
                 </div>
                 <button type="button" onClick={closeUpload} disabled={uploading} className="shrink-0 rounded-lg border border-white/10 p-2"><X /></button>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200/25 bg-violet-400/10 px-4 py-3 text-sky-100">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sky-100">
                 <Plus size={16} />Pilih gambar
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseFiles} className="sr-only" disabled={uploading} />
               </label>
