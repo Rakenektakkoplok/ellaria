@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
+import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 const founderSchema = z.object({
   secret: z.string().min(1, 'Secret setup wajib diisi'),
@@ -13,6 +14,14 @@ const founderSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const forwardedFor = req.headers.get('x-forwarded-for')
+    const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
+    const attemptIdentifier = `founder-setup:${clientIp}`
+
+    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+      return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan setup. Coba lagi dalam 15 menit.' }, { status: 429 })
+    }
+
     const setupSecret = process.env.FOUNDER_SETUP_SECRET
     if (!setupSecret) {
       return NextResponse.json({ success: false, message: 'FOUNDER_SETUP_SECRET belum dikonfigurasi di Vercel.' }, { status: 500 })
@@ -26,6 +35,7 @@ export async function POST(req: Request) {
 
     const data = parsed.data
     if (data.secret !== setupSecret) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json({ success: false, message: 'Secret setup tidak valid.' }, { status: 401 })
     }
 
@@ -76,6 +86,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Email atau username sudah digunakan.' }, { status: 409 })
     }
 
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
     return NextResponse.json({ success: true, message: 'Akun Founder Ellaria berhasil dibuat.', user: result.user }, { status: 201 })
   } catch (error) {
     console.error('SETUP_FOUNDER_ERROR:', error)
