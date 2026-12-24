@@ -11,7 +11,6 @@ import {
   Eye,
   Archive,
   Flag,
-  LockKeyhole,
   ChevronRight,
 } from 'lucide-react'
 
@@ -108,7 +107,7 @@ export default function AccountSecurityPage() {
 
         <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.045] p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-[#A8C9EE]" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#A8C9EE]" />
             <div>
               <h2 className="text-sm font-semibold text-white/90">
                 Jaga akses akunmu
