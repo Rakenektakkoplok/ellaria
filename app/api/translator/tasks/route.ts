@@ -38,7 +38,7 @@ export async function GET() {
       ...user.userRoles.map((item) => item.role),
     ]
 
-    if (!roles.includes('TRANSLATOR')) {
+    if (!roles.some((role) => ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role))) {
       return NextResponse.json(
         { success: false, message: 'Akses Translator diperlukan.' },
         { status: 403 }
