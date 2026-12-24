@@ -37,12 +37,13 @@ export default withAuth(
     const hasAnyRole = (...allowed: string[]) =>
       allowed.some((role) => roles.includes(role))
 
-    // Moderator shares operational Admin access, but not Founder controls.
+    // Admin routes are restricted to Admin and Founder.
+    // Moderators use the dedicated /moderator workspace and /api/moderator.
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api/admin')
     ) {
-      if (!hasAnyRole('ADMIN', 'MODERATOR', 'FOUNDER')) {
+      if (!hasAnyRole('ADMIN', 'FOUNDER')) {
         return NextResponse.redirect(new URL('/', req.url))
       }
     }
