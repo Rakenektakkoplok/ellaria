@@ -34,6 +34,7 @@ const uploadSchema = z.object({
 })
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
+const CHAPTER_MAX_SIZE = 3 * 1024 * 1024
 const AVATAR_MAX_SIZE = 3 * 1024 * 1024
 const VIDEO_MAX_SIZE = 3 * 1024 * 1024
 
@@ -354,7 +355,11 @@ export async function POST(req: Request) {
       : decodeImage(
           data.file,
           data.mimeType,
-          data.folder === 'avatars' ? AVATAR_MAX_SIZE : MAX_FILE_SIZE
+          data.folder === 'avatars'
+            ? AVATAR_MAX_SIZE
+            : data.folder === 'chapters'
+              ? CHAPTER_MAX_SIZE
+              : MAX_FILE_SIZE
         )
 
     if (!buffer) {
