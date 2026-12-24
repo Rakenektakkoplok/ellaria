@@ -117,39 +117,68 @@ export async function PUT(
     const body = await req.json()
     const validated = updateSchema.parse(body)
 
-    const series = await prisma.series.update({
-      where: { id: id },
-      data: {
-        title: validated.title,
-        slug: validated.slug,
-        alternativeTitle: validated.alternativeTitle,
-        description: validated.description,
-        author: validated.author,
-        artist: validated.artist,
-        type: validated.type,
-        status: validated.status,
-        label: validated.label,
-        cover: validated.cover,
-        is18Plus: validated.is18Plus,
-        isPremium: validated.isPremium,
-        published: validated.published,
-      },
-    })
-
-    if (validated.genres) {
-      await prisma.seriesGenre.deleteMany({
-        where: { seriesId: id },
-      })
-
-      if (validated.genres.length) {
-        await prisma.seriesGenre.createMany({
-          data: validated.genres.map((genreId) => ({
-            seriesId: id,
-            genreId,
-          })),
-        })
-      }
+    const { genres, ...seriesFields } = validated
+    const seriesData = {
+      title: seriesFields.title,
+      slug: seriesFields.slug,
+      alternativeTitle: seriesFields.alternativeTitle,
+      description: seriesFields.description,
+      author: seriesFields.author,
+      artist: seriesFields.artist,
+      type: seriesFields.type,
+      status: seriesFields.status,
+      label: seriesFields.label,
+      cover: seriesFields.cover,
+      is18Plus: seriesFields.is18Plus,
+      isPremium: seriesFields.isPremium,
+      published: seriesFields.published,
     }
+
+    if (genres) {
+      const uniqueGenreIds = Array.from(new Set(genres))
+      if (uniqueGenreIds.length > 30) {
+        return NextResponse.json(
+          { success: false, message: 'Maksimal 30 genre untuk satu series.' },
+          { status: 400 }
+        )
+      }
+
+      const activeGenres = uniqueGenreIds.length
+        ? await prisma.genre.findMany({
+            where: { id: { in: uniqueGenreIds }, isActive: true },
+            select: { id: true },
+          })
+        : []
+
+      if (activeGenres.length !== uniqueGenreIds.length) {
+        return NextResponse.json(
+          { success: false, message: 'Ada genre yang tidak tersedia.' },
+          { status: 400 }
+        )
+      }
+
+      await prisma.$transaction(async (tx) => {
+        await tx.series.update({
+          where: { id },
+          data: seriesData,
+        })
+        await tx.seriesGenre.deleteMany({ where: { seriesId: id } })
+        if (uniqueGenreIds.length) {
+          await tx.seriesGenre.createMany({
+            data: uniqueGenreIds.map((genreId) => ({ seriesId: id, genreId })),
+          })
+        }
+      })
+    } else {
+      await prisma.series.update({
+        where: { id },
+        data: seriesData,
+      })
+    }
+
+    const series = await prisma.series.findUniqueOrThrow({
+      where: { id },
+    })
 
     return NextResponse.json({
       success: true,
