@@ -1,0 +1,77 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { z } from 'zod'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
+
+type Context = { params: Promise<{ userId: string }> }
+
+const schema = z.object({
+  reason: z.enum(['IMPERSONATION', 'HARASSMENT', 'SCAM', 'SPAM', 'INAPPROPRIATE', 'OTHER']),
+  details: z.string().trim().max(1000).optional(),
+})
+
+export async function POST(req: Request, { params }: Context) {
+  try {
+    const session = await getServerSession(authOptions)
+    const reporterId = session?.user?.id
+
+    if (!reporterId) {
+      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
+    }
+
+    if (!(await isActiveUser(reporterId))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengirim laporan.' }, { status: 403 })
+    }
+
+    const { userId: targetId } = await params
+    if (!targetId || targetId === reporterId) {
+      return NextResponse.json({ success: false, message: 'Akun tidak valid untuk dilaporkan.' }, { status: 400 })
+    }
+
+    const data = schema.parse(await req.json())
+    const target = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { id: true },
+    })
+
+    if (!target) {
+      return NextResponse.json({ success: false, message: 'Akun tidak ditemukan.' }, { status: 404 })
+    }
+
+    const existing = await prisma.report.findFirst({
+      where: {
+        userId: reporterId,
+        targetId,
+        targetType: 'USER',
+        status: 'PENDING',
+      },
+      select: { id: true },
+    })
+
+    if (existing) {
+      return NextResponse.json({ success: false, message: 'Laporan akun ini masih dalam peninjauan.' }, { status: 409 })
+    }
+
+    const report = await prisma.report.create({
+      data: {
+        userId: reporterId,
+        targetId,
+        targetType: 'USER',
+        reason: data.details ? `${data.reason}: ${data.details}` : data.reason,
+        status: 'PENDING',
+      },
+      select: { id: true },
+    })
+
+    return NextResponse.json({ success: true, message: 'Laporan akun berhasil dikirim.', reportId: report.id }, { status: 201 })
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ success: false, message: 'Data laporan tidak valid.' }, { status: 400 })
+    }
+
+    console.error('CREATE USER REPORT ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal mengirim laporan akun.' }, { status: 500 })
+  }
+}
