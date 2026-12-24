@@ -37,15 +37,26 @@ export default withAuth(
     const hasAnyRole = (...allowed: string[]) =>
       allowed.some((role) => roles.includes(role))
 
-    // Admin routes are restricted to Admin and Founder.
-    // Moderators use the dedicated /moderator workspace and /api/moderator.
+    // Moderators may use the shared dashboard and report workspace only.
+    // All administrative APIs and other admin pages remain Admin/Founder-only.
+    const isModeratorWorkspace =
+      pathname === '/admin' ||
+      pathname === '/admin/dashboard' ||
+      pathname === '/admin/reports'
+
+    const isAdminApi = pathname.startsWith('/api/admin')
+    const isAdminPage = pathname.startsWith('/admin') && !isAdminApi
+
+    if (isAdminApi && !hasAnyRole('ADMIN', 'FOUNDER')) {
+      return NextResponse.redirect(new URL('/', req.url))
+    }
+
     if (
-      pathname.startsWith('/admin') ||
-      pathname.startsWith('/api/admin')
+      isAdminPage &&
+      !hasAnyRole('ADMIN', 'FOUNDER') &&
+      !(isModeratorWorkspace && hasAnyRole('MODERATOR'))
     ) {
-      if (!hasAnyRole('ADMIN', 'FOUNDER')) {
-        return NextResponse.redirect(new URL('/', req.url))
-      }
+      return NextResponse.redirect(new URL('/', req.url))
     }
 
     if (
