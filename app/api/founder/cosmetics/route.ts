@@ -103,7 +103,7 @@ export async function PATCH(req: Request) {
     if (!id.success || !parsed.success) return fail('Data perubahan kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
-    if (data.kind === 'bannerEffect' && !data.style) return fail('Pilih gaya efek banner.')
+    if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail(data.kind === 'chatBubble' ? 'Pilih gaya chat bubble.' : 'Pilih gaya efek banner.')
     const updated = data.kind === 'chatBubble'
       ? await prisma.chatBubble.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'bannerEffect'
