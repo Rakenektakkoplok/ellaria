@@ -5,6 +5,7 @@ import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { prisma } from '@/lib/db/prisma'
 import bcrypt from 'bcryptjs'
+import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as unknown as Adapter,
@@ -17,14 +18,24 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) {
           throw new Error('Email dan password diperlukan')
         }
 
+        const normalizedEmail = credentials.email.toLowerCase().trim()
+        const forwardedFor = request.headers?.['x-forwarded-for']
+        const clientIp = (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0] : '') || request.headers?.['x-real-ip'] || 'unknown'
+        const attemptIdentifier = `${normalizedEmail}:${clientIp}`
+
+        const canAttempt = await BruteForceProtection.checkAttempts(attemptIdentifier)
+        if (!canAttempt) {
+          throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
+        }
+
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email.toLowerCase().trim(),
+            email: normalizedEmail,
           },
           include: {
             userRoles: {
@@ -33,7 +44,10 @@ export const authOptions: NextAuthOptions = {
           },
         })
 
-        if (!user) throw new Error('Email atau password salah')
+        if (!user) {
+          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
+          throw new Error('Email atau password salah')
+        }
         if (user.isBanned) throw new Error('Akun Anda telah diblokir')
         if (!user.passwordHash) throw new Error('Akun belum memiliki password')
 
@@ -43,8 +57,11 @@ export const authOptions: NextAuthOptions = {
         )
 
         if (!validPassword) {
+          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
           throw new Error('Email atau password salah')
         }
+
+        await BruteForceProtection.recordAttempt(attemptIdentifier, true)
 
         await prisma.user.update({
           where: { id: user.id },
