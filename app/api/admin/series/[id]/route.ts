@@ -271,7 +271,24 @@ export async function DELETE(
 
     const storageKeys = series.chapters.flatMap(chapter => chapter.images.map(image => image.storageKey)).filter(Boolean)
 
-    await prisma.series.delete({ where: { id } })
+    await prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          userId: (await getServerSession(authOptions))!.user!.id!,
+          action: 'SERIES_DELETED',
+          targetId: series.id,
+          targetType: 'SERIES',
+          details: {
+            title: series.title,
+            slug: series.slug,
+            ownerId: series.ownerId,
+            chapterCount: series.chapters.length,
+            pageCount: storageKeys.length,
+          },
+        },
+      })
+      await tx.series.delete({ where: { id } })
+    })
 
     let storageWarning: string | null = null
     if (storageKeys.length) {
