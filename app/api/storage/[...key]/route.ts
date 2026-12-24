@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
@@ -12,11 +11,7 @@ type RouteContext = {
   params: Promise<{ key: string[] }>
 }
 
-const PUBLIC_FOLDERS = new Set([
-  'covers',
-  'avatars',
-  'posts',
-])
+const PUBLIC_FOLDERS = new Set(['covers', 'avatars', 'posts'])
 
 function validKey(parts: string[]): string | null {
   if (
@@ -29,7 +24,7 @@ function validKey(parts: string[]): string | null {
         part === '..' ||
         part.includes('/') ||
         part.includes('\\') ||
-        part.includes('\0')
+        part.includes(String.fromCharCode(0))
     )
   ) {
     return null
@@ -49,18 +44,19 @@ function getMimeType(key: string): string {
       return 'image/png'
     case 'webp':
       return 'image/webp'
+    case 'gif':
+      return 'image/gif'
+    case 'avif':
+      return 'image/avif'
     default:
       return 'application/octet-stream'
   }
 }
 
-export async function GET(
-  _request: Request,
-  context: RouteContext
-) {
+export async function GET(_request: Request, context: RouteContext) {
   try {
-    const params = await context.params
-    const key = validKey(params.key)
+    const { key: parts } = await context.params
+    const key = validKey(parts)
 
     if (!key) {
       return NextResponse.json(
@@ -69,81 +65,70 @@ export async function GET(
       )
     }
 
-    let viewerIdentity: { id: string; username: string } | null = null
     const folder = key.split('/')[0]
     const isProof = folder === 'proofs'
     const isChapterImage = folder === 'chapters'
 
-    if (
-      !isProof &&
-      !isChapterImage &&
-      !PUBLIC_FOLDERS.has(folder)
-    ) {
+    if (!isProof && !isChapterImage && !PUBLIC_FOLDERS.has(folder)) {
       return NextResponse.json(
         { success: false, message: 'File tidak ditemukan' },
         { status: 404 }
       )
     }
 
+    let viewerIdentity: { id: string; username: string } | null = null
+    let isPrivileged = false
+
     if (isProof || isChapterImage) {
       const session = await getServerSession(authOptions)
+      const userId = session?.user?.id
 
-      if (!session?.user?.id) {
+      if (isProof && !userId) {
         return NextResponse.json(
           { success: false, message: 'Unauthorized' },
           { status: 401 }
         )
       }
 
-      const viewer = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: {
-          role: true,
-          username: true,
-          isBanned: true,
-          userRoles: {
-            select: { role: true },
+      if (userId) {
+        const viewer = await prisma.user.findUnique({
+          where: { id: userId },
+          select: {
+            role: true,
+            username: true,
+            isBanned: true,
+            userRoles: { select: { role: true } },
           },
-        },
-      })
+        })
 
-      if (!viewer || viewer.isBanned) {
-        return NextResponse.json(
-          { success: false, message: 'Tidak memiliki akses' },
-          { status: 403 }
-        )
-      }
-
-      viewerIdentity = { id: session.user.id, username: viewer.username }
-
-      const roles = new Set<Role>([
-        viewer.role,
-        ...viewer.userRoles.map((item) => item.role),
-      ])
-
-      const isPrivileged =
-        roles.has(Role.ADMIN) ||
-        roles.has(Role.FOUNDER)
-
-      const isChapterPrivileged =
-        isPrivileged ||
-        roles.has(Role.MODERATOR)
-
-      if (isProof) {
-        const isOwner = key.startsWith(
-          `proofs/${session.user.id}-`
-        )
-
-        if (!isOwner && !isPrivileged) {
+        if (!viewer || viewer.isBanned) {
           return NextResponse.json(
             { success: false, message: 'Tidak memiliki akses' },
             { status: 403 }
           )
         }
+
+        viewerIdentity = { id: userId, username: viewer.username }
+        const roles = new Set<Role>([
+          viewer.role,
+          ...viewer.userRoles.map((item) => item.role),
+        ])
+        isPrivileged =
+          roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
+
+        if (isProof) {
+          const isOwner = key.startsWith('proofs/' + userId + '-')
+          if (!isOwner && !isPrivileged) {
+            return NextResponse.json(
+              { success: false, message: 'Tidak memiliki akses' },
+              { status: 403 }
+            )
+          }
+        }
       }
 
       if (isChapterImage) {
-        const image = await prisma.chapterImage.findFirst({
+        const image = await prisma.chapterImage.findUnique({
           where: { storageKey: key },
           select: {
             chapter: {
@@ -153,13 +138,13 @@ export async function GET(
                 isPremium: true,
                 isLocked: true,
                 coinPrice: true,
+                waitEnabled: true,
                 series: {
                   select: {
                     published: true,
+                    is18Plus: true,
                     ownerId: true,
-                    creator: {
-                      select: { userId: true },
-                    },
+                    creator: { select: { userId: true } },
                   },
                 },
               },
@@ -168,11 +153,11 @@ export async function GET(
         })
 
         if (!image) {
-          const isUploader = key.startsWith(
-            `chapters/${session.user.id}-`
-          )
+          const userId = viewerIdentity?.id
+          const isUploader =
+            Boolean(userId) && key.startsWith('chapters/' + userId + '-')
 
-          if (!isUploader && !isChapterPrivileged) {
+          if (!isUploader && !isPrivileged) {
             return NextResponse.json(
               { success: false, message: 'File tidak ditemukan' },
               { status: 404 }
@@ -180,15 +165,23 @@ export async function GET(
           }
         } else {
           const chapter = image.chapter
+          const userId = viewerIdentity?.id
+          const isOwner = Boolean(userId) && (
+            chapter.series.ownerId === userId ||
+            chapter.series.creator?.userId === userId
+          )
+          const canManage = isPrivileged || isOwner
 
-          const isOwner =
-            chapter.series.ownerId === session.user.id ||
-            chapter.series.creator?.userId === session.user.id
+          if (chapter.series.is18Plus) {
+            return NextResponse.json(
+              { success: false, message: 'Konten tidak tersedia' },
+              { status: 404 }
+            )
+          }
 
           if (
             (!chapter.isPublished || !chapter.series.published) &&
-            !isOwner &&
-            !isChapterPrivileged
+            !canManage
           ) {
             return NextResponse.json(
               { success: false, message: 'File tidak ditemukan' },
@@ -200,28 +193,40 @@ export async function GET(
             Boolean(chapter.isPremium || chapter.isLocked) &&
             Number(chapter.coinPrice || 0) > 0
 
-          if (
-            requiresUnlock &&
-            !isOwner &&
-            !isChapterPrivileged
-          ) {
-            const entitlement =
-              await prisma.chapterEntitlement.findUnique({
+          if (requiresUnlock && !canManage) {
+            if (!userId) {
+              return NextResponse.json(
+                { success: false, message: 'Chapter Premium belum dibuka' },
+                { status: 401 }
+              )
+            }
+
+            const [entitlement, waitUnlock] = await Promise.all([
+              prisma.chapterEntitlement.findUnique({
                 where: {
                   userId_chapterId: {
-                    userId: session.user.id,
+                    userId,
                     chapterId: chapter.id,
                   },
                 },
                 select: { id: true },
-              })
+              }),
+              chapter.waitEnabled
+                ? prisma.chapterWait.findUnique({
+                    where: {
+                      userId_chapterId: {
+                        userId,
+                        chapterId: chapter.id,
+                      },
+                    },
+                    select: { chapterId: true },
+                  })
+                : Promise.resolve(null),
+            ])
 
-            if (!entitlement) {
+            if (!entitlement && !waitUnlock) {
               return NextResponse.json(
-                {
-                  success: false,
-                  message: 'Chapter Premium belum dibuka',
-                },
+                { success: false, message: 'Chapter Premium belum dibuka' },
                 { status: 403 }
               )
             }
@@ -271,27 +276,18 @@ export async function GET(
     }
 
     const signedUrl = await storage.getSignedUrl(key, 300)
-
     return NextResponse.redirect(signedUrl, {
       status: 302,
       headers: {
-        'Cache-Control':
-          isProof || isChapterImage
-            ? 'private, no-store, max-age=0'
-            : 'public, max-age=60',
+        'Cache-Control': 'public, max-age=60',
         'X-Content-Type-Options': 'nosniff',
       },
     })
   } catch (error) {
     console.error('Storage image access error:', error)
-
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gambar tidak dapat diakses',
-      },
+      { success: false, message: 'Gambar tidak dapat diakses' },
       { status: 404 }
     )
   }
 }
-    
