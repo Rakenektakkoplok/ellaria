@@ -18,6 +18,7 @@ import {
   Check,
   Users,
   Clock,
+  Flag,
 } from 'lucide-react'
 import StoryReply from '@/components/stories/StoryReply'
 
@@ -63,6 +64,7 @@ export default function StoriesPage() {
   const [error, setError] = useState('')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const [notice, setNotice] = useState('')
 
   const [showViewers, setShowViewers] = useState(false)
@@ -376,6 +378,43 @@ export default function StoriesPage() {
       )
     } finally {
       setSaving(false)
+    }
+  }
+
+
+  async function reportActiveStory() {
+    if (!active || isOwner || reporting) return
+
+    const confirmed = window.confirm(
+      'Laporkan Story ini kepada tim moderasi Ellaria?'
+    )
+    if (!confirmed) return
+
+    setReporting(true)
+    setNotice('')
+
+    try {
+      const response = await fetch(
+        `/api/stories/${encodeURIComponent(active.id)}/report`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: 'OTHER' }),
+        }
+      )
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Gagal mengirim laporan.')
+      }
+
+      setNotice('Laporan terkirim. Tim moderasi akan meninjaunya.')
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : 'Gagal mengirim laporan.'
+      )
+    } finally {
+      setReporting(false)
     }
   }
 
@@ -712,6 +751,22 @@ export default function StoriesPage() {
                   >
                     <Users size={14} />
                     Penonton
+                  </button>
+                )}
+
+                {!isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => void reportActiveStory()}
+                    disabled={reporting}
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 transition hover:bg-white/5 disabled:opacity-40"
+                  >
+                    {reporting ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Flag size={14} />
+                    )}
+                    Laporkan
                   </button>
                 )}
 
