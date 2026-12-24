@@ -216,8 +216,10 @@ export default async function AdminDashboard() {
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Pengguna & operasional</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Link href="/admin/users" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Pengguna</Link>
-                {canAccessReports && <Link href="/admin/reports" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pusat Laporan</Link>
-                <Link href="/moderator" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Moderator Panel</Link>}
+                {canAccessReports && <>
+                  <Link href="/admin/reports" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pusat Laporan</Link>
+                  <Link href="/moderator" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Moderator Panel</Link>
+                </>}
                 {isAdminOrFounder && <>
                   <Link href="/admin/payments" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Verifikasi Pembayaran</Link>
                   <Link href="/admin/coins/packages" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Paket Coins</Link>
