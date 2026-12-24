@@ -79,6 +79,11 @@ export default async function PublicProfilePage({ params }: Props) {
         select: { frame: { select: { id: true, image: true, name: true } } },
         take: 1,
       },
+      profileBanners: {
+        where: { isActive: true },
+        select: { banner: { select: { id: true, image: true, name: true } } },
+        take: 1,
+      },
     },
   })
 
@@ -204,6 +209,8 @@ export default async function PublicProfilePage({ params }: Props) {
   }).format(user.createdAt)
 
   const expProgress = Math.min((user.exp % 1000) / 10, 100)
+  const activeProfileBanner = user.profileBanners[0]?.banner
+  const profileCoverImage = activeProfileBanner?.image || user.coverImage
 
   return (
     <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-[88px] text-white md:px-6 md:pt-[96px]">
@@ -217,8 +224,8 @@ export default async function PublicProfilePage({ params }: Props) {
         </Link>
 
         <section className="overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-[#22364B]/85 shadow-xl shadow-black/10 backdrop-blur-xl">
-          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36" style={user.coverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${user.coverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-            {!user.coverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
+          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36" style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+            {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
           </div>
 
           <div className="px-5 pb-7 md:px-8">
