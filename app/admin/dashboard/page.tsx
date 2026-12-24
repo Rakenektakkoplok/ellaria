@@ -33,6 +33,23 @@ function activityLabel(action: string, targetType: string | null) {
     PAYMENT_REJECTED: 'Pembayaran ditolak',
     READING_MAINTENANCE_ENABLED: 'Maintenance pembacaan diaktifkan',
     READING_MAINTENANCE_UPDATED: 'Pengaturan maintenance diperbarui',
+    ROLE_APPLICATION_APPROVED: 'Pengajuan role disetujui',
+    ROLE_APPLICATION_REJECTED: 'Pengajuan role ditolak',
+    TRANSLATION_APPROVED: 'Terjemahan disetujui Creator',
+    TRANSLATION_REVISION_REQUESTED: 'Terjemahan diminta revisi',
+    MODERATE_REPORT_REVIEWED: 'Laporan ditinjau moderator',
+    MODERATE_REPORT_RESOLVED: 'Laporan diselesaikan moderator',
+    MODERATE_REPORT_REJECTED: 'Laporan ditolak moderator',
+    MODERATE_COMMENT_REPORT_REVIEWED: 'Laporan komentar ditinjau',
+    MODERATE_COMMENT_REPORT_RESOLVED: 'Laporan komentar diselesaikan',
+    MODERATE_COMMENT_REPORT_REJECTED: 'Laporan komentar ditolak',
+    SUSPEND_ACCOUNT: 'Akun dibatasi moderator',
+    RESTORE_ACCOUNT: 'Akses akun dipulihkan moderator',
+    ARCHIVE_STORY: 'Story diarsipkan moderator',
+    RESTORE_STORY: 'Story dipulihkan moderator',
+    HIDE_COMMENT: 'Komentar disembunyikan moderator',
+    UNHIDE_COMMENT: 'Komentar ditampilkan kembali moderator',
+    SERIES_DELETED: 'Karya dihapus dari Ellaria',
   }
 
   return labels[action] || action.replace(/_/g, ' ')
