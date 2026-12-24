@@ -10,9 +10,9 @@ const announcementSchema = z.object({
   isActive: z.boolean().default(true),
 })
 
-async function requireAdmin(): Promise<boolean> {
+async function requireAdmin(): Promise<string | null> {
   const session = await getServerSession(authOptions)
-  if (!session?.user?.id) return false
+  if (!session?.user?.id) return null
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -23,19 +23,20 @@ async function requireAdmin(): Promise<boolean> {
     },
   })
 
-  if (!user || user.isBanned) return false
+  if (!user || user.isBanned) return null
 
   const roles = new Set<Role>([
     user.role,
     ...user.userRoles.map((item) => item.role),
   ])
 
-  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER)
+  return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? session.user.id : null
 }
 
 export async function GET() {
   try {
-    if (!(await requireAdmin())) {
+    const actorId = await requireAdmin()
+    if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
         { status: 403 }
@@ -58,7 +59,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    if (!(await requireAdmin())) {
+    const actorId = await requireAdmin()
+    if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
         { status: 403 }
@@ -67,7 +69,11 @@ export async function POST(req: Request) {
 
     const body = await req.json()
     const validated = announcementSchema.parse(body)
-    const announcement = await prisma.announcement.create({ data: validated })
+    const announcement = await prisma.$transaction(async (tx) => {
+      const created = await tx.announcement.create({ data: validated })
+      await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_CREATED', targetId: created.id, targetType: 'ANNOUNCEMENT', details: { content: created.content, isActive: created.isActive } } })
+      return created
+    })
 
     return NextResponse.json(
       { success: true, data: announcement },
@@ -90,7 +96,8 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    if (!(await requireAdmin())) {
+    const actorId = await requireAdmin()
+    if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
         { status: 403 }
@@ -108,9 +115,15 @@ export async function PUT(req: Request) {
     }
 
     const validated = announcementSchema.partial().parse(data)
-    const announcement = await prisma.announcement.update({
-      where: { id: String(id) },
-      data: validated,
+    if (Object.keys(validated).length === 0) {
+      return NextResponse.json({ success: false, message: 'Tidak ada perubahan untuk disimpan.' }, { status: 400 })
+    }
+    const announcement = await prisma.$transaction(async (tx) => {
+      const previous = await tx.announcement.findUnique({ where: { id: String(id) } })
+      if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
+      const updated = await tx.announcement.update({ where: { id: String(id) }, data: validated })
+      await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_UPDATED', targetId: updated.id, targetType: 'ANNOUNCEMENT', details: { previousContent: previous.content, content: updated.content, previousIsActive: previous.isActive, isActive: updated.isActive } } })
+      return updated
     })
 
     return NextResponse.json({ success: true, data: announcement })
@@ -131,7 +144,8 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    if (!(await requireAdmin())) {
+    const actorId = await requireAdmin()
+    if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
         { status: 403 }
@@ -146,7 +160,12 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.announcement.delete({ where: { id } })
+    await prisma.$transaction(async (tx) => {
+      const previous = await tx.announcement.findUnique({ where: { id } })
+      if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
+      await tx.announcement.delete({ where: { id } })
+      await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_DELETED', targetId: id, targetType: 'ANNOUNCEMENT', details: { content: previous.content, isActive: previous.isActive } } })
+    })
 
     return NextResponse.json({
       success: true,
