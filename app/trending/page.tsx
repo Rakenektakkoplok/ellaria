@@ -30,7 +30,7 @@ export default async function TrendingPage() {
     <main className="min-h-screen bg-[#192838] px-3 py-7 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-300/70">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]/70">
             Pilihan pembaca
           </p>
           <h1 className="mt-2 text-2xl font-bold">Trending</h1>
@@ -89,7 +89,7 @@ export default async function TrendingPage() {
                   {item.description || 'Sedang populer di Ellaria.'}
                 </p>
 
-                <p className="mt-1 text-[10px] text-violet-300/70">
+                <p className="mt-1 text-[10px] text-[#A8C9EE]/70">
                   {item.readingCount.toLocaleString('id-ID')} kali dibaca
                 </p>
               </Link>
