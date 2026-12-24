@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2, ShieldBan } from 'lucide-react'
+import { Loader2, ShieldAlert } from 'lucide-react'
 
 export default function BlockUserButton({ userId }: { userId: string }) {
   const [blocked, setBlocked] = useState(false)
@@ -52,7 +52,7 @@ export default function BlockUserButton({ userId }: { userId: string }) {
   return (
     <div>
       <button type="button" onClick={() => void toggleBlock()} disabled={loading || busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#172A3D]/70 px-4 py-2.5 text-sm text-white/60 transition hover:border-rose-200/30 hover:text-rose-100 disabled:opacity-50">
-        {loading || busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldBan className="h-4 w-4" />}
+        {loading || busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />}
         {loading ? 'Memeriksa...' : busy ? 'Memproses...' : blocked ? 'Buka Blokir' : 'Blokir'}
       </button>
       {notice && <p role="status" className="mt-2 max-w-sm text-xs text-white/55">{notice}</p>}
