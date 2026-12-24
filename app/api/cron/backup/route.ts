@@ -27,6 +27,7 @@ export async function GET(req: Request) {
     const backup = {
       timestamp: new Date().toISOString(),
       version: '1.0',
+      backupType: 'METADATA_ONLY',
       tables: {
         users: await prisma.user.count(),
         series: await prisma.series.count(),
@@ -46,7 +47,12 @@ export async function GET(req: Request) {
       },
     })
 
-    return NextResponse.json({ success: true, data: backup })
+    return NextResponse.json({
+      success: true,
+      message: 'Metadata berhasil dicatat. Ini bukan salinan database; backup database terenkripsi dijalankan melalui GitHub Actions.',
+      metadataOnly: true,
+      data: backup,
+    })
   } catch (error) {
     console.error('BACKUP ERROR:', error)
     return NextResponse.json({ success: false, message: 'Internal server error' }, { status: 500 })
