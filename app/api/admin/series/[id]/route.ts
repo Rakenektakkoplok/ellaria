@@ -47,7 +47,7 @@ async function isAdmin() {
   const roles = await getAdminRoles()
   return Boolean(
     roles &&
-    (roles.has(Role.ADMIN) || roles.has(Role.MODERATOR) || roles.has(Role.FOUNDER))
+    (roles.has(Role.ADMIN) || roles.has(Role.FOUNDER))
   )
 }
 
@@ -179,7 +179,6 @@ export async function DELETE(
     if (
       !actorRoles ||
       (!actorRoles.has(Role.ADMIN) &&
-        !actorRoles.has(Role.MODERATOR) &&
         !actorRoles.has(Role.FOUNDER))
     ) {
       return NextResponse.json(
