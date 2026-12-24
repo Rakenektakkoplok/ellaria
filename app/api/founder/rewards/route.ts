@@ -44,6 +44,15 @@ const missionSchema = z.object({
   isActive: z.boolean(),
 })
 
+const inventoryItemSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(300).nullable().optional(),
+  type: z.string().trim().min(2).max(40),
+  itemId: z.string().trim().max(191).nullable().optional(),
+  value: z.string().trim().max(500).nullable().optional(),
+  isTransferable: z.boolean().default(false),
+})
+
 const dailyRewardSchema = z.object({
   day: z.number().int().min(1).max(7),
   coins: z.number().int().min(0).max(100000000),
@@ -88,6 +97,27 @@ export async function POST(req: Request) {
     if (!auth.ok) return fail(auth.message, auth.status)
 
     const body = await req.json()
+    if (body?.kind === 'inventoryItem') {
+      const parsed = inventoryItemSchema.safeParse(body.data)
+      if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
+      const data = parsed.data
+      const item = await prisma.$transaction(async (tx) => {
+        const created = await tx.inventoryItem.create({ data: {
+          name: data.name,
+          description: data.description || null,
+          type: data.type,
+          itemId: data.itemId || null,
+          value: data.value || null,
+          isTransferable: data.isTransferable,
+        } })
+        await tx.auditLog.create({ data: {
+          userId: auth.userId, action: 'INVENTORY_ITEM_CREATED', targetType: 'INVENTORY_ITEM', targetId: created.id,
+          details: { name: created.name, type: created.type, isTransferable: created.isTransferable },
+        } })
+        return created
+      })
+      return NextResponse.json({ success: true, message: 'Item hadiah berhasil dibuat.', data: item }, { status: 201 })
+    }
     if (body?.kind === 'mission') {
       const parsed = missionSchema.safeParse(body.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data misi tidak valid.')
@@ -184,6 +214,24 @@ export async function PATCH(req: Request) {
     if (!auth.ok) return fail(auth.message, auth.status)
 
     const body = await req.json()
+    if (body?.kind === 'inventoryItem') {
+      const id = z.string().min(1).safeParse(body.id)
+      const parsed = inventoryItemSchema.safeParse(body.data)
+      if (!id.success || !parsed.success) return fail('Data perubahan item tidak valid.')
+      const data = parsed.data
+      const item = await prisma.$transaction(async (tx) => {
+        const updated = await tx.inventoryItem.update({ where: { id: id.data }, data: {
+          name: data.name, description: data.description || null, type: data.type,
+          itemId: data.itemId || null, value: data.value || null, isTransferable: data.isTransferable,
+        } })
+        await tx.auditLog.create({ data: {
+          userId: auth.userId, action: 'INVENTORY_ITEM_UPDATED', targetType: 'INVENTORY_ITEM', targetId: updated.id,
+          details: { name: updated.name, type: updated.type, isTransferable: updated.isTransferable },
+        } })
+        return updated
+      })
+      return NextResponse.json({ success: true, message: 'Item hadiah berhasil diperbarui.', data: item })
+    }
     if (body?.kind === 'mission') {
       const id = z.string().min(1).safeParse(body.id)
       const parsed = missionSchema.safeParse(body.data)
