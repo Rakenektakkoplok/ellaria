@@ -24,6 +24,7 @@ import { prisma } from '@/lib/db/prisma'
 import ProfileStories from '@/components/profile/ProfileStories'
 import StartChatButton from '@/components/profile/StartChatButton'
 import FollowButton from '@/components/profile/FollowButton'
+import ReportUserButton from '@/components/profile/ReportUserButton'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -279,10 +280,15 @@ export default async function PublicProfilePage({ params }: Props) {
                 <p className="mt-4 text-sm text-white/30">Belum ada bio.</p>
               )}
 
-              {!isOwner && viewerId && !user.isBanned && (
+              {!isOwner && viewerId && (
                 <div className="mt-5 flex flex-wrap items-start gap-2">
-                  <FollowButton userId={user.id} initialFollowing={isFollowing} />
-                  <StartChatButton userId={user.id} />
+                  {!user.isBanned && (
+                    <>
+                      <FollowButton userId={user.id} initialFollowing={isFollowing} />
+                      <StartChatButton userId={user.id} />
+                    </>
+                  )}
+                  <ReportUserButton userId={user.id} />
                 </div>
               )}
 
