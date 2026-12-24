@@ -1,0 +1,59 @@
+name: Ellaria Encrypted Database Backup
+
+on:
+  schedule:
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ellaria-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+
+    steps:
+      - name: Validate backup secrets
+        shell: bash
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::GitHub Actions secret DATABASE_URL belum diatur."
+            exit 1
+          fi
+          if [ -z "$BACKUP_ENCRYPTION_KEY" ] || [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
+            echo "::error::Atur BACKUP_ENCRYPTION_KEY minimal 32 karakter di GitHub Actions secrets."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Create database dump
+        run: pg_dump "$DATABASE_URL" --no-owner --no-acl --format=custom --file=ellaria.dump
+
+      - name: Encrypt database dump
+        run: |
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in ellaria.dump \
+            -out ellaria.dump.enc \
+            -pass env:BACKUP_ENCRYPTION_KEY
+          rm -f ellaria.dump
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: ellaria-db-backup-${{ github.run_id }}
+          path: ellaria.dump.enc
+          if-no-files-found: error
+          retention-days: 30
