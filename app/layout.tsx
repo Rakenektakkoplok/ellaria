@@ -49,10 +49,10 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#192838] font-sans text-white antialiased">
         <Providers>
           <Navbar />
-          <main className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
+          <div className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
             {children}
             <BottomNav />
-          </main>
+          </div>
           <div className="pb-3 md:pb-0">
             <Footer />
           </div>
