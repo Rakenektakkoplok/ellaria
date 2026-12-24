@@ -201,6 +201,27 @@ export async function GET(req: Request) {
       .filter((report) => report.targetType === 'STORY')
       .map((report) => report.targetId)
 
+    const reportedUserIds = generalReports
+      .filter((report) => report.targetType === 'USER')
+      .map((report) => report.targetId)
+
+    const reportedUsers = reportedUserIds.length
+      ? await prisma.user.findMany({
+          where: { id: { in: reportedUserIds } },
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatar: true,
+            role: true,
+          },
+        })
+      : []
+
+    const userById = new Map(
+      reportedUsers.map((user) => [user.id, user])
+    )
+
     const reportedStories = storyIds.length
       ? await prisma.story.findMany({
           where: { id: { in: storyIds } },
@@ -228,6 +249,9 @@ export async function GET(req: Request) {
         const story = report.targetType === 'STORY'
           ? storyById.get(report.targetId)
           : null
+        const reportedUser = report.targetType === 'USER'
+          ? userById.get(report.targetId)
+          : null
 
         return ({
         id: report.id,
@@ -249,7 +273,16 @@ export async function GET(req: Request) {
               series: null,
               chapter: null,
             }
-          : null,
+          : reportedUser
+            ? {
+                id: reportedUser.id,
+                content: `Akun @${reportedUser.username}${reportedUser.displayName ? ` · ${reportedUser.displayName}` : ''} · Role ${reportedUser.role}`,
+                isHidden: false,
+                author: reportedUser,
+                series: null,
+                chapter: null,
+              }
+            : null,
       })
       }),
 
