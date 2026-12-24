@@ -608,6 +608,9 @@ model Mission {
   rewardCoins  Int      @default(0)
   rewardExp    Int      @default(0)
   rewardItem   String?
+  rewardFrame  String?
+  rewardTitle  String?
+  rewardBanner String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
 
@@ -635,6 +638,9 @@ model DailyReward {
   coins       Int      @default(0)
   exp         Int      @default(0)
   item        String?
+  frame       String?
+  title       String?
+  banner      String?
   createdAt   DateTime @default(now())
 
   userRewards UserDailyReward[]
