@@ -229,16 +229,16 @@ export default function BookmarkPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#192838] px-4 py-8 text-white sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A78BFA]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A78BFA]/80">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A8C9EE]/80">
               Ellaria Library
             </p>
             <h1 className="mt-2 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              <span className="h-7 w-1 rounded-full bg-[#A78BFA] shadow-[0_0_12px_rgba(167,139,250,0.6)]" />
+              <span className="h-7 w-1 rounded-full bg-[#A8C9EE] shadow-[0_0_12px_rgba(168,201,238,0.6)]" />
               Bookmark Saya
             </h1>
             <p className="mt-2 text-sm text-white/50">
@@ -247,7 +247,7 @@ export default function BookmarkPage() {
           </div>
 
           {!isLoading && !errorMessage && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A78BFA]/25 bg-[#A78BFA]/10 px-3 py-1 text-xs font-semibold text-[#A78BFA]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-3 py-1 text-xs font-semibold text-[#A8C9EE]">
               <Bookmark className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               {items.length} Karya
             </span>
@@ -271,7 +271,7 @@ export default function BookmarkPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-16 text-center">
             <Loader2
-              className="h-8 w-8 animate-spin text-[#A78BFA]"
+              className="h-8 w-8 animate-spin text-[#A8C9EE]"
               aria-hidden="true"
             />
             <p className="mt-3 text-sm font-medium text-white/70">
@@ -297,7 +297,7 @@ export default function BookmarkPage() {
               <button
                 type="button"
                 onClick={() => fetchBookmarks()}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-4 text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 text-sm font-semibold text-black transition hover:bg-[#A8C9EE]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A8C9EE]"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 Coba Lagi
@@ -306,7 +306,7 @@ export default function BookmarkPage() {
               {isUnauthorized && (
                 <Link
                   href="/login"
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] px-4 text-sm font-medium text-white/85 transition hover:border-[#A78BFA]/40 hover:bg-white/[0.09]"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] px-4 text-sm font-medium text-white/85 transition hover:border-[#A8C9EE]/40 hover:bg-white/[0.09]"
                 >
                   Masuk Akun
                 </Link>
@@ -315,7 +315,7 @@ export default function BookmarkPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-14 text-center shadow-xl">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A78BFA]/25 bg-[#A78BFA]/10 text-[#A78BFA]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 text-[#A8C9EE]">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="text-base font-semibold text-white">
@@ -326,7 +326,7 @@ export default function BookmarkPage() {
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-[#A78BFA] px-5 text-sm font-semibold text-black transition hover:bg-[#A78BFA]/90"
+              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-[#A8C9EE] px-5 text-sm font-semibold text-black transition hover:bg-[#A8C9EE]/90"
             >
               Jelajahi Karya
             </Link>
@@ -340,7 +340,7 @@ export default function BookmarkPage() {
               return (
                 <article
                   key={item.bookmarkId}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition duration-200 hover:border-[#A78BFA]/35 hover:bg-[#0c1320]"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition duration-200 hover:border-[#A8C9EE]/35 hover:bg-[#0c1320]"
                 >
                   <div className="flex gap-3.5">
                     <Link
@@ -358,7 +358,7 @@ export default function BookmarkPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {item.type && (
-                          <span className="rounded-md border border-[#A78BFA]/25 bg-[#A78BFA]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#A78BFA]">
+                          <span className="rounded-md border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#A8C9EE]">
                             {item.type.replace('_', ' ')}
                           </span>
                         )}
@@ -374,7 +374,7 @@ export default function BookmarkPage() {
                         href={`/series/${item.slug}`}
                         className="mt-1.5 block"
                       >
-                        <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-[#A78BFA] sm:text-base">
+                        <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-[#A8C9EE] sm:text-base">
                           {item.title}
                         </h2>
                       </Link>
@@ -390,7 +390,7 @@ export default function BookmarkPage() {
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
                     <Link
                       href={`/series/${item.slug}`}
-                      className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/80 transition hover:border-[#A78BFA]/35 hover:bg-[#A78BFA]/10 hover:text-white"
+                      className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/80 transition hover:border-[#A8C9EE]/35 hover:bg-[#A8C9EE]/10 hover:text-white"
                     >
                       Lihat Karya
                     </Link>
