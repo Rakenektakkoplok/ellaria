@@ -21,11 +21,31 @@ const dmSerif = DM_Serif_Display({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ellaria-nine.vercel.app'),
+  alternates: { canonical: '/' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    url: 'https://ellaria-nine.vercel.app',
+    siteName: 'Ellaria',
+    title: 'Ellaria — Temukan Cerita dan Komunitas',
+    description: 'Temukan komik, cerita, dan komunitas kreatif di Ellaria.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Ellaria — Temukan Cerita dan Komunitas',
+    description: 'Temukan komik, cerita, dan komunitas kreatif di Ellaria.',
+  },
   title: {
     default: 'Ellaria',
     template: '%s | Ellaria',
   },
-  description: 'A place for stories and community.',
+  description: 'Temukan komik, cerita, dan komunitas kreatif di Ellaria.',
   applicationName: 'Ellaria',
   manifest: '/manifest.json',
   appleWebApp: {
