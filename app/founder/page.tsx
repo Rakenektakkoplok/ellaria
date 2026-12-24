@@ -32,6 +32,35 @@ function toLocalDateTime(value: string | null): string {
   return localDate.toISOString().slice(0, 16)
 }
 
+
+function FounderQuickLinks() {
+  const links = [
+    { href: '/founder/rewards', label: 'Misi & Daily Reward' },
+    { href: '/founder/cosmetics', label: 'Shop & Kosmetik' },
+    { href: '/founder/role-applications', label: 'Pengajuan Creator & Translator' },
+    { href: '/admin/series', label: 'Kelola & Hapus Karya' },
+    { href: '/admin/chapters', label: 'Kelola Chapter' },
+    { href: '/admin/announcements', label: 'Edit Pengumuman' },
+    { href: '/admin/reports', label: 'Pusat Laporan' },
+    { href: '/moderator', label: 'Moderator Panel' },
+  ]
+
+  return (
+    <nav aria-label="Founder quick navigation" className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="flex min-h-12 items-center justify-between rounded-xl border border-sky-300/15 bg-sky-400/[0.06] px-4 py-3 text-sm font-medium text-sky-100 transition hover:border-sky-200/30 hover:bg-sky-300/[0.11]"
+        >
+          {link.label}
+          <span aria-hidden="true" className="text-sky-200/60">→</span>
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export default function FounderPage() {
   const [data, setData] = useState<MaintenanceData>(DEFAULT_DATA)
   const [estimatedEnd, setEstimatedEnd] = useState('')
@@ -146,7 +175,8 @@ export default function FounderPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-10">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-8 text-white">
+        <FounderQuickLinks />
         <div className="animate-pulse rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <div className="h-5 w-40 rounded bg-white/10" />
           <div className="mt-5 h-24 rounded bg-white/5" />
@@ -157,7 +187,8 @@ export default function FounderPage() {
 
   if (!loaded) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-xl px-4 py-10">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-8 text-white">
+        <FounderQuickLinks />
         <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <h1 className="text-lg font-semibold text-white">
             Pengaturan belum dapat dimuat
@@ -186,32 +217,7 @@ export default function FounderPage() {
         Admin Dashboard
       </Link>
 
-      <Link
-        href="/founder/rewards"
-        className="mb-6 inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15"
-      >
-        Kelola Misi & Daily Reward
-      </Link>
-
-      <Link
-        href="/founder/cosmetics"
-        className="mb-6 ml-2 inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15"
-      >
-        Kelola Shop & Kosmetik
-      </Link>
-
-      <Link
-        href="/founder/role-applications"
-        className="mb-6 ml-2 inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15"
-      >
-        Pengajuan Creator & Translator
-      </Link>
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link href="/admin/series" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Kelola & Hapus Karya</Link>
-        <Link href="/admin/chapters" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Kelola Chapter</Link>
-        <Link href="/admin/announcements" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Edit Pengumuman</Link>
-        <Link href="/moderator" className="inline-flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-100 hover:bg-sky-400/15">Moderator Panel</Link>
-      </div>
+      <FounderQuickLinks />
 
       <header className="mb-6">
         <div className="flex items-center gap-2 text-[#A8C9EE]">
