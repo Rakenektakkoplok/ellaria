@@ -57,13 +57,15 @@ export default withAuth(
       }
     }
 
+    // Translator access is verified against the current database role by
+    // /api/translator handlers. Do not trust a potentially stale JWT role list
+    // here: Founder/Admin may have received a role while already signed in.
+    // The page itself only renders task data returned by those protected APIs.
     if (
       pathname.startsWith('/translator') ||
       pathname.startsWith('/api/translator')
     ) {
-      if (!hasAnyRole('TRANSLATOR', 'ADMIN', 'FOUNDER')) {
-        return NextResponse.redirect(new URL('/', req.url))
-      }
+      return NextResponse.next()
     }
 
     return NextResponse.next()
