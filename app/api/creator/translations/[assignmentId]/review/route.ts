@@ -120,15 +120,35 @@ export async function PATCH(request: Request, { params }: Context) {
       )
     }
 
-    const updated = await prisma.translationAssignment.updateMany({
-      where: {
-        id: assignment.id,
-        status: 'SUBMITTED',
-      },
-      data: {
-        status,
-        reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      const changed = await tx.translationAssignment.updateMany({
+        where: {
+          id: assignment.id,
+          status: 'SUBMITTED',
+        },
+        data: {
+          status,
+          reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
+        },
+      })
+
+      if (changed.count > 0) {
+        await tx.auditLog.create({
+          data: {
+            userId: session.user.id,
+            action: status === 'APPROVED' ? 'TRANSLATION_APPROVED' : 'TRANSLATION_REVISION_REQUESTED',
+            targetId: assignment.id,
+            targetType: 'TRANSLATION_ASSIGNMENT',
+            details: {
+              previousStatus: assignment.status,
+              status,
+              reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
+            },
+          },
+        })
+      }
+
+      return changed
     })
 
     if (updated.count === 0) {
