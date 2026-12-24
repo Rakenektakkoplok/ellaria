@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Frame, BadgeCheck, Save, RefreshCw } from 'lucide-react'
 
-type Cosmetic = { id: string; name: string; description: string | null; price: number; isAvailable: boolean; category?: string; color?: string | null; image?: string | null }
+type Cosmetic = { id: string; name: string; description: string | null; price: number; isAvailable: boolean; category?: string; color?: string | null; image?: string | null; style?: string }
 type Kind = 'frame' | 'title' | 'banner' | 'bannerEffect'
 type Draft = { kind: Kind; name: string; description: string; category: string; color: string; image: string; style: string; price: number; isAvailable: boolean }
 const empty: Draft = { kind: 'frame', name: '', description: '', category: 'GENERAL', color: '#C3D9EF', image: '', style: 'aurora', price: 0, isAvailable: false }
