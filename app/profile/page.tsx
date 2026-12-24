@@ -48,7 +48,7 @@ export default async function ProfilePage() {
           <div className="h-32 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016]" style={user.coverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${user.coverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-6 pb-8">
-            <div className="-mt-12 mb-6 flex items-end justify-between">
+            <div className="relative -mt-12 mb-6 flex items-end justify-between">
               {user.avatar ? (
                 <img
                   src={user.avatar}
@@ -60,7 +60,7 @@ export default async function ProfilePage() {
                   {initial}
                 </div>
               )}
-              {user.frames[0]?.frame.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name} className="pointer-events-none absolute -ml-0.5 -mt-0.5 h-24 w-24 object-contain" />}
+              {user.frames[0]?.frame.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name} className="pointer-events-none absolute bottom-0 left-0 h-24 w-24 object-contain" />}
 
               <a
                 href="/settings/profile"
