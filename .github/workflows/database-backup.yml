@@ -18,15 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
       BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
 
     steps:
       - name: Validate backup secrets
         shell: bash
         run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "::error::GitHub Actions secret DATABASE_URL belum diatur."
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error::GitHub Actions secret DIRECT_URL belum diatur."
             exit 1
           fi
           if [ -z "$BACKUP_ENCRYPTION_KEY" ] || [ "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]; then
@@ -40,7 +40,7 @@ jobs:
           sudo apt-get install --yes postgresql-client
 
       - name: Create database dump
-        run: pg_dump "$DATABASE_URL" --no-owner --no-acl --format=custom --file=ellaria.dump
+        run: pg_dump "$DIRECT_URL" --no-owner --no-acl --format=custom --file=ellaria.dump
 
       - name: Encrypt database dump
         run: |
