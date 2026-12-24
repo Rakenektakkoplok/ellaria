@@ -196,7 +196,7 @@ export default function ModeratorApplicationsPage() {
                   onClick={() => setFilter(value)}
                   className={`rounded-full px-4 py-2 text-sm transition ${
                     filter === value
-                      ? 'bg-[#A8C9EE] text-white'
+                      ? 'bg-[#A8C9EE] text-[#192838]'
                       : 'border border-white/10 bg-white/5 text-white/65 hover:bg-white/10'
                   }`}
                 >
@@ -325,7 +325,7 @@ export default function ModeratorApplicationsPage() {
                           <button
                             disabled={busyId === application.id}
                             onClick={() => void review(application.id, 'APPROVE')}
-                            className="rounded-xl bg-[#A8C9EE] px-4 py-2 text-sm font-semibold hover:bg-[#A8C9EE] disabled:opacity-50"
+                            className="rounded-xl bg-[#A8C9EE] px-4 py-2 text-sm font-semibold hover:bg-[#C3DCF7] disabled:opacity-50"
                           >
                             {busyId === application.id
                               ? 'Memproses...'
