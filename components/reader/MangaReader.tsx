@@ -849,10 +849,10 @@ dispatchSaveRef.current(
 
       if (event.key === 'ArrowRight' || event.key === 'PageDown') {
         event.preventDefault()
-        nextPage()
+        setCurrentPage((current) => Math.min(current + 1, images.length - 1))
       } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
         event.preventDefault()
-        previousPage()
+        setCurrentPage((current) => Math.max(current - 1, 0))
       }
     }
 
