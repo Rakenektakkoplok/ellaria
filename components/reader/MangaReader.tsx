@@ -50,6 +50,7 @@ export default function MangaReader({
   const [loading, setLoading] = useState(true)
 
   const scrollContentRef = useRef<HTMLDivElement | null>(null)
+  const touchStartXRef = useRef<number | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   )
@@ -817,6 +818,48 @@ dispatchSaveRef.current(
     )
   }
 
+  function handlePagedTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    touchStartXRef.current = event.changedTouches[0]?.clientX ?? null
+  }
+
+  function handlePagedTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    const startX = touchStartXRef.current
+    touchStartXRef.current = null
+    if (startX === null) return
+
+    const endX = event.changedTouches[0]?.clientX
+    if (typeof endX !== 'number') return
+
+    const distance = endX - startX
+    if (Math.abs(distance) < 48) return
+
+    if (distance < 0) nextPage()
+    else previousPage()
+  }
+
+  useEffect(() => {
+    if (viewMode !== 'paged' || images.length === 0) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) return
+
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+        event.preventDefault()
+        nextPage()
+      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault()
+        previousPage()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [viewMode, images.length])
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#142638] text-white/55">
@@ -945,7 +988,12 @@ dispatchSaveRef.current(
 
         ) : (
 
-          <div className="flex min-h-[80vh] w-full items-center justify-center px-0">
+          <div
+            className="flex min-h-[80vh] w-full items-center justify-center px-0 touch-pan-y"
+            onTouchStart={handlePagedTouchStart}
+            onTouchEnd={handlePagedTouchEnd}
+            aria-label="Halaman komik. Geser ke kiri atau kanan untuk berpindah halaman."
+          >
 
   <img
     src={images[currentPage].url}
