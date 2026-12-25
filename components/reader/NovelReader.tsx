@@ -1,12 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 
 type NovelReaderProps = {
   seriesId: string
   chapterId: string
   title?: string
   content?: string
+  backHref?: string
 }
 
 function clampProgress(value: number): number {
@@ -19,6 +22,7 @@ export default function NovelReader({
   chapterId,
   title = 'Novel',
   content = '',
+  backHref = '/discover',
 }: NovelReaderProps) {
   const [fontSize, setFontSize] = useState(18)
   const [lineHeight, setLineHeight] = useState(1.8)
@@ -281,13 +285,24 @@ export default function NovelReader({
     <main className="min-h-screen bg-[#101d2b] text-white">
       <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-4 py-4 shadow-lg shadow-black/10 backdrop-blur-xl">
         <div className="mx-auto max-w-3xl">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
+          <div className="flex items-center gap-3">
+            <Link
+              href={backHref}
+              aria-label="Kembali ke detail karya"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/10 bg-sky-100/[0.06] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white"
+            >
+              <ArrowLeft size={18} />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
             ELLARIA READER
           </p>
 
-          <h1 className="mt-1 text-lg font-semibold text-white">
-            {title}
-          </h1>
+              <h1 className="mt-1 truncate text-lg font-semibold text-white">
+                {title}
+              </h1>
+            </div>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
