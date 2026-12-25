@@ -50,6 +50,7 @@ export default function MangaReader({
   const [loading, setLoading] = useState(true)
 
   const scrollContentRef = useRef<HTMLDivElement | null>(null)
+  const restoredChapterRef = useRef<string | null>(null)
   const touchStartXRef = useRef<number | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -527,6 +528,55 @@ dispatchSaveRef.current(
     )
   }, [seriesId, chapterId, images.length])
 
+  useEffect(() => {
+    const key = makeChapterKey(seriesId, chapterId)
+    if (!seriesId || !chapterId || loading || restoredChapterRef.current === key) return
+
+    restoredChapterRef.current = key
+    let cancelled = false
+
+    const restorePosition = async () => {
+      try {
+        const response = await fetch(
+          `/api/history?seriesId=${encodeURIComponent(seriesId)}&chapterId=${encodeURIComponent(chapterId)}`,
+          { cache: 'no-store' }
+        )
+        if (!response.ok) return
+
+        const result = await response.json()
+        const progress = clampProgress(Number(result?.data?.progress ?? 0))
+        if (cancelled || progress <= 0) return
+
+        const state = getOrCreateChapterState(key)
+        state.maxProgress = Math.max(state.maxProgress, progress)
+
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        })
+        if (cancelled || viewMode !== 'scroll') return
+
+        const element = scrollContentRef.current
+        if (!element) return
+
+        const rect = element.getBoundingClientRect()
+        const contentTop = rect.top + window.scrollY
+        const scrollableDistance = Math.max(
+          0,
+          element.scrollHeight - window.innerHeight
+        )
+        const target = contentTop + scrollableDistance * (progress / 100)
+        window.scrollTo({ top: target, behavior: 'instant' })
+      } catch {
+        // Pemulihan posisi bersifat tambahan; reader tetap bisa digunakan.
+      }
+    }
+
+    void restorePosition()
+    return () => {
+      cancelled = true
+    }
+  }, [seriesId, chapterId, loading, viewMode, getOrCreateChapterState])
+
   const computePagedProgress = useCallback((): number => {
     const key = makeChapterKey(seriesId, chapterId)
     const fallback = chapterStatesRef.current.get(key)?.maxProgress ?? 0
@@ -803,6 +853,14 @@ dispatchSaveRef.current(
     const state = getOrCreateChapterState(key)
     const currentScrollValue = computeScrollProgress()
     state.maxProgress = Math.max(state.maxProgress, currentScrollValue)
+    if (images.length > 0 && state.maxProgress > 0) {
+      setCurrentPage(
+        Math.min(
+          images.length - 1,
+          Math.max(0, Math.ceil((state.maxProgress / 100) * images.length) - 1)
+        )
+      )
+    }
     setViewMode('paged')
   }
 
