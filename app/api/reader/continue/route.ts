@@ -15,55 +15,53 @@ export async function GET() {
 
     if (!session?.user?.id) {
       return privateJson(
-        {
-          success: false,
-          message: 'Unauthorized',
-        },
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    const progress =
-      await prisma.readingProgress.findMany({
-        where: {
-          userId: session.user.id,
-          series: { is18Plus: false },
+    const history = await prisma.readingHistory.findMany({
+      where: {
+        userId: session.user.id,
+        series: {
+          is18Plus: false,
+          published: true,
         },
-
-        include: {
-          series: {
-            select: {
-              id: true,
-              title: true,
-              slug: true,
-              cover: true,
-              type: true,
-              status: true,
-              label: true,
-            },
-          },
-
-          chapter: {
-            select: {
-              id: true,
-              chapterNumber: true,
-              title: true,
-              contentType: true,
-              isPremium: true,
-            },
+        chapter: {
+          isPublished: true,
+        },
+      },
+      include: {
+        series: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            cover: true,
+            type: true,
+            status: true,
+            label: true,
           },
         },
-
-        orderBy: {
-          lastReadAt: 'desc',
+        chapter: {
+          select: {
+            id: true,
+            chapterNumber: true,
+            title: true,
+            contentType: true,
+            isPremium: true,
+          },
         },
-
-        take: 10,
-      })
+      },
+      orderBy: {
+        lastReadAt: 'desc',
+      },
+      take: 10,
+    })
 
     return privateJson({
       success: true,
-      data: progress,
+      data: history,
     })
   } catch (error) {
     console.error('CONTINUE_READING_ERROR:', error)
