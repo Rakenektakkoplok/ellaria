@@ -886,7 +886,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#142638]/80 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[65px] z-40 border-b border-white/5 bg-[#142638]/80 px-4 py-2 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
