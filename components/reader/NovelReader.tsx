@@ -29,6 +29,7 @@ export default function NovelReader({
   const [fontFamily, setFontFamily] = useState<'serif' | 'sans'>('serif')
 
   const articleRef = useRef<HTMLElement | null>(null)
+  const restoredChapterRef = useRef<string | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const rafRef = useRef<number | null>(null)
   const maxProgressRef = useRef(0)
@@ -275,6 +276,52 @@ export default function NovelReader({
     scheduleSave,
     saveProgress,
   ])
+
+  useEffect(() => {
+    const key = `${seriesId}::${chapterId}`
+    if (!seriesId || !chapterId || restoredChapterRef.current === key) return
+
+    restoredChapterRef.current = key
+    let cancelled = false
+
+    const restorePosition = async () => {
+      try {
+        const response = await fetch(
+          `/api/history?seriesId=${encodeURIComponent(seriesId)}&chapterId=${encodeURIComponent(chapterId)}`,
+          { cache: 'no-store' }
+        )
+        if (!response.ok) return
+
+        const result = await response.json()
+        const progress = clampProgress(Number(result?.data?.progress ?? 0))
+        if (cancelled || progress <= 0) return
+
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        })
+        if (cancelled) return
+
+        const article = articleRef.current
+        if (!article) return
+
+        const rect = article.getBoundingClientRect()
+        const contentTop = rect.top + window.scrollY
+        const scrollableDistance = Math.max(
+          0,
+          article.scrollHeight - window.innerHeight
+        )
+        const target = contentTop + scrollableDistance * (progress / 100)
+        window.scrollTo({ top: target, behavior: 'auto' })
+      } catch {
+        // Pemulihan posisi tidak boleh mengganggu pembacaan novel.
+      }
+    }
+
+    void restorePosition()
+    return () => {
+      cancelled = true
+    }
+  }, [seriesId, chapterId])
 
   const paragraphs = content
     .split(/\n{2,}/)
