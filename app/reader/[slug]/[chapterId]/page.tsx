@@ -174,12 +174,12 @@ export default async function ReaderPage({ params }: PageProps) {
           chapter.images.map(async (image) => ({
             pageNumber: image.pageNumber,
             url: await getStorageProvider().getUrl(image.storageKey),
+            width: image.width,
+            height: image.height,
           }))
         )
 
-  const orderedImages = images
-    .sort((a, b) => a.pageNumber - b.pageNumber)
-    .map((image) => image.url)
+  const orderedImages = images.sort((a, b) => a.pageNumber - b.pageNumber)
 
   return (
     <>
