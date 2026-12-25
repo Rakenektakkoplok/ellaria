@@ -8,7 +8,7 @@ type MangaReaderProps = {
   seriesId: string
   chapterId: string
   title?: string
-  images?: string[]
+  images?: Array<{ url: string; width?: number | null; height?: number | null }>
   coinPrice?: number
   backHref?: string
 }
@@ -930,9 +930,13 @@ dispatchSaveRef.current(
             {images.map((image, index) => (
               <img
                 key={`${chapterId}-${index}`}
-                src={image}
+                src={image.url}
                 alt={`${title} page ${index + 1}`}
                 loading={index < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+                width={image.width ?? undefined}
+                height={image.height ?? undefined}
+                style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
                 className="block h-auto w-full"
               />
             ))}
@@ -944,9 +948,12 @@ dispatchSaveRef.current(
           <div className="flex min-h-[80vh] w-full items-center justify-center px-0">
 
   <img
-    src={images[currentPage]}
+    src={images[currentPage].url}
     alt={`${title} page ${currentPage + 1}`}
-    className="max-h-[calc(100vh-140px)] w-full max-w-4xl object-contain"
+    decoding="async"
+    width={images[currentPage].width ?? undefined}
+    height={images[currentPage].height ?? undefined}
+    className="max-h-[calc(100dvh-140px)] w-full max-w-4xl object-contain"
   />
 
 </div>
