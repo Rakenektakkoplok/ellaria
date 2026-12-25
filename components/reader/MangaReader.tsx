@@ -565,7 +565,7 @@ dispatchSaveRef.current(
           element.scrollHeight - window.innerHeight
         )
         const target = contentTop + scrollableDistance * (progress / 100)
-        window.scrollTo({ top: target, behavior: 'instant' })
+        window.scrollTo({ top: target, behavior: 'auto' })
       } catch {
         // Pemulihan posisi bersifat tambahan; reader tetap bisa digunakan.
       }
