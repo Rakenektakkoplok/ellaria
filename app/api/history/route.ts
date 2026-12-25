@@ -24,6 +24,32 @@ export async function GET(req: Request) {
     }
 
     const { searchParams } = new URL(req.url)
+    const requestedSeriesId = searchParams.get('seriesId')
+    const requestedChapterId = searchParams.get('chapterId')
+
+    if (requestedSeriesId && requestedChapterId) {
+      const chapterHistory = await prisma.readingHistory.findUnique({
+        where: {
+          userId_chapterId: {
+            userId: session.user.id,
+            chapterId: requestedChapterId,
+          },
+        },
+        select: {
+          id: true,
+          seriesId: true,
+          chapterId: true,
+          progress: true,
+          lastReadAt: true,
+        },
+      })
+
+      if (!chapterHistory || chapterHistory.seriesId !== requestedSeriesId) {
+        return privateJson({ success: true, data: null })
+      }
+
+      return privateJson({ success: true, data: chapterHistory })
+    }
 
     const requestedLimit = Number(searchParams.get('limit') ?? 20)
     const limit = Number.isFinite(requestedLimit)
