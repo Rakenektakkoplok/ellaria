@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 
 type MangaReaderProps = {
   seriesId: string
@@ -8,6 +10,7 @@ type MangaReaderProps = {
   title?: string
   images?: string[]
   coinPrice?: number
+  backHref?: string
 }
 
 type ChapterRequestState = {
@@ -37,6 +40,7 @@ export default function MangaReader({
   title = 'Chapter',
   images = [],
   coinPrice = 0,
+  backHref = '/discover',
 }: MangaReaderProps) {
   const [brightness, setBrightness] = useState(100)
   const [viewMode, setViewMode] = useState<'scroll' | 'paged'>(
@@ -829,7 +833,15 @@ dispatchSaveRef.current(
       <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/90 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
 
-          <div className="min-w-0">
+          <Link
+            href={backHref}
+            aria-label="Kembali ke detail karya"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">
               {title}
             </p>
