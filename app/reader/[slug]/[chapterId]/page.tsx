@@ -190,6 +190,7 @@ export default async function ReaderPage({ params }: PageProps) {
           chapterId={chapter.id}
           title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
           content={chapter.content ?? ''}
+          backHref={`/series/${encodeURIComponent(slug)}`}
         />
       ) : (
         <MangaReader
@@ -198,6 +199,7 @@ export default async function ReaderPage({ params }: PageProps) {
           title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
           images={orderedImages}
           coinPrice={coinPrice}
+          backHref={`/series/${encodeURIComponent(slug)}`}
         />
       )}
 
