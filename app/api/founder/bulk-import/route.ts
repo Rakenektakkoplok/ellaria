@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db/prisma'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-type Kind = 'missions' | 'dailyRewards' | 'inventoryItems'
+type Kind = 'missions' | 'dailyRewards' | 'inventoryItems' | 'titles' | 'frames' | 'bannerEffects' | 'chatBubbles'
 function parseCsv(input: string): string[][] {
   const rows: string[][] = []
   let row: string[] = [], cell = '', quoted = false
@@ -40,6 +40,9 @@ const missionSchema = z.object({
 })
 const dailySchema = z.object({day:z.number().int().min(1).max(7),coins:z.number().int().min(0).max(100000000),exp:z.number().int().min(0).max(100000000),item:z.string().trim().max(128).nullable(),frame:z.string().trim().max(128).nullable(),title:z.string().trim().max(128).nullable(),banner:z.string().trim().max(128).nullable()})
 const inventorySchema = z.object({name:z.string().trim().min(2).max(80),description:z.string().trim().max(300).nullable(),type:z.string().trim().min(2).max(40),itemId:z.string().trim().max(191).nullable(),value:z.string().trim().max(500).nullable(),price:z.number().int().min(0).max(100000000),isAvailable:z.boolean(),isTransferable:z.boolean()})
+const titleSchema = z.object({name:z.string().trim().min(2).max(80),description:z.string().trim().max(300).nullable(),color:z.string().trim().max(32).nullable(),price:z.number().int().min(0).max(100000000),isAvailable:z.boolean()})
+const frameSchema = z.object({name:z.string().trim().min(2).max(80),description:z.string().trim().max(300).nullable(),category:z.string().trim().min(2).max(40),price:z.number().int().min(0).max(100000000),isAvailable:z.boolean()})
+const styleSchema = z.object({name:z.string().trim().min(2).max(80),description:z.string().trim().max(300).nullable(),style:z.string().trim().min(2).max(40),price:z.number().int().min(0).max(100000000),isAvailable:z.boolean()})
 
 export async function POST(req: Request) {
   try {
@@ -50,20 +53,20 @@ export async function POST(req: Request) {
     if (!user || user.isBanned || !roles.has('FOUNDER')) return NextResponse.json({success:false,message:'Bulk Import hanya dapat digunakan Founder.'},{status:403})
     const body = await req.json()
     const kind = body?.kind as Kind
-    if (!['missions','dailyRewards','inventoryItems'].includes(kind)) return NextResponse.json({success:false,message:'Kategori import tidak dikenal.'},{status:400})
+    if (!['missions','dailyRewards','inventoryItems','titles','frames','bannerEffects','chatBubbles'].includes(kind)) return NextResponse.json({success:false,message:'Kategori import tidak dikenal.'},{status:400})
     if (typeof body?.csv !== 'string' || body.csv.length > 1024 * 1024) return NextResponse.json({success:false,message:'File CSV wajib diisi dan maksimal 1 MB.'},{status:400})
     const parsedRows = parseCsv(body.csv)
     if (parsedRows.length < 2) return NextResponse.json({success:false,message:'CSV belum memiliki baris data.'},{status:400})
     if (parsedRows.length > 501) return NextResponse.json({success:false,message:'Maksimal 500 baris per batch.'},{status:400})
     const headers = parsedRows[0].map(value=>value.replace(/^\uFEFF/,''))
-    const expected = kind === 'missions' ? ['title','description','type','requirement','rewardCoins','rewardExp','rewardItem','rewardFrame','rewardTitle','rewardBanner','isActive'] : kind === 'dailyRewards' ? ['day','coins','exp','item','frame','title','banner'] : ['name','description','type','itemId','value','price','isAvailable','isTransferable']
+    const expected = kind === 'missions' ? ['title','description','type','requirement','rewardCoins','rewardExp','rewardItem','rewardFrame','rewardTitle','rewardBanner','isActive'] : kind === 'dailyRewards' ? ['day','coins','exp','item','frame','title','banner'] : kind === 'inventoryItems' ? ['name','description','type','itemId','value','price','isAvailable','isTransferable'] : kind === 'titles' ? ['name','description','color','price','isAvailable'] : kind === 'frames' ? ['name','description','category','price','isAvailable'] : ['name','description','style','price','isAvailable']
     if (headers.length !== expected.length || expected.some((header,index)=>headers[index]!==header)) return NextResponse.json({success:false,message:`Header CSV tidak sesuai. Gunakan template kategori ${kind}.`},{status:400})
     const issues: string[] = []
     const records = parsedRows.slice(1).map((values,index)=>{
       if(values.length!==headers.length){issues.push(`Baris ${index+2}: jumlah kolom tidak sesuai.`);return null}
       const raw = Object.fromEntries(headers.map((header,i)=>[header,values[i]]))
       const nullable = (key:string) => raw[key] ? raw[key] : null
-      const value = kind==='missions' ? {title:raw.title,description:nullable('description'),type:raw.type,requirement:number(raw.requirement),rewardCoins:number(raw.rewardCoins),rewardExp:number(raw.rewardExp),rewardItem:nullable('rewardItem'),rewardFrame:nullable('rewardFrame'),rewardTitle:nullable('rewardTitle'),rewardBanner:nullable('rewardBanner'),isActive:bool(raw.isActive,true)} : kind==='dailyRewards' ? {day:number(raw.day),coins:number(raw.coins),exp:number(raw.exp),item:nullable('item'),frame:nullable('frame'),title:nullable('title'),banner:nullable('banner')} : {name:raw.name,description:nullable('description'),type:raw.type,itemId:nullable('itemId'),value:nullable('value'),price:number(raw.price),isAvailable:bool(raw.isAvailable),isTransferable:bool(raw.isTransferable)}
+      const value = kind==='missions' ? {title:raw.title,description:nullable('description'),type:raw.type,requirement:number(raw.requirement),rewardCoins:number(raw.rewardCoins),rewardExp:number(raw.rewardExp),rewardItem:nullable('rewardItem'),rewardFrame:nullable('rewardFrame'),rewardTitle:nullable('rewardTitle'),rewardBanner:nullable('rewardBanner'),isActive:bool(raw.isActive,true)} : kind==='dailyRewards' ? {day:number(raw.day),coins:number(raw.coins),exp:number(raw.exp),item:nullable('item'),frame:nullable('frame'),title:nullable('title'),banner:nullable('banner')} : kind==='inventoryItems' ? {name:raw.name,description:nullable('description'),type:raw.type,itemId:nullable('itemId'),value:nullable('value'),price:number(raw.price),isAvailable:bool(raw.isAvailable),isTransferable:bool(raw.isTransferable)} : kind==='titles' ? {name:raw.name,description:nullable('description'),color:nullable('color'),price:number(raw.price),isAvailable:bool(raw.isAvailable)} : kind==='frames' ? {name:raw.name,description:nullable('description'),category:raw.category,price:number(raw.price),isAvailable:bool(raw.isAvailable)} : {name:raw.name,description:nullable('description'),style:raw.style,price:number(raw.price),isAvailable:bool(raw.isAvailable)}
       const schema = kind==='missions' ? missionSchema : kind==='dailyRewards' ? dailySchema : inventorySchema
       const checked = schema.safeParse(value)
       if(!checked.success){issues.push(`Baris ${index+2}: ${checked.error.issues[0]?.message || 'Data tidak valid.'}`);return null}
