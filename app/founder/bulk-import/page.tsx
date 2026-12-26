@@ -13,6 +13,7 @@ const templates: Record<Kind, string> = {
   frames: 'name,description,category,price,isAvailable\nKupu Kupu Cahaya,Frame kupu kupu,ANIMAL,100,true',
   bannerEffects: 'name,description,style,price,isAvailable\nAurora,Efek aurora di pinggir banner,aurora,150,true',
   chatBubbles: 'name,description,style,price,isAvailable\nIce Glass,Bubble chat kaca es,ice-glass,75,true',
+  profileBanners: 'name,description,imageFile,price,isAvailable\\nAurora Sky,Banner langit aurora,aurora-sky.gif,150,true',
 }
 const labels: Record<Kind, string> = { missions: 'Misi', dailyRewards: 'Daily Reward', inventoryItems: 'Item hadiah / Inventory', titles: 'Title', frames: 'Avatar Frame', bannerEffects: 'Banner Effect', chatBubbles: 'Chat Bubble', profileBanners: 'Profile Banner' }
 
