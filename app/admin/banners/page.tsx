@@ -17,6 +17,7 @@ export default function AdminBannersPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [uploading, setUploading] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -136,6 +137,29 @@ export default function AdminBannersPage() {
     }
   }
 
+  function startEditing(banner: Banner) {
+    setEditingId(banner.id)
+    setForm({
+      title: banner.title || '',
+      description: banner.description || '',
+      image: banner.image,
+      link: banner.link || '',
+      order: String(banner.order ?? 0),
+    })
+    setImageFile(null)
+    setImagePreview('')
+    setError('')
+    setShowForm(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function resetForm() {
+    setEditingId(null)
+    setForm({ title: '', description: '', image: '', link: '', order: '0' })
+    setImageFile(null)
+    setImagePreview('')
+  }
+
   async function createBanner(event: FormEvent) {
     event.preventDefault()
     if (!form.image) {
@@ -149,11 +173,11 @@ export default function AdminBannersPage() {
       const response = await fetch(
         '/api/admin/banners',
         {
-          method: 'POST',
+          method: editingId ? 'PATCH' : 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(form),
+          body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
         }
       )
 
@@ -165,16 +189,7 @@ export default function AdminBannersPage() {
         )
       }
 
-      setForm({
-        title: '',
-        description: '',
-        image: '',
-        link: '',
-        order: '0',
-      })
-      setImageFile(null)
-      setImagePreview('')
-
+      resetForm()
       setShowForm(false)
 
       await loadBanners()
@@ -205,9 +220,10 @@ export default function AdminBannersPage() {
           </div>
 
           <button
-            onClick={() =>
+            onClick={() => {
+              if (showForm) resetForm()
               setShowForm(current => !current)
-            }
+            }}
             className="rounded-xl border border-sky-200/20 bg-sky-200/10 px-5 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15"
           >
             {showForm
@@ -222,7 +238,7 @@ export default function AdminBannersPage() {
             className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
           >
             <h2 className="mb-4 text-lg font-semibold">
-              Tambah Banner
+              {editingId ? 'Edit Banner' : 'Tambah Banner'}
             </h2>
 
             <div className="grid gap-4">
@@ -292,7 +308,7 @@ export default function AdminBannersPage() {
             >
               {saving
                 ? 'Menyimpan...'
-                : 'Simpan Banner'}
+                : editingId ? 'Simpan Perubahan' : 'Simpan Banner'}
             </button>
           </form>
         )}
@@ -345,6 +361,13 @@ export default function AdminBannersPage() {
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startEditing(banner)}
+                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+                    >
+                      Edit
+                    </button>
                     <button
                       type="button"
                       onClick={() => updateBannerStatus(banner.id, !banner.isActive)}

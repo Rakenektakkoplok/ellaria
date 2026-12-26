@@ -94,15 +94,44 @@ export async function PATCH(req: Request) {
 
     const body = await req.json()
     const id = String(body.id || '').trim()
-    if (!id || typeof body.isActive !== 'boolean') {
-      return NextResponse.json({ success: false, message: 'ID dan status banner wajib diisi' }, { status: 400 })
+    if (!id) {
+      return NextResponse.json({ success: false, message: 'ID banner wajib diisi' }, { status: 400 })
     }
 
-    const banner = await prisma.banner.update({
-      where: { id },
-      data: { isActive: body.isActive },
-    })
+    const data: {
+      isActive?: boolean
+      title?: string | null
+      description?: string | null
+      image?: string
+      link?: string | null
+      order?: number
+    } = {}
 
+    if (typeof body.isActive === 'boolean') data.isActive = body.isActive
+    if ('title' in body) data.title = String(body.title || '').trim() || null
+    if ('description' in body) {
+      const description = String(body.description || '').trim()
+      if (description.length > 280) {
+        return NextResponse.json({ success: false, message: 'Deskripsi maksimal 280 karakter.' }, { status: 400 })
+      }
+      data.description = description || null
+    }
+    if ('image' in body) {
+      const image = String(body.image || '').trim()
+      if (!image) return NextResponse.json({ success: false, message: 'Image wajib diisi' }, { status: 400 })
+      data.image = image
+    }
+    if ('link' in body) data.link = String(body.link || '').trim() || null
+    if ('order' in body) {
+      const order = Number(body.order)
+      if (!Number.isFinite(order)) return NextResponse.json({ success: false, message: 'Urutan banner tidak valid.' }, { status: 400 })
+      data.order = order
+    }
+    if (!Object.keys(data).length) {
+      return NextResponse.json({ success: false, message: 'Tidak ada perubahan yang dikirim.' }, { status: 400 })
+    }
+
+    const banner = await prisma.banner.update({ where: { id }, data })
     return NextResponse.json({ success: true, data: banner })
   } catch (error) {
     console.error(error)
