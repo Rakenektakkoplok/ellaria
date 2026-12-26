@@ -9,6 +9,10 @@ const templates: Record<Kind, string> = {
   missions: 'title,description,type,requirement,rewardCoins,rewardExp,rewardItem,rewardFrame,rewardTitle,rewardBanner,isActive\nBaca 3 chapter,Selesaikan membaca tiga chapter,DAILY,3,20,10,,,,true',
   dailyRewards: 'day,coins,exp,item,frame,title,banner\n1,10,5,,,,\n2,15,8,,,,\n3,20,10,,,,\n4,25,12,,,,\n5,30,15,,,,\n6,40,20,,,,\n7,75,35,,,,',
   inventoryItems: 'name,description,type,itemId,value,price,isAvailable,isTransferable\nTiket Nama,Ganti nama profil,PROFILE_TICKET,,,100,false,false',
+  titles: 'name,description,color,price,isAvailable\nPenjelajah Bintang,Gelar untuk profil,#C3D9EF,50,true',
+  frames: 'name,description,category,price,isAvailable\nKupu Kupu Cahaya,Frame kupu kupu,ANIMAL,100,true',
+  bannerEffects: 'name,description,style,price,isAvailable\nAurora,Efek aurora di pinggir banner,aurora,150,true',
+  chatBubbles: 'name,description,style,price,isAvailable\nIce Glass,Bubble chat kaca es,ice-glass,75,true',
 }
 const labels: Record<Kind, string> = { missions: 'Misi', dailyRewards: 'Daily Reward', inventoryItems: 'Item hadiah / Inventory', titles: 'Title', frames: 'Avatar Frame', bannerEffects: 'Banner Effect', chatBubbles: 'Chat Bubble' }
 
