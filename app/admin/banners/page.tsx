@@ -4,7 +4,8 @@ import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 
 type Banner = {
   id: string
-  title: string
+  title: string | null
+  description: string | null
   image: string
   link: string | null
   order: number
@@ -23,6 +24,7 @@ export default function AdminBannersPage() {
 
   const [form, setForm] = useState({
     title: '',
+    description: '',
     image: '',
     link: '',
     order: '0',
@@ -165,6 +167,7 @@ export default function AdminBannersPage() {
 
       setForm({
         title: '',
+        description: '',
         image: '',
         link: '',
         order: '0',
@@ -235,6 +238,16 @@ export default function AdminBannersPage() {
                 placeholder="Judul banner"
                 className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none"
               />
+
+              <textarea
+                value={form.description}
+                maxLength={280}
+                onChange={event => setForm(current => ({ ...current, description: event.target.value }))}
+                placeholder="Deskripsi singkat komik/novel (maks. 280 karakter)"
+                rows={3}
+                className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none"
+              />
+              <p className="-mt-3 text-right text-xs text-white/40">{form.description.length}/280</p>
 
               <div className="rounded-xl border border-white/10 bg-[#0b1725]/70 p-4">
                 <label className="mb-2 block text-sm font-medium text-slate-200">Gambar banner</label>
@@ -316,9 +329,11 @@ export default function AdminBannersPage() {
 
                 <div className="p-4">
                   <h3 className="font-semibold">
-                    {banner.title}
+                    {banner.title || 'Tanpa judul'}
                   </h3>
 
+                  {banner.description && <p className="mt-2 line-clamp-2 text-sm text-slate-300">{banner.description}</p>}
+                  <p className="mt-1 text-xs text-gray-500">Tujuan: {banner.link || 'Belum diatur'}</p>
                   <p className="mt-1 text-xs text-gray-500">
                     Order: {banner.order}
                   </p>

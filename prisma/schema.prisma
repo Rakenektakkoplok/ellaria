@@ -798,9 +798,10 @@ model Notification {
 }
 
 model Banner {
-  id        String   @id @default(cuid())
-  title     String?
-  image     String
+  id          String   @id @default(cuid())
+  title       String?
+  description String?  @db.VarChar(280)
+  image       String
   link      String?
   order     Int      @default(0)
   isActive  Boolean  @default(true)

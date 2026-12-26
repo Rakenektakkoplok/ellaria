@@ -54,9 +54,14 @@ export async function POST(req: Request) {
     const body = await req.json()
 
     const title = String(body.title || '').trim()
+    const description = String(body.description || '').trim()
     const image = String(body.image || '').trim()
     const link = String(body.link || '').trim()
     const order = Number(body.order || 0)
+
+    if (description.length > 280) {
+      return NextResponse.json({ success: false, message: 'Deskripsi maksimal 280 karakter.' }, { status: 400 })
+    }
 
     if (!image) {
       return NextResponse.json({ success: false, message: 'Image wajib diisi' }, { status: 400 })
@@ -65,6 +70,7 @@ export async function POST(req: Request) {
     const banner = await prisma.banner.create({
       data: {
         title: title || null,
+        description: description || null,
         image,
         link: link || null,
         order: Number.isFinite(order) ? order : 0,
