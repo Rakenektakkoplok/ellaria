@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
   params: Promise<{
@@ -53,6 +54,7 @@ async function getAssignment(assignmentId: string, userId: string, canManageAll 
       status: true,
       reviewNote: true,
       submittedAt: true,
+      assignedById: true,
       chapter: {
         select: {
           id: true,
@@ -263,6 +265,31 @@ export async function PUT(request: Request, { params }: Context) {
         reviewNote: true,
       },
     })
+
+    if (isSubmitted && assignment.assignedById) {
+      try {
+        const shouldNotify = await shouldSendNotification(
+          assignment.assignedById,
+          'TRANSLATION_SUBMITTED'
+        )
+        if (shouldNotify) {
+          await prisma.notification.create({
+            data: {
+              userId: assignment.assignedById,
+              type: 'TRANSLATION_SUBMITTED',
+              title: 'Terjemahan Menunggu Pemeriksaan',
+              message: `${assignment.chapter.series.title} — Chapter ${assignment.chapter.chapterNumber} sudah dikirim oleh Translator.`,
+              data: {
+                assignmentId: assignment.id,
+                chapterId: assignment.chapter.id,
+              },
+            },
+          })
+        }
+      } catch (notificationError) {
+        console.error('TRANSLATION_SUBMISSION_NOTIFICATION_ERROR:', notificationError)
+      }
+    }
 
     return NextResponse.json({
       success: true,

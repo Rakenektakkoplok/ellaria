@@ -17,6 +17,9 @@ const CATEGORY_BY_TYPE: Record<string, string> = {
 
   NEW_SERIES: 'comicUpdates',
   NEW_CHAPTER: 'comicUpdates',
+  TRANSLATION_ASSIGNED: 'comicUpdates',
+  TRANSLATION_SUBMITTED: 'comicUpdates',
+  TRANSLATION_REVIEWED: 'comicUpdates',
 
   COMMENT: 'commentsReplies',
   COMMENT_REPLY: 'commentsReplies',

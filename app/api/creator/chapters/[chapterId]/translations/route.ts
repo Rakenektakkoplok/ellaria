@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
   params: Promise<{
@@ -127,11 +128,14 @@ export async function POST(
       },
       select: {
         id: true,
+        chapterNumber: true,
+        title: true,
         content: true,
         contentType: true,
         series: {
           select: {
             type: true,
+            title: true,
           },
         },
       },
@@ -274,6 +278,30 @@ export async function POST(
             assignedAt: true,
           },
         })
+
+    try {
+      const shouldNotify = await shouldSendNotification(
+        translatorId,
+        'TRANSLATION_ASSIGNED'
+      )
+      if (shouldNotify) {
+        await prisma.notification.create({
+          data: {
+            userId: translatorId,
+            type: 'TRANSLATION_ASSIGNED',
+            title: 'Tugas Terjemahan Baru',
+            message: `${chapter.series.title} — Chapter ${chapter.chapterNumber} menunggumu untuk diterjemahkan.`,
+            data: {
+              assignmentId: assignment.id,
+              chapterId: chapter.id,
+              seriesTitle: chapter.series.title,
+            },
+          },
+        })
+      }
+    } catch (notificationError) {
+      console.error('TRANSLATION_ASSIGNMENT_NOTIFICATION_ERROR:', notificationError)
+    }
 
     return NextResponse.json({
       success: true,

@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
   params: Promise<{
@@ -100,6 +101,13 @@ export async function PATCH(request: Request, { params }: Context) {
       select: {
         id: true,
         status: true,
+        translatorId: true,
+        chapter: {
+          select: {
+            chapterNumber: true,
+            series: { select: { title: true } },
+          },
+        },
       },
     })
 
@@ -159,6 +167,32 @@ export async function PATCH(request: Request, { params }: Context) {
         },
         { status: 409 }
       )
+    }
+
+    try {
+      const shouldNotify = await shouldSendNotification(
+        assignment.translatorId,
+        'TRANSLATION_REVIEWED'
+      )
+      if (shouldNotify) {
+        await prisma.notification.create({
+          data: {
+            userId: assignment.translatorId,
+            type: 'TRANSLATION_REVIEWED',
+            title: status === 'APPROVED' ? 'Terjemahan Disetujui' : 'Revisi Terjemahan',
+            message: status === 'APPROVED'
+              ? `${assignment.chapter.series.title} — Chapter ${assignment.chapter.chapterNumber} telah disetujui.`
+              : `Ada catatan revisi untuk ${assignment.chapter.series.title} — Chapter ${assignment.chapter.chapterNumber}.`,
+            data: {
+              assignmentId: assignment.id,
+              status,
+              reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
+            },
+          },
+        })
+      }
+    } catch (notificationError) {
+      console.error('TRANSLATION_REVIEW_NOTIFICATION_ERROR:', notificationError)
     }
 
     return NextResponse.json({
