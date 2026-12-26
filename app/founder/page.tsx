@@ -36,6 +36,7 @@ function toLocalDateTime(value: string | null): string {
 function FounderQuickLinks() {
   const links = [
     { href: '/founder/rewards', label: 'Misi & Daily Reward' },
+    { href: '/founder/bulk-import', label: 'Bulk Import Center' },
     { href: '/founder/cosmetics', label: 'Shop & Kosmetik' },
     { href: '/founder/role-applications', label: 'Pengajuan Creator & Translator' },
     { href: '/admin/series', label: 'Kelola & Hapus Karya' },
