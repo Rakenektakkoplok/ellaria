@@ -91,6 +91,7 @@ export async function GET(_request: Request, { params }: Context) {
               username: true,
               displayName: true,
               avatar: true,
+              frames: { where: { isActive: true }, select: { frame: { select: { image: true, name: true } } }, take: 1 },
             },
           },
         },

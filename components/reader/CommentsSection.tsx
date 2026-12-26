@@ -19,6 +19,7 @@ type CommentUser = {
   displayName?: string | null
   username: string
   avatar?: string | null
+  frames?: Array<{ frame: { image?: string | null; name?: string } }>
   role?: string
   userRoles?: { role: string }[]
   level?: number
@@ -440,10 +441,11 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                 return (
                   <article key={comment.id} className="rounded-2xl border border-white/[0.07] bg-black/15 p-4 sm:p-5">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-sm font-bold text-[#D6E8FA]">
-                        {comment.user.avatar ? (
-                          <img src={comment.user.avatar} alt="" className="h-full w-full object-cover" />
-                        ) : displayName(comment.user).slice(0, 1).toUpperCase()}
+                      <div className="relative h-10 w-10 shrink-0">
+                        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-sm font-bold text-[#D6E8FA]">
+                          {comment.user.avatar ? <img src={comment.user.avatar} alt="" className="h-full w-full object-cover" /> : displayName(comment.user).slice(0, 1).toUpperCase()}
+                        </div>
+                        {comment.user.frames?.[0]?.frame?.image && <img src={comment.user.frames[0].frame.image} alt={comment.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -614,8 +616,11 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
                           <div className="mt-4 space-y-3 border-l border-[#A8C9EE]/20 pl-3 sm:pl-4">
                             {comment.replies.map(reply => (
                               <div key={reply.id} className="flex items-start gap-2.5">
-                                <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/[0.07] text-[10px] font-bold text-white/60">
-                                  {reply.user.avatar ? <img src={reply.user.avatar} alt="" className="h-full w-full object-cover" /> : displayName(reply.user).slice(0, 1).toUpperCase()}
+                                <div className="relative h-7 w-7 shrink-0">
+                                  <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-white/[0.07] text-[10px] font-bold text-white/60">
+                                    {reply.user.avatar ? <img src={reply.user.avatar} alt="" className="h-full w-full object-cover" /> : displayName(reply.user).slice(0, 1).toUpperCase()}
+                                  </div>
+                                  {reply.user.frames?.[0]?.frame?.image && <img src={reply.user.frames[0].frame.image} alt={reply.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

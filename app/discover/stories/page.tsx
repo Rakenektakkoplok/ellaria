@@ -38,6 +38,7 @@ type Story = {
     username: string
     displayName: string | null
     avatar: string | null
+    frames?: Array<{ frame: { image?: string | null; name?: string } }>
     role?: string
     userRoles?: { role: string }[]
   }
@@ -52,6 +53,7 @@ type StoryViewer = {
     username: string
     displayName: string | null
     avatar: string | null
+    frames?: Array<{ frame: { image?: string | null; name?: string } }>
   }
 }
 
@@ -545,7 +547,7 @@ export default function StoriesPage() {
                     className="w-full text-left"
                   >
                     <div
-                      className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 p-1 ${
+                      className={`relative mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 p-1 ${
                         allViewed ? 'border-white/20' : 'border-[#A8C9EE]'
                       }`}
                     >
@@ -561,6 +563,7 @@ export default function StoriesPage() {
                             .charAt(0).toUpperCase()}
                         </span>
                       )}
+                      {first.user.frames?.[0]?.frame?.image && <img src={first.user.frames[0].frame.image} alt={first.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
                     </div>
 
                     <p className="truncate text-center text-xs font-semibold">
@@ -640,18 +643,12 @@ export default function StoriesPage() {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
-                  {active.user.avatar ? (
-                    <img
-                      src={active.user.avatar}
-                      alt=""
-                      className="h-9 w-9 rounded-full border border-white/20 object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#304963] text-sm font-semibold">
-                      {(active.user.displayName || active.user.username)
-                        .charAt(0).toUpperCase()}
+                  <div className="relative h-9 w-9 shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-[#304963] text-sm font-semibold">
+                      {active.user.avatar ? <img src={active.user.avatar} alt="" className="h-full w-full object-cover" /> : (active.user.displayName || active.user.username).charAt(0).toUpperCase()}
                     </div>
-                  )}
+                    {active.user.frames?.[0]?.frame?.image && <img src={active.user.frames[0].frame.image} alt={active.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
+                  </div>
 
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold">
@@ -927,18 +924,12 @@ export default function StoriesPage() {
                           href={`/profile/${encodeURIComponent(viewer.user.username)}`}
                           className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/5"
                         >
-                          {viewer.user.avatar ? (
-                            <img
-                              src={viewer.user.avatar}
-                              alt=""
-                              className="h-9 w-9 rounded-full border border-white/10 object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#304963] text-xs font-semibold">
-                              {(viewer.user.displayName || viewer.user.username)
-                                .charAt(0).toUpperCase()}
+                          <div className="relative h-9 w-9 shrink-0">
+                            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#304963] text-xs font-semibold">
+                              {viewer.user.avatar ? <img src={viewer.user.avatar} alt="" className="h-full w-full object-cover" /> : (viewer.user.displayName || viewer.user.username).charAt(0).toUpperCase()}
                             </div>
-                          )}
+                            {viewer.user.frames?.[0]?.frame?.image && <img src={viewer.user.frames[0].frame.image} alt={viewer.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
+                          </div>
 
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-semibold text-white">

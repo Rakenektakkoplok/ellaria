@@ -475,7 +475,7 @@ export default function CoinsPage() {
     !isExpired
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/shop"
