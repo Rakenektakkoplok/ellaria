@@ -171,7 +171,7 @@ export default function StoryPrivacyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-8 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/"

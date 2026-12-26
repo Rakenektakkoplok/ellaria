@@ -7,7 +7,7 @@ import { ArrowLeft, ImagePlus, Loader2, Upload, X, Video } from 'lucide-react'
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const VIDEO_TYPES = ['video/mp4', 'video/webm']
-const IMAGE_LIMIT = 5 * 1024 * 1024
+const IMAGE_LIMIT = 3 * 1024 * 1024
 const VIDEO_LIMIT = 3 * 1024 * 1024
 
 export default function CreateStoryPage() {
@@ -33,14 +33,23 @@ export default function CreateStoryPage() {
     const isVideo = VIDEO_TYPES.includes(selected.type)
 
     if (!isImage && !isVideo) {
+      setFile(null)
+      setPreview('')
+      if (inputRef.current) inputRef.current.value = ''
       setError('Gunakan gambar JPG, PNG, WEBP atau video MP4, WEBM.')
       return
     }
     if (isImage && selected.size > IMAGE_LIMIT) {
-      setError('Ukuran gambar maksimal 5 MB.')
+      setFile(null)
+      setPreview('')
+      if (inputRef.current) inputRef.current.value = ''
+      setError('Ukuran gambar maksimal 3 MB agar proses upload tetap stabil.')
       return
     }
     if (isVideo && selected.size > VIDEO_LIMIT) {
+      setFile(null)
+      setPreview('')
+      if (inputRef.current) inputRef.current.value = ''
       setError('Ukuran video maksimal 3 MB.')
       return
     }
@@ -146,7 +155,7 @@ export default function CreateStoryPage() {
               <>
                 <ImagePlus size={34} />
                 <span className="mt-3 text-sm font-semibold">Pilih foto atau video</span>
-                <span className="mt-1 text-center text-xs text-white/40">JPG, PNG, WEBP · 5 MB</span>
+                <span className="mt-1 text-center text-xs text-white/40">JPG, PNG, WEBP · 3 MB</span>
                 <span className="mt-1 text-center text-xs text-white/40">MP4, WEBM · 3 MB</span>
               </>
             )}
@@ -155,6 +164,7 @@ export default function CreateStoryPage() {
             ref={inputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+            disabled={uploading}
             hidden
             onChange={event => chooseFile(event.target.files?.[0])}
           />
