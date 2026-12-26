@@ -193,7 +193,10 @@ export async function GET(req: Request) {
 
     const chapters = await prisma.chapter.findMany({
       where: { seriesId },
-      orderBy: { chapterNumber: 'desc' },
+      orderBy: [
+        { chapterNumber: 'asc' },
+        { createdAt: 'asc' },
+      ],
       select: {
         id: true,
         chapterNumber: true,
