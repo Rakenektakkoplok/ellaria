@@ -16,6 +16,30 @@ const templates: Record<Kind, string> = {
 }
 const labels: Record<Kind, string> = { missions: 'Misi', dailyRewards: 'Daily Reward', inventoryItems: 'Item hadiah / Inventory', titles: 'Title', frames: 'Avatar Frame', bannerEffects: 'Banner Effect', chatBubbles: 'Chat Bubble', profileBanners: 'Profile Banner' }
 
+function readCsvColumn(input: string, columnIndex: number): string[] {
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i]
+    if (char === '"') {
+      if (quoted && input[i + 1] === '"') { cell += '"'; i++ }
+      else quoted = !quoted
+    } else if (char === ',' && !quoted) {
+      row.push(cell.trim()); cell = ''
+    } else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && input[i + 1] === '\n') i++
+      row.push(cell.trim()); cell = ''
+      if (row.some(value => value.length)) rows.push(row)
+      row = []
+    } else cell += char
+  }
+  row.push(cell.trim())
+  if (row.some(value => value.length)) rows.push(row)
+  return rows.slice(1).map(values => values[columnIndex] || '').filter(Boolean)
+}
+
 export default function FounderBulkImportPage() {
   const [kind, setKind] = useState<Kind>('missions')
   const [csv, setCsv] = useState('')
@@ -38,7 +62,7 @@ export default function FounderBulkImportPage() {
     try {
       const assets: { fileName: string; url: string }[] = []
       if (kind === 'profileBanners') {
-        const expectedFiles = csv.split(/\\r?\\n/).slice(1).filter(Boolean).map(line => line.split(',')[2]?.trim()).filter(Boolean)
+        const expectedFiles = readCsvColumn(csv, 2)
         const uniqueNames = Array.from(new Set(expectedFiles))
         for (const name of uniqueNames) {
           const file = assetFiles.find(item => item.name === name)
