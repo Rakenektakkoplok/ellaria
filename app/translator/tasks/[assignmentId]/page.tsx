@@ -144,6 +144,32 @@ export default function TranslationEditorPage() {
     }
   }
 
+  const isDirty = Boolean(task && content !== task.translatedContent)
+
+  useEffect(() => {
+    if (!isDirty || task?.status === 'APPROVED' || task?.status === 'SUBMITTED') return
+
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', warnBeforeLeaving)
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving)
+  }, [isDirty, task?.status])
+
+  useEffect(() => {
+    const handleSaveShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        void saveTranslation(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleSaveShortcut)
+    return () => window.removeEventListener('keydown', handleSaveShortcut)
+  }, [content, task?.status, saving, submitting])
+
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#142638] text-white">
