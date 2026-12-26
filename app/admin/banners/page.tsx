@@ -322,7 +322,7 @@ export default function AdminBannersPage() {
                 <div className="aspect-video bg-black">
                   <img
                     src={banner.image}
-                    alt={banner.title}
+                    alt={banner.title || 'Banner Ellaria'}
                     className="h-full w-full object-cover"
                   />
                 </div>
