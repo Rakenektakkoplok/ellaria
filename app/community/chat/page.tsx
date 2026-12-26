@@ -24,6 +24,7 @@ type ChatUser = {
   username: string
   avatar?: string | null
   frames?: Array<{ frame: { image?: string | null; name?: string } }>
+  chatBubbles?: Array<{ bubble: { style: string } }>
   role?: string
   level?: number
 }
@@ -456,7 +457,7 @@ export default function GlobalChatPage() {
                         )}
 
                         <div
-                          className={`rounded-[18px] border px-3.5 py-2.5 ${
+                          className={`rounded-[18px] border px-3.5 py-2.5 ${message.user.chatBubbles?.[0]?.bubble?.style ? `chat-bubble--${message.user.chatBubbles[0].bubble.style}` : ""} ${
                             own
                               ? 'rounded-br-md border-[#8eb8d7]/20 bg-gradient-to-br from-[#345775]/55 to-[#203b53]/65'
                               : 'rounded-bl-md border-white/[0.08] bg-[#14283b]/90'

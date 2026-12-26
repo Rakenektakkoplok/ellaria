@@ -32,6 +32,7 @@ export default async function ProfilePage() {
       titles: { where: { isActive: true }, select: { title: { select: { id: true, name: true, color: true } } }, take: 1 },
       frames: { where: { isActive: true }, select: { frame: { select: { id: true, image: true, name: true } } }, take: 1 },
       profileBanners: { where: { isActive: true }, select: { banner: { select: { id: true, image: true, name: true } } }, take: 1 },
+      bannerEffects: { where: { isActive: true }, select: { effect: { select: { id: true, name: true, style: true } } }, take: 1 },
     },
   })
 
@@ -43,12 +44,13 @@ export default async function ProfilePage() {
   const initial = displayName.charAt(0).toUpperCase()
   const activeProfileBanner = user.profileBanners[0]?.banner
   const profileCoverImage = activeProfileBanner?.image || user.coverImage
+  const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
     <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]/90 shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
-          <div className="h-32 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016]" style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+          <div className={`profile-banner relative h-32 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-6 pb-8">
             <div className="relative -mt-12 mb-6 flex items-end justify-between">
