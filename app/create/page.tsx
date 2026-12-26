@@ -310,7 +310,7 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-8 text-white md:pb-12">
+      <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
@@ -417,7 +417,7 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-7 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>

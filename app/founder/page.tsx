@@ -176,7 +176,7 @@ export default function FounderPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-8 text-white">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
         <FounderQuickLinks />
         <div className="animate-pulse rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <div className="h-5 w-40 rounded bg-white/10" />
@@ -188,7 +188,7 @@ export default function FounderPage() {
 
   if (!loaded) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-8 text-white">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
         <FounderQuickLinks />
         <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <h1 className="text-lg font-semibold text-white">
@@ -209,7 +209,7 @@ export default function FounderPage() {
   }
 
   return (
-    <main className="mx-auto min-h-[70vh] max-w-3xl px-4 py-8 text-white">
+    <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
       <Link
         href="/admin/dashboard"
         className="mb-5 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"
