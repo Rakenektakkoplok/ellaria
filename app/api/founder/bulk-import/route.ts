@@ -103,6 +103,17 @@ export async function POST(req: Request) {
     if (parsedRows.length > 501) return NextResponse.json({ success: false, message: 'Maksimal 500 baris per batch.' }, { status: 400 })
 
     const headers = parsedRows[0].map(value => value.replace(/^\uFEFF/, ''))
+    const assetPayload = z.array(z.object({
+      fileName: z.string().min(1).max(255),
+      url: z.string().url().max(2048).refine((value) => {
+        const parsed = new URL(value)
+        return parsed.protocol === 'https:' && parsed.hostname === 'res.cloudinary.com'
+      }),
+    })).max(100).safeParse(body.assets ?? [])
+    if (!assetPayload.success) return NextResponse.json({ success: false, message: 'Daftar aset banner tidak valid.' }, { status: 400 })
+    const assetMap = new Map(assetPayload.data.map((asset) => [asset.fileName, asset.url]))
+    if (kind === 'profileBanners' && assetMap.size === 0) return NextResponse.json({ success: false, message: 'Pilih dan unggah gambar Profile Banner terlebih dahulu.' }, { status: 400 })
+
     const expected: Record<Kind, string[]> = {
       missions: ['title','description','type','requirement','rewardCoins','rewardExp','rewardItem','rewardFrame','rewardTitle','rewardBanner','isActive'],
       dailyRewards: ['day','coins','exp','item','frame','title','banner'],
