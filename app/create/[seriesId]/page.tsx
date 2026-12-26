@@ -169,13 +169,18 @@ export default function SeriesManagementPage() {
       return
     }
 
-    if (!Number.isFinite(coinPrice) || coinPrice < 0) {
-      setError('Harga chapter tidak valid.')
+    if (!Number.isInteger(coinPrice) || coinPrice < 0) {
+      setError('Harga chapter harus berupa bilangan bulat dan tidak boleh negatif.')
       return
     }
 
-    if (!Number.isFinite(waitSeconds) || waitSeconds < 0) {
-      setError('Durasi tunggu tidak valid.')
+    if (!Number.isInteger(waitSeconds) || waitSeconds < 0 || waitSeconds > 31536000) {
+      setError('Durasi tunggu harus berupa bilangan bulat antara 0 dan 31.536.000 detik.')
+      return
+    }
+
+    if (form.waitEnabled && (!form.isPremium && !form.isLocked || coinPrice <= 0 || waitSeconds <= 0)) {
+      setError('Sistem tunggu memerlukan chapter Premium atau terkunci, harga lebih dari 0 Coin, dan durasi lebih dari 0 detik.')
       return
     }
 
@@ -636,7 +641,11 @@ export default function SeriesManagementPage() {
                     <input
                       type="checkbox"
                       checked={form.isPremium}
-                      onChange={(e) => setForm({ ...form, isPremium: e.target.checked })}
+                      onChange={(e) => setForm((current) => ({
+                        ...current,
+                        isPremium: e.target.checked,
+                        waitEnabled: e.target.checked || current.isLocked ? current.waitEnabled : false,
+                      }))}
                       className="h-4 w-4 accent-sky-200"
                     />
                   </label>
@@ -649,7 +658,11 @@ export default function SeriesManagementPage() {
                     <input
                       type="checkbox"
                       checked={form.isLocked}
-                      onChange={(e) => setForm({ ...form, isLocked: e.target.checked })}
+                      onChange={(e) => setForm((current) => ({
+                        ...current,
+                        isLocked: e.target.checked,
+                        waitEnabled: current.isPremium || e.target.checked ? current.waitEnabled : false,
+                      }))}
                       className="h-4 w-4 accent-sky-200"
                     />
                   </label>
@@ -662,10 +675,17 @@ export default function SeriesManagementPage() {
                     <input
                       type="checkbox"
                       checked={form.waitEnabled}
+                      disabled={(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0}
                       onChange={(e) => setForm({ ...form, waitEnabled: e.target.checked })}
-                      className="h-4 w-4 accent-sky-200"
+                      className="h-4 w-4 accent-sky-200 disabled:cursor-not-allowed disabled:opacity-40"
                     />
                   </label>
+
+                  {(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0 ? (
+                    <p className="text-xs leading-5 text-white/40">
+                      Aktifkan Premium atau Kunci Chapter dan tentukan harga lebih dari 0 Coin untuk memakai sistem tunggu.
+                    </p>
+                  ) : null}
 
                   {form.waitEnabled && (
                     <label className="block text-sm text-white/65">
