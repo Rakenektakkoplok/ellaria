@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db/prisma'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-type Kind = 'missions' | 'dailyRewards' | 'inventoryItems' | 'titles' | 'frames' | 'bannerEffects' | 'chatBubbles'
+type Kind = 'missions' | 'dailyRewards' | 'inventoryItems' | 'titles' | 'frames' | 'bannerEffects' | 'chatBubbles' | 'profileBanners'
 
 function parseCsv(input: string): string[][] {
   const rows: string[][] = []
@@ -70,6 +70,11 @@ const styleSchema = z.object({
   name: z.string().trim().min(2).max(80), description: z.string().trim().max(300).nullable(),
   style: z.string().trim().min(2).max(40), price: z.number().int().min(0).max(100000000), isAvailable: z.boolean(),
 })
+const profileBannerSchema = z.object({
+  name: z.string().trim().min(2).max(80), description: z.string().trim().max(300).nullable(),
+  image: z.string().url().max(2048).refine((value) => { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'res.cloudinary.com' }),
+  price: z.number().int().min(0).max(100000000), isAvailable: z.boolean(),
+})
 
 export async function POST(req: Request) {
   try {
@@ -87,7 +92,7 @@ export async function POST(req: Request) {
 
     const body = await req.json()
     const kind = body?.kind as Kind
-    const supported: Kind[] = ['missions', 'dailyRewards', 'inventoryItems', 'titles', 'frames', 'bannerEffects', 'chatBubbles']
+    const supported: Kind[] = ['missions', 'dailyRewards', 'inventoryItems', 'titles', 'frames', 'bannerEffects', 'chatBubbles', 'profileBanners']
     if (!supported.includes(kind)) return NextResponse.json({ success: false, message: 'Kategori import tidak dikenal.' }, { status: 400 })
     if (typeof body?.csv !== 'string' || body.csv.length > 1024 * 1024) {
       return NextResponse.json({ success: false, message: 'File CSV wajib diisi dan maksimal 1 MB.' }, { status: 400 })
@@ -106,6 +111,7 @@ export async function POST(req: Request) {
       frames: ['name','description','category','price','isAvailable'],
       bannerEffects: ['name','description','style','price','isAvailable'],
       chatBubbles: ['name','description','style','price','isAvailable'],
+      profileBanners: ['name','description','imageFile','price','isAvailable'],
     }
     if (headers.length !== expected[kind].length || expected[kind].some((header, index) => headers[index] !== header)) {
       return NextResponse.json({ success: false, message: `Header CSV tidak sesuai. Unduh template kategori ${kind}.` }, { status: 400 })
@@ -138,6 +144,10 @@ export async function POST(req: Request) {
         name: raw.name, description: nullable(raw.description), category: raw.category,
         price: number(raw.price), isAvailable: bool(raw.isAvailable),
       }
+      else if (kind === 'profileBanners') value = {
+        name: raw.name, description: nullable(raw.description), image: assetMap.get(raw.imageFile) || '',
+        price: number(raw.price), isAvailable: bool(raw.isAvailable),
+      }
       else value = {
         name: raw.name, description: nullable(raw.description), style: raw.style,
         price: number(raw.price), isAvailable: bool(raw.isAvailable),
@@ -147,7 +157,7 @@ export async function POST(req: Request) {
         : kind === 'dailyRewards' ? dailySchema
         : kind === 'inventoryItems' ? inventorySchema
         : kind === 'titles' ? titleSchema
-        : kind === 'frames' ? frameSchema : styleSchema
+        : kind === 'frames' ? frameSchema : kind === 'profileBanners' ? profileBannerSchema : styleSchema
       const checked = schema.safeParse(value as any)
       if (!checked.success) { issues.push(`Baris ${index + 2}: ${checked.error.issues[0]?.message || 'Data tidak valid.'}`); return null }
       return checked.data
