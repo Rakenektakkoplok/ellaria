@@ -244,6 +244,12 @@ export async function POST(req: Request) {
           const created = await tx.bannerEffect.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'BANNER_EFFECT', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
           imported++
+        } else if (kind === 'profileBanners') {
+          const duplicate = await tx.profileBanner.findFirst({ where: { name: row.name }, select: { id: true } })
+          if (duplicate) { skipped++; continue }
+          const created = await tx.profileBanner.create({ data: row })
+          await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'PROFILE_BANNER', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
+          imported++
         } else {
           const duplicate = await tx.chatBubble.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
