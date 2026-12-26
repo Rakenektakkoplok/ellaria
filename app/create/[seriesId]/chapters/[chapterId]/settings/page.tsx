@@ -217,7 +217,14 @@ export default function ChapterSettingsPage() {
                 <input
                   type="checkbox"
                   checked={form.isPremium}
-                  onChange={(e) => change('isPremium', e.target.checked)}
+                  onChange={(e) => {
+                    const isPremium = e.target.checked
+                    setForm((current) => ({
+                      ...current,
+                      isPremium,
+                      waitEnabled: isPremium || current.isLocked ? current.waitEnabled : false,
+                    }))
+                  }}
                   className="h-5 w-5 accent-sky-300"
                 />
               </label>
@@ -230,7 +237,14 @@ export default function ChapterSettingsPage() {
                     min="0"
                     step="1"
                     value={form.coinPrice}
-                    onChange={(e) => change('coinPrice', e.target.value)}
+                    onChange={(e) => {
+                      const coinPrice = e.target.value
+                      setForm((current) => ({
+                        ...current,
+                        coinPrice,
+                        waitEnabled: Number(coinPrice) > 0 ? current.waitEnabled : false,
+                      }))
+                    }}
                     className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
                   />
                 </label>
@@ -243,7 +257,14 @@ export default function ChapterSettingsPage() {
                 <input
                   type="checkbox"
                   checked={form.isLocked}
-                  onChange={(e) => change('isLocked', e.target.checked)}
+                  onChange={(e) => {
+                    const isLocked = e.target.checked
+                    setForm((current) => ({
+                      ...current,
+                      isLocked,
+                      waitEnabled: current.isPremium || isLocked ? current.waitEnabled : false,
+                    }))
+                  }}
                   className="h-5 w-5 accent-sky-300"
                 />
               </label>
