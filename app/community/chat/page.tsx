@@ -23,6 +23,7 @@ type ChatUser = {
   displayName?: string | null
   username: string
   avatar?: string | null
+  frames?: Array<{ frame: { image?: string | null; name?: string } }>
   role?: string
   level?: number
 }
@@ -439,40 +440,18 @@ export default function GlobalChatPage() {
                         own ? 'flex-row-reverse' : 'flex-row'
                       } ${sameSender ? 'mt-1' : 'mt-3'}`}
                     >
-                      {!own && (
-                        <Link
-                          href={`/profile/${encodeURIComponent(message.user.username)}`}
-                          aria-label={`Profil ${nameOf(message.user)}`}
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#8eb8d7]/20 bg-[#8eb8d7]/10 text-xs font-bold text-[#c3dced] ${
-                            sameSender ? 'invisible' : ''
-                          }`}
-                        >
-                          {message.user.avatar ? (
-                            <img
-                              src={message.user.avatar}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            nameOf(message.user).slice(0, 1).toUpperCase()
-                          )}
-                        </Link>
-                      )}
+                      <Link href={`/profile/${encodeURIComponent(message.user.username)}`} aria-label={`Profil ${nameOf(message.user)}`} className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#8eb8d7]/20 bg-[#8eb8d7]/10 text-xs font-bold text-[#c3dced] ${sameSender ? 'invisible' : ''}`}>
+                        {message.user.avatar ? <img src={message.user.avatar} alt="" className="h-full w-full object-cover" /> : nameOf(message.user).slice(0, 1).toUpperCase()}
+                        {message.user.frames?.[0]?.frame?.image && <img src={message.user.frames[0].frame.image} alt={message.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
+                      </Link>
 
                       <div className={`min-w-0 max-w-[84%] sm:max-w-[72%] ${
                         own ? 'items-end' : 'items-start'
                       } flex flex-col`}>
-                        {!own && !sameSender && (
-                          <div className="mb-1 flex items-center gap-2 px-1">
-                            <Link
-                              href={`/profile/${encodeURIComponent(message.user.username)}`}
-                              className="text-[11px] font-semibold text-[#a9cce5] hover:underline"
-                            >
-                              {nameOf(message.user)}
-                            </Link>
-                            <span className="text-[10px] text-white/25">
-                              @{message.user.username}
-                            </span>
+                        {!sameSender && (
+                          <div className={`mb-1 flex items-center gap-2 px-1 ${own ? 'justify-end' : 'justify-start'}`}>
+                            <Link href={`/profile/${encodeURIComponent(message.user.username)}`} className="text-[11px] font-semibold text-[#a9cce5] hover:underline">{nameOf(message.user)}</Link>
+                            <span className="text-[10px] text-white/25">@{message.user.username}</span>
                           </div>
                         )}
 

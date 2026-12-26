@@ -98,6 +98,7 @@ export async function GET(req: Request) {
                 username: true,
                 displayName: true,
                 avatar: true,
+                frames: { where: { isActive: true }, select: { frame: { select: { image: true, name: true } } }, take: 1 },
                 role: true,
                 userRoles: { select: { role: true } },
                 lastActiveAt: true,

@@ -35,6 +35,7 @@ type ChatUser = {
   username: string
   displayName?: string | null
   avatar?: string | null
+  frames?: Array<{ frame: { image?: string | null; name?: string } }>
   role?: string
   userRoles?: { role: string }[]
   lastActiveAt?: string | null
@@ -1046,7 +1047,7 @@ export default function DirectMessagePage() {
   }
 
   return (
-    <main className="flex h-[calc(100dvh-64px)] min-h-[480px] flex-col bg-[#0c1421] text-white">
+    <main className="fixed inset-0 z-[120] flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#0c1421] text-white">
       <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#0c1421]/95 px-3 py-3">
         <button
           type="button"
@@ -1067,6 +1068,7 @@ export default function DirectMessagePage() {
           ) : (
             nameOf(user).slice(0, 1).toUpperCase()
           )}
+          {user?.frames?.[0]?.frame?.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
           {online && (
             <span className="absolute bottom-0 left-[58%] h-3 w-3 rounded-full border-2 border-[#0c1421] bg-emerald-400" />
           )}
@@ -1196,18 +1198,19 @@ export default function DirectMessagePage() {
                 own && message.id === lastReadMessageId
 
               return (
-                <article
-                  key={message.id}
-                  className={`flex ${own ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className="group relative max-w-[84%] sm:max-w-[72%]">
-                    {conversation.isGroup && !own && <p className="mb-1 px-1 text-[10px] font-medium text-sky-100/65">{nameOf(message.sender)}</p>}
+                <article key={message.id} className={`flex items-end gap-2 ${own ? 'flex-row-reverse' : 'flex-row'}`}>
+                  <div className="relative h-9 w-9 shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-sky-100/15 bg-sky-100/[0.08] text-[11px] font-semibold text-sky-100">
+                      {message.sender?.avatar ? <img src={message.sender.avatar} alt="" className="h-full w-full object-cover" /> : nameOf(message.sender).slice(0, 1).toUpperCase()}
+                    </div>
+                    {message.sender?.frames?.[0]?.frame?.image && <img src={message.sender.frames[0].frame.image} alt={message.sender.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
+                  </div>
+                  <div className="group relative min-w-0 max-w-[calc(100%-2.75rem)] sm:max-w-[72%]">
+                    <p className={`mb-1 px-1 text-[10px] font-medium text-sky-100/65 ${own ? 'text-right' : 'text-left'}`}>{nameOf(message.sender)}</p>
                     {message.replyTo && (
                       <div className="mb-1 rounded-lg border-l-2 border-sky-200/50 bg-white/[0.04] px-2.5 py-1.5 text-[10px] text-white/45">
-                        Membalas:{' '}
-                        {message.replyTo.isDeleted
-                          ? 'Pesan telah dihapus'
-                          : message.replyTo.content}
+                        <span className="mb-0.5 block font-semibold text-sky-100/65">{nameOf(messages.find((item) => item.id === message.replyTo?.id)?.sender)}</span>
+                        {message.replyTo.isDeleted ? 'Pesan telah dihapus' : message.replyTo.content}
                       </div>
                     )}
 

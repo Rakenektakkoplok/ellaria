@@ -64,7 +64,7 @@ export default function RankingPodium() {
     return () => controller.abort()
   }, [category])
 
-  const ordered = [entries[1], entries[0], entries[2]]
+  const ordered = [...entries].sort((a, b) => a.rank - b.rank)
 
   return (
     <section className="px-3 py-4 sm:px-4 sm:py-6">
@@ -130,19 +130,16 @@ export default function RankingPodium() {
             </p>
           </div>
         ) : (
-          <div className="flex items-end justify-center gap-2 sm:gap-5">
-            {ordered.map((entry, index) => {
-              if (!entry) {
-                return <div key={`empty-${index}`} className="w-1/3" />
-              }
-
+          <div className="mx-auto grid max-w-[420px] grid-cols-2 items-start gap-x-3 gap-y-3 sm:gap-x-5">
+            {ordered.map((entry) => {
               const isFirst = entry.rank === 1
+              const positionClass = isFirst ? 'col-span-2 col-start-1 row-start-1 w-[48%] justify-self-center' : entry.rank === 2 ? 'col-start-1 row-start-2 w-full' : 'col-start-2 row-start-2 w-full'
 
               return (
                 <Link
                   key={entry.user.id}
                   href={`/profile/${encodeURIComponent(entry.user.username)}`}
-                  className={`liquid-glass relative flex w-1/3 max-w-[170px] flex-col items-center overflow-hidden rounded-2xl border px-1.5 pb-3 pt-3 text-center shadow-[0_6px_18px_rgba(0,0,0,0.10)] backdrop-blur-[4px] transition-colors hover:bg-sky-100/[0.1] ${
+                  className={`liquid-glass relative flex flex-col items-center overflow-hidden rounded-2xl border px-2 pb-3 pt-3 text-center shadow-[0_6px_18px_rgba(0,0,0,0.10)] backdrop-blur-[4px] transition-colors hover:bg-sky-100/[0.1] ${positionClass} ${
                     isFirst
                       ? 'min-h-[158px] border-sky-200/30 bg-sky-100/[0.09] sm:min-h-[190px]'
                       : 'min-h-[138px] border-sky-100/12 bg-sky-100/[0.045] sm:min-h-[160px]'

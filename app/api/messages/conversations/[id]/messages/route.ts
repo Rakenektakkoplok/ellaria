@@ -368,6 +368,7 @@ export async function POST(req: Request, { params }: Context) {
               username: true,
               displayName: true,
               avatar: true,
+              frames: { where: { isActive: true }, select: { frame: { select: { image: true, name: true } } }, take: 1 },
               chatBubbles: { where: { isActive: true }, select: { bubble: { select: { style: true } } }, take: 1 },
             },
           },

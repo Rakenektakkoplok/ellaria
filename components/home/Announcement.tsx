@@ -126,6 +126,8 @@ export default function Announcement() {
   const current = items[active]
 
   return (
+    <>
+    <style jsx>{`@keyframes ellaria-announcement-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
     <div className="relative z-10 px-3 py-2 sm:px-4">
       <div className="glass relative mx-auto flex min-h-12 max-w-7xl items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] px-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl sm:gap-3 sm:px-4">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
@@ -138,21 +140,12 @@ export default function Announcement() {
           Info
         </span>
 
-        <Link
-          href="/announcements"
-          className="min-w-0 flex-1 overflow-hidden"
-          aria-live="polite"
-        >
-          <span
-            className={`block truncate text-[11px] font-medium text-white/85 transition-opacity duration-300 sm:text-xs ${
-              visible ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            {loading
-              ? 'Memuat pengumuman...'
-              : error
-                ? 'Pengumuman gagal dimuat.'
-                : current?.content || 'Belum ada pengumuman aktif.'}
+        <Link href="/announcements" className="min-w-0 flex-1 overflow-hidden" aria-live="polite">
+          <span className="block overflow-hidden">
+            <span className="flex w-max items-center gap-10 whitespace-nowrap text-[11px] font-medium text-white/85 sm:text-xs" style={{ animation: 'ellaria-announcement-marquee 18s linear infinite', animationPlayState: paused ? 'paused' : 'running' }}>
+              <span>{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
+              <span aria-hidden="true">{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
+            </span>
           </span>
         </Link>
 
@@ -170,7 +163,6 @@ export default function Announcement() {
           <button
             type="button"
             onClick={() => setPaused((value) => !value)}
-            disabled={items.length <= 1}
             aria-label={paused ? 'Lanjutkan' : 'Jeda'}
             aria-pressed={paused}
             className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-white/65 transition hover:border-white/15 hover:bg-white/[0.12] hover:text-white disabled:opacity-25"
@@ -190,5 +182,6 @@ export default function Announcement() {
         </div>
       </div>
     </div>
+    </>
   )
 }

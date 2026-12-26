@@ -162,16 +162,16 @@ export default function Banner() {
           <div className="absolute inset-0 bg-gradient-to-br from-[#263e5b] via-[#17283d] to-[#0c1421]" />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b1422]/90 via-[#0b1422]/65 to-[#0b1422]/20" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.06] via-transparent to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081522]/95 via-[#081522]/82 to-[#081522]/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/70 via-transparent to-[#081522]/15" />
 
-        <div className="relative flex min-h-[230px] items-center px-5 py-8 sm:min-h-[280px] sm:px-10 md:min-h-[320px]">
-          <div className="max-w-xl">
+        <div className="relative flex min-h-[260px] items-end px-5 pb-9 pt-7 sm:min-h-[300px] sm:px-10 sm:pb-10 md:min-h-[340px]">
+          <div className="max-w-[min(78%,560px)] rounded-2xl border border-white/10 bg-[#081522]/35 p-3 shadow-[0_10px_35px_rgba(0,0,0,0.22)] backdrop-blur-[3px] sm:p-4">
             <span className="inline-flex rounded-full border border-sky-100/20 bg-sky-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-sky-100/90 shadow-inner backdrop-blur-[4px]">
               Ellaria Featured
             </span>
 
-            <h1 className="mt-4 font-[var(--font-dm-serif)] text-2xl leading-tight text-white sm:text-4xl md:text-5xl">
+            <h1 className="mt-4 font-[var(--font-dm-serif)] text-xl leading-tight text-white sm:text-4xl md:text-5xl">
               {headingText}
             </h1>
 
