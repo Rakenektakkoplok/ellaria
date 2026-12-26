@@ -71,9 +71,9 @@ export default function MissionsPage() {
           </button>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-sky-300/10 bg-[#0b1420]">
-          <div className="border-b border-white/[0.06] bg-gradient-to-br from-sky-400/15 via-[#101c2c] to-[#0b1420] px-6 py-8 sm:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-200/80">ELLARIA REWARDS</p>
+        <section className="mt-6 overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-[#22364B]/75">
+          <div className="border-b border-white/[0.06] bg-gradient-to-br from-[#A8C9EE]/15 via-[#29445F] to-[#192838] px-6 py-8 sm:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C3DCF7]/80">ELLARIA REWARDS</p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight">Misi Ellaria</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
               Selesaikan aktivitas di Ellaria untuk mendapatkan Coin dan EXP. Progres tersimpan otomatis selama kamu menggunakan akun yang sama.
@@ -83,7 +83,7 @@ export default function MissionsPage() {
                 <p className="text-xs text-white/45">Misi tersedia</p><p className="mt-1 text-2xl font-bold">{missions.length}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
-                <p className="text-xs text-white/45">Selesai</p><p className="mt-1 text-2xl font-bold text-sky-200">{completedCount}</p>
+                <p className="text-xs text-white/45">Selesai</p><p className="mt-1 text-2xl font-bold text-[#C3DCF7]">{completedCount}</p>
               </div>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function MissionsPage() {
           <div className="p-5 sm:p-7">
             <div className="flex gap-2 overflow-x-auto pb-2">
               {tabs.map((item) => (
-                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition ${tab === item.id ? 'border-sky-300/30 bg-sky-300/10 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
+                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition ${tab === item.id ? 'border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
                   {item.label}
                 </button>
               ))}
@@ -123,7 +123,7 @@ export default function MissionsPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="font-semibold">{mission.title}</h2>
-                            <span className="rounded-full border border-sky-300/15 bg-sky-300/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-100/75">
+                            <span className="rounded-full border border-sky-300/15 bg-sky-300/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#D6E8FA]/75">
                               {mission.type === 'DAILY' ? 'Harian' : mission.type === 'WEEKLY' ? 'Mingguan' : mission.type}
                             </span>
                           </div>
@@ -139,7 +139,7 @@ export default function MissionsPage() {
                           <span className="tabular-nums text-white/70">{Math.min(progress, requirement)} / {requirement}</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                          <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all" style={{ width: `${percent}%` }} />
+                          <div className="h-full rounded-full bg-gradient-to-r from-[#82A9D5] to-[#C3DCF7] transition-all" style={{ width: `${percent}%` }} />
                         </div>
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
@@ -152,7 +152,7 @@ export default function MissionsPage() {
                           {mission.rewardBanner && <span>Banner: {mission.rewardDetails?.banner || 'Profile Banner'}</span>}
                           {mission.rewardCoins <= 0 && mission.rewardExp <= 0 && !mission.rewardItem && !mission.rewardFrame && !mission.rewardTitle && !mission.rewardBanner && <span>Reward khusus</span>}
                         </div>
-                        <span className="text-[11px] text-sky-100/50">{completed ? 'Hadiah sudah diberikan' : 'Hadiah otomatis saat selesai'}</span>
+                        <span className="text-[11px] text-[#D6E8FA]/50">{completed ? 'Hadiah sudah diberikan' : 'Hadiah otomatis saat selesai'}</span>
                       </div>
                     </article>
                   )

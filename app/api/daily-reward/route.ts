@@ -331,6 +331,7 @@ export async function POST() {
       data: {
         claimed: true,
         reward: result.reward,
+        rewardDetails: await getRewardDetails(result.reward),
         streak: result.streak,
         day: result.day,
       },
