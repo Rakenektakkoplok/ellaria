@@ -53,10 +53,10 @@ export default function ChapterEditorPage() {
     total: 0,
   })
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     if (!chapterId) return
 
-    setLoading(true)
+    if (!silent) setLoading(true)
     setError('')
 
     try {
@@ -278,15 +278,11 @@ export default function ChapterEditorPage() {
         `${uploadedCount} halaman berhasil diunggah.`
       )
 
-      await loadData()
+      await loadData(true)
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Upload gagal.'
-      )
-
-      await loadData()
+      const uploadError = err instanceof Error ? err.message : 'Upload gagal.'
+      await loadData(true)
+      setError(uploadError)
     } finally {
       setUploading(false)
       setProgress({
