@@ -8,7 +8,8 @@ import { prisma } from '@/lib/db/prisma'
 type Context = { params: Promise<{ chapterId: string }> }
 
 const schema = z.object({
-  chapterNumber: z.number().min(0),
+  // Keep decimal chapter numbering for special/interlude chapters.
+  chapterNumber: z.number().finite().min(0),
   title: z.string().trim().max(200).nullable(),
   coinPrice: z.number().int().min(0),
   isPremium: z.boolean(),

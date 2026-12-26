@@ -7,15 +7,16 @@ import { z } from 'zod'
 
 const chapterSchema = z.object({
   seriesId: z.string(),
-  chapterNumber: z.number(),
-  title: z.string().optional(),
+  // Chapter numbering supports decimal entries such as 1.5 or 10.5.
+  chapterNumber: z.number().finite().min(0),
+  title: z.string().trim().max(200).optional(),
   contentType: z.enum(['IMAGE', 'NOVEL']).default('IMAGE'),
-  wordCount: z.number().optional(),
-  coinPrice: z.number().min(0).default(1),
+  wordCount: z.number().int().min(0).optional(),
+  coinPrice: z.number().int().min(0).default(1),
   isPremium: z.boolean().default(false),
   isLocked: z.boolean().default(false),
   waitEnabled: z.boolean().default(false),
-  waitSeconds: z.number().min(0).max(31_536_000).default(6),
+  waitSeconds: z.number().int().min(0).max(31_536_000).default(6),
 }).superRefine((value, ctx) => {
   if (!value.waitEnabled) return
 
@@ -289,6 +290,25 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Forbidden - bukan pemilik series' },
         { status: 403 }
+      )
+    }
+
+    const duplicateChapter = await prisma.chapter.findFirst({
+      where: {
+        seriesId: validated.seriesId,
+        chapterNumber: validated.chapterNumber,
+      },
+      select: { id: true },
+    })
+
+    if (duplicateChapter) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'CHAPTER_NUMBER_ALREADY_EXISTS',
+          message: 'Nomor chapter tersebut sudah digunakan dalam series ini.',
+        },
+        { status: 409 }
       )
     }
 
