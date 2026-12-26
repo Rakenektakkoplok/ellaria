@@ -148,7 +148,7 @@ export async function POST(req: Request) {
         : kind === 'inventoryItems' ? inventorySchema
         : kind === 'titles' ? titleSchema
         : kind === 'frames' ? frameSchema : styleSchema
-      const checked = schema.safeParse(value)
+      const checked = schema.safeParse(value as any)
       if (!checked.success) { issues.push(`Baris ${index + 2}: ${checked.error.issues[0]?.message || 'Data tidak valid.'}`); return null }
       return checked.data
     })
