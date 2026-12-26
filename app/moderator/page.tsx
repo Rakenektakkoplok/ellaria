@@ -26,7 +26,7 @@ export default async function ModeratorDashboardPage() {
   ])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6 sm:pt-8">
       <div className="mx-auto max-w-5xl">
         <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200"><ArrowLeft size={16}/> Dashboard</Link>
         <header className="mb-7">
