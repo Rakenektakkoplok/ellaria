@@ -336,7 +336,7 @@ export async function POST(req: Request) {
     const isVideo = data.mimeType === 'video/mp4' || data.mimeType === 'video/webm'
     const isGif = data.mimeType === 'image/gif'
 
-    if (isGif && !['avatars', 'covers', 'cosmetics'].includes(data.folder)) {
+    if (isGif && !['avatars', 'covers', 'cosmetics', 'banners'].includes(data.folder)) {
       return NextResponse.json(
         { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, dan kosmetik.' },
         { status: 400 }
