@@ -226,14 +226,18 @@ export async function PUT(req: Request) {
         data: { published: validated.published },
       })
 
-      if (validated.published) {
-        await notifyFollowers(
-          session.user.id,
-          'NEW_SERIES',
-          'Series Baru',
-          `${session.user.username ?? 'Creator'} telah mempublikasikan series baru: ${series.title}`,
-          { seriesId: series.id }
-        )
+      if (validated.published && !series.published) {
+        try {
+          await notifyFollowers(
+            series.ownerId,
+            'NEW_SERIES',
+            'Series Baru',
+            `Series baru telah dipublikasikan: ${series.title}`,
+            { seriesId: series.id }
+          )
+        } catch (notificationError) {
+          console.error('NEW_SERIES_NOTIFICATION_ERROR:', notificationError)
+        }
       }
     }
 
@@ -297,17 +301,21 @@ export async function PUT(req: Request) {
         data: { isPublished: validated.published },
       })
 
-      if (validated.published) {
-        await notifyFollowers(
-          session.user.id,
-          'NEW_CHAPTER',
-          'Chapter Baru',
-          `Chapter baru ${chapter.chapterNumber} dari ${chapter.series.title} telah dipublikasikan`,
-          {
-            seriesId: chapter.seriesId,
-            chapterId: chapter.id,
-          }
-        )
+      if (validated.published && !chapter.isPublished) {
+        try {
+          await notifyFollowers(
+            chapter.series.ownerId,
+            'NEW_CHAPTER',
+            'Chapter Baru',
+            `Chapter baru ${chapter.chapterNumber} dari ${chapter.series.title} telah dipublikasikan`,
+            {
+              seriesId: chapter.seriesId,
+              chapterId: chapter.id,
+            }
+          )
+        } catch (notificationError) {
+          console.error('NEW_CHAPTER_NOTIFICATION_ERROR:', notificationError)
+        }
       }
     }
 
