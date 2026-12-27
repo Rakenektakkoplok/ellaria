@@ -114,8 +114,21 @@ export async function GET(req: Request, { params }: Context) {
 
     if (rawCursor) {
       try {
-        const parsed = JSON.parse(Buffer.from(rawCursor, 'base64url').toString('utf8'))
-        if (typeof parsed.createdAt === 'string' && typeof parsed.id === 'string') cursor = parsed
+        const parsed: unknown = JSON.parse(Buffer.from(rawCursor, 'base64url').toString('utf8'))
+        if (
+          !parsed ||
+          typeof parsed !== 'object' ||
+          !('createdAt' in parsed) ||
+          !('id' in parsed) ||
+          typeof parsed.createdAt !== 'string' ||
+          typeof parsed.id !== 'string' ||
+          parsed.id.length === 0 ||
+          parsed.id.length > 64 ||
+          Number.isNaN(new Date(parsed.createdAt).getTime())
+        ) {
+          throw new Error('Invalid comment cursor')
+        }
+        cursor = { createdAt: parsed.createdAt, id: parsed.id }
       } catch {
         return NextResponse.json({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
       }
