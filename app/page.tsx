@@ -19,7 +19,7 @@ const getCachedHomeData = unstable_cache(
     // Keep database reads sequential: the Neon pool has a small per-instance
     // connection limit, and parallel queries here can exhaust it under load.
     const trendingSeries = await prisma.series.findMany({
-      where: { published: true },
+      where: { published: true, is18Plus: false },
       orderBy: [
         { readingCount: 'desc' },
         { views: 'desc' },
@@ -36,7 +36,7 @@ const getCachedHomeData = unstable_cache(
     })
 
     const newSeries = await prisma.series.findMany({
-      where: { published: true },
+      where: { published: true, is18Plus: false },
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: {
@@ -53,7 +53,7 @@ const getCachedHomeData = unstable_cache(
     const latestChapters = await prisma.chapter.findMany({
       where: {
         isPublished: true,
-        series: { published: true },
+        series: { published: true, is18Plus: false },
       },
       orderBy: { createdAt: 'desc' },
       distinct: ['seriesId'],
