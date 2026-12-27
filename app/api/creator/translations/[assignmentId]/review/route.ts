@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {
@@ -37,12 +38,11 @@ export async function PATCH(request: Request, { params }: Context) {
       where: { id: session.user.id },
       select: {
         role: true,
-        isBanned: true,
         userRoles: { select: { role: true } },
       },
     })
 
-    if (!user || user.isBanned) {
+    if (!user || !(await isActiveUser(session.user.id))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia.' },
         { status: 403 }
@@ -61,7 +61,17 @@ export async function PATCH(request: Request, { params }: Context) {
       )
     }
 
-    const parsed = reviewSchema.safeParse(await request.json())
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const parsed = reviewSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -206,7 +216,7 @@ export async function PATCH(request: Request, { params }: Context) {
         status,
         reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
       },
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('CREATOR_TRANSLATION_REVIEW_ERROR:', error)
 

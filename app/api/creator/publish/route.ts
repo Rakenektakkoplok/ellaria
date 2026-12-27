@@ -1,6 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
@@ -33,7 +34,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  if (!user || !(await isActiveUser(userId))) return null
 
   return Array.from(new Set([
     user.role,
@@ -154,7 +155,15 @@ export async function PUT(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid.' },
+        { status: 400 }
+      )
+    }
     const validated = publishSchema.parse(body)
 
     if (!validated.seriesId && !validated.chapterId) {
