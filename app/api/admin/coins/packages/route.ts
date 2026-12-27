@@ -89,12 +89,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
     }
 
-    let body: Record<string, unknown>
+    let parsedBody: unknown
     try {
-      body = await request.json()
+      parsedBody = await request.json()
     } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
 
     const parsed = parsePackage(body)
     if ('error' in parsed) {
@@ -129,12 +133,16 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
     }
 
-    let body: Record<string, unknown>
+    let parsedBody: unknown
     try {
-      body = await request.json()
+      parsedBody = await request.json()
     } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
 
     const id = typeof body.id === 'string' ? body.id.trim() : ''
     if (!id) {

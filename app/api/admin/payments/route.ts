@@ -115,10 +115,10 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    let body: Record<string, unknown>
+    let parsedBody: unknown
 
     try {
-      body = await request.json()
+      parsedBody = await request.json()
     } catch {
       return NextResponse.json(
         {
@@ -128,6 +128,15 @@ export async function PATCH(request: NextRequest) {
         { status: 400 }
       )
     }
+
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    const body = parsedBody as Record<string, unknown>
 
     const paymentId =
       typeof body.paymentId === 'string'
