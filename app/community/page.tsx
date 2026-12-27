@@ -232,9 +232,11 @@ export default function CommunityPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {groupRooms.map(room => (
-                <article
+                <Link
                   key={room.id}
-                  className="rounded-2xl border border-[#8eb8d7]/15 bg-[#102238]/65 p-4"
+                  href={`/community/chat?communityId=${encodeURIComponent(room.id)}`}
+                  className="block rounded-2xl border border-[#8eb8d7]/15 bg-[#102238]/65 p-4 transition hover:border-[#8eb8d7]/35 hover:bg-[#142a41] focus:outline-none focus:ring-2 focus:ring-[#8eb8d7]/40"
+                  aria-label={`Buka komunitas ${room.name}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -251,7 +253,7 @@ export default function CommunityPage() {
                     <span>{room._count?.members ?? 0} anggota</span>
                     <span>{room._count?.messages ?? 0} pesan</span>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           )}

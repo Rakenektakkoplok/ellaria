@@ -176,36 +176,40 @@ export default function GlobalChatPage() {
           throw new Error(data.message || 'Komunitas gagal dimuat.')
         }
 
-        const globalRoom = (data.communities || []).find(
-          (item: Community) => item.type?.toLowerCase() === 'global'
-        )
+        const requestedCommunityId = new URLSearchParams(window.location.search).get('communityId')
+        const availableCommunities = (data.communities || []) as Community[]
+        const selectedCommunity = requestedCommunityId
+          ? availableCommunities.find(item => item.id === requestedCommunityId)
+          : availableCommunities.find(item => item.type?.toLowerCase() === 'global')
 
-        if (!globalRoom) {
-          throw new Error('Ruang Global Chat belum tersedia.')
+        if (!selectedCommunity) {
+          throw new Error(requestedCommunityId
+            ? 'Komunitas tidak ditemukan atau kamu belum menjadi anggotanya.'
+            : 'Ruang Global Chat belum tersedia.')
         }
 
         const joinResponse = await fetch('/api/community/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ communityId: globalRoom.id }),
+          body: JSON.stringify({ communityId: selectedCommunity.id }),
         })
 
         const joinData = await joinResponse.json()
 
         if (!joinResponse.ok || !joinData.success) {
-          throw new Error(joinData.message || 'Gagal bergabung ke Global Chat.')
+          throw new Error(joinData.message || 'Gagal membuka komunitas.')
         }
 
         if (cancelled) return
 
-        setCommunity(globalRoom)
-        await loadMessages(globalRoom.id, true)
+        setCommunity(selectedCommunity)
+        await loadMessages(selectedCommunity.id, true)
       } catch (cause) {
         if (!cancelled) {
           setError(
             cause instanceof Error
               ? cause.message
-              : 'Global Chat gagal dibuka.'
+              : 'Komunitas gagal dibuka.'
           )
         }
       } finally {
@@ -314,7 +318,7 @@ export default function GlobalChatPage() {
       <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081522] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#8eb8d7]" />
-          Membuka Global Chat...
+          Membuka komunitas...
         </div>
       </main>
     )
@@ -360,12 +364,12 @@ export default function GlobalChatPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h1 className="truncate text-sm font-bold text-white sm:text-base">
-                Global Chat
+                {community?.name || 'Global Chat'}
               </h1>
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#8eb8d7]" />
             </div>
             <p className="text-[11px] text-white/40">
-              {community?._count?.members ?? '—'} anggota · Ruang publik Ellaria
+              {community?._count?.members ?? '—'} anggota · {community?.type?.toLowerCase() === 'global' ? 'Ruang publik Ellaria' : 'Komunitas Ellaria'}
             </p>
           </div>
         </div>

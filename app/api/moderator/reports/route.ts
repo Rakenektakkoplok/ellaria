@@ -164,7 +164,7 @@ export async function GET(req: Request) {
           orderBy: {
             createdAt: 'desc',
           },
-          take: limit,
+          take: offset + limit,
           include: {
             user: {
               select: {
