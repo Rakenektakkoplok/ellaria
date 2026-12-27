@@ -77,7 +77,18 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const body = updateSchema.parse(await req.json())
+    let rawBody: unknown
+
+    try {
+      rawBody = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const body = updateSchema.parse(rawBody)
 
     const result = await prisma.story.updateMany({
       where: {
