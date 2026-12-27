@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { SeriesStatus, SeriesType } from '@prisma/client'
+import { Role, SeriesStatus, SeriesType } from '@prisma/client'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
