@@ -23,7 +23,7 @@ export async function findAccessibleComment(commentId: string, userId?: string, 
   if (requiresUnlock && !privileged && !owner) {
     if (!userId) return null
     const entitlement = await prisma.chapterEntitlement.findUnique({
-      where: { userId_chapterId: { userId, chapterId: comment.chapter.id } },
+      where: { userId_chapterId: { userId, chapterId: comment.chapter?.id ?? '' } },
       select: { id: true },
     })
     if (!entitlement) return null
