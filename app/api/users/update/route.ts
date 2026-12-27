@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
 const avatarSchema = z
@@ -75,6 +76,13 @@ export async function PATCH(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak aktif dan tidak dapat mengubah profil.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 

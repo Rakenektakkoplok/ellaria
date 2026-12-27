@@ -183,6 +183,13 @@ export async function DELETE(_req: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah pengaturan blokir.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     const result = await prisma.userBlock.deleteMany({
       where: {
         blockerId: session.user.id,
@@ -196,7 +203,7 @@ export async function DELETE(_req: Request, { params }: Context) {
       message: result.count > 0
         ? 'Blokir berhasil dibatalkan'
         : 'User tidak sedang diblokir',
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('USER_UNBLOCK_ERROR:', error)
 

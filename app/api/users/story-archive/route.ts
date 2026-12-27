@@ -7,6 +7,8 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
+const noStore = { 'Cache-Control': 'private, no-store, max-age=0' }
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions)
@@ -43,7 +45,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       enabled: user.storyArchiveEnabled,
-    })
+    }, { headers: noStore })
   } catch (error) {
     console.error('GET STORY ARCHIVE SETTINGS ERROR:', error)
 
