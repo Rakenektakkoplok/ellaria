@@ -18,6 +18,7 @@ import {
   X,
   Pencil,
   Settings2,
+  Trash2,
 } from 'lucide-react'
 import CreatorRevenueSchemePanel from '../CreatorRevenueSchemePanel'
 
@@ -82,6 +83,7 @@ export default function SeriesManagementPage() {
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [publishingChapterId, setPublishingChapterId] = useState<string | null>(null)
+  const [deletingChapterId, setDeletingChapterId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -264,6 +266,25 @@ export default function SeriesManagementPage() {
       setError(err instanceof Error ? err.message : 'Gagal mengubah publikasi chapter.')
     } finally {
       setPublishingChapterId(null)
+    }
+  }
+
+  async function deleteChapter(chapter: Chapter) {
+    const confirmed = window.confirm(`Hapus Chapter ${chapter.chapterNumber}${chapter.title ? ` — ${chapter.title}` : ''}? Tindakan ini tidak dapat dibatalkan. Chapter dengan riwayat pendapatan atau pembelian Premium harus dijadikan Draft.`)
+    if (!confirmed || deletingChapterId) return
+    setDeletingChapterId(chapter.id)
+    setError('')
+    setSuccess('')
+    try {
+      const response = await fetch(`/api/creator/chapters/${encodeURIComponent(chapter.id)}`, { method: 'DELETE' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Chapter gagal dihapus.')
+      setChapters((items) => items.filter((item) => item.id !== chapter.id))
+      setSuccess(result.warning ? `${result.message} ${result.warning}` : result.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus chapter.')
+    } finally {
+      setDeletingChapterId(null)
     }
   }
 
@@ -556,6 +577,16 @@ export default function SeriesManagementPage() {
                           <Pencil size={14} />
                           Edit Chapter
                         </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => void deleteChapter(chapter)}
+                          disabled={Boolean(deletingChapterId)}
+                          className="inline-flex items-center gap-2 rounded-xl border border-red-300/15 bg-red-300/[0.05] px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-300/10 disabled:opacity-50"
+                        >
+                          {deletingChapterId === chapter.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                          Hapus
+                        </button>
                       </div>
                     </article>
                   ))}

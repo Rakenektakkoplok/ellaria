@@ -5,6 +5,7 @@ import { SeriesStatus, SeriesType } from '@prisma/client'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { getStorageProvider } from '@/lib/storage/provider'
 
 type RouteContext = {
   params: Promise<{ seriesId: string }>
@@ -258,3 +259,96 @@ export async function PUT(
   }
 }
     
+
+
+export async function DELETE(
+  _req: Request,
+  { params }: RouteContext
+) {
+  const routeParams = await params
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
+    }
+
+    const access = await getAccess(session.user.id)
+    if (!access?.canManage) {
+      return NextResponse.json({ success: false, message: 'Akses Creator diperlukan.' }, { status: 403 })
+    }
+
+    const series = await prisma.series.findFirst({
+      where: {
+        id: routeParams.seriesId,
+        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+      },
+      include: {
+        chapters: { include: { images: { select: { storageKey: true } } } },
+        owner: { select: { role: true, userRoles: { select: { role: true } } } },
+      },
+    })
+    if (!series) {
+      return NextResponse.json({ success: false, message: 'Series tidak ditemukan atau akses ditolak.' }, { status: 404 })
+    }
+
+    const ownerRoles = new Set<Role>(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : [])
+    const actor = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, userRoles: { select: { role: true } } },
+    })
+    const actorRoles = new Set<Role>(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
+    if (ownerRoles.has(Role.FOUNDER) && !actorRoles.has(Role.FOUNDER)) {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dihapus oleh Founder.' }, { status: 403 })
+    }
+
+    const [earningsCount, entitlementCount] = await Promise.all([
+      prisma.creatorEarning.count({ where: { seriesId: series.id } }),
+      prisma.chapterEntitlement.count({ where: { chapter: { seriesId: series.id } } }),
+    ])
+    if (earningsCount > 0 || entitlementCount > 0) {
+      return NextResponse.json({
+        success: false,
+        code: 'SERIES_HAS_FINANCIAL_HISTORY',
+        message: 'Series memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Jadikan Draft agar riwayat transaksi dan akses pembaca tetap aman.',
+      }, { status: 409 })
+    }
+
+    const storageKeys = series.chapters.flatMap((chapter) => chapter.images.map((image) => image.storageKey)).filter(Boolean)
+    await prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'SERIES_DELETED',
+          targetId: series.id,
+          targetType: 'SERIES',
+          details: {
+            title: series.title,
+            slug: series.slug,
+            ownerId: series.ownerId,
+            chapterCount: series.chapters.length,
+            pageCount: storageKeys.length,
+          },
+        },
+      })
+      await tx.series.delete({ where: { id: series.id } })
+    })
+
+    let warning: string | null = null
+    if (storageKeys.length) {
+      try {
+        const storage = getStorageProvider()
+        const results = await Promise.allSettled(storageKeys.map((key) => storage.delete(key)))
+        const failed = results.filter((result) => result.status === 'rejected').length
+        if (failed) warning = `${failed} file halaman belum berhasil dibersihkan dari storage.`
+      } catch (error) {
+        console.error('CREATOR SERIES STORAGE CLEANUP ERROR:', error)
+        warning = 'Series terhapus, tetapi sebagian file halaman mungkin masih tersimpan di storage.'
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Series dan seluruh chapter berhasil dihapus.', warning })
+  } catch (error) {
+    console.error('CREATOR_SERIES_DELETE_ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal menghapus series.' }, { status: 500 })
+  }
+}

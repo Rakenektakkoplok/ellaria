@@ -26,6 +26,7 @@ import {
   Clock3,
   RotateCcw,
   ShoppingBag,
+  Trash2,
 } from 'lucide-react'
 
 type Series = {
@@ -119,6 +120,7 @@ export default function CreatePage() {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [deletingSeriesId, setDeletingSeriesId] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -206,6 +208,27 @@ export default function CreatePage() {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
+  }
+
+  async function deleteSeries(item: Series) {
+    const confirmed = window.confirm(`Hapus series "${item.title}" beserta seluruh chapter dan halaman? Tindakan ini tidak dapat dibatalkan. Series dengan riwayat transaksi atau chapter Premium yang sudah dibuka akan ditolak demi menjaga data pembaca.`)
+    if (!confirmed || deletingSeriesId) return
+
+    setDeletingSeriesId(item.id)
+    setError('')
+    setSuccess('')
+    try {
+      const response = await fetch(`/api/creator/series/${encodeURIComponent(item.id)}`, { method: 'DELETE' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Series gagal dihapus.')
+      setSeries((items) => items.filter((entry) => entry.id !== item.id))
+      setSuccess(result.warning ? `${result.message} ${result.warning}` : result.message)
+      if (result.warning) await loadCreatorData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus series.')
+    } finally {
+      setDeletingSeriesId('')
+    }
   }
 
   async function createSeries(event: React.FormEvent<HTMLFormElement>) {
@@ -715,6 +738,16 @@ export default function CreatePage() {
                             <BookOpen size={15} />
                             Kelola Chapter
                           </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => void deleteSeries(item)}
+                            disabled={Boolean(deletingSeriesId)}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-300/15 bg-red-300/[0.05] px-3 py-2.5 text-xs font-semibold text-red-200 transition hover:bg-red-300/10 disabled:opacity-50"
+                          >
+                            {deletingSeriesId === item.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
+                            Hapus Series
+                          </button>
                         </div>
                       </div>
                     </article>
