@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import { StatsCards } from '@/components/admin/StatsCards'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type IconLiteral =
   | 'User'
@@ -58,18 +59,24 @@ function activityLabel(action: string, targetType: string | null) {
 export default async function AdminDashboard() {
   const session = await getServerSession(authOptions)
 
-  const roles = session?.user?.roles?.length
-    ? session.user.roles
-    : session?.user?.role
-      ? [session.user.role]
-      : []
+  if (!session?.user?.id) redirect('/login')
 
-  if (
-    !session?.user ||
-    !roles.some((role) =>
-      ['ADMIN', 'MODERATOR', 'FOUNDER'].includes(role)
-    )
-  ) {
+  const currentUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+  const active = currentUser ? await isActiveUser(session.user.id) : false
+  const roles = currentUser
+    ? Array.from(new Set([currentUser.role, ...currentUser.userRoles.map((item) => item.role)]))
+    : []
+
+  if (!currentUser || currentUser.isBanned || !active || !roles.some((role) =>
+    ['ADMIN', 'MODERATOR', 'FOUNDER'].includes(role)
+  )) {
     redirect('/login')
   }
 

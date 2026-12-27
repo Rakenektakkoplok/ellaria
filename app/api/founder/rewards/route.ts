@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,8 @@ async function requireFounder() {
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
 
-  if (!user || user.isBanned) {
+  const active = user ? await isActiveUser(session.user.id) : false
+  if (!user || user.isBanned || !active) {
     return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
 
