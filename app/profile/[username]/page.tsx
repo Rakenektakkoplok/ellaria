@@ -237,7 +237,7 @@ export default async function PublicProfilePage({ params }: Props) {
 
           <div className="px-5 pb-7 md:px-8">
             <div className="-mt-11 md:-mt-14">
-              <div className="relative h-24 w-24 rounded-2xl border border-[#A8C9EE]/25 bg-[#172A3D] p-1 md:h-28 md:w-28">
+              <div className="relative h-24 w-24 shrink-0 md:h-28 md:w-28">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
@@ -254,7 +254,7 @@ export default async function PublicProfilePage({ params }: Props) {
                     src={user.frames[0].frame.image}
                     alt={user.frames[0].frame.name}
                     title={user.frames[0].frame.name}
-                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                    className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+1rem)] w-[calc(100%+1rem)] max-w-none object-contain"
                   />
                 )}
               </div>

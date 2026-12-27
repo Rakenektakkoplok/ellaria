@@ -2,6 +2,8 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 
+type SeriesOption = { id: string; title: string; slug: string; type?: string }
+
 type Banner = {
   id: string
   title: string | null
@@ -14,6 +16,8 @@ type Banner = {
 
 export default function AdminBannersPage() {
   const [banners, setBanners] = useState<Banner[]>([])
+  const [seriesOptions, setSeriesOptions] = useState<SeriesOption[]>([])
+  const [seriesLoading, setSeriesLoading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [showForm, setShowForm] = useState(false)
@@ -62,7 +66,27 @@ export default function AdminBannersPage() {
 
   useEffect(() => {
     loadBanners()
+    void loadSeriesOptions()
   }, [])
+
+  async function loadSeriesOptions() {
+    try {
+      setSeriesLoading(true)
+      const response = await fetch('/api/admin/series?limit=100', { cache: 'no-store' })
+      const result = await response.json()
+      if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat daftar series.')
+      setSeriesOptions(Array.isArray(result.data) ? result.data.map((item: SeriesOption) => ({
+        id: item.id,
+        title: item.title,
+        slug: item.slug,
+        type: item.type,
+      })) : [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat daftar series.')
+    } finally {
+      setSeriesLoading(false)
+    }
+  }
 
   async function uploadBannerImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -274,17 +298,28 @@ export default function AdminBannersPage() {
                 {form.image && !imagePreview && <p className="mt-2 break-all text-xs text-emerald-300">Gambar berhasil diunggah.</p>}
               </div>
 
-              <input
-                value={form.link}
-                onChange={event =>
-                  setForm(current => ({
-                    ...current,
-                    link: event.target.value,
-                  }))
-                }
-                placeholder="Link tujuan (opsional)"
-                className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none"
-              />
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-200">Tujuan tombol “Baca Sekarang”</label>
+                <select
+                  value={form.link}
+                  onChange={event => setForm(current => ({ ...current, link: event.target.value }))}
+                  disabled={seriesLoading}
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none disabled:opacity-60"
+                >
+                  <option value="">Pilih komik/novel tujuan</option>
+                  {seriesOptions.map(series => (
+                    <option key={series.id} value={`/series/${series.slug}`}>
+                      {series.title}{series.type ? ` · ${series.type}` : ''}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-white/40">
+                  Tombol akan langsung membuka halaman detail series yang dipilih.
+                </p>
+                {seriesOptions.length === 0 && !seriesLoading && (
+                  <p className="mt-1 text-xs text-amber-200/80">Belum ada series yang tersedia. Tambahkan series terlebih dahulu.</p>
+                )}
+              </div>
 
               <input
                 type="number"

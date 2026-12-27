@@ -54,18 +54,26 @@ export default async function ProfilePage() {
 
           <div className="px-6 pb-8">
             <div className="relative -mt-12 mb-6 flex items-end justify-between">
-              {user.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={displayName}
-                  className="h-24 w-24 rounded-full border-4 border-[#0b1016] object-cover"
-                />
-              ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#15283a] text-3xl font-bold text-[#A8C9EE]">
-                  {initial}
-                </div>
-              )}
-              {user.frames[0]?.frame.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name} className="pointer-events-none absolute bottom-0 left-0 h-24 w-24 object-contain" />}
+              <div className="relative h-24 w-24 shrink-0">
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={displayName}
+                    className="h-full w-full rounded-full border-4 border-[#0b1016] object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#15283a] text-3xl font-bold text-[#A8C9EE]">
+                    {initial}
+                  </div>
+                )}
+                {user.frames[0]?.frame.image && (
+                  <img
+                    src={user.frames[0].frame.image}
+                    alt={user.frames[0].frame.name}
+                    className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+1rem)] w-[calc(100%+1rem)] max-w-none object-contain"
+                  />
+                )}
+              </div>
 
               <a
                 href="/settings/profile"
