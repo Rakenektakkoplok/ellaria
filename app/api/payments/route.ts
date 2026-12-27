@@ -114,10 +114,10 @@ export async function POST(req: Request) {
       )
     }
 
-    let body: Record<string, unknown>
+    let parsedBody: unknown
 
     try {
-      body = await req.json()
+      parsedBody = await req.json()
     } catch {
       return NextResponse.json(
         { success: false, message: 'Format permintaan tidak valid.' },
@@ -125,6 +125,18 @@ export async function POST(req: Request) {
       )
     }
 
+    if (
+      !parsedBody ||
+      typeof parsedBody !== 'object' ||
+      Array.isArray(parsedBody)
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const body = parsedBody as Record<string, unknown>
     const packageId =
       typeof body.packageId === 'string'
         ? body.packageId.trim()
