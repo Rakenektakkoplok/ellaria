@@ -23,6 +23,13 @@ export async function GET() {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses pengaturan arsip Story.' },
+        { status: 403, headers: noStore }
+      )
+    }
+
     const user = await prisma.user.findUnique({
       where: {
         id: session.user.id,

@@ -24,6 +24,13 @@ export async function GET() {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses pengaturan privasi Story.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     const stories = await prisma.story.findMany({
       where: {
         userId: session.user.id,
