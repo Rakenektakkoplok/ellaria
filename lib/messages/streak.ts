@@ -224,6 +224,17 @@ export async function updateConversationStreak({
 
           if (
             current?.lastQualifiedDate &&
+            differenceInDays(streakDate, current.lastQualifiedDate) < 0
+          ) {
+            return {
+              qualified: true,
+              streakUpdated: false,
+              reason: 'stale_message',
+            }
+          }
+
+          if (
+            current?.lastQualifiedDate &&
             differenceInDays(streakDate, current.lastQualifiedDate) === 0
           ) {
             return {

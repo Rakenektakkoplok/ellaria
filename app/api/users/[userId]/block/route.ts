@@ -234,13 +234,6 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { success: false, message: 'Anda harus login' },
-        { status: 401 }
-      )
-    }
-
     const block = await prisma.userBlock.findUnique({
       where: {
         blockerId_blockedId: {
