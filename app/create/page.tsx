@@ -86,18 +86,8 @@ export default function CreatePage() {
   const { data: session, status } = useSession()
   const router = useRouter()
 
-  const roles = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          [
-            session?.user?.role,
-            ...(session?.user?.roles ?? []),
-          ].filter(Boolean)
-        )
-      ) as string[],
-    [session?.user?.role, session?.user?.roles]
-  )
+  const [roles, setRoles] = useState<string[]>([])
+  const [rolesLoading, setRolesLoading] = useState(true)
 
   const canCreate = roles.some((role) =>
     creatorRoles.includes(role)
@@ -184,12 +174,53 @@ export default function CreatePage() {
   }, [canCreate])
 
   useEffect(() => {
-    if (status === 'authenticated') {
-      loadCreatorData()
-    } else if (status === 'unauthenticated') {
-      setLoading(false)
+    let cancelled = false
+
+    async function loadCurrentRoles() {
+      if (status !== 'authenticated') {
+        if (status === 'unauthenticated') {
+          setRoles([])
+          setRolesLoading(false)
+          setLoading(false)
+        }
+        return
+      }
+
+      setRolesLoading(true)
+
+      try {
+        const response = await fetch('/api/account/roles', {
+          cache: 'no-store',
+        })
+        const result = await response.json()
+
+        if (!response.ok || !result.success || !Array.isArray(result.data?.roles)) {
+          throw new Error(result.message || 'Gagal memeriksa akses akun.')
+        }
+
+        if (!cancelled) setRoles(result.data.roles)
+      } catch (err) {
+        if (!cancelled) {
+          setRoles([])
+          setError(err instanceof Error ? err.message : 'Gagal memeriksa akses akun.')
+        }
+      } finally {
+        if (!cancelled) setRolesLoading(false)
+      }
     }
-  }, [status, loadCreatorData])
+
+    void loadCurrentRoles()
+
+    return () => {
+      cancelled = true
+    }
+  }, [status])
+
+  useEffect(() => {
+    if (status === 'authenticated' && !rolesLoading) {
+      void loadCreatorData()
+    }
+  }, [status, rolesLoading, loadCreatorData])
 
   function updateForm(
     field: keyof typeof form,
@@ -303,7 +334,7 @@ export default function CreatePage() {
     }
   }
 
-  if (status === 'loading') {
+  if (status === 'loading' || (status === 'authenticated' && rolesLoading)) {
     return (
       <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
         <Loader2 className="animate-spin text-sky-200" size={28} />
