@@ -27,7 +27,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat membuat request.' }, { status: 403 })
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
     const validated = requestSchema.parse(body)
 
     const request = await prisma.request.create({
