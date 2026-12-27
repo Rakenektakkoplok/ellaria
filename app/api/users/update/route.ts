@@ -86,7 +86,16 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     const data = updateSchema.parse(body)
 
     if (data.show18Plus === true) {
@@ -165,6 +174,18 @@ export async function PATCH(req: Request) {
       },
     })
   } catch (error) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Username sudah digunakan.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
