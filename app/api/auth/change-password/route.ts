@@ -4,6 +4,7 @@ import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 const schema = z.object({
   currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
@@ -39,6 +40,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data tidak valid.' }, { status: 400 })
     }
 
+    const attemptIdentifier = `${userId}:change-password`
+    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+      return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' }, { status: 429 })
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true, isBanned: true },
@@ -49,9 +55,11 @@ export async function POST(request: Request) {
 
     const validPassword = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash)
     if (!validPassword) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json({ success: false, message: 'Password saat ini salah.' }, { status: 400 })
     }
 
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
     const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12)
     await prisma.user.update({
       where: { id: user.id },

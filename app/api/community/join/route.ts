@@ -125,6 +125,10 @@ export async function DELETE(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
+    }
+
     const { searchParams } = new URL(req.url)
     const communityId = searchParams.get('communityId')
 
@@ -169,11 +173,15 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.communityMember.delete({
-      where: {
-        id: membership.id,
-      },
+    const removal = await prisma.communityMember.deleteMany({
+      where: { id: membership.id, role: { not: 'OWNER' } },
     })
+    if (removal.count === 0) {
+      return NextResponse.json(
+        { success: false, message: 'Kepemilikan komunitas berubah. Muat ulang sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
 
     return NextResponse.json({
       success: true,

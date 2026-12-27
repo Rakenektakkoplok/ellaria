@@ -3,6 +3,7 @@ import type { Role } from '@prisma/client'
 
 declare module 'next-auth' {
   interface Session {
+    sessionInvalid?: boolean
     user: {
       id: string
       username: string
@@ -13,8 +14,6 @@ declare module 'next-auth' {
       exp?: number
       level?: number
       isBanned?: boolean
-    sessionVersion?: number
-    sessionInvalid?: boolean
     } & DefaultSession['user']
   }
 
@@ -28,6 +27,7 @@ declare module 'next-auth' {
     exp?: number
     level?: number
     isBanned?: boolean
+    sessionVersion?: number
   }
 }
 
@@ -42,5 +42,7 @@ declare module 'next-auth/jwt' {
     userExp?: number
     level?: number
     isBanned?: boolean
+    sessionVersion?: number
+    sessionInvalid?: boolean
   }
 }
