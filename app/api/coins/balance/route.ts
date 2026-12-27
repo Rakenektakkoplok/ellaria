@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getCoinBalance, hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 
 export async function GET() {
@@ -15,6 +16,10 @@ export async function GET() {
         },
         { status: 401 }
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses saldo Coin.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     const [balance, isUnlimited] = await Promise.all([

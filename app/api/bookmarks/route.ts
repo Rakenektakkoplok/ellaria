@@ -85,9 +85,18 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
 
-    if (!body.seriesId) {
+    const seriesId = body && typeof body === 'object' && 'seriesId' in body && typeof body.seriesId === 'string'
+      ? body.seriesId.trim()
+      : ''
+
+    if (!seriesId) {
       return NextResponse.json(
         {
           success: false,
@@ -99,7 +108,7 @@ export async function POST(req: Request) {
 
     const series = await prisma.series.findUnique({
       where: {
-        id: body.seriesId,
+        id: seriesId,
       },
     })
 
@@ -117,7 +126,7 @@ export async function POST(req: Request) {
       where: {
         userId_seriesId: {
           userId: session.user.id,
-          seriesId: body.seriesId,
+          seriesId,
         },
       },
 

@@ -304,8 +304,8 @@ export default function CoinsPage() {
       return
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Ukuran bukti maksimal 5 MB.')
+    if (file.size > 3 * 1024 * 1024) {
+      setError('Ukuran bukti maksimal 3 MB.')
       return
     }
 
@@ -629,7 +629,7 @@ export default function CoinsPage() {
 
                 <p className="mt-2 text-xs leading-5 text-white/40">
                   Pilih gambar bukti pembayaran yang jelas.
-                  Format JPG, PNG, atau WEBP dengan ukuran maksimal 5 MB.
+                  Format JPG, PNG, atau WEBP dengan ukuran maksimal 3 MB.
                 </p>
 
                 <input
