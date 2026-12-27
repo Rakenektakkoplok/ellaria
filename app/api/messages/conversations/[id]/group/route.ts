@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,7 +65,7 @@ export async function GET(_req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
@@ -96,7 +97,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
@@ -150,7 +151,7 @@ export async function POST(req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
@@ -199,7 +200,7 @@ export async function DELETE(req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const group = await getGroup(routeParams.id, userId)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 import { verifyDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
@@ -54,11 +55,8 @@ export async function POST(
       )
     }
 
-    if (session.user.isBanned) {
-      return respond(
-        { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
-        403
-      )
+    if (!(await isActiveUser(session.user.id))) {
+      return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
     }
 
     const userId = session.user.id

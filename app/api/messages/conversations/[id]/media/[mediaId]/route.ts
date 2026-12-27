@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getDirectMessageSignedUrl } from '@/lib/storage/DirectMessagesUpload'
 
 export const runtime = 'nodejs'
@@ -46,6 +47,10 @@ export async function GET(
     }
 
     const userId = session.user.id
+
+    if (!(await isActiveUser(userId))) {
+      return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    }
     const conversationId = routeParams.id
     const mediaId = routeParams.mediaId
 

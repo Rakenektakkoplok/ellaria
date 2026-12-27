@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
   params: Promise<{
@@ -24,11 +25,8 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    if (session.user.isBanned) {
-      return NextResponse.json(
-        { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
-        { status: 403 }
-      )
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun Anda dibatasi.' }, { status: 403 })
     }
 
     const currentUserId = session.user.id
