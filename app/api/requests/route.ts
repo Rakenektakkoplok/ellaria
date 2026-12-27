@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { SeriesType } from '@prisma/client'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const requestSchema = z.object({
   title: z.string().min(1),
@@ -20,6 +21,10 @@ export async function POST(req: Request) {
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    if (!session.user?.id || !(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat membuat request.' }, { status: 403 })
     }
 
     const body = await req.json()
@@ -63,13 +68,28 @@ export async function GET(req: Request) {
       )
     }
 
+    if (!session.user?.id) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+    }
+    const [actor, active] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      }),
+      isActiveUser(session.user.id),
+    ])
+    if (!actor || actor.isBanned || !active) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses request.' }, { status: 403 })
+    }
+    const roles = new Set([actor.role, ...actor.userRoles.map((item) => item.role)])
+
     const url = new URL(req.url)
     const status = url.searchParams.get('status') || 'PENDING'
     const page = Number(url.searchParams.get('page')) || 1
     const limit = Number(url.searchParams.get('limit')) || 20
 
     const where: any = {}
-    if (session.user.role !== 'ADMIN' && session.user.role !== 'FOUNDER') {
+    if (!roles.has('ADMIN') && !roles.has('FOUNDER')) {
       where.userId = session.user.id
     } else {
       if (status) where.status = status

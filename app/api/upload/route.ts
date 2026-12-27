@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { uploadToCloudinary } from '@/lib/storage/Cloudinary'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { Role } from '@prisma/client'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
@@ -52,7 +53,8 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(userId)
+  if (!user || user.isBanned || !active) return null
 
   return Array.from(
     new Set([
@@ -193,7 +195,8 @@ export async function POST(req: Request) {
       },
     })
 
-    if (!user || user.isBanned) {
+    const active = await isActiveUser(session.user.id)
+    if (!user || user.isBanned || !active) {
       return NextResponse.json(
         {
           success: false,

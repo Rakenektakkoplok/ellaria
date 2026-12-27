@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers)
@@ -88,21 +89,23 @@ async function getAuthenticatedReader() {
     return { error: 'Unauthorized', status: 401 }
   }
 
-  if (session.user.isBanned) {
+  const [user, active] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+    }),
+    isActiveUser(session.user.id),
+  ])
+
+  if (!user || user.isBanned || !active) {
     return {
       error: 'Akun tidak dapat mengakses fitur membaca',
       status: 403,
     }
   }
 
-  // Role sudah bertipe Role dari session, jadi tidak perlu type predicate.
   const roles = Array.from(
-    new Set([
-      session.user.role,
-      ...(Array.isArray(session.user.roles)
-        ? session.user.roles
-        : []),
-    ])
+    new Set([user.role, ...user.userRoles.map((item) => item.role)])
   )
 
   return {

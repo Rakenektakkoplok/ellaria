@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const updateSchema = z.object({
   status: z.enum(['ACCEPTED', 'REJECTED', 'COMPLETED']),
@@ -24,8 +25,20 @@ export async function PUT(
       )
     }
 
-    // Only admin can update status
-    if (!['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!session.user?.id) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+    }
+    const [actor, active] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      }),
+      isActiveUser(session.user.id),
+    ])
+    const roles = new Set(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
+
+    // Only active admin and founder accounts can update request status.
+    if (!actor || actor.isBanned || !active || (!roles.has('ADMIN') && !roles.has('FOUNDER'))) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }

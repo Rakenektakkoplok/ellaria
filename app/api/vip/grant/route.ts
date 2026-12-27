@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function POST(req: Request) {
   try {
@@ -30,7 +31,8 @@ export async function POST(req: Request) {
       ...(actor?.userRoles.map((item) => item.role) ?? []),
     ])
 
-    if (!actor || actor.isBanned || (!actorRoles.has('FOUNDER') && !actorRoles.has('ADMIN'))) {
+    const actorActive = await isActiveUser(session.user.id)
+    if (!actor || actor.isBanned || !actorActive || (!actorRoles.has('FOUNDER') && !actorRoles.has('ADMIN'))) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki izin' },
         { status: 403 }

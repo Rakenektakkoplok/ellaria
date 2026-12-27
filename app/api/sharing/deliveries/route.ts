@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const MAX_LIMIT = 50
 
@@ -18,6 +19,7 @@ export async function GET(req: NextRequest) {
     }
 
     const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat melakukan tindakan ini.' }, { status: 403 })
     const searchParams = req.nextUrl.searchParams
 
     const direction = searchParams.get('direction') ?? 'all'

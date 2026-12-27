@@ -4,6 +4,7 @@ import { Role } from '@prisma/client'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { WatermarkService } from '@/lib/watermark/watermark.service'
 
@@ -102,7 +103,8 @@ export async function GET(_request: Request, context: RouteContext) {
           },
         })
 
-        if (!viewer || viewer.isBanned) {
+        const viewerActive = await isActiveUser(userId)
+        if (!viewer || viewer.isBanned || !viewerActive) {
           return NextResponse.json(
             { success: false, message: 'Tidak memiliki akses' },
             { status: 403 }

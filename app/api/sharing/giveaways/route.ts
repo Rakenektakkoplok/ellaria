@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const createGiveawaySchema = z.object({
   inventoryItemId: z.string().min(1),
@@ -176,6 +177,7 @@ export async function POST(req: Request) {
     }
 
     const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat membuat giveaway.' }, { status: 403 })
     const body = await req.json()
     const data = createGiveawaySchema.parse(body)
 

@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
@@ -43,6 +44,7 @@ export async function GET(
     }
 
     const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengelola giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
     const giveaway = await prisma.sharingGiveaway.findUnique({
@@ -169,6 +171,7 @@ export async function PATCH(
     }
 
     const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengelola giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
     const user = await prisma.user.findUnique({

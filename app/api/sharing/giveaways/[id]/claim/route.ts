@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
@@ -32,6 +33,7 @@ export async function POST(
     }
 
     const userId = session.user.id
+    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengikuti giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
     if (!giveawayId) {
