@@ -4,6 +4,13 @@ import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
+
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
 
 const ALLOWED_ROLES: Role[] = [
   Role.MODERATOR,
@@ -51,7 +58,7 @@ async function getAuthorizedModerator() {
   if (!session?.user?.id) {
     return {
       user: null,
-      response: NextResponse.json(
+      response: privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -82,16 +89,17 @@ async function getAuthorizedModerator() {
     ...(user ? [user.role] : []),
   ])
 
+  const active = user ? await isActiveUser(user.id) : false
   const authorized = Boolean(
     user &&
-    !user.isBanned &&
+    active &&
     ALLOWED_ROLES.some((role) => roles.has(role))
   )
 
   if (!authorized || !user) {
     return {
       user: null,
-      response: NextResponse.json(
+      response: privateJson(
         {
           success: false,
           message: 'Tidak memiliki akses moderasi',
@@ -120,6 +128,13 @@ export async function GET(req: Request) {
     const requestedStatus = (
       searchParams.get('status') || 'PENDING'
     ).toUpperCase()
+
+    if (!['PENDING', 'REVIEWED', 'RESOLVED', 'REJECTED', 'ALL'].includes(requestedStatus)) {
+      return privateJson(
+        { success: false, message: 'Filter status laporan tidak valid' },
+        { status: 400 }
+      )
+    }
 
     const status =
       requestedStatus === 'ALL'
@@ -345,7 +360,7 @@ export async function GET(req: Request) {
 
     const total = generalTotal + commentTotal
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       reports,
       total,
@@ -363,7 +378,7 @@ export async function GET(req: Request) {
       error
     )
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengambil daftar laporan',
@@ -388,7 +403,7 @@ export async function PATCH(req: Request) {
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Format JSON tidak valid',
@@ -418,7 +433,7 @@ export async function PATCH(req: Request) {
         : ''
 
     if (!id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'ID laporan diperlukan',
@@ -432,7 +447,7 @@ export async function PATCH(req: Request) {
         rawReportType as ReportTypeInput
       )
     ) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Jenis laporan tidak valid',
@@ -447,7 +462,7 @@ export async function PATCH(req: Request) {
     // MODERASI AKUN: BATASI / PULIHKAN AKSES
     if (rawAction && ALLOWED_USER_ACTIONS.includes(rawAction as (typeof ALLOWED_USER_ACTIONS)[number])) {
       if (reportType !== 'REPORT') {
-        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
+        return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
         const report = await tx.report.findUnique({
@@ -491,9 +506,9 @@ export async function PATCH(req: Request) {
         })
         return { notFound: false as const, unchanged: false as const, isBanned: updated.isBanned }
       })
-      if ('protected' in result) return NextResponse.json({ success: false, message: 'Akun ini dilindungi dan tidak dapat dibatasi melalui panel Moderator.' }, { status: 403 })
-      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau akun tidak ditemukan' }, { status: 404 })
-      return NextResponse.json({
+      if ('protected' in result) return privateJson({ success: false, message: 'Akun ini dilindungi dan tidak dapat dibatasi melalui panel Moderator.' }, { status: 403 })
+      if (result.notFound) return privateJson({ success: false, message: 'Laporan atau akun tidak ditemukan' }, { status: 404 })
+      return privateJson({
         success: true,
         unchanged: result.unchanged,
         isHidden: result.isBanned,
@@ -504,7 +519,7 @@ export async function PATCH(req: Request) {
     // MODERASI STORY: ARSIPKAN / PULIHKAN
     if (rawAction && ALLOWED_STORY_ACTIONS.includes(rawAction as (typeof ALLOWED_STORY_ACTIONS)[number])) {
       if (reportType !== 'REPORT') {
-        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
+        return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
         const report = await tx.report.findUnique({
@@ -545,8 +560,8 @@ export async function PATCH(req: Request) {
         })
         return { notFound: false as const, unchanged: false as const, isArchived: updated.isArchived }
       })
-      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau Story tidak ditemukan' }, { status: 404 })
-      return NextResponse.json({
+      if (result.notFound) return privateJson({ success: false, message: 'Laporan atau Story tidak ditemukan' }, { status: 404 })
+      return privateJson({
         success: true,
         unchanged: result.unchanged,
         isHidden: result.isArchived,
@@ -557,7 +572,7 @@ export async function PATCH(req: Request) {
     // MODERASI KOMENTAR POSTINGAN: HAPUS DENGAN AUDIT LOG
     if (rawAction && ALLOWED_POST_COMMENT_ACTIONS.includes(rawAction as (typeof ALLOWED_POST_COMMENT_ACTIONS)[number])) {
       if (reportType !== 'REPORT') {
-        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
+        return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
         const report = await tx.report.findUnique({
@@ -586,8 +601,8 @@ export async function PATCH(req: Request) {
         })
         return { notFound: false as const }
       })
-      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau komentar postingan tidak ditemukan' }, { status: 404 })
-      return NextResponse.json({ success: true, message: 'Komentar postingan dihapus dan tindakan tercatat di audit log.' })
+      if (result.notFound) return privateJson({ success: false, message: 'Laporan atau komentar postingan tidak ditemukan' }, { status: 404 })
+      return privateJson({ success: true, message: 'Komentar postingan dihapus dan tindakan tercatat di audit log.' })
     }
 
     // MODERASI KOMENTAR: SEMBUNYIKAN / TAMPILKAN
@@ -597,7 +612,7 @@ export async function PATCH(req: Request) {
           rawAction as CommentActionInput
         )
       ) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Tindakan moderasi tidak valid',
@@ -607,7 +622,7 @@ export async function PATCH(req: Request) {
       }
 
       if (reportType !== 'COMMENT_REPORT') {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message:
@@ -715,7 +730,7 @@ export async function PATCH(req: Request) {
       )
 
       if (result.notFound) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Laporan tidak ditemukan',
@@ -725,7 +740,7 @@ export async function PATCH(req: Request) {
       }
 
       if ('commentNotFound' in result) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Komentar tidak ditemukan',
@@ -734,7 +749,7 @@ export async function PATCH(req: Request) {
         )
       }
 
-      return NextResponse.json({
+      return privateJson({
         success: true,
         unchanged: result.unchanged,
         isHidden: result.isHidden,
@@ -757,7 +772,7 @@ export async function PATCH(req: Request) {
         rawStatus as TargetStatusInput
       )
     ) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message:
@@ -909,7 +924,7 @@ export async function PATCH(req: Request) {
     )
 
     if (result.notFound) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Laporan tidak ditemukan',
@@ -918,7 +933,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Status laporan berhasil diperbarui',
       report: result.report,
@@ -929,7 +944,7 @@ export async function PATCH(req: Request) {
       error
     )
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal memproses tindakan moderasi',
