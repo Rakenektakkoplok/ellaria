@@ -12,7 +12,8 @@ export async function PUT(req: Request) {
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah banner.' }, { status: 403 })
-    const body = await req.json()
+    let body: Record<string, unknown>
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const bannerId = body?.bannerId
     if (bannerId !== null && (typeof bannerId !== 'string' || !bannerId.trim() || bannerId.length > 191)) {
       return NextResponse.json({ success: false, message: 'Banner tidak valid.' }, { status: 400 })

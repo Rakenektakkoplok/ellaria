@@ -155,7 +155,8 @@ export async function POST(req: Request, { params }: Params) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format pesan tidak valid.' }, { status: 400 }) }
     const data = messageSchema.parse(body)
 
     if (data.replyToId) {

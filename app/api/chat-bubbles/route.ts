@@ -12,7 +12,8 @@ export async function PUT(req: Request) {
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah kosmetik.' }, { status: 403 })
-    const body = await req.json()
+    let body: Record<string, unknown>
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const bubbleId = body?.bubbleId === null ? null : typeof body?.bubbleId === 'string' ? body.bubbleId.trim() : undefined
     if (bubbleId === undefined || (bubbleId && bubbleId.length > 191)) return NextResponse.json({ success: false, message: 'Pilihan bubble tidak valid.' }, { status: 400 })
     if (bubbleId) {

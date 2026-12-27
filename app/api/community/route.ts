@@ -121,7 +121,8 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const data = createSchema.parse(body)
 
     // Global Chat adalah ruang resmi Ellaria: hanya ADMIN/FOUNDER
