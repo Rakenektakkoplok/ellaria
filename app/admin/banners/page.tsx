@@ -2,7 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 
-type SeriesOption = { id: string; title: string; slug: string; type?: string }
+type SeriesOption = { id: string; title: string; slug: string; type?: string; published?: boolean }
 
 type Banner = {
   id: string
@@ -75,11 +75,12 @@ export default function AdminBannersPage() {
       const response = await fetch('/api/admin/series?limit=100', { cache: 'no-store' })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat daftar series.')
-      setSeriesOptions(Array.isArray(result.data) ? result.data.map((item: SeriesOption) => ({
+      setSeriesOptions(Array.isArray(result.data) ? result.data.filter((item: SeriesOption) => item.published === true).map((item: SeriesOption) => ({
         id: item.id,
         title: item.title,
         slug: item.slug,
         type: item.type,
+        published: item.published,
       })) : [])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat daftar series.')
@@ -188,6 +189,10 @@ export default function AdminBannersPage() {
     event.preventDefault()
     if (!form.image) {
       setError('Unggah gambar banner terlebih dahulu.')
+      return
+    }
+    if (!/^\/series\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.link)) {
+      setError('Pilih komik atau novel yang sudah dipublikasikan untuk tombol Baca Sekarang.')
       return
     }
 

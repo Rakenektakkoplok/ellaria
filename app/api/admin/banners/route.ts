@@ -5,6 +5,21 @@ import { prisma } from '@/lib/db/prisma'
 import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
+function getSeriesSlug(link: string): string | null {
+  const match = link.match(/^\\/series\\/([a-z0-9]+(?:-[a-z0-9]+)*)$/)
+  return match?.[1] ?? null
+}
+
+async function isPublishedSeriesLink(link: string): Promise<boolean> {
+  const slug = getSeriesSlug(link)
+  if (!slug) return false
+  const series = await prisma.series.findFirst({
+    where: { slug, published: true },
+    select: { id: true },
+  })
+  return Boolean(series)
+}
+
 async function isAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions)
 
@@ -68,6 +83,9 @@ export async function POST(req: Request) {
     if (!image) {
       return NextResponse.json({ success: false, message: 'Image wajib diisi' }, { status: 400 })
     }
+    if (!(await isPublishedSeriesLink(link))) {
+      return NextResponse.json({ success: false, message: 'Pilih series yang sudah dipublikasikan sebagai tujuan banner.' }, { status: 400 })
+    }
 
     const banner = await prisma.banner.create({
       data: {
@@ -123,7 +141,13 @@ export async function PATCH(req: Request) {
       if (!image) return NextResponse.json({ success: false, message: 'Image wajib diisi' }, { status: 400 })
       data.image = image
     }
-    if ('link' in body) data.link = String(body.link || '').trim() || null
+    if ('link' in body) {
+      const link = String(body.link || '').trim()
+      if (!(await isPublishedSeriesLink(link))) {
+        return NextResponse.json({ success: false, message: 'Pilih series yang sudah dipublikasikan sebagai tujuan banner.' }, { status: 400 })
+      }
+      data.link = link
+    }
     if ('order' in body) {
       const order = Number(body.order)
       if (!Number.isFinite(order)) return NextResponse.json({ success: false, message: 'Urutan banner tidak valid.' }, { status: 400 })
