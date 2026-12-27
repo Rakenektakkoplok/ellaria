@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 
 export const dynamic = 'force-dynamic'
@@ -114,7 +115,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (session.user.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -249,7 +250,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    if (session.user.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403

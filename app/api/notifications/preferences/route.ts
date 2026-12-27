@@ -145,6 +145,13 @@ export async function PUT(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(userId))) {
+      return json(
+        { success: false, message: 'Akun tidak dapat mengakses pengaturan notifikasi.' },
+        403
+      )
+    }
+
     let body: unknown
 
     try {

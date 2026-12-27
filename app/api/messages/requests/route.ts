@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +16,7 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return respond({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(session.user.id))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const items = await prisma.conversation.findMany({
       where: {
@@ -61,7 +62,7 @@ export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return respond({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session.user.isBanned) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(session.user.id))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     let body: unknown
     try { body = await req.json() } catch { return respond({ success: false, message: 'Format JSON tidak valid.' }, 400) }
