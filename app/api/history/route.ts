@@ -254,51 +254,48 @@ export async function POST(req: Request) {
       }
     }
 
-    
-const now = new Date()
+    const history = await prisma.$transaction(async (tx) => {
+      const now = new Date()
 
-await prisma.readingHistory.upsert({
-  where: {
-    userId_chapterId: {
-      userId: session.user.id,
-      chapterId: chapter.id,
-    },
-  },
-  update: {
-    seriesId: chapter.seriesId,
-    lastReadAt: now,
-  },
-  create: {
-    userId: session.user.id,
-    seriesId: chapter.seriesId,
-    chapterId: chapter.id,
-    progress,
-    lastReadAt: now,
-  },
-})
+      await tx.readingHistory.upsert({
+        where: {
+          userId_chapterId: {
+            userId: session.user.id,
+            chapterId: chapter.id,
+          },
+        },
+        update: {
+          seriesId: chapter.seriesId,
+          lastReadAt: now,
+        },
+        create: {
+          userId: session.user.id,
+          seriesId: chapter.seriesId,
+          chapterId: chapter.id,
+          progress,
+          lastReadAt: now,
+        },
+      })
 
-// Progress hanya boleh naik, tidak boleh turun.
-await prisma.readingHistory.updateMany({
-  where: {
-    userId: session.user.id,
-    chapterId: chapter.id,
-    progress: {
-      lt: progress,
-    },
-  },
-  data: {
-    progress,
-  },
-})
+      // Simpan progres tertinggi agar request lama tidak menurunkan progres.
+      await tx.readingHistory.updateMany({
+        where: {
+          userId: session.user.id,
+          chapterId: chapter.id,
+          progress: { lt: progress },
+        },
+        data: { progress },
+      })
 
-const history = await prisma.readingHistory.findUnique({
-  where: {
-    userId_chapterId: {
-      userId: session.user.id,
-      chapterId: chapter.id,
-    },
-  },
-})
+      return tx.readingHistory.findUnique({
+        where: {
+          userId_chapterId: {
+            userId: session.user.id,
+            chapterId: chapter.id,
+          },
+        },
+      })
+    })
 
     return privateJson({
       success: true,
@@ -336,39 +333,49 @@ export async function DELETE(req: Request) {
     const deleteAll = searchParams.get('all') === 'true'
 
     if (historyId) {
-      const deleted = await prisma.readingHistory.deleteMany({
-        where: {
-          id: historyId,
-          userId: session.user.id,
-        },
+      const history = await prisma.readingHistory.findFirst({
+        where: { id: historyId, userId: session.user.id },
+        select: { chapterId: true },
       })
 
-      if (deleted.count === 0) {
+      if (!history) {
         return privateJson(
-          {
-            success: false,
-            message: 'Riwayat tidak ditemukan',
-          },
+          { success: false, message: 'Riwayat tidak ditemukan' },
           { status: 404 }
         )
       }
 
+      await prisma.$transaction([
+        prisma.readingHistory.deleteMany({
+          where: { id: historyId, userId: session.user.id },
+        }),
+        prisma.readingProgress.deleteMany({
+          where: {
+            userId: session.user.id,
+            chapterId: history.chapterId,
+          },
+        }),
+      ])
+
       return privateJson({
         success: true,
-        message: 'Riwayat berhasil dihapus',
+        message: 'Riwayat dan progres chapter berhasil dihapus',
       })
     }
 
     if (deleteAll) {
-      await prisma.readingHistory.deleteMany({
-        where: {
-          userId: session.user.id,
-        },
-      })
+      await prisma.$transaction([
+        prisma.readingHistory.deleteMany({
+          where: { userId: session.user.id },
+        }),
+        prisma.readingProgress.deleteMany({
+          where: { userId: session.user.id },
+        }),
+      ])
 
       return privateJson({
         success: true,
-        message: 'Seluruh riwayat berhasil dihapus',
+        message: 'Seluruh riwayat dan progres membaca berhasil dihapus',
       })
     }
 
