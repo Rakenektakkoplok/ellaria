@@ -39,6 +39,44 @@ export async function GET(req: Request) {
       )
     }
 
+    if (seriesId) {
+      const series = await prisma.series.findUnique({
+        where: { id: seriesId },
+        select: { published: true, is18Plus: true },
+      })
+
+      if (!series || !series.published || series.is18Plus) {
+        return NextResponse.json(
+          { success: false, message: 'Komentar tidak tersedia' },
+          { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+        )
+      }
+    }
+
+    if (chapterId) {
+      const chapter = await prisma.chapter.findUnique({
+        where: { id: chapterId },
+        select: {
+          isPublished: true,
+          seriesId: true,
+          series: { select: { published: true, is18Plus: true } },
+        },
+      })
+
+      if (
+        !chapter ||
+        !chapter.isPublished ||
+        !chapter.series.published ||
+        chapter.series.is18Plus ||
+        (seriesId && chapter.seriesId !== seriesId)
+      ) {
+        return NextResponse.json(
+          { success: false, message: 'Komentar tidak tersedia' },
+          { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+        )
+      }
+    }
+
     const comments = await prisma.comment.findMany({
       where: {
         ...(seriesId ? { seriesId } : {}),
@@ -60,10 +98,10 @@ export async function GET(req: Request) {
       orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json({
-      success: true,
-      comments,
-    })
+    return NextResponse.json(
+      { success: true, comments },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
   } catch (error) {
     console.error('GET COMMENTS ERROR:', error)
 
@@ -120,12 +158,14 @@ export async function POST(req: Request) {
         select: {
           id: true,
           ownerId: true,
+          published: true,
+          is18Plus: true,
         },
       })
 
-      if (!series) {
+      if (!series || !series.published || series.is18Plus) {
         return NextResponse.json(
-          { success: false, message: 'Series tidak ditemukan' },
+          { success: false, message: 'Karya tidak tersedia untuk komentar.' },
           { status: 404 }
         )
       }
@@ -139,19 +179,63 @@ export async function POST(req: Request) {
         select: {
           id: true,
           seriesId: true,
+          isPublished: true,
+          isPremium: true,
+          isLocked: true,
+          coinPrice: true,
           series: {
             select: {
               ownerId: true,
+              published: true,
+              is18Plus: true,
+              creator: { select: { userId: true } },
             },
           },
         },
       })
 
-      if (!chapter) {
+      if (
+        !chapter ||
+        !chapter.isPublished ||
+        !chapter.series.published ||
+        chapter.series.is18Plus ||
+        (data.seriesId && data.seriesId !== chapter.seriesId)
+      ) {
         return NextResponse.json(
-          { success: false, message: 'Chapter tidak ditemukan' },
+          { success: false, message: 'Chapter tidak tersedia untuk komentar.' },
           { status: 404 }
         )
+      }
+
+      const roles = new Set([
+        session.user.role,
+        ...(Array.isArray(session.user.roles) ? session.user.roles : []),
+      ])
+      const isPrivileged = roles.has('ADMIN') || roles.has('FOUNDER')
+      const isOwner =
+        chapter.series.ownerId === session.user.id ||
+        chapter.series.creator?.userId === session.user.id
+      const requiresUnlock =
+        Boolean(chapter.isPremium || chapter.isLocked) &&
+        Number(chapter.coinPrice || 0) > 0
+
+      if (requiresUnlock && !isOwner && !isPrivileged) {
+        const entitlement = await prisma.chapterEntitlement.findUnique({
+          where: {
+            userId_chapterId: {
+              userId: session.user.id,
+              chapterId: chapter.id,
+            },
+          },
+          select: { id: true },
+        })
+
+        if (!entitlement) {
+          return NextResponse.json(
+            { success: false, message: 'Buka chapter terlebih dahulu untuk berkomentar.' },
+            { status: 403 }
+          )
+        }
       }
 
       seriesId = chapter.seriesId
