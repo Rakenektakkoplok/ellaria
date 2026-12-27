@@ -9,7 +9,6 @@ import Trending from '@/components/home/Trending'
 import NewSeries from '@/components/home/NewSeries'
 import LatestRelease from '@/components/home/LatestRelease'
 import GenreSection from '@/components/home/GenreSection'
-import ContinueReading from '@/components/home/ContinueReading'
 import { prisma } from '@/lib/db/prisma'
 
 export const dynamic = 'force-dynamic'
@@ -190,7 +189,6 @@ export default async function HomePage() {
       <LatestRelease items={latestItems} />
 
       <GenreSection genres={data.genres} />
-      <ContinueReading />
       <GuideSection />
     </main>
   )

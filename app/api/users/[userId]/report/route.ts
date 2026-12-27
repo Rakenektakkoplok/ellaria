@@ -30,7 +30,17 @@ export async function POST(req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Akun tidak valid untuk dilaporkan.' }, { status: 400 })
     }
 
-    const data = schema.parse(await req.json())
+    let payload: unknown
+    try {
+      payload = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data laporan tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const data = schema.parse(payload)
     const target = await prisma.user.findUnique({
       where: { id: targetId },
       select: { id: true },
