@@ -1,7 +1,8 @@
 
 'use client'
 
-import { useEffect, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
   MessagesSquare,
@@ -15,6 +16,8 @@ import {
   Loader2,
   Globe,
   ShieldCheck,
+  Plus,
+  X,
 } from 'lucide-react'
 
 type Community = {
@@ -29,6 +32,12 @@ type Community = {
 }
 
 export default function CommunityPage() {
+  const router = useRouter()
+  const [createOpen, setCreateOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newDescription, setNewDescription] = useState('')
+  const [createError, setCreateError] = useState('')
   const [communities, setCommunities] = useState<Community[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -63,6 +72,39 @@ export default function CommunityPage() {
     loadCommunities()
   }, [])
 
+  async function createCommunity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (creating) return
+
+    setCreating(true)
+    setCreateError('')
+
+    try {
+      const response = await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newName.trim(),
+          description: newDescription.trim() || undefined,
+          type: 'group',
+        }),
+      })
+      const data = await response.json()
+
+      if (!response.ok || !data.success || !data.community?.id) {
+        throw new Error(data.message || 'Komunitas gagal dibuat.')
+      }
+
+      router.push(`/community/chat?communityId=${encodeURIComponent(data.community.id)}`)
+    } catch (cause) {
+      setCreateError(
+        cause instanceof Error ? cause.message : 'Komunitas gagal dibuat.'
+      )
+    } finally {
+      setCreating(false)
+    }
+  }
+
   const globalRoom = communities.find(
     item => item.type?.toLowerCase() === 'global'
   )
@@ -88,20 +130,97 @@ export default function CommunityPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={loadCommunities}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#8eb8d7]/15 bg-[#14263a]/70 px-3 py-2.5 text-xs text-[#c4d9eb] transition hover:bg-[#1b344c] disabled:opacity-50"
-          >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            Perbarui
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCreateError('')
+                setCreateOpen(value => !value)
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#a7d3f0] px-3 py-2.5 text-xs font-semibold text-[#102337] transition hover:bg-[#c1e4fa]"
+            >
+              <Plus className="h-4 w-4" />
+              Buat komunitas
+            </button>
+            <button
+              type="button"
+              onClick={loadCommunities}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#8eb8d7]/15 bg-[#14263a]/70 px-3 py-2.5 text-xs text-[#c4d9eb] transition hover:bg-[#1b344c] disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              Perbarui
+            </button>
+          </div>
         </header>
+
+        {createOpen && (
+          <section className="mb-6 rounded-2xl border border-[#8eb8d7]/20 bg-[#102238]/80 p-4 shadow-xl backdrop-blur-xl sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-white">Buat komunitas baru</h2>
+                <p className="mt-1 text-xs text-[#91a9bf]">Komunitas publik dapat ditemukan dan diikuti pengguna Ellaria.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                aria-label="Tutup formulir"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 text-white/60 transition hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form onSubmit={createCommunity} className="space-y-3">
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Nama komunitas</span>
+                <input
+                  value={newName}
+                  onChange={event => setNewName(event.target.value)}
+                  required
+                  minLength={2}
+                  maxLength={50}
+                  placeholder="Contoh: Pecinta Fantasy"
+                  className="w-full rounded-xl border border-white/10 bg-[#081522]/70 px-3 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#8eb8d7]/50"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Deskripsi (opsional)</span>
+                <textarea
+                  value={newDescription}
+                  onChange={event => setNewDescription(event.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="Jelaskan topik komunitas ini..."
+                  className="w-full resize-y rounded-xl border border-white/10 bg-[#081522]/70 px-3 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#8eb8d7]/50"
+                />
+              </label>
+              {createError && (
+                <p role="alert" className="rounded-xl border border-red-300/15 bg-red-300/[0.06] px-3 py-2 text-xs text-red-200">{createError}</p>
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="rounded-xl border border-white/10 px-4 py-2.5 text-xs text-white/65 transition hover:bg-white/[0.06]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating || newName.trim().length < 2}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#a7d3f0] px-4 py-2.5 text-xs font-semibold text-[#102337] transition hover:bg-[#c1e4fa] disabled:opacity-50"
+                >
+                  {creating && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {creating ? 'Membuat...' : 'Buat komunitas'}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
 
         <section className="relative overflow-hidden rounded-3xl border border-[#8eb8d7]/20 bg-gradient-to-br from-[#19344e]/90 via-[#102238]/90 to-[#0c1929]/95 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-2xl sm:p-7">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#75b7e5]/10 blur-3xl" />
