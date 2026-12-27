@@ -39,6 +39,7 @@ function FounderQuickLinks() {
     { href: '/founder/bulk-import', label: 'Bulk Import Center' },
     { href: '/founder/cosmetics', label: 'Shop & Kosmetik' },
     { href: '/founder/role-applications', label: 'Pengajuan Creator & Translator' },
+    { href: '/admin/moderator-applications', label: 'Pengajuan Moderator' },
     { href: '/admin/series', label: 'Kelola & Hapus Karya' },
     { href: '/admin/chapters', label: 'Kelola Chapter' },
     { href: '/admin/announcements', label: 'Edit Pengumuman' },

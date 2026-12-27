@@ -40,6 +40,8 @@ export default function ModeratorApplicationsPage() {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({})
+  const [isFounder, setIsFounder] = useState(false)
+  const [accessChecked, setAccessChecked] = useState(false)
 
   const loadApplications = useCallback(async () => {
     setLoading(true)
@@ -89,18 +91,30 @@ export default function ModeratorApplicationsPage() {
     }
 
     if (sessionStatus === 'authenticated') {
-      void loadApplications()
+      let active = true
+      async function checkAccess() {
+        try {
+          const response = await fetch('/api/account/roles', { cache: 'no-store', headers: { Accept: 'application/json' } })
+          const result = await response.json()
+          const roles = Array.isArray(result?.data?.roles) ? result.data.roles.map((role: unknown) => String(role).toUpperCase()) : []
+          if (!active) return
+          const founder = response.ok && result.success === true && roles.includes('FOUNDER')
+          setIsFounder(founder)
+          setAccessChecked(true)
+          if (founder) void loadApplications()
+          else setLoading(false)
+        } catch {
+          if (!active) return
+          setIsFounder(false)
+          setAccessChecked(true)
+          setNotice('Tidak dapat memeriksa akses Founder. Muat ulang halaman.')
+          setLoading(false)
+        }
+      }
+      void checkAccess()
+      return () => { active = false }
     }
   }, [sessionStatus, router, loadApplications])
-
-  const roleInfo = session?.user as
-    | { roles?: string[]; role?: string }
-    | undefined
-
-  const roles = [...(roleInfo?.roles || []), roleInfo?.role || ''].map((value) =>
-    String(value).toUpperCase(),
-  )
-  const isFounder = roles.includes('FOUNDER')
 
   const visibleApplications = useMemo(
     () =>
@@ -153,7 +167,7 @@ export default function ModeratorApplicationsPage() {
     }
   }
 
-  if (sessionStatus === 'loading') {
+  if (sessionStatus === 'loading' || (sessionStatus === 'authenticated' && !accessChecked)) {
     return (
       <main className="min-h-screen bg-[#192838] p-6 text-center text-white">
         Memuat...
