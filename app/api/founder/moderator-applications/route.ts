@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const runtime = 'nodejs'
 
@@ -11,6 +12,10 @@ async function requireFounder() {
 
   if (!session?.user?.id) {
     return { ok: false as const, status: 401, message: 'Silakan login terlebih dahulu.' }
+  }
+
+  if (!(await isActiveUser(session.user.id))) {
+    return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
 
   const user = await prisma.user.findUnique({
@@ -22,7 +27,7 @@ async function requireFounder() {
     },
   })
 
-  if (!user || user.isBanned) {
+  if (!user) {
     return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
 
@@ -87,7 +92,7 @@ export async function GET(req: Request) {
       LIMIT 100
     `
 
-    return NextResponse.json({ success: true, data: applications })
+    return NextResponse.json({ success: true, data: applications }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('FOUNDER_MODERATOR_APPLICATIONS_GET_ERROR:', error)
     return NextResponse.json(
@@ -113,7 +118,12 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
     const parsed = reviewSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(

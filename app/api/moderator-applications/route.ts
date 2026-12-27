@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const runtime = 'nodejs'
 
@@ -21,6 +22,10 @@ export async function GET() {
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 },
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak tersedia.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     const applications = await prisma.$queryRaw<
@@ -50,7 +55,7 @@ export async function GET() {
       LIMIT 10
     `
 
-    return NextResponse.json({ success: true, data: applications })
+    return NextResponse.json({ success: true, data: applications }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('MODERATOR_APPLICATION_GET_ERROR:', error)
     return NextResponse.json(
@@ -71,6 +76,10 @@ export async function POST(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun yang dibatasi tidak dapat mengajukan moderator.' }, { status: 403 })
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: {
@@ -80,7 +89,7 @@ export async function POST(req: Request) {
       },
     })
 
-    if (!user || user.isBanned) {
+    if (!user) {
       return NextResponse.json(
         { success: false, message: 'Akun yang dibatasi tidak dapat mengajukan moderator.' },
         { status: 403 },
@@ -98,7 +107,12 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format pengajuan tidak valid.' }, { status: 400 })
+    }
     const parsed = applicationSchema.safeParse(body)
 
     if (!parsed.success) {
