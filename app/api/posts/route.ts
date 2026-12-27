@@ -20,9 +20,28 @@ const userSelect = {
 
 const createPostSchema = z.object({
   content: z.string().max(5000).optional().nullable(),
-  mediaUrls: z.array(z.string().url()).max(10).optional().default([]),
+  mediaUrls: z.array(
+    z.string().url().max(2048).refine((value) => {
+      try {
+        return new URL(value).protocol === 'https:'
+      } catch {
+        return false
+      }
+    }, { message: 'Media postingan harus menggunakan HTTPS' })
+  ).max(10).optional().default([]),
   type: z.enum(['TEXT', 'IMAGE', 'MIXED']).optional(),
   visibility: z.enum(['PUBLIC', 'FOLLOWERS', 'PRIVATE']).optional(),
+}).superRefine((data, ctx) => {
+  const hasContent = Boolean(data.content?.trim())
+  const hasMedia = data.mediaUrls.length > 0
+  const expectedType = hasContent && hasMedia ? 'MIXED' : hasMedia ? 'IMAGE' : 'TEXT'
+  if (data.type && data.type !== expectedType) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['type'],
+      message: 'Jenis postingan tidak sesuai dengan isi dan media',
+    })
+  }
 })
 
 async function notifyMentionedUsers(
@@ -307,7 +326,15 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data postingan tidak valid' },
+        { status: 400 }
+      )
+    }
     const data = createPostSchema.parse(body)
     const content = data.content?.trim() || null
     const mediaUrls = data.mediaUrls
