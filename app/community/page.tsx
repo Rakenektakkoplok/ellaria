@@ -244,7 +244,7 @@ export default function CommunityPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Deskripsi (opsional)</span>
+                <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Jenis komunitas</span>
                 <select
                   value={newType}
                   onChange={event => setNewType(event.target.value as 'group' | 'private')}

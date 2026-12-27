@@ -157,11 +157,10 @@ export async function DELETE(req: Request, { params }: Params) {
     if (!community || membership?.role !== 'OWNER') return NextResponse.json({ success: false, message: 'Hanya pemilik komunitas yang dapat mengeluarkan anggota.' }, { status: 403 })
     const userId = new URL(req.url).searchParams.get('userId')
     if (!userId || userId === session.user.id) return NextResponse.json({ success: false, message: 'Anggota tujuan tidak valid.' }, { status: 400 })
-    const target = await prisma.communityMember.findUnique({
-      where: { communityId_userId: { communityId: id, userId } },
+    const removed = await prisma.communityMember.deleteMany({
+      where: { communityId: id, userId, role: { not: 'OWNER' } },
     })
-    if (!target || target.role === 'OWNER') return NextResponse.json({ success: false, message: 'Anggota tidak ditemukan.' }, { status: 404 })
-    await prisma.communityMember.delete({ where: { id: target.id } })
+    if (removed.count !== 1) return NextResponse.json({ success: false, message: 'Anggota tidak ditemukan atau kepemilikannya baru saja berubah.' }, { status: 409 })
     await prisma.auditLog.create({
       data: { userId: session.user.id, action: 'COMMUNITY_MEMBER_REMOVED', targetId: id, targetType: 'Community', details: { removedUserId: userId } },
     }).catch(error => console.error('COMMUNITY MEMBER AUDIT ERROR:', error))
