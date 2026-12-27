@@ -2,6 +2,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 type Reward = {
   id: string
@@ -23,6 +24,7 @@ type RewardData = {
 }
 
 export default function DailyRewardPage() {
+  const router = useRouter()
   const [data, setData] = useState<RewardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [claiming, setClaiming] = useState(false)
@@ -37,6 +39,14 @@ export default function DailyRewardPage() {
         cache: 'no-store',
       })
 
+      if (response.status === 401) {
+        router.replace('/login')
+        return
+      }
+      if (response.status === 401) {
+        router.replace('/login')
+        return
+      }
       const result = await response.json()
 
       if (!response.ok || !result.success) {
@@ -51,7 +61,7 @@ export default function DailyRewardPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [router])
 
   useEffect(() => {
     loadReward()

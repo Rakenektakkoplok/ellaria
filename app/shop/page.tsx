@@ -19,8 +19,8 @@ export default function ShopPage() {
   const [busy,setBusy]=useState('')
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
-  async function load(){
-    setLoading(true);setError('')
+  async function load(silent = false){
+    if(!silent)setLoading(true);setError('')
     try{
       const response=await fetch('/api/shop/cosmetics',{cache:'no-store'})
       const result=await response.json()
@@ -28,7 +28,7 @@ export default function ShopPage() {
       if(!response.ok||!result.success)throw new Error(result.message||'Gagal memuat Shop.')
       setCatalog(result.data)
     }catch(cause){setError(cause instanceof Error?cause.message:'Terjadi kesalahan.')}
-    finally{setLoading(false)}
+    finally{if(!silent)setLoading(false)}
   }
   useEffect(()=>{void load()},[])
   async function buy(kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item',id:string){
@@ -39,7 +39,7 @@ export default function ShopPage() {
       const result=await response.json()
       if(!response.ok||!result.success)throw new Error(result.message||'Pembelian gagal.')
       setNotice(result.message)
-      await load()
+      await load(true)
     }catch(cause){setError(cause instanceof Error?cause.message:'Pembelian gagal.')}
     finally{setBusy('')}
   }
