@@ -7,6 +7,12 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 const noStore = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 export async function GET() {
@@ -14,7 +20,7 @@ export async function GET() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu.',
@@ -24,7 +30,7 @@ export async function GET() {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan arsip Story.' },
         { status: 403, headers: noStore }
       )
@@ -40,7 +46,7 @@ export async function GET() {
     })
 
     if (!user) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Akun tidak ditemukan.',
@@ -49,14 +55,14 @@ export async function GET() {
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       enabled: user.storyArchiveEnabled,
     }, { headers: noStore })
   } catch (error) {
     console.error('GET STORY ARCHIVE SETTINGS ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengambil pengaturan arsip Story.',
@@ -74,17 +80,17 @@ export async function PATCH(req: Request) {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
     if (!userId) {
-      return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401, headers })
+      return privateJson({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401, headers })
     }
     if (!(await isActiveUser(userId))) {
-      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah pengaturan arsip Story.' }, { status: 403, headers })
+      return privateJson({ success: false, message: 'Akun tidak dapat mengubah pengaturan arsip Story.' }, { status: 403, headers })
     }
     let body: unknown
     try { body = await req.json() } catch {
-      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400, headers })
+      return privateJson({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400, headers })
     }
     if (!body || typeof body !== 'object' || Array.isArray(body) || typeof (body as Record<string, unknown>).enabled !== 'boolean') {
-      return NextResponse.json({ success: false, message: 'Status arsip harus berupa boolean.' }, { status: 400, headers })
+      return privateJson({ success: false, message: 'Status arsip harus berupa boolean.' }, { status: 400, headers })
     }
     const enabled = (body as { enabled: boolean }).enabled
     const result = await prisma.user.updateMany({
@@ -92,11 +98,11 @@ export async function PATCH(req: Request) {
       data: { storyArchiveEnabled: enabled },
     })
     if (result.count === 0) {
-      return NextResponse.json({ success: false, message: 'Akun tidak ditemukan atau tidak aktif.' }, { status: 403, headers })
+      return privateJson({ success: false, message: 'Akun tidak ditemukan atau tidak aktif.' }, { status: 403, headers })
     }
-    return NextResponse.json({ success: true, enabled, message: enabled ? 'Arsip Story diaktifkan.' : 'Arsip Story dinonaktifkan. Story yang sudah tersimpan tidak dihapus.' }, { headers })
+    return privateJson({ success: true, enabled, message: enabled ? 'Arsip Story diaktifkan.' : 'Arsip Story dinonaktifkan. Story yang sudah tersimpan tidak dihapus.' }, { headers })
   } catch (error) {
     console.error('UPDATE STORY ARCHIVE SETTINGS ERROR:', error)
-    return NextResponse.json({ success: false, message: 'Gagal memperbarui pengaturan arsip Story.' }, { status: 500, headers })
+    return privateJson({ success: false, message: 'Gagal memperbarui pengaturan arsip Story.' }, { status: 500, headers })
   }
 }

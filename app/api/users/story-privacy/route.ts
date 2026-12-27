@@ -8,6 +8,12 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 const updateSchema = z.object({
   storyId: z.string().min(1),
   visibility: z.enum(['PUBLIC', 'FOLLOWERS', 'PRIVATE']),
@@ -18,14 +24,14 @@ export async function GET() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
       )
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan privasi Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -53,13 +59,13 @@ export async function GET() {
       take: 60,
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       stories,
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET STORY PRIVACY ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal mengambil pengaturan privasi Story.' },
       { status: 500 }
     )
@@ -71,14 +77,14 @@ export async function PATCH(req: Request) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         { status: 401 }
       )
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengubah privasi Story.' },
         { status: 403, headers: { 'Cache-Control': 'no-store' } }
       )
@@ -89,7 +95,7 @@ export async function PATCH(req: Request) {
     try {
       rawBody = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Format permintaan tidak valid.' },
         { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -110,27 +116,27 @@ export async function PATCH(req: Request) {
     })
 
     if (result.count === 0) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Story tidak ditemukan atau sudah kedaluwarsa.' },
         { status: 404 }
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Privasi Story berhasil diperbarui.',
       visibility: body.visibility,
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Data privasi tidak valid.' },
         { status: 400 }
       )
     }
 
     console.error('UPDATE STORY PRIVACY ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal memperbarui privasi Story.' },
       { status: 500 }
     )

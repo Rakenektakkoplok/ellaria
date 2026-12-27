@@ -7,6 +7,12 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 type Context = {
   params: Promise<{
     id: string
@@ -23,7 +29,7 @@ export async function POST(
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -35,7 +41,7 @@ export async function POST(
     const userId = session.user.id
 
     if (!(await isActiveUser(userId))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat menerbitkan ulang Story.' },
         { status: 403 }
       )
@@ -44,7 +50,7 @@ export async function POST(
     const storyId = routeParams.id
 
     if (!storyId || typeof storyId !== 'string') {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'ID Story tidak valid',
@@ -69,7 +75,7 @@ export async function POST(
     })
 
     if (!archivedStory) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Story tidak ditemukan dalam arsip',
@@ -107,7 +113,7 @@ export async function POST(
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Story berhasil diterbitkan ulang',
       story: newStory,
@@ -115,7 +121,7 @@ export async function POST(
   } catch (error) {
     console.error('REPUBLISH ARCHIVED STORY ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal menerbitkan ulang Story',
@@ -134,7 +140,7 @@ export async function PATCH(
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
       )
@@ -142,7 +148,7 @@ export async function PATCH(
 
     const userId = session.user.id
     if (!(await isActiveUser(userId))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengelola Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -159,20 +165,20 @@ export async function PATCH(
     })
 
     if (result.count === 0) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Story aktif tidak ditemukan atau bukan milikmu.' },
         { status: 404 }
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       archived: true,
       message: 'Story berhasil diarsipkan.',
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('ARCHIVE ACTIVE STORY ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal mengarsipkan Story.' },
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
@@ -189,7 +195,7 @@ export async function DELETE(
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -201,7 +207,7 @@ export async function DELETE(
     const userId = session.user.id
 
     if (!(await isActiveUser(userId))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengelola arsip Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -210,7 +216,7 @@ export async function DELETE(
     const storyId = routeParams.id
 
     if (!storyId || typeof storyId !== 'string') {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'ID Story tidak valid',
@@ -228,7 +234,7 @@ export async function DELETE(
     })
 
     if (result.count === 0) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Story tidak ditemukan dalam arsip',
@@ -237,7 +243,7 @@ export async function DELETE(
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       deleted: true,
       message: 'Story berhasil dihapus secara permanen',
@@ -245,7 +251,7 @@ export async function DELETE(
   } catch (error) {
     console.error('DELETE ARCHIVED STORY ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal menghapus Story dari arsip',
