@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,8 @@ async function requireAdmin() {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(session.user.id)
+  if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
   if (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER)) return null

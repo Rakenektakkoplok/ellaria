@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { AuditService } from '@/lib/audit/audit.service'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 async function getCurrentUserRoles(userId: string) {
   const user = await prisma.user.findUnique({
@@ -14,7 +15,8 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(userId)
+  if (!user || user.isBanned || !active) return null
 
   return Array.from(new Set([
     user.role,

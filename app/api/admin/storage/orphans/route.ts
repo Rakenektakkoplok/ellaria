@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { Role } from '@prisma/client'
 import { z } from 'zod'
@@ -29,7 +30,8 @@ async function getAdmin() {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(session.user.id)
+  if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
     user.role,
