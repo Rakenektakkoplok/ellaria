@@ -183,12 +183,17 @@ export async function POST(req: Request) {
     console.error('MODERATOR_APPLICATION_POST_ERROR:', error)
 
     // The partial unique index prevents two pending applications for one user.
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2002'
-    ) {
+    const prismaCode =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String(error.code)
+        : ''
+    const databaseCode =
+      typeof error === 'object' && error !== null && 'meta' in error &&
+      typeof error.meta === 'object' && error.meta !== null && 'code' in error.meta
+        ? String(error.meta.code)
+        : ''
+
+    if (prismaCode === 'P2002' || databaseCode === '23505' || prismaCode === 'P2010' && databaseCode === '23505') {
       return NextResponse.json(
         { success: false, message: 'Kamu masih memiliki pengajuan yang sedang diproses.' },
         { status: 409 },
