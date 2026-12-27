@@ -208,6 +208,10 @@ export async function PATCH(
             id: true,
             creatorId: true,
             status: true,
+            inventoryItemId: true,
+            inventoryItem: {
+              select: { isTransferable: true },
+            },
           },
         })
 
@@ -222,6 +226,41 @@ export async function PATCH(
         if (giveaway.status !== 'OPEN') {
           throw new Error('GIVEAWAY_NOT_OPEN')
         }
+
+        if (!giveaway.inventoryItem.isTransferable) {
+          throw new Error('ITEM_NOT_TRANSFERABLE')
+        }
+
+        // Pastikan jumlah penerima yang dipilih tidak melebihi salinan
+        // yang benar-benar dimiliki dan belum dialokasikan untuk pengiriman.
+        const ownedCopies = await tx.userInventory.findMany({
+          where: {
+            userId,
+            itemId: giveaway.inventoryItemId,
+          },
+          select: { id: true },
+        })
+        const copyIds = ownedCopies.map((copy) => copy.id)
+        const reservedCopies = copyIds.length
+          ? await tx.sharingDelivery.findMany({
+              where: {
+                userInventoryId: { in: copyIds },
+                status: { in: ['READY_TO_SEND', 'SENT'] },
+              },
+              select: { userInventoryId: true },
+            })
+          : []
+        const reservedCopyIds = new Set(
+          reservedCopies
+            .map((delivery) => delivery.userInventoryId)
+            .filter((id): id is string => Boolean(id))
+        )
+        const waitingDeliveries = await tx.sharingDelivery.count({
+          where: { giveawayId, status: 'WAITING_FOR_ITEM' },
+        })
+        const availableCapacity =
+          ownedCopies.filter((copy) => !reservedCopyIds.has(copy.id)).length -
+          waitingDeliveries
 
         const claims = await tx.sharingClaim.findMany({
           where: {
@@ -254,6 +293,10 @@ export async function PATCH(
 
         if (eligibleClaims.length !== claims.length) {
           throw new Error('CLAIMANT_NOT_AVAILABLE')
+        }
+
+        if (eligibleClaims.length > Math.max(0, availableCapacity)) {
+          throw new Error('INSUFFICIENT_INVENTORY_COPIES')
         }
 
         await tx.sharingClaim.updateMany({
@@ -380,6 +423,14 @@ export async function PATCH(
         CLAIMANT_NOT_AVAILABLE: {
           message: 'Sebagian pengklaim tidak dapat menerima hadiah',
           status: 409,
+        },
+        INSUFFICIENT_INVENTORY_COPIES: {
+          message: 'Jumlah penerima melebihi salinan item yang tersedia di Inventory. Siapkan item tambahan atau pilih lebih sedikit penerima.',
+          status: 409,
+        },
+        ITEM_NOT_TRANSFERABLE: {
+          message: 'Item ini sudah tidak dapat dibagikan.',
+          status: 400,
         },
       }
 
