@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Loader2, ShieldAlert } from 'lucide-react'
 
 export default function BlockUserButton({ userId }: { userId: string }) {
+  const router = useRouter()
   const [blocked, setBlocked] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -42,6 +44,7 @@ export default function BlockUserButton({ userId }: { userId: string }) {
       }
       setBlocked(Boolean(result.blocked))
       setNotice(result.message || 'Pengaturan blokir diperbarui.')
+      router.refresh()
     } catch {
       setNotice('Koneksi bermasalah. Coba lagi.')
     } finally {

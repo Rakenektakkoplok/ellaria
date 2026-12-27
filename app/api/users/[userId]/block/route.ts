@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
   params: Promise<{
@@ -20,6 +21,13 @@ export async function POST(_req: Request, { params }: Context) {
       return NextResponse.json(
         { success: false, message: 'Anda harus login' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah pengaturan blokir.' },
+        { status: 403 }
       )
     }
 
@@ -222,10 +230,13 @@ export async function GET(_req: Request, { params }: Context) {
       select: { id: true },
     })
 
-    return NextResponse.json({
-      success: true,
-      blocked: !!block,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        blocked: !!block,
+      },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
   } catch (error) {
     console.error('USER_BLOCK_STATUS_ERROR:', error)
 
