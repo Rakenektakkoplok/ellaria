@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const stickerIds = [
   'hello',
@@ -56,11 +57,7 @@ export async function GET(req: Request, { params }: Params) {
       )
     }
 
-    const account = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isBanned: true },
-    })
-    if (!account || account.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }
@@ -135,11 +132,7 @@ export async function POST(req: Request, { params }: Params) {
       )
     }
 
-    const account = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isBanned: true },
-    })
-    if (!account || account.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }

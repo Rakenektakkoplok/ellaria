@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const createSchema = z.object({
   name: z.string().min(2).max(50),
@@ -90,6 +91,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membuat komunitas.' },
+        { status: 403 }
       )
     }
 

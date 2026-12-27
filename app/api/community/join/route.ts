@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const schema = z.object({
   communityId: z.string().min(1),
@@ -22,11 +23,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const account = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { isBanned: true },
-    })
-    if (!account || account.isBanned) {
+    if (!(await isActiveUser(session.user.id))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }
