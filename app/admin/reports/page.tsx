@@ -94,18 +94,22 @@ export default function ModeratorReportsPage() {
   const [status, setStatus] = useState('PENDING')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState('')
   const [processingAction, setProcessingAction] = useState<ProcessingActionState>(null)
   const [feedback, setFeedback] = useState<FeedbackState>(null)
 
-  const loadReports = useCallback(async (selectedStatus = status) => {
-    setLoading(true)
+  const loadReports = useCallback(async (selectedStatus = status, nextPage = 1, append = false) => {
+    if (append) setLoadingMore(true)
+    else setLoading(true)
     setError('')
 
     try {
       const response = await fetch(
-        `/api/moderator/reports?status=${encodeURIComponent(selectedStatus)}&limit=100`,
+        `/api/moderator/reports?status=${encodeURIComponent(selectedStatus)}&limit=50&page=${nextPage}`,
         { cache: 'no-store' }
       )
 
@@ -115,7 +119,10 @@ export default function ModeratorReportsPage() {
         throw new Error(data.message || 'Gagal mengambil laporan.')
       }
 
-      setReports(Array.isArray(data.reports) ? data.reports : [])
+      const incoming = Array.isArray(data.reports) ? data.reports : []
+      setReports((current) => append ? [...current, ...incoming] : incoming)
+      setPage(nextPage)
+      setHasMore(Boolean(data.hasMore))
       setLastUpdated(
         new Date().toLocaleTimeString('id-ID', {
           hour: '2-digit',
@@ -128,9 +135,14 @@ export default function ModeratorReportsPage() {
           ? err.message
           : 'Terjadi kesalahan saat mengambil laporan.'
       )
-      setReports([])
+      if (!append) {
+        setReports([])
+        setHasMore(false)
+        setPage(1)
+      }
     } finally {
       setLoading(false)
+      setLoadingMore(false)
     }
   }, [status])
 
@@ -266,7 +278,7 @@ export default function ModeratorReportsPage() {
               <button
                 key={filter.value}
                 type="button"
-                onClick={() => setStatus(filter.value)}
+                onClick={() => { setReports([]); setPage(1); setHasMore(false); setStatus(filter.value) }}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   status === filter.value
                     ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#C3DCF7]'
@@ -584,6 +596,19 @@ export default function ModeratorReportsPage() {
                 </article>
               )
             })}
+          </div>
+        )}
+
+        {!loading && hasMore && (
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={() => void loadReports(status, page + 1, true)}
+              disabled={loadingMore || Boolean(processingAction)}
+              className="rounded-xl border border-white/10 bg-white/[0.05] px-5 py-3 text-sm font-medium text-white/75 transition hover:bg-white/10 disabled:opacity-50"
+            >
+              {loadingMore ? 'Memuat laporan...' : 'Muat lebih banyak'}
+            </button>
           </div>
         )}
       </div>

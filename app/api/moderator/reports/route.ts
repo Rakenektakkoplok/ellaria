@@ -135,18 +135,19 @@ export async function GET(req: Request) {
       ? Math.min(Math.max(parsedLimit, 1), 100)
       : 50
 
-    const reportWhere = status
-      ? { status }
-      : undefined
+    const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10)
+    const page = Number.isFinite(parsedPage) ? Math.min(Math.max(parsedPage, 1), 1000) : 1
+    const offset = (page - 1) * limit
+    const reportWhere = status ? { status } : undefined
 
-    const [generalReports, commentReports] =
+    const [generalReports, commentReports, generalTotal, commentTotal] =
       await Promise.all([
         prisma.report.findMany({
           where: reportWhere,
           orderBy: {
             createdAt: 'desc',
           },
-          take: limit,
+          take: offset + limit,
           include: {
             user: {
               select: {
@@ -199,6 +200,8 @@ export async function GET(req: Request) {
             },
           },
         }),
+        prisma.report.count({ where: reportWhere }),
+        prisma.commentReport.count({ where: reportWhere }),
       ])
 
     const storyIds = generalReports.filter((report) => report.targetType === 'STORY').map((report) => report.targetId)
@@ -337,15 +340,20 @@ export async function GET(req: Request) {
           b.createdAt.getTime() -
           a.createdAt.getTime()
       )
-      .slice(0, limit)
+      .slice(offset, offset + limit)
+
+    const total = generalTotal + commentTotal
 
     return NextResponse.json({
       success: true,
       reports,
-      total: reports.length,
+      total,
+      page,
+      hasMore: offset + reports.length < total,
       filters: {
         status: status || 'ALL',
         limit,
+        page,
       },
     })
   } catch (error) {
