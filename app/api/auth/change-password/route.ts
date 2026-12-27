@@ -52,6 +52,9 @@ export async function POST(request: Request) {
     if (!user || user.isBanned) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat melakukan tindakan ini.' }, { status: 403 })
     }
+    if (!user.passwordHash) {
+      return NextResponse.json({ success: false, message: 'Akun ini belum menggunakan password. Atur password melalui metode pemulihan akun yang tersedia.' }, { status: 400 })
+    }
 
     const validPassword = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash)
     if (!validPassword) {
@@ -59,7 +62,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Password saat ini salah.' }, { status: 400 })
     }
 
-    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
     const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12)
     await prisma.user.update({
       where: { id: user.id },
@@ -68,6 +70,7 @@ export async function POST(request: Request) {
         sessionVersion: { increment: 1 },
       },
     })
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
 
     return NextResponse.json({
       success: true,
