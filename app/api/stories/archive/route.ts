@@ -21,10 +21,15 @@ export async function GET(req: Request) {
     stage = 'USER_SETTINGS'
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { storyArchiveEnabled: true } })
     if (!user) return NextResponse.json({ success: false, message: 'Akun tidak ditemukan' }, { status: 404, headers: privateHeaders })
-    if (!user.storyArchiveEnabled) return NextResponse.json({ success: true, enabled: false, stories: [], hasMore: false, nextCursor: null, total: 0 }, { headers: privateHeaders })
-
-    stage = 'ARCHIVE_EXPIRED_STORIES'
-    await prisma.story.updateMany({ where: { userId, isArchived: false, expiresAt: { lte: new Date() } }, data: { isArchived: true } })
+    // The setting controls automatic archiving only. Existing and manually
+    // archived stories remain visible and manageable when it is disabled.
+    if (user.storyArchiveEnabled) {
+      stage = 'ARCHIVE_EXPIRED_STORIES'
+      await prisma.story.updateMany({
+        where: { userId, isArchived: false, expiresAt: { lte: new Date() } },
+        data: { isArchived: true },
+      })
+    }
     if (cursor) {
       stage = 'VALIDATE_CURSOR'
       const cursorStory = await prisma.story.findFirst({ where: { id: cursor, userId, isArchived: true }, select: { id: true } })

@@ -334,7 +334,7 @@ export default function StoriesPage() {
 
   async function archiveActiveStory() {
     if (!active || !isOwner || archiving) return
-    if (!window.confirm('Arsipkan Story ini sekarang? Story akan hilang dari feed dan tersimpan di arsip jika fitur arsip aktif.')) return
+    if (!window.confirm('Arsipkan Story ini sekarang? Story akan hilang dari feed dan tersimpan di arsip pribadimu.')) return
 
     setArchiving(true)
     setNotice('')

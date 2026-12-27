@@ -112,14 +112,7 @@ export default function StoryArchivePage() {
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memperbarui pengaturan arsip.')
       setEnabled(result.enabled === true)
       setNotice(result.message || 'Pengaturan arsip berhasil diperbarui.')
-      if (!nextEnabled) {
-        setStories([])
-        setHasMore(false)
-        setNextCursor(null)
-        setTotalStories(0)
-      } else {
-        await loadArchive()
-      }
+      await loadArchive()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memperbarui pengaturan arsip.')
     } finally {
