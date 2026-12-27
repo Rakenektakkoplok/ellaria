@@ -6,10 +6,11 @@ import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function getSeriesSlug(link: string): string | null {
-  const match = link.match(/^\\/series\\/([a-z0-9]+(?:-[a-z0-9]+)*)$/)
-  return match?.[1] ?? null
+  const prefix = '/series/'
+  if (!link.startsWith(prefix)) return null
+  const slug = link.slice(prefix.length)
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null
 }
-
 async function isPublishedSeriesLink(link: string): Promise<boolean> {
   const slug = getSeriesSlug(link)
   if (!slug) return false
