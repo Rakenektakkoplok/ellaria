@@ -133,7 +133,12 @@ export const authOptions: NextAuthOptions = {
         })
 
         if (currentUser) {
-          if (typeof token.sessionVersion === 'number' && token.sessionVersion !== currentUser.sessionVersion) return null
+          if (typeof token.sessionVersion === 'number' && token.sessionVersion !== currentUser.sessionVersion) {
+            token.id = ''
+            token.sub = ''
+            token.sessionInvalid = true
+            return token
+          }
           token.sessionVersion = currentUser.sessionVersion
           token.username = currentUser.username
           token.avatar = currentUser.avatar
@@ -156,7 +161,7 @@ export const authOptions: NextAuthOptions = {
 
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string
+        session.user.id = token.sessionInvalid ? '' : token.id as string
         session.user.username = token.username as string
         session.user.role = token.role as import('@prisma/client').Role
         session.user.roles =

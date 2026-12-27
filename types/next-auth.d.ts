@@ -14,6 +14,7 @@ declare module 'next-auth' {
       level?: number
       isBanned?: boolean
     sessionVersion?: number
+    sessionInvalid?: boolean
     } & DefaultSession['user']
   }
 
