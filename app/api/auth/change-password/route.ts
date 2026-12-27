@@ -11,6 +11,7 @@ const schema = z.object({
   currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
   newPassword: z.string()
     .min(8, 'Password baru minimal 8 karakter')
+    .max(72, 'Password baru maksimal 72 karakter')
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Gunakan huruf besar, huruf kecil, dan angka'),
   confirmPassword: z.string(),
 }).refine((value) => value.newPassword === value.confirmPassword, {

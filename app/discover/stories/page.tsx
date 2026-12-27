@@ -64,6 +64,9 @@ export default function StoriesPage() {
 
   const [stories, setStories] = useState<Story[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingMoreStories, setLoadingMoreStories] = useState(false)
+  const [storiesHasMore, setStoriesHasMore] = useState(false)
+  const [storiesCursor, setStoriesCursor] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -130,6 +133,8 @@ export default function StoriesPage() {
       }
 
       setStories(data.stories || [])
+      setStoriesHasMore(Boolean(data.hasMore))
+      setStoriesCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
     } catch (e) {
       setError(
         e instanceof Error ? e.message : 'Terjadi kesalahan.'
@@ -138,6 +143,28 @@ export default function StoriesPage() {
       setLoading(false)
     }
   }, [router])
+
+  const loadMoreStories = useCallback(async () => {
+    if (!storiesCursor || !storiesHasMore || loadingMoreStories) return
+    setLoadingMoreStories(true)
+    setError('')
+    try {
+      const params = new URLSearchParams({ limit: '60', cursor: storiesCursor })
+      const response = await fetch('/api/stories?' + params.toString(), { cache: 'no-store' })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Gagal memuat Story berikutnya.')
+      setStories(current => {
+        const known = new Set(current.map(item => item.id))
+        return [...current, ...(Array.isArray(data.stories) ? data.stories.filter((item: Story) => !known.has(item.id)) : [])]
+      })
+      setStoriesHasMore(Boolean(data.hasMore))
+      setStoriesCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Gagal memuat Story berikutnya.')
+    } finally {
+      setLoadingMoreStories(false)
+    }
+  }, [storiesCursor, storiesHasMore, loadingMoreStories])
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -639,6 +666,19 @@ export default function StoriesPage() {
                 </section>
               )
             })}
+          </div>
+        )}
+        {!loading && stories.length > 0 && storiesHasMore && (
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={() => void loadMoreStories()}
+              disabled={loadingMoreStories}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] px-5 py-3 text-xs font-semibold text-[#C3DCF7] transition hover:bg-[#A8C9EE]/[0.14] disabled:opacity-50"
+            >
+              {loadingMoreStories && <Loader2 size={14} className="animate-spin" />}
+              {loadingMoreStories ? 'Memuat...' : 'Muat Story lainnya'}
+            </button>
           </div>
         )}
       </div>

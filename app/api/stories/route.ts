@@ -46,10 +46,22 @@ export async function GET(req: Request) {
     const viewerId = session?.user?.id
     const { searchParams } = new URL(req.url)
 
-    const limit = Math.min(
-      Math.max(Number(searchParams.get('limit')) || 30, 1),
-      60
-    )
+    if (viewerId && !(await isActiveUser(viewerId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengakses Stories.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const rawLimit = searchParams.get('limit')
+    const limit = rawLimit === null ? 30 : Number(rawLimit)
+    const cursor = searchParams.get('cursor')?.trim() || null
+    if (!Number.isInteger(limit) || limit < 1 || limit > 60) {
+      return NextResponse.json(
+        { success: false, message: 'Limit Story harus antara 1 dan 60.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
 
     let followingIds: string[] = []
     let blockedUserIds: string[] = []
@@ -116,12 +128,24 @@ export async function GET(req: Request) {
       ],
     }
 
-    const stories = await prisma.story.findMany({
+    if (cursor) {
+      const cursorStory = await prisma.story.findFirst({
+        where: { ...where, id: cursor },
+        select: { id: true },
+      })
+      if (!cursorStory) {
+        return NextResponse.json(
+          { success: false, message: 'Penanda halaman Story tidak valid.' },
+          { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+        )
+      }
+    }
+
+    const rows = await prisma.story.findMany({
       where,
-      take: limit,
-      orderBy: {
-        createdAt: 'desc',
-      },
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         user: {
           select: userSelect,
@@ -147,6 +171,10 @@ export async function GET(req: Request) {
       },
     })
 
+    const hasMore = rows.length > limit
+    const stories = hasMore ? rows.slice(0, limit) : rows
+    const nextCursor = hasMore ? stories[stories.length - 1]?.id ?? null : null
+
     return NextResponse.json({
       success: true,
       stories: stories.map((story) => ({
@@ -156,6 +184,8 @@ export async function GET(req: Request) {
         isSaved:
           'saves' in story ? story.saves.length > 0 : false,
       })),
+      hasMore,
+      nextCursor,
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET STORIES ERROR:', error)
