@@ -87,6 +87,17 @@ export async function POST(_request: Request, { params }: Context) {
 
     const allowed = await canViewStory(routeParams.id, viewerId)
 
+    if (allowed) {
+      const ownerStory = await prisma.story.findUnique({
+        where: { id: routeParams.id },
+        select: { userId: true },
+      })
+      if (ownerStory?.userId === viewerId) {
+        const viewCount = await prisma.storyView.count({ where: { storyId: routeParams.id } })
+        return NextResponse.json({ success: true, viewed: true, viewCount })
+      }
+    }
+
     if (!allowed) {
       return NextResponse.json(
         { success: false, message: 'Story tidak tersedia.' },

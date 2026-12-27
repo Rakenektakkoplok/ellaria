@@ -7,6 +7,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 import { updateConversationStreak } from '@/lib/messages/streak'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,13 @@ export async function POST(req: Request, { params }: Context) {
       return response(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         401
+      )
+    }
+
+    if (!(await isActiveUser(senderId))) {
+      return response(
+        { success: false, message: 'Akun tidak dapat membalas Story.' },
+        403
       )
     }
 
