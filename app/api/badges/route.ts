@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function GET() {
@@ -13,6 +14,10 @@ export async function GET() {
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    if (!session.user?.id || !(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses badge.' }, { status: 403 })
     }
 
     const badges = await prisma.userBadge.findMany({
@@ -44,7 +49,18 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!session.user?.id) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+    }
+    const [actor, active] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      }),
+      isActiveUser(session.user.id),
+    ])
+    const roles = new Set(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
+    if (!actor || actor.isBanned || !active || (!roles.has('ADMIN') && !roles.has('FOUNDER'))) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }
