@@ -21,7 +21,8 @@ type ActionStatus = 'REVIEWED' | 'RESOLVED' | 'REJECTED'
 type CommentAction = 'HIDE_COMMENT' | 'UNHIDE_COMMENT'
 type StoryAction = 'ARCHIVE_STORY' | 'RESTORE_STORY'
 type UserAction = 'SUSPEND_ACCOUNT' | 'RESTORE_ACCOUNT'
-type ProcessingAction = ActionStatus | CommentAction | StoryAction | UserAction
+type PostCommentAction = 'DELETE_POST_COMMENT'
+type ProcessingAction = ActionStatus | CommentAction | StoryAction | UserAction | PostCommentAction
 
 type ReportItem = {
   id: string
@@ -148,7 +149,7 @@ export default function ModeratorReportsPage() {
 
       try {
         const isCommentAction =
-          action === 'HIDE_COMMENT' || action === 'UNHIDE_COMMENT'
+          action === 'HIDE_COMMENT' || action === 'UNHIDE_COMMENT' || action === 'DELETE_POST_COMMENT'
 
         const response = await fetch('/api/moderator/reports', {
           method: 'PATCH',
@@ -361,6 +362,7 @@ export default function ModeratorReportsPage() {
               const isRestoringStory = isThisReportProcessing && processingAction.action === 'RESTORE_STORY'
               const isSuspendingAccount = isThisReportProcessing && processingAction.action === 'SUSPEND_ACCOUNT'
               const isRestoringAccount = isThisReportProcessing && processingAction.action === 'RESTORE_ACCOUNT'
+              const isDeletingPostComment = isThisReportProcessing && processingAction.action === 'DELETE_POST_COMMENT'
 
               return (
                 <article
@@ -496,6 +498,21 @@ export default function ModeratorReportsPage() {
                         >
                           {report.target.isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                           {isArchivingStory ? 'Mengarsipkan...' : isRestoringStory ? 'Memulihkan...' : report.target.isHidden ? 'Pulihkan Story' : 'Arsipkan Story'}
+                        </button>
+                      )}
+
+                      {report.reportType === 'REPORT' && report.targetType === 'POST_COMMENT' && report.target && (
+                        <button
+                          type="button"
+                          disabled={Boolean(processingAction)}
+                          onClick={() => {
+                            if (!window.confirm('Hapus komentar postingan ini? Tindakan ini tidak dapat dibatalkan.')) return
+                            void handleAction(report, 'DELETE_POST_COMMENT')
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/25 bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <EyeOff className="h-3.5 w-3.5" />
+                          {isDeletingPostComment ? 'Menghapus...' : 'Hapus Komentar'}
                         </button>
                       )}
 

@@ -29,6 +29,7 @@ const ALLOWED_COMMENT_ACTIONS = [
 
 const ALLOWED_STORY_ACTIONS = ['ARCHIVE_STORY', 'RESTORE_STORY'] as const
 const ALLOWED_USER_ACTIONS = ['SUSPEND_ACCOUNT', 'RESTORE_ACCOUNT'] as const
+const ALLOWED_POST_COMMENT_ACTIONS = ['DELETE_POST_COMMENT'] as const
 
 const FINAL_RESOLUTION_STATUSES = [
   'RESOLVED',
@@ -522,6 +523,38 @@ export async function PATCH(req: Request) {
         isHidden: result.isArchived,
         message: result.unchanged ? 'Status Story sudah sesuai' : result.isArchived ? 'Story berhasil diarsipkan' : 'Story berhasil dipulihkan',
       })
+    }
+
+    // MODERASI KOMENTAR POSTINGAN: HAPUS DENGAN AUDIT LOG
+    if (rawAction && ALLOWED_POST_COMMENT_ACTIONS.includes(rawAction as (typeof ALLOWED_POST_COMMENT_ACTIONS)[number])) {
+      if (reportType !== 'REPORT') {
+        return NextResponse.json({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
+      }
+      const result = await prisma.$transaction(async (tx) => {
+        const report = await tx.report.findUnique({
+          where: { id },
+          select: { id: true, targetId: true, targetType: true, reason: true },
+        })
+        if (!report || report.targetType !== 'POST_COMMENT') return { notFound: true as const }
+        const comment = await tx.postComment.findUnique({
+          where: { id: report.targetId },
+          select: { id: true },
+        })
+        if (!comment) return { notFound: true as const }
+        await tx.postComment.delete({ where: { id: comment.id } })
+        await tx.auditLog.create({
+          data: {
+            userId: currentUser.id,
+            action: 'DELETE_POST_COMMENT',
+            targetId: comment.id,
+            targetType: 'POST_COMMENT',
+            details: { reportId: report.id, reason: report.reason },
+          },
+        })
+        return { notFound: false as const }
+      })
+      if (result.notFound) return NextResponse.json({ success: false, message: 'Laporan atau komentar postingan tidak ditemukan' }, { status: 404 })
+      return NextResponse.json({ success: true, message: 'Komentar postingan dihapus dan tindakan tercatat di audit log.' })
     }
 
     // MODERASI KOMENTAR: SEMBUNYIKAN / TAMPILKAN
