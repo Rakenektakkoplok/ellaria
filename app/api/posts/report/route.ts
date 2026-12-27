@@ -91,6 +91,7 @@ export async function POST(req: Request) {
         targetId: data.targetId,
         targetType: data.targetType,
         reason: data.reason,
+        details: data.details?.trim() || null,
         status: 'PENDING',
       },
     })

@@ -893,6 +893,7 @@ model Report {
   targetType String
   reason     String
   status     String   @default("PENDING")
+  details    String?  @db.Text
   resolvedBy String?
   resolvedAt DateTime?
   createdAt  DateTime @default(now())

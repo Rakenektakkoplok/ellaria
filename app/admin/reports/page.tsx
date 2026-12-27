@@ -30,6 +30,7 @@ type ReportItem = {
   targetType: string
   targetId: string
   reason: string
+  details?: string | null
   status: ReportStatus
   createdAt: string
   resolvedBy: string | null
@@ -445,6 +446,17 @@ export default function ModeratorReportsPage() {
                       {report.reason}
                     </p>
                   </div>
+
+                  {report.details && (
+                    <div className="mt-3 rounded-xl border border-white/[0.07] bg-black/15 p-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                        Keterangan pelapor
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-white/70">
+                        {report.details}
+                      </p>
+                    </div>
+                  )}
 
                   {report.target && (
                     <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">

@@ -288,6 +288,7 @@ export async function GET(req: Request) {
         targetType: report.targetType,
         targetId: report.targetId,
         reason: report.reason,
+        details: report.details,
         status: report.status,
         createdAt: report.createdAt,
         resolvedBy: report.resolvedBy,
