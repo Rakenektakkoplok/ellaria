@@ -144,6 +144,13 @@ export async function DELETE(_request: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActiveUser(viewerId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengubah simpanan Story.' },
+        { status: 403 }
+      )
+    }
+
     await prisma.storySave.deleteMany({
       where: {
         storyId: routeParams.id,

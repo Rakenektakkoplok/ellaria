@@ -44,7 +44,16 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const { id: storyId } = await params
-    const data = reportSchema.parse(await req.json())
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data laporan tidak valid.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      )
+    }
+    const data = reportSchema.parse(body)
 
     const story = await prisma.story.findFirst({
       where: {
