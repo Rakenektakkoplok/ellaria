@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
     const userId = session?.user?.id
 
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (session?.user?.isBanned) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi atau tidak tersedia.' }, 403)
 
     const body: unknown = await req.json().catch(() => null)
     const payload = body && typeof body === 'object' && !Array.isArray(body)

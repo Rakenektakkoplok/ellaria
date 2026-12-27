@@ -167,18 +167,18 @@ export default function CommunityPage() {
 
         <section className="mt-6 grid gap-4 sm:grid-cols-2">
           <Link
-            href="/request"
+            href="/new-update"
             className="group rounded-2xl border border-[#8eb8d7]/15 bg-[#102238]/75 p-5 transition hover:border-[#8eb8d7]/35 hover:bg-[#142a41]"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#8eb8d7]/15 bg-[#8eb8d7]/10 text-[#a9d1ed]">
               <Send className="h-5 w-5" />
             </div>
-            <h2 className="mt-4 font-semibold">Series Request</h2>
+            <h2 className="mt-4 font-semibold">Update Terbaru</h2>
             <p className="mt-2 text-xs leading-5 text-[#91a9bf]">
-              Ajukan judul komik atau novel yang ingin tersedia di Ellaria.
+              Lihat chapter dan karya yang baru diperbarui di Ellaria.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#a9d1ed]">
-              Ajukan request <ArrowRight className="h-3.5 w-3.5" />
+              Lihat update <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>
 
