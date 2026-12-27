@@ -4,12 +4,18 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return privateJson(body, { ...init, headers })
+}
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -19,7 +25,7 @@ export async function POST(req: Request) {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah notifikasi.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+      return privateJson({ success: false, message: 'Akun tidak dapat mengubah notifikasi.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     let body: unknown
@@ -27,7 +33,7 @@ export async function POST(req: Request) {
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Format permintaan tidak valid',
@@ -46,7 +52,7 @@ export async function POST(req: Request) {
 
     if (notificationId !== null) {
       if (!notificationId) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'ID notifikasi tidak valid',
@@ -78,7 +84,7 @@ export async function POST(req: Request) {
         })
 
         if (!exists) {
-          return NextResponse.json(
+          return privateJson(
             {
               success: false,
               message: 'Notifikasi tidak ditemukan',
@@ -88,7 +94,7 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json({
+      return privateJson({
         success: true,
         message: 'Notifikasi ditandai sudah dibaca',
       })
@@ -104,14 +110,14 @@ export async function POST(req: Request) {
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Semua notifikasi ditandai sudah dibaca',
     })
   } catch (error) {
     console.error('MARK NOTIFICATION READ ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal memperbarui notifikasi',
