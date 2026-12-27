@@ -125,6 +125,60 @@ export async function POST(
   }
 }
 
+export async function PATCH(
+  _req: Request,
+  { params }: Context
+) {
+  const routeParams = await params
+
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Silakan login terlebih dahulu' },
+        { status: 401 }
+      )
+    }
+
+    const userId = session.user.id
+    if (!(await isActiveUser(userId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat mengelola Story.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const result = await prisma.story.updateMany({
+      where: {
+        id: routeParams.id,
+        userId,
+        isArchived: false,
+        expiresAt: { gt: new Date() },
+      },
+      data: { isArchived: true },
+    })
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        { success: false, message: 'Story aktif tidak ditemukan atau bukan milikmu.' },
+        { status: 404 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      archived: true,
+      message: 'Story berhasil diarsipkan.',
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+  } catch (error) {
+    console.error('ARCHIVE ACTIVE STORY ERROR:', error)
+    return NextResponse.json(
+      { success: false, message: 'Gagal mengarsipkan Story.' },
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
+  }
+}
+
 export async function DELETE(
   _req: Request,
   { params }: Context

@@ -19,6 +19,7 @@ import {
   Users,
   Clock,
   Flag,
+  Archive,
 } from 'lucide-react'
 import StoryReply from '@/components/stories/StoryReply'
 
@@ -66,6 +67,7 @@ export default function StoriesPage() {
   const [error, setError] = useState('')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [archiving, setArchiving] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [showReportDialog, setShowReportDialog] = useState(false)
   const [reportReason, setReportReason] = useState('SPAM')
@@ -329,6 +331,31 @@ export default function StoriesPage() {
       setViewersLoadingMore(false)
     }
   }, [active, isOwner, viewerCursor, viewersLoadingMore])
+
+  async function archiveActiveStory() {
+    if (!active || !isOwner || archiving) return
+    if (!window.confirm('Arsipkan Story ini sekarang? Story akan hilang dari feed dan tersimpan di arsip jika fitur arsip aktif.')) return
+
+    setArchiving(true)
+    setNotice('')
+    try {
+      const response = await fetch(
+        `/api/stories/${encodeURIComponent(active.id)}/archive`,
+        { method: 'PATCH' }
+      )
+      const data = await response.json()
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Gagal mengarsipkan Story.')
+      }
+      setStories(current => current.filter(item => item.id !== active.id))
+      closeStory()
+      setNotice('Story berhasil diarsipkan.')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Gagal mengarsipkan Story.')
+    } finally {
+      setArchiving(false)
+    }
+  }
 
   async function toggleSave() {
     if (!active || saving) return
@@ -743,6 +770,17 @@ export default function StoriesPage() {
               </span>
 
               <div className="flex items-center gap-2">
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => void archiveActiveStory()}
+                    disabled={archiving}
+                    className="inline-flex items-center gap-2 rounded-lg border border-amber-200/15 bg-amber-200/[0.06] px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-200/[0.12] disabled:opacity-40"
+                  >
+                    {archiving ? <Loader2 size={14} className="animate-spin" /> : <Archive size={14} />}
+                    {archiving ? 'Mengarsipkan...' : 'Arsipkan'}
+                  </button>
+                )}
                 {isOwner && (
                   <button
                     type="button"
