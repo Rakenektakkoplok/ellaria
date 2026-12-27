@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
   params: Promise<{
@@ -25,14 +26,13 @@ async function hasTranslatorAccess(userId: string) {
     where: { id: userId },
     select: {
       role: true,
-      isBanned: true,
       userRoles: {
         select: { role: true },
       },
     },
   })
 
-  if (!user || user.isBanned) return false
+  if (!user || !(await isActiveUser(userId))) return false
 
   return [user.role, ...user.userRoles.map((item) => item.role)].some((role) =>
     ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
@@ -196,7 +196,17 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
-    const parsed = updateSchema.safeParse(await request.json())
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid.' },
+        { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const parsed = updateSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -297,7 +307,7 @@ export async function PUT(request: Request, { params }: Context) {
         ? 'Terjemahan berhasil dikirim.'
         : 'Draft terjemahan berhasil disimpan.',
       data: result,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('TRANSLATION_TASK_UPDATE_ERROR:', error)
 

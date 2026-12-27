@@ -2,18 +2,18 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 async function getCurrentUserRoles(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
-      isBanned: true,
       role: true,
       userRoles: { select: { role: true } },
     },
   })
 
-  if (!user || user.isBanned) return null
+  if (!user || !(await isActiveUser(userId))) return null
 
   return Array.from(new Set([
     user.role,
@@ -77,7 +77,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: series,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
