@@ -454,8 +454,9 @@ export async function DELETE(
     }
 
     const validated = z.object({
-      imageId: z.string().min(1),
-    }).safeParse(body)
+      imageId: z.string().min(1).optional(),
+      storageKey: z.string().min(1).max(500).optional(),
+    }).refine((value) => Boolean(value.imageId) !== Boolean(value.storageKey)).safeParse(body)
 
     if (!validated.success) {
       return NextResponse.json(
@@ -464,9 +465,38 @@ export async function DELETE(
       )
     }
 
+    if (validated.data.storageKey) {
+      const scopedPrefix = `chapters/${session.user.id}/${routeParams.chapterId}/`
+      if (!validated.data.storageKey.startsWith(scopedPrefix)) {
+        return NextResponse.json(
+          { success: false, message: 'Storage key tidak valid untuk chapter ini.' },
+          { status: 400 }
+        )
+      }
+
+      // Only allow cleanup of an unreferenced file created for this
+      // user's chapter. Never delete a file still referenced by a page.
+      const referenced = await prisma.chapterImage.findFirst({
+        where: { storageKey: validated.data.storageKey },
+        select: { id: true },
+      })
+      if (referenced) {
+        return NextResponse.json(
+          { success: false, message: 'File sudah terhubung ke halaman.' },
+          { status: 409 }
+        )
+      }
+
+      await getStorageProvider().delete(validated.data.storageKey)
+      return NextResponse.json({
+        success: true,
+        message: 'File sementara berhasil dibersihkan.',
+      })
+    }
+
     const image = await prisma.chapterImage.findFirst({
       where: {
-        id: validated.data.imageId,
+        id: validated.data.imageId!,
         chapterId: routeParams.chapterId,
       },
     })

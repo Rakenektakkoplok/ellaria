@@ -237,6 +237,7 @@ export default function ChapterEditorPage() {
           )
         }
 
+        const uploadedStorageKey = uploadResult.data.storageKey
         const saveResponse = await fetch(
           `/api/creator/chapters/${encodeURIComponent(chapterId)}/images`,
           {
@@ -246,22 +247,44 @@ export default function ChapterEditorPage() {
             },
             body: JSON.stringify({
               pageNumber: nextPage,
-              storageKey: uploadResult.data.storageKey,
+              storageKey: uploadedStorageKey,
               width: dimensions.width,
               height: dimensions.height,
             }),
           }
         )
 
-        const saveResult = await saveResponse.json()
+        let saveResult: any
+        try {
+          saveResult = await saveResponse.json()
+        } catch {
+          saveResult = null
+        }
 
-        if (
-          !saveResponse.ok ||
-          !saveResult.success
-        ) {
+        if (!saveResponse.ok || !saveResult?.success) {
+          // The file is already in storage at this point. Remove it when
+          // the database record could not be created, so retries do not
+          // leave orphaned chapter pages behind.
+          try {
+            await fetch(
+              `/api/creator/chapters/${encodeURIComponent(chapterId)}/images`,
+              {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ storageKey: uploadedStorageKey }),
+              }
+            )
+          } catch (cleanupError) {
+            console.error('CHAPTER_IMAGE_ORPHAN_CLEANUP_ERROR:', cleanupError)
+          }
+
+          if (saveResponse.status === 413) {
+            throw new Error('Data halaman terlalu besar untuk disimpan. Coba unggah gambar yang lebih kecil.')
+          }
+
           throw new Error(
-            saveResult.message ||
-              `Gagal menyimpan ${file.name}.`
+            saveResult?.message ||
+              `Gagal menyimpan ${file.name}. File sementara sudah dicoba dibersihkan.`
           )
         }
 
