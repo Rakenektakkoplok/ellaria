@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Role } from '@prisma/client'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 async function isAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions)
@@ -18,7 +19,8 @@ async function isAdmin(): Promise<boolean> {
     },
   })
 
-  if (!user || user.isBanned) return false
+  const active = user ? await isActiveUser(session.user.id) : false
+  if (!user || user.isBanned || !active) return false
 
   const roles = new Set<Role>([
     user.role,

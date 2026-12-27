@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const schemeSchema = z.object({
   key: z.string().trim().min(1).max(40).regex(/^[a-z0-9_-]+$/),
@@ -74,7 +75,8 @@ async function getCurrentUser() {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = user ? await isActiveUser(session.user.id) : false
+  if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
     user.role,

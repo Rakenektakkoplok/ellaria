@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -90,8 +91,9 @@ export async function POST(req: Request) {
       where: { id: session.user.id },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
+    const active = user ? await isActiveUser(session.user.id) : false
     const roles = new Set([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
-    if (!user || user.isBanned || !roles.has('FOUNDER')) {
+    if (!user || user.isBanned || !active || !roles.has('FOUNDER')) {
       return NextResponse.json({ success: false, message: 'Bulk Import hanya dapat digunakan Founder.' }, { status: 403 })
     }
 
