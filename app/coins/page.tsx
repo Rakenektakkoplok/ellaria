@@ -946,7 +946,7 @@ export default function CoinsPage() {
               <h2 className="font-semibold">Riwayat Pembayaran</h2>
               <p className="mt-1 text-xs text-white/40">Status setiap proses top up Coins.</p>
             </div>
-            <button type="button" onClick={loadPaymentHistory} disabled={paymentHistoryLoading} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-sky-100/75 transition hover:bg-white/5 disabled:opacity-50">
+            <button type="button" onClick={() => loadPaymentHistory(1)} disabled={paymentHistoryLoading} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-sky-100/75 transition hover:bg-white/5 disabled:opacity-50">
               {paymentHistoryLoading ? 'Memuat...' : 'Refresh'}
             </button>
           </div>
