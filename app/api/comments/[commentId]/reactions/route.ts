@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import { findAccessibleComment } from '@/lib/comments/access'
 
 type Context = {
   params: Promise<{
@@ -24,16 +25,8 @@ const schema = z.object({
   ]),
 })
 
-async function getComment(commentId: string) {
-  return prisma.comment.findFirst({
-    where: {
-      id: commentId,
-      isHidden: false,
-    },
-    select: {
-      id: true,
-    },
-  })
+async function getComment(commentId: string, userId?: string, roles: string[] = []) {
+  return findAccessibleComment(commentId, userId, roles)
 }
 
 async function getCounts(commentId: string) {
@@ -58,7 +51,13 @@ export async function GET(
 ) {
   const { commentId } = await params
   try {
-    const comment = await getComment(commentId)
+    const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+    const comment = await getComment(
+      commentId,
+      userId,
+      [session?.user?.role ?? '', ...(session?.user?.roles ?? [])]
+    )
 
     if (!comment) {
       return NextResponse.json(
@@ -66,9 +65,6 @@ export async function GET(
         { status: 404 }
       )
     }
-
-    const session = await getServerSession(authOptions)
-    const userId = session?.user?.id
 
     const counts = await getCounts(comment.id)
 
@@ -125,7 +121,7 @@ export async function POST(
       )
     }
 
-    const comment = await getComment(commentId)
+    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])])
 
     if (!comment) {
       return NextResponse.json(
@@ -220,7 +216,7 @@ export async function DELETE(
       )
     }
 
-    const comment = await getComment(commentId)
+    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])])
 
     if (!comment) {
       return NextResponse.json(

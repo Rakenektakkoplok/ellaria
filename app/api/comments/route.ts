@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
+import { canAccessChapterDiscussion } from '@/lib/comments/access'
 
 const createCommentSchema = z.object({
   seriesId: z.string().optional(),
@@ -73,6 +74,22 @@ export async function GET(req: Request) {
         return NextResponse.json(
           { success: false, message: 'Komentar tidak tersedia' },
           { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+        )
+      }
+    }
+
+    if (chapterId) {
+      const viewer = await getServerSession(authOptions)
+      const canViewDiscussion = await canAccessChapterDiscussion(
+        chapterId,
+        viewer?.user?.id,
+        [viewer?.user?.role ?? '', ...(viewer?.user?.roles ?? [])]
+      )
+
+      if (!canViewDiscussion) {
+        return NextResponse.json(
+          { success: false, message: 'Buka chapter terlebih dahulu untuk melihat diskusi.' },
+          { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
         )
       }
     }
