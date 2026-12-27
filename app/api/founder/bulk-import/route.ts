@@ -34,8 +34,13 @@ function parseCsv(input: string): string[][] {
   return rows
 }
 
-const bool = (value: string | undefined, fallback = false) =>
-  value === undefined || value === '' ? fallback : ['true', '1', 'yes', 'ya'].includes(value.toLowerCase())
+const bool = (value: string | undefined, fallback = false): boolean | undefined => {
+  if (value === undefined || value.trim() === '') return fallback
+  const normalized = value.trim().toLowerCase()
+  if (['true', '1', 'yes', 'ya'].includes(normalized)) return true
+  if (['false', '0', 'no', 'tidak'].includes(normalized)) return false
+  return undefined
+}
 const number = (value: string | undefined) => value === '' || value === undefined ? NaN : Number(value)
 const nullable = (value: string | undefined) => value ? value : null
 
@@ -90,8 +95,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Bulk Import hanya dapat digunakan Founder.' }, { status: 403 })
     }
 
-    const body = await req.json()
-    const kind = body?.kind as Kind
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format data import tidak valid.' }, { status: 400 })
+    }
+    const kind = (body as Record<string, unknown> | null)?.kind as Kind
     const supported: Kind[] = ['missions', 'dailyRewards', 'inventoryItems', 'titles', 'frames', 'bannerEffects', 'chatBubbles', 'profileBanners']
     if (!supported.includes(kind)) return NextResponse.json({ success: false, message: 'Kategori import tidak dikenal.' }, { status: 400 })
     if (typeof body?.csv !== 'string' || body.csv.length > 1024 * 1024) {

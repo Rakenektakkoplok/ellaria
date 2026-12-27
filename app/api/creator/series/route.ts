@@ -7,12 +7,12 @@ import { z } from 'zod'
 import { SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
 
 const seriesSchema = z.object({
-  title: z.string().min(1),
-  slug: z.string().min(1),
-  alternativeTitle: z.string().optional(),
-  description: z.string().optional(),
-  author: z.string().optional(),
-  artist: z.string().optional(),
+  title: z.string().trim().min(1).max(120),
+  slug: z.string().trim().min(1).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  alternativeTitle: z.string().trim().max(180).optional(),
+  description: z.string().trim().max(5000).optional(),
+  author: z.string().trim().max(120).optional(),
+  artist: z.string().trim().max(120).optional(),
   type: z.enum([
     SeriesType.MANGA,
     SeriesType.MANHWA,
@@ -34,7 +34,7 @@ const seriesSchema = z.object({
   cover: z.string().optional(),
   is18Plus: z.boolean().default(false),
   isPremium: z.boolean().default(false),
-  genres: z.array(z.string()).optional(),
+  genres: z.array(z.string().trim().min(1).max(128)).max(30).optional(),
 })
 
 async function getCurrentUserRoles(userId: string) {

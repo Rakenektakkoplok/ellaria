@@ -90,39 +90,58 @@ export default function Banner() {
 
   return (
     <section className="px-3 py-4 sm:px-4 sm:py-5">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[24px] border border-sky-100/15 bg-slate-900/50 shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
-        {banner?.image ? (
-          <img key={banner.id} src={banner.image} alt={title} loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        ) : <div className="absolute inset-0 bg-gradient-to-br from-[#263e5b] via-[#17283d] to-[#0c1421]" />}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081522]/95 via-[#081522]/75 to-[#081522]/10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#081522]/60 via-transparent to-[#081522]/10" />
-
-        <div className="relative flex min-h-[260px] items-center px-6 py-9 sm:min-h-[300px] sm:px-10 md:min-h-[340px]">
-          <div className="max-w-[min(82%,620px)]">
-            <span className="inline-flex rounded-full border border-sky-100/20 bg-sky-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-sky-100/90">
-              {isLoading ? 'Ellaria Featured' : hasError ? 'Ellaria' : 'Featured Comic & Novel'}
-            </span>
-            <h1 className="mt-3 font-[var(--font-dm-serif)] text-2xl leading-tight text-white sm:text-4xl md:text-5xl">
-              {isLoading ? 'Memuat karya...' : hasError ? 'Banner belum tersedia' : title}
-            </h1>
-            <p className="mt-2 max-w-lg text-xs leading-relaxed text-white/80 sm:text-sm">
-              {isLoading ? 'Sedang mengambil karya pilihan.' : hasError ? 'Coba muat ulang halaman beberapa saat lagi.' : description}
-            </p>
-            {!isLoading && !hasError && banner && (
-              <Link href={href} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-sky-100/25 bg-sky-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-md transition hover:bg-sky-100/[0.25]">
-                Baca Sekarang <span aria-hidden="true">›</span>
-              </Link>
-            )}
-          </div>
+      <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[24px] border border-sky-100/15 bg-[#101d2b] shadow-[0_10px_28px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_1fr]">
+        <div className="relative order-1 min-h-[190px] overflow-hidden bg-gradient-to-br from-[#263e5b] via-[#17283d] to-[#0c1421] sm:min-h-[250px] md:order-2 md:min-h-[340px]">
+          {banner?.image && (
+            <img
+              key={banner.id}
+              src={banner.image}
+              alt={title}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081522]/25 via-transparent to-[#081522]/10" />
+          {canNavigate && (
+            <>
+              <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white backdrop-blur-md transition hover:bg-slate-950/70">
+                <ChevronLeft size={18} />
+              </button>
+              <button type="button" onClick={next} aria-label="Banner berikutnya" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white backdrop-blur-md transition hover:bg-slate-950/70">
+                <ChevronRight size={18} />
+              </button>
+              <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
+                {banners.map((item, index) => (
+                  <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Pilih banner ${index + 1}`} aria-current={index === safeIndex} className={`h-1.5 rounded-full transition-all ${index === safeIndex ? 'w-7 bg-sky-100' : 'w-1.5 bg-white/55'}`} />
+                ))}
+              </div>
+            </>
+          )}
+          {!banner?.image && (
+            <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs text-white/50">
+              {isLoading ? 'Memuat gambar pilihan...' : hasError ? 'Gambar banner belum dapat dimuat.' : 'Pilih karya unggulan untuk ditampilkan di sini.'}
+            </div>
+          )}
         </div>
 
-        {canNavigate && <>
-          <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-sky-100/20 bg-slate-900/45 text-white transition hover:bg-sky-100/20 sm:left-4 sm:h-9 sm:w-9"><ChevronLeft size={18} /></button>
-          <button type="button" onClick={next} aria-label="Banner berikutnya" className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-sky-100/20 bg-slate-900/45 text-white transition hover:bg-sky-100/20 sm:right-4 sm:h-9 sm:w-9"><ChevronRight size={18} /></button>
-          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
-            {banners.map((item, index) => <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Pilih banner ${index + 1}`} aria-current={index === safeIndex} className={`h-1.5 rounded-full transition-all ${index === safeIndex ? 'w-7 bg-sky-100' : 'w-1.5 bg-white/45'}`} />)}
-          </div>
-        </>}
+        <div className="relative order-2 flex min-w-0 flex-col items-start justify-center px-5 py-7 sm:px-8 sm:py-9 md:order-1 md:px-10">
+          <span className="inline-flex rounded-full border border-sky-100/20 bg-sky-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-sky-100/90">
+            {isLoading ? 'Ellaria Featured' : hasError ? 'Ellaria' : 'Featured Comic & Novel'}
+          </span>
+          <h1 className="mt-3 max-w-xl font-[var(--font-dm-serif)] text-2xl leading-tight text-white sm:text-3xl md:text-4xl">
+            {isLoading ? 'Memuat karya...' : hasError ? 'Banner belum tersedia' : title}
+          </h1>
+          <p className="mt-2 max-w-lg text-xs leading-relaxed text-white/65 sm:text-sm">
+            {isLoading ? 'Sedang mengambil karya pilihan.' : hasError ? 'Coba muat ulang halaman beberapa saat lagi.' : description}
+          </p>
+          {!isLoading && !hasError && banner && (
+            <Link href={href} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-sky-100/25 bg-sky-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-sky-100/[0.25]">
+              Baca Sekarang <span aria-hidden="true">›</span>
+            </Link>
+          )}
+        </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
       </div>
     </section>
