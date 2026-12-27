@@ -201,7 +201,6 @@ export default function ChatPage() {
   const filteredConversations = conversations.filter((conversation) => {
     const user = conversation.otherUser
     if (activeTab === 'groups' && !conversation.isGroup) return false
-    if (activeTab !== 'groups' && conversation.isGroup) return false
     if (activeTab === 'unread' && conversation.unreadCount <= 0) return false
 
     const keyword = search.trim().toLowerCase()
