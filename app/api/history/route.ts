@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers)
@@ -20,6 +21,12 @@ export async function GET(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+    if (!(await isActiveUser(session.user.id))) {
+      return privateJson(
+        { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
+        { status: 403 }
       )
     }
 
@@ -116,13 +123,6 @@ export async function POST(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
-      )
-    }
-
-    if (session.user.isBanned) {
-      return privateJson(
-        { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
-        { status: 403 }
       )
     }
 

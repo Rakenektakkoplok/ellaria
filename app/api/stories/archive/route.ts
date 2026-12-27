@@ -50,7 +50,7 @@ export async function GET(req: Request) {
     const hasMore = rows.length > limit
     const stories = hasMore ? rows.slice(0, limit) : rows
     const nextCursor = hasMore ? stories[stories.length - 1]?.id ?? null : null
-    return NextResponse.json({ success: true, enabled: true, stories, hasMore, nextCursor, total }, { headers: privateHeaders })
+    return NextResponse.json({ success: true, enabled: user.storyArchiveEnabled, stories, hasMore, nextCursor, total }, { headers: privateHeaders })
   } catch (error) {
     const diagnosticError = error instanceof Error ? (error.name + ': ' + error.message).slice(0, 500) : String(error).slice(0, 500)
     console.error('[GET STORY ARCHIVE ERROR]', { stage, diagnosticError })
