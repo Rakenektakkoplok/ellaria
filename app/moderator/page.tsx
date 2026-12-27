@@ -5,6 +5,7 @@ import { Role } from '@prisma/client'
 import { AlertTriangle, ArrowLeft, ClipboardList, ShieldCheck } from 'lucide-react'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export default async function ModeratorDashboardPage() {
   const session = await getServerSession(authOptions)
@@ -14,7 +15,8 @@ export default async function ModeratorDashboardPage() {
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
   const roles = new Set<Role>([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
-  if (!user || user.isBanned || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some(role => roles.has(role))) redirect('/')
+  const active = user ? await isActiveUser(session.user.id) : false
+  if (!user || user.isBanned || !active || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some(role => roles.has(role))) redirect('/')
 
   const [pendingAccounts, pendingContent, pendingComments, pendingPostComments, reviewedReports, reviewedCommentReports] = await Promise.all([
     prisma.report.count({ where: { status: 'PENDING', targetType: 'USER' } }),
