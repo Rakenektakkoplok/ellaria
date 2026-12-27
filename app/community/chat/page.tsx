@@ -13,6 +13,10 @@ import {
   Sticker,
   X,
   ShieldCheck,
+  Settings2,
+  UserPlus,
+  Crown,
+  Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
 import StickerPicker from '@/components/community/StickerPicker'
@@ -48,6 +52,7 @@ type Community = {
   id: string
   name: string
   type: string
+  currentUserRole?: string | null
   _count?: {
     members: number
     messages: number
@@ -117,6 +122,11 @@ export default function GlobalChatPage() {
   const [error, setError] = useState('')
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
   const [showStickers, setShowStickers] = useState(false)
+  const [manageOpen, setManageOpen] = useState(false)
+  const [members, setMembers] = useState<Array<{ id: string; userId: string; role: string; user: { id: string; username: string; displayName?: string | null; avatar?: string | null } }>>([])
+  const [memberUsername, setMemberUsername] = useState('')
+  const [memberActionBusy, setMemberActionBusy] = useState(false)
+  const [memberMessage, setMemberMessage] = useState('')
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -366,6 +376,73 @@ export default function GlobalChatPage() {
     await submitContent({ stickerId })
   }
 
+  async function loadMembers() {
+    if (!community?.id || community.currentUserRole !== 'OWNER') return
+    setMemberActionBusy(true)
+    setMemberMessage('')
+    try {
+      const response = await fetch('/api/community/' + encodeURIComponent(community.id) + '/members', { cache: 'no-store' })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Daftar anggota gagal dimuat.')
+      setMembers(data.members || [])
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : 'Daftar anggota gagal dimuat.')
+    } finally {
+      setMemberActionBusy(false)
+    }
+  }
+
+  async function inviteMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!community?.id || !memberUsername.trim() || memberActionBusy) return
+    setMemberActionBusy(true)
+    setMemberMessage('')
+    try {
+      const response = await fetch('/api/community/' + encodeURIComponent(community.id) + '/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: memberUsername.trim() }),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Undangan gagal dikirim.')
+      setMemberMessage(data.message || 'Undangan terkirim.')
+      setMemberUsername('')
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : 'Undangan gagal dikirim.')
+    } finally {
+      setMemberActionBusy(false)
+    }
+  }
+
+  async function manageMemberAction(method: 'PATCH' | 'DELETE', userId: string) {
+    if (!community?.id || memberActionBusy) return
+    const prompt = method === 'PATCH'
+      ? 'Pindahkan kepemilikan komunitas kepada anggota ini? Kamu akan menjadi anggota biasa.'
+      : 'Keluarkan anggota ini dari komunitas?'
+    if (!window.confirm(prompt)) return
+    setMemberActionBusy(true)
+    setMemberMessage('')
+    try {
+      const response = await fetch('/api/community/' + encodeURIComponent(community.id) + '/members' + (method === 'DELETE' ? '?userId=' + encodeURIComponent(userId) : ''), {
+        method,
+        ...(method === 'PATCH' ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) } : {}),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Perubahan anggota gagal.')
+      if (method === 'PATCH') {
+        setCommunity(current => current ? { ...current, currentUserRole: 'MEMBER' } : current)
+        setManageOpen(false)
+      } else {
+        setMembers(current => current.filter(member => member.userId !== userId))
+      }
+      setMemberMessage(data.message || 'Perubahan berhasil.')
+    } catch (cause) {
+      setMemberMessage(cause instanceof Error ? cause.message : 'Perubahan anggota gagal.')
+    } finally {
+      setMemberActionBusy(false)
+    }
+  }
+
   if (status === 'loading' || (loading && status === 'authenticated')) {
     return (
       <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081522] text-white">
@@ -427,15 +504,62 @@ export default function GlobalChatPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => community && loadMessages(community.id, true)}
-          aria-label="Muat ulang pesan"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/55 transition hover:bg-white/[0.08] hover:text-[#a9cce5]"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {community?.currentUserRole === 'OWNER' && (
+            <button type="button" onClick={() => {
+              const next = !manageOpen
+              setManageOpen(next)
+              if (next) void loadMembers()
+            }} aria-label="Kelola anggota komunitas" aria-expanded={manageOpen} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#8eb8d7]/20 bg-[#8eb8d7]/[0.08] text-[#a9cce5] transition hover:bg-[#8eb8d7]/15">
+              <Settings2 className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => community && loadMessages(community.id, true)}
+            aria-label="Muat ulang pesan"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/55 transition hover:bg-white/[0.08] hover:text-[#a9cce5]"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
+        </div>
       </header>
+
+      {manageOpen && community?.currentUserRole === 'OWNER' && (
+        <section className="z-10 max-h-[42vh] shrink-0 overflow-y-auto border-b border-white/10 bg-[#102338] px-4 py-3 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-white">Kelola anggota</h2>
+                <p className="mt-1 text-[10px] text-white/40">Undangan dikirim ke notifikasi pengguna. Transfer kepemilikan bersifat permanen.</p>
+              </div>
+              <button type="button" onClick={() => setManageOpen(false)} aria-label="Tutup pengelolaan anggota" className="rounded-lg p-2 text-white/50 hover:bg-white/5"><X className="h-4 w-4" /></button>
+            </div>
+            <form onSubmit={inviteMember} className="mb-3 flex gap-2">
+              <input value={memberUsername} onChange={event => setMemberUsername(event.target.value)} maxLength={30} placeholder="Username yang akan diundang" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#081522] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30" />
+              <button type="submit" disabled={!memberUsername.trim() || memberActionBusy} className="inline-flex items-center gap-1.5 rounded-xl bg-[#a7d3f0] px-3 py-2.5 text-xs font-semibold text-[#102337] disabled:opacity-50"><UserPlus className="h-3.5 w-3.5" /> Undang</button>
+            </form>
+            {memberMessage && <p role="status" className="mb-3 rounded-lg bg-white/[0.05] px-3 py-2 text-[11px] text-[#b9d8ed]">{memberMessage}</p>}
+            <div className="space-y-2">
+              {members.map(member => (
+                <div key={member.id} className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-white">{member.user.displayName?.trim() || member.user.username}</p>
+                    <p className="text-[10px] text-white/40">@{member.user.username} · {member.role === 'OWNER' ? 'Pemilik' : 'Anggota'}</p>
+                  </div>
+                  {member.role !== 'OWNER' && (
+                    <>
+                      <button type="button" disabled={memberActionBusy} onClick={() => manageMemberAction('PATCH', member.userId)} title="Pindahkan kepemilikan" className="rounded-lg border border-[#8eb8d7]/20 p-2 text-[#a9cce5] disabled:opacity-40"><Crown className="h-3.5 w-3.5" /></button>
+                      <button type="button" disabled={memberActionBusy} onClick={() => manageMemberAction('DELETE', member.userId)} title="Keluarkan anggota" className="rounded-lg border border-red-300/15 p-2 text-red-200/70 disabled:opacity-40"><Trash2 className="h-3.5 w-3.5" /></button>
+                    </>
+                  )}
+                </div>
+              ))}
+              {members.length === 0 && <p className="py-3 text-center text-xs text-white/40">Belum ada anggota.</p>}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section
         ref={scrollRef}

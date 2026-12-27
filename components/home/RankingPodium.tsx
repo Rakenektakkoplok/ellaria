@@ -181,7 +181,7 @@ export default function RankingPodium() {
                     Level {entry.user.level ?? 1}
                   </p>
                   <p className="mt-1.5 text-[9px] font-semibold text-sky-200 sm:text-[10px]">
-                    {entry.score.toLocaleString('id-ID')} XP
+                    {entry.score.toLocaleString('id-ID')} aktivitas baca
                   </p>
                 </Link>
               )

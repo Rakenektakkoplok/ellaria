@@ -83,6 +83,9 @@ export async function GET() {
         ],
       },
       include: {
+        members: session?.user?.id
+          ? { where: { userId: session.user.id }, select: { role: true } }
+          : { where: { id: '__no_member__' }, select: { role: true } },
         _count: {
           select: {
             members: true,
@@ -93,7 +96,12 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json({ success: true, communities })
+    const communitiesWithMembership = communities.map(({ members, ...community }) => ({
+      ...community,
+      currentUserRole: members[0]?.role ?? null,
+    }))
+
+    return NextResponse.json({ success: true, communities: communitiesWithMembership })
   } catch (error) {
     console.error('GET COMMUNITY ERROR:', error)
     return NextResponse.json(

@@ -37,6 +37,9 @@ export default function CommunityPage() {
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
   const [newDescription, setNewDescription] = useState('')
+  const [newType, setNewType] = useState<'group' | 'private'>('group')
+  const [invitations, setInvitations] = useState<Array<{ id: string; community: { id: string; name: string }; inviterName: string; createdAt: string }>>([])
+  const [invitationBusy, setInvitationBusy] = useState<string | null>(null)
   const [createError, setCreateError] = useState('')
   const [communities, setCommunities] = useState<Community[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,7 +73,34 @@ export default function CommunityPage() {
 
   useEffect(() => {
     loadCommunities()
+    loadInvitations()
   }, [])
+
+  async function loadInvitations() {
+    try {
+      const response = await fetch('/api/community/invitations', { cache: 'no-store' })
+      const data = await response.json()
+      if (response.ok && data.success) setInvitations(data.invitations || [])
+    } catch (cause) {
+      console.error('COMMUNITY INVITATIONS LOAD ERROR:', cause)
+    }
+  }
+
+  async function respondToInvitation(id: string, accept: boolean) {
+    if (invitationBusy) return
+    setInvitationBusy(id)
+    try {
+      const response = await fetch('/api/community/invitations/' + encodeURIComponent(id), { method: accept ? 'POST' : 'DELETE' })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Undangan gagal diproses.')
+      setInvitations(current => current.filter(item => item.id !== id))
+      if (accept) router.push('/community/chat?communityId=' + encodeURIComponent(invitations.find(item => item.id === id)?.community.id || ''))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Undangan gagal diproses.')
+    } finally {
+      setInvitationBusy(null)
+    }
+  }
 
   async function createCommunity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -86,7 +116,7 @@ export default function CommunityPage() {
         body: JSON.stringify({
           name: newName.trim(),
           description: newDescription.trim() || undefined,
-          type: 'group',
+          type: newType,
         }),
       })
       const data = await response.json()
@@ -158,12 +188,38 @@ export default function CommunityPage() {
           </div>
         </header>
 
+        {invitations.length > 0 && (
+          <section className="mb-6 rounded-2xl border border-[#8eb8d7]/20 bg-[#102238]/80 p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-white">Undangan komunitas</h2>
+                <p className="mt-1 text-xs text-[#91a9bf]">Kamu menerima undangan untuk bergabung.</p>
+              </div>
+              <span className="rounded-full bg-[#8eb8d7]/15 px-2.5 py-1 text-[10px] text-[#c4d9eb]">{invitations.length}</span>
+            </div>
+            <div className="space-y-2">
+              {invitations.map(invitation => (
+                <div key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#081522]/45 p-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">{invitation.community.name}</p>
+                    <p className="mt-1 text-[11px] text-[#91a9bf]">Diundang oleh {invitation.inviterName}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button type="button" disabled={invitationBusy === invitation.id} onClick={() => respondToInvitation(invitation.id, false)} className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-white/60 disabled:opacity-50">Tolak</button>
+                    <button type="button" disabled={invitationBusy === invitation.id} onClick={() => respondToInvitation(invitation.id, true)} className="rounded-lg bg-[#a7d3f0] px-3 py-2 text-[11px] font-semibold text-[#102337] disabled:opacity-50">{invitationBusy === invitation.id ? 'Memproses...' : 'Terima'}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {createOpen && (
           <section className="mb-6 rounded-2xl border border-[#8eb8d7]/20 bg-[#102238]/80 p-4 shadow-xl backdrop-blur-xl sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold text-white">Buat komunitas baru</h2>
-                <p className="mt-1 text-xs text-[#91a9bf]">Komunitas publik dapat ditemukan dan diikuti pengguna Ellaria.</p>
+                <p className="mt-1 text-xs text-[#91a9bf]">Pilih publik agar dapat ditemukan, atau privat untuk anggota undangan saja.</p>
               </div>
               <button
                 type="button"
@@ -186,6 +242,17 @@ export default function CommunityPage() {
                   placeholder="Contoh: Pecinta Fantasy"
                   className="w-full rounded-xl border border-white/10 bg-[#081522]/70 px-3 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#8eb8d7]/50"
                 />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Deskripsi (opsional)</span>
+                <select
+                  value={newType}
+                  onChange={event => setNewType(event.target.value as 'group' | 'private')}
+                  className="w-full rounded-xl border border-white/10 bg-[#081522]/70 px-3 py-3 text-sm text-white outline-none focus:border-[#8eb8d7]/50"
+                >
+                  <option value="group">Publik — dapat ditemukan pengguna</option>
+                  <option value="private">Privat — hanya melalui undangan</option>
+                </select>
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-xs font-medium text-[#c4d9eb]">Deskripsi (opsional)</span>
