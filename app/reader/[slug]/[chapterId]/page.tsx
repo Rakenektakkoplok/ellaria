@@ -148,6 +148,7 @@ export default async function ReaderPage({ params }: PageProps) {
     orderBy: [
       { chapterNumber: 'asc' },
       { createdAt: 'asc' },
+      { id: 'asc' },
     ],
   })
 

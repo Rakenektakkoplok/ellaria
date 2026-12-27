@@ -76,7 +76,7 @@ function dateOf(value: string) {
 export default function SeriesReviews({ seriesId }: Props) {
   const { data: session, status } = useSession()
   const currentUserId = session?.user?.id
-  const currentRole = session?.user?.role || ''
+  const currentRoles = [session?.user?.role, ...(session?.user?.roles ?? [])].filter(Boolean) as string[]
 
   const [reviews, setReviews] = useState<Review[]>([])
   const [content, setContent] = useState('')
@@ -377,7 +377,7 @@ export default function SeriesReviews({ seriesId }: Props) {
     )
   }
 
-  const canModerate = ['ADMIN', 'FOUNDER', 'MODERATOR'].includes(currentRole)
+  const canModerate = currentRoles.some(role => ['ADMIN', 'FOUNDER', 'MODERATOR'].includes(role))
 
   return (
     <section className="mt-7 rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/70 p-4 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
