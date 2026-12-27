@@ -239,6 +239,23 @@ export async function PATCH(req: Request) {
         if (roleAction === 'ADD' && !alreadyHasRole && target.role === Role.USER) {
           await tx.user.update({ where: { id: userId }, data: { role: requestedRole } })
         }
+
+        if ((roleAction === 'ADD' && !alreadyHasRole) || (roleAction === 'REMOVE' && alreadyHasRole)) {
+          await tx.auditLog.create({
+            data: {
+              userId: auth.session!.user.id,
+              action: roleAction === 'ADD' ? 'ADMIN_ADD_USER_ROLE' : 'ADMIN_REMOVE_USER_ROLE',
+              targetId: userId,
+              targetType: 'USER',
+              details: {
+                role: requestedRole,
+                roleAction,
+                previousRoles: Array.from(targetRoles),
+                requestedByRole: auth.isFounder ? 'FOUNDER' : 'ADMIN',
+              },
+            },
+          })
+        }
       }
 
       const updateData: Prisma.UserUpdateInput = {}
@@ -286,6 +303,29 @@ export async function PATCH(req: Request) {
 
       if (Object.keys(updateData).length) {
         await tx.user.update({ where: { id: userId }, data: updateData })
+        if (banValue !== undefined && banValue !== target.isBanned) {
+          await tx.auditLog.create({
+            data: {
+              userId: auth.session!.user.id,
+              action: banValue ? 'ADMIN_BAN_USER' : 'ADMIN_UNBAN_USER',
+              targetId: userId,
+              targetType: 'USER',
+              details: { previousIsBanned: target.isBanned, newIsBanned: banValue },
+            },
+          })
+        }
+      }
+
+      if (action === 'COINS') {
+        await tx.auditLog.create({
+          data: {
+            userId: auth.session!.user.id,
+            action: 'ADMIN_ADJUST_COINS',
+            targetId: userId,
+            targetType: 'USER',
+            details: { amount, description: 'Penyesuaian saldo melalui Manajemen User' },
+          },
+        })
       }
 
       return tx.user.findUniqueOrThrow({

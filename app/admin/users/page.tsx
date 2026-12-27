@@ -36,19 +36,25 @@ export default function AdminUsersPage() {
   const [error, setError] = useState('')
   const [selectedRoles, setSelectedRoles] = useState<Record<string, Role>>({})
   const [busyUser, setBusyUser] = useState('')
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalUsers, setTotalUsers] = useState(0)
 
-  async function loadUsers() {
+  async function loadUsers(targetPage = page) {
     try {
       setLoading(true)
       setError('')
-      const params = new URLSearchParams()
+      const params = new URLSearchParams({ page: String(targetPage), limit: '20' })
       if (search.trim()) params.set('search', search.trim())
 
-      const response = await fetch(`/api/admin/users?${params.toString()}`)
+      const response = await fetch(`/api/admin/users?${params.toString()}`, { cache: 'no-store' })
       const data = await response.json()
 
       if (!response.ok) throw new Error(data.message || 'Gagal mengambil user')
       setUsers(data.users || data.data || [])
+      setPage(data.pagination?.page || targetPage)
+      setTotalPages(Math.max(1, data.pagination?.totalPages || 1))
+      setTotalUsers(data.pagination?.total || 0)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
     } finally {
@@ -116,7 +122,7 @@ export default function AdminUsersPage() {
             className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-[#A8C9EE]"
           />
           <button
-            onClick={loadUsers}
+            onClick={() => { setPage(1); void loadUsers(1) }}
             disabled={loading}
             className="rounded-xl bg-[#A8C9EE] px-6 py-3 font-semibold transition hover:bg-[#C3DCF7] disabled:opacity-50"
           >
@@ -248,6 +254,32 @@ export default function AdminUsersPage() {
                 </section>
               )
             })}
+          </div>
+        )}
+
+        {!loading && totalUsers > 0 && (
+          <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row">
+            <p className="text-xs text-white/45">
+              Menampilkan {users.length} dari {totalUsers} pengguna · Halaman {page} dari {totalPages}
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => void loadUsers(page - 1)}
+                disabled={loading || page <= 1}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-white/75 hover:bg-white/5 disabled:opacity-35"
+              >
+                Sebelumnya
+              </button>
+              <button
+                type="button"
+                onClick={() => void loadUsers(page + 1)}
+                disabled={loading || page >= totalPages}
+                className="rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-4 py-2 text-xs font-semibold text-[#D6E8FA] hover:bg-[#A8C9EE]/15 disabled:opacity-35"
+              >
+                Berikutnya
+              </button>
+            </div>
           </div>
         )}
       </div>
