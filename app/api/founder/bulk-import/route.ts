@@ -95,20 +95,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Bulk Import hanya dapat digunakan Founder.' }, { status: 403 })
     }
 
-    let body: unknown
+    let parsedBody: unknown
     try {
-      body = await req.json()
+      parsedBody = await req.json()
     } catch {
       return NextResponse.json({ success: false, message: 'Format data import tidak valid.' }, { status: 400 })
     }
-    const kind = (body as Record<string, unknown> | null)?.kind as Kind
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format data import tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
+    const kind = body.kind as Kind
     const supported: Kind[] = ['missions', 'dailyRewards', 'inventoryItems', 'titles', 'frames', 'bannerEffects', 'chatBubbles', 'profileBanners']
     if (!supported.includes(kind)) return NextResponse.json({ success: false, message: 'Kategori import tidak dikenal.' }, { status: 400 })
-    if (typeof body?.csv !== 'string' || body.csv.length > 1024 * 1024) {
+    const csv = body.csv
+    if (typeof csv !== 'string' || csv.length > 1024 * 1024) {
       return NextResponse.json({ success: false, message: 'File CSV wajib diisi dan maksimal 1 MB.' }, { status: 400 })
     }
 
-    const parsedRows = parseCsv(body.csv)
+    const parsedRows = parseCsv(csv)
     if (parsedRows.length < 2) return NextResponse.json({ success: false, message: 'CSV belum memiliki baris data.' }, { status: 400 })
     if (parsedRows.length > 501) return NextResponse.json({ success: false, message: 'Maksimal 500 baris per batch.' }, { status: 400 })
 
