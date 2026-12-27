@@ -40,7 +40,7 @@ export default function LatestRelease({
         </div>
 
         {items.length === 0 ? (
-          <div className="liquid-glass rounded-2xl px-3 py-6 text-center">
+          <div className="liquid-glass rounded-xl px-3 py-6 text-center">
             <p className="text-xs font-semibold text-white/80">
               Belum ada update terbaru
             </p>
@@ -49,7 +49,7 @@ export default function LatestRelease({
             </p>
           </div>
         ) : (
-          <div className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 scrollbar-hide sm:-mx-4 sm:gap-4 sm:px-4">
+          <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-2 scrollbar-hide sm:-mx-4 sm:gap-4 sm:px-4">
             {items.map((item) => {
               const href = item.chapterId
                 ? `/reader/${item.slug}/${item.chapterId}`
@@ -59,7 +59,7 @@ export default function LatestRelease({
                 <Link
                   key={item.id}
                   href={href}
-                  className="group w-[140px] shrink-0 snap-start sm:w-[165px]"
+                  className="group w-[112px] shrink-0 snap-start sm:w-[132px]"
                 >
                   <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl">
                     {item.cover ? (
@@ -78,7 +78,7 @@ export default function LatestRelease({
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
                     {item.type && (
-                      <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-slate-900/55 px-2 py-1 text-[9px] text-white/90 backdrop-blur-xl">
+                      <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-slate-900/55 px-1.5 py-0.5 text-[8px] text-white/90 backdrop-blur-xl">
                         {item.type}
                       </span>
                     )}
@@ -96,7 +96,7 @@ export default function LatestRelease({
                     )}
                   </div>
 
-                  <p className="mt-2 line-clamp-2 text-[11px] font-semibold leading-snug text-white/85 transition group-hover:text-sky-200 sm:text-xs">
+                  <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/85 transition group-hover:text-sky-200 sm:text-xs">
                     {item.title}
                   </p>
                 </Link>
