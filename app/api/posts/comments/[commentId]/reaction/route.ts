@@ -29,7 +29,13 @@ export async function POST(req: Request, { params }: Context) {
     if (!(await isActivePostUser(session.user.id))) return NextResponse.json({ success: false, message: 'Akun tidak dapat memberi reaksi.' }, { status: 403 })
     const { commentId } = await params
     if (!(await accessible(commentId, session.user.id))) return NextResponse.json({ success: false, message: 'Komentar tidak tersedia' }, { status: 404 })
-    const { reaction } = schema.parse(await req.json())
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format reaksi tidak valid' }, { status: 400 })
+    }
+    const { reaction } = schema.parse(body)
     await prisma.postCommentReaction.upsert({ where: { commentId_userId: { commentId, userId: session.user.id } }, create: { id: randomUUID(), commentId, userId: session.user.id, reaction }, update: { reaction } })
     const rows = await prisma.postCommentReaction.groupBy({ by: ['reaction'], where: { commentId }, _count: { reaction: true } })
     return NextResponse.json({ success: true, myReaction: reaction, reactionCounts: Object.fromEntries(rows.map(row => [row.reaction, row._count.reaction])) })
