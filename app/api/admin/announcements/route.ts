@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { Role } from '@prisma/client'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
 const announcementSchema = z.object({
@@ -23,7 +24,8 @@ async function requireAdmin(): Promise<string | null> {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = user ? await isActiveUser(session.user.id) : false
+  if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
     user.role,
