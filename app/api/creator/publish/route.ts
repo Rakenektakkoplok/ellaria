@@ -226,7 +226,7 @@ export async function PUT(req: Request) {
         data: { published: validated.published },
       })
 
-      if (validated.published && !series.published) {
+      if (validated.published && !series.published && series.ownerId) {
         try {
           await notifyFollowers(
             series.ownerId,
@@ -301,7 +301,7 @@ export async function PUT(req: Request) {
         data: { isPublished: validated.published },
       })
 
-      if (validated.published && !chapter.isPublished) {
+      if (validated.published && !chapter.isPublished && chapter.series.ownerId) {
         try {
           await notifyFollowers(
             chapter.series.ownerId,
