@@ -178,7 +178,8 @@ export async function POST(
       },
     })
 
-    if (!translator || translator.isBanned) {
+    const translatorActive = await isActiveUser(translatorId)
+    if (!translator || translator.isBanned || !translatorActive) {
       return NextResponse.json(
         {
           success: false,

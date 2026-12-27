@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,8 @@ export async function DELETE(_req: Request, { params }: Context) {
       where: { id: userId },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
-    if (!user || user.isBanned) {
+    const active = await isActiveUser(userId)
+    if (!user || user.isBanned || !active) {
       return NextResponse.json({ success: false, message: 'Akun tidak diizinkan mengelola chapter.' }, { status: 403 })
     }
 

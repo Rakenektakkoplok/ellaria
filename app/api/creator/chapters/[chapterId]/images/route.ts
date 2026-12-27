@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 
 type RouteParams = {
@@ -33,7 +34,8 @@ async function getAccess(userId: string, chapterId: string) {
     },
   })
 
-  if (!user || user.isBanned) {
+  const active = await isActiveUser(userId)
+  if (!user || user.isBanned || !active) {
     return { allowed: false, chapter: null }
   }
 

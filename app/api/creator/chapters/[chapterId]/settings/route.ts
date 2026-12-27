@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = { params: Promise<{ chapterId: string }> }
 
@@ -52,7 +53,8 @@ async function getAccess(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(userId)
+  if (!user || user.isBanned || !active) return null
 
   const roles = [...new Set([
     user.role,

@@ -1,6 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
@@ -47,7 +48,8 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  const active = await isActiveUser(userId)
+  if (!user || user.isBanned || !active) return null
 
   return Array.from(
     new Set([user.role, ...user.userRoles.map((item) => item.role)])

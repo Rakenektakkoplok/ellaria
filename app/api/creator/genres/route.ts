@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
   try {
@@ -24,7 +25,8 @@ export async function GET() {
       },
     })
 
-    if (!user || user.isBanned) {
+    const active = await isActiveUser(session.user.id)
+    if (!user || user.isBanned || !active) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak diizinkan.' },
         { status: 403 }
