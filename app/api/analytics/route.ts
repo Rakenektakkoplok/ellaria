@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET(req: Request) {
   try {
@@ -13,8 +14,24 @@ export async function GET(req: Request) {
       )
     }
 
-    // Only admin and founder
-    if (!['ADMIN', 'FOUNDER'].includes(session.user.role)) {
+    if (!session.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const [user, active] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      }),
+      isActiveUser(session.user.id),
+    ])
+    const roles = user ? [user.role, ...user.userRoles.map((item) => item.role)] : []
+
+    // Only active admin and founder accounts.
+    if (!user || user.isBanned || !active || !roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
         { status: 403 }

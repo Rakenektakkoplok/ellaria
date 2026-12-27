@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type Context = {

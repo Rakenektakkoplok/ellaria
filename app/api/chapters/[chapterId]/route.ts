@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 
 import { prisma } from '@/lib/db/prisma'
 import { authOptions } from '@/lib/auth/auth'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Params = {
   params: Promise<{
@@ -47,18 +48,24 @@ export async function GET(
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
 
-    const roles = Array.isArray(session?.user?.roles)
-      ? session.user.roles
+    const [account, activeAccount] = userId
+      ? await Promise.all([
+          prisma.user.findUnique({
+            where: { id: userId },
+            select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+          }),
+          isActiveUser(userId),
+        ])
+      : [null, false]
+
+    const roles = account && !account.isBanned && activeAccount
+      ? [account.role, ...account.userRoles.map((item) => item.role)]
       : []
 
-    const isPrivileged =
-      session?.user?.role === 'ADMIN' ||
-      session?.user?.role === 'FOUNDER' ||
-      roles.includes('ADMIN') ||
-      roles.includes('FOUNDER')
+    const isPrivileged = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
 
     const isOwner =
-      Boolean(userId) &&
+      Boolean(userId && account && !account.isBanned && activeAccount) &&
       (
         chapter.series.ownerId === userId ||
         chapter.series.creator?.userId === userId
@@ -84,7 +91,7 @@ export async function GET(
       coinPrice > 0
 
     if (requiresUnlock && !isOwner && !isPrivileged) {
-      if (!userId || session?.user?.isBanned) {
+      if (!userId || !account || account.isBanned || !activeAccount) {
         return NextResponse.json(
           {
             success: false,
