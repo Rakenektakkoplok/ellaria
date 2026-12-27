@@ -30,7 +30,12 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
     const { communityId } = schema.parse(body)
 
     const community = await prisma.community.findFirst({

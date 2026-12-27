@@ -51,6 +51,7 @@ export async function DELETE(_req: Request, { params }: Params) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
+    if (!(await isActiveUser(session.user.id))) return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
     const result = await prisma.notification.deleteMany({
       where: { id, userId: session.user.id, type: 'COMMUNITY_INVITE' },
     })

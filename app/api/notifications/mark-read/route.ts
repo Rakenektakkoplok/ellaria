@@ -7,7 +7,7 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers)
   headers.set('Cache-Control', 'private, no-store, max-age=0')
-  return privateJson(body, { ...init, headers })
+  return NextResponse.json(body, { ...init, headers })
 }
 
 export async function POST(req: Request) {
