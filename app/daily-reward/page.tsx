@@ -43,10 +43,6 @@ export default function DailyRewardPage() {
         router.replace('/login')
         return
       }
-      if (response.status === 401) {
-        router.replace('/login')
-        return
-      }
       const result = await response.json()
 
       if (!response.ok || !result.success) {
@@ -78,6 +74,10 @@ export default function DailyRewardPage() {
         method: 'POST',
       })
 
+      if (response.status === 401) {
+        router.replace('/login')
+        return
+      }
       const result = await response.json()
 
       if (!response.ok || !result.success) {
