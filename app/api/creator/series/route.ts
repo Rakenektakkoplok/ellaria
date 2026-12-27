@@ -128,7 +128,15 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data series tidak valid.' },
+        { status: 400 }
+      )
+    }
     const validated = seriesSchema.parse(body)
     const genreIds = Array.from(new Set(validated.genres ?? []))
     if (genreIds.length > 30) {
