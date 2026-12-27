@@ -229,13 +229,19 @@ export async function GET(req: Request) {
       })
     }
 
+    // Add a unique final key so offset pagination stays deterministic
+    // when multiple posts share the same timestamp or like count.
     const orderBy =
       feed === 'popular'
         ? [
             { likes: { _count: 'desc' as const } },
             { createdAt: 'desc' as const },
+            { id: 'desc' as const },
           ]
-        : [{ createdAt: 'desc' as const }]
+        : [
+            { createdAt: 'desc' as const },
+            { id: 'desc' as const },
+          ]
 
     const posts = await prisma.post.findMany({
       where: {
