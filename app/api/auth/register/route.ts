@@ -13,7 +13,6 @@ const registerSchema = z.object({
     .refine((value) => !/[\u0000-\u001F\u007F]/.test(value), {
       message: 'Nama utama mengandung karakter yang tidak valid',
     }),
-
   username: z
     .string()
     .trim()
@@ -22,18 +21,18 @@ const registerSchema = z.object({
     .regex(
       /^[a-zA-Z0-9](?:[a-zA-Z0-9._]*[a-zA-Z0-9])$/,
       'Username hanya boleh berisi huruf, angka, titik, dan underscore; tidak boleh diawali atau diakhiri simbol'
-    ),
-
-  email: z.string().trim().email('Email tidak valid'),
+    )
+    .transform((value) => value.toLowerCase()),
+  email: z.string().trim().email('Email tidak valid').transform((value) => value.toLowerCase()),
   password: z.string().min(8, 'Password minimal 8 karakter'),
 })
 
 export async function POST(req: Request) {
-  try {
-    const forwardedFor = req.headers.get('x-forwarded-for')
-    const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
-    const attemptIdentifier = `register:${clientIp}`
+  const forwardedFor = req.headers.get('x-forwarded-for')
+  const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
+  const attemptIdentifier = `register:${clientIp}`
 
+  try {
     if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
       return NextResponse.json(
         { success: false, message: 'Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam 15 menit.' },
@@ -41,14 +40,18 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
 
-    const parsed = registerSchema.safeParse({
-      displayName: String(body.displayName ?? ''),
-      username: String(body.username ?? '').toLowerCase(),
-      email: String(body.email ?? '').toLowerCase(),
-      password: String(body.password ?? ''),
-    })
+    const parsed = registerSchema.safeParse(body)
 
     if (!parsed.success) {
       await BruteForceProtection.recordAttempt(attemptIdentifier, false)
@@ -137,13 +140,22 @@ export async function POST(req: Request) {
       { status: 201 }
     )
   } catch (error) {
-    console.error('REGISTER_ERROR:', error)
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
+      return NextResponse.json(
+        { success: false, message: 'Email atau username sudah digunakan. Coba data lain.' },
+        { status: 409 }
+      )
+    }
 
+    console.error('REGISTER_ERROR:', error)
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Terjadi kesalahan pada server',
-      },
+      { success: false, message: 'Terjadi kesalahan pada server' },
       { status: 500 }
     )
   }
