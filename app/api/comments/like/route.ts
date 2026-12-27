@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
+import { findAccessibleComment } from '@/lib/comments/access'
 
 const schema = z.object({
   commentId: z.string().min(1),
@@ -34,16 +35,13 @@ export async function POST(req: Request) {
     const body = await req.json()
     const { commentId } = schema.parse(body)
 
-    const comment = await prisma.comment.findUnique({
-      where: { id: commentId },
-      select: {
-        id: true,
-        userId: true,
-        isHidden: true,
-      },
-    })
+    const comment = await findAccessibleComment(
+      commentId,
+      session.user.id,
+      [session.user.role, ...(session.user.roles ?? [])]
+    )
 
-    if (!comment || comment.isHidden) {
+    if (!comment) {
       return NextResponse.json(
         { success: false, message: 'Komentar tidak ditemukan' },
         { status: 404 }

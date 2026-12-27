@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
+import { findAccessibleComment } from '@/lib/comments/access'
 
 const schema = z.object({
   commentId: z.string().min(1),
@@ -34,14 +35,11 @@ export async function POST(req: Request) {
     const body = await req.json()
     const data = schema.parse(body)
 
-    const comment = await prisma.comment.findUnique({
-      where: {
-        id: data.commentId,
-      },
-      select: {
-        id: true,
-      },
-    })
+    const comment = await findAccessibleComment(
+      data.commentId,
+      session.user.id,
+      [session.user.role, ...(session.user.roles ?? [])]
+    )
 
     if (!comment) {
       return NextResponse.json(

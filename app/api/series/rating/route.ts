@@ -102,6 +102,7 @@ export async function POST(req: Request) {
       where: {
         id: body.seriesId,
         published: true,
+        is18Plus: false,
       },
       select: { id: true },
     })
