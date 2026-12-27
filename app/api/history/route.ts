@@ -126,6 +126,13 @@ export async function POST(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return privateJson(
+        { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
+        { status: 403 }
+      )
+    }
+
     let body: {
       seriesId?: unknown
       chapterId?: unknown
@@ -325,6 +332,13 @@ export async function DELETE(req: Request) {
           message: 'Unauthorized',
         },
         { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return privateJson(
+        { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
+        { status: 403 }
       )
     }
 
