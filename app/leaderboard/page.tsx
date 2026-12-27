@@ -45,7 +45,7 @@ export default function LeaderboardPage() {
 
       try {
         const response = await fetch(
-          `/api/leaderboard?category=${category}&limit=100`,
+          `/api/leaderboard?category=${category}&limit=1000`,
           {
             cache: 'no-store',
             signal: controller.signal,

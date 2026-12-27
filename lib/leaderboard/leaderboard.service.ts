@@ -97,7 +97,7 @@ export class LeaderboardService {
 
   static async getLeaderboard(category: string, limit = 20) {
     const safeLimit = Number.isFinite(limit)
-      ? Math.min(Math.max(Math.floor(limit), 1), 100)
+      ? Math.min(Math.max(Math.floor(limit), 1), 1000)
       : 20
 
     if (category === 'reader') {
