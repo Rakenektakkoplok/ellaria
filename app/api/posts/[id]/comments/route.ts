@@ -98,7 +98,6 @@ export async function GET(req: Request, { params }: Context) {
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user?.id
-
     const allowed = await canAccessPost(routeParams.id, userId)
 
     if (!allowed) {
@@ -109,75 +108,105 @@ export async function GET(req: Request, { params }: Context) {
     }
 
     const { searchParams } = new URL(req.url)
-    const limit = Math.min(
-      Math.max(Number(searchParams.get('limit')) || 100, 1),
-      200
-    )
+    const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 30, 1), 50)
+    const rawCursor = searchParams.get('cursor')
+    let cursor: { createdAt: string; id: string } | null = null
 
-    const comments = await prisma.postComment.findMany({
-      where: { postId: routeParams.id },
-      take: limit,
-      orderBy: { createdAt: 'asc' },
-      include: {
-        user: { select: userSelect },
-        media: {
-          orderBy: { createdAt: 'asc' },
-        },
-        mentions: {
+    if (rawCursor) {
+      try {
+        const parsed = JSON.parse(Buffer.from(rawCursor, 'base64url').toString('utf8'))
+        if (typeof parsed.createdAt === 'string' && typeof parsed.id === 'string') cursor = parsed
+      } catch {
+        return NextResponse.json({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
+      }
+    }
+
+    const rootWhere: any = { postId: routeParams.id, parentId: null }
+    if (cursor) {
+      rootWhere.OR = [
+        { createdAt: { lt: new Date(cursor.createdAt) } },
+        { createdAt: new Date(cursor.createdAt), id: { lt: cursor.id } },
+      ]
+    }
+
+    const [rootPage, totalRoots] = await Promise.all([
+      prisma.postComment.findMany({
+        where: rootWhere,
+        take: limit + 1,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: { id: true, createdAt: true },
+      }),
+      prisma.postComment.count({ where: { postId: routeParams.id, parentId: null } }),
+    ])
+
+    const hasMore = rootPage.length > limit
+    const selectedRoots = rootPage.slice(0, limit)
+    const rootIds = selectedRoots.map((item) => item.id)
+    const allIds = new Set(rootIds)
+    let frontier = rootIds
+
+    // Fetch every nested reply by level so a paginated root never loses its descendants.
+    while (frontier.length > 0) {
+      const next = await prisma.postComment.findMany({
+        where: { postId: routeParams.id, parentId: { in: frontier } },
+        select: { id: true },
+      })
+      frontier = next.map((item) => item.id).filter((id) => !allIds.has(id))
+      frontier.forEach((id) => allIds.add(id))
+    }
+
+    const comments = allIds.size
+      ? await prisma.postComment.findMany({
+          where: { id: { in: [...allIds] }, postId: routeParams.id },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           include: {
-            mentionedUser: { select: userSelect },
+            user: { select: userSelect },
+            media: { orderBy: { createdAt: 'asc' } },
+            mentions: { include: { mentionedUser: { select: userSelect } } },
+            _count: { select: { likes: true, replies: true } },
+            ...(userId ? { likes: { where: { userId }, select: { id: true } } } : {}),
+            reactions: { select: { userId: true, reaction: true } },
           },
-        },
-        _count: {
-          select: { likes: true },
-        },
-        ...(userId
-          ? {
-              likes: {
-                where: { userId },
-                select: { id: true },
-              },
-            }
-          : {}),
-        reactions: { select: { userId: true, reaction: true } },
-      },
-    })
+        })
+      : []
 
     const commentMap = new Map<string, any>()
-
     for (const comment of comments) {
       commentMap.set(comment.id, {
         ...comment,
         isOwner: Boolean(userId && comment.userId === userId),
         isLiked: 'likes' in comment ? comment.likes.length > 0 : false,
         myReaction: userId ? comment.reactions.find((item: any) => item.userId === userId)?.reaction || null : null,
-        reactionCounts: comment.reactions.reduce((counts: Record<string, number>, item: any) => { counts[item.reaction] = (counts[item.reaction] || 0) + 1; return counts }, {}),
+        reactionCounts: comment.reactions.reduce((counts: Record<string, number>, item: any) => {
+          counts[item.reaction] = (counts[item.reaction] || 0) + 1
+          return counts
+        }, {}),
         replies: [],
       })
     }
 
     const roots: any[] = []
-
     for (const comment of comments) {
       const current = commentMap.get(comment.id)
-
-      if (comment.parentId) {
-        const parent = commentMap.get(comment.parentId)
-
-        if (parent) {
-          parent.replies.push(current)
-        } else {
-          roots.push(current)
-        }
-      } else {
+      if (comment.parentId && commentMap.has(comment.parentId)) {
+        commentMap.get(comment.parentId).replies.push(current)
+      } else if (!comment.parentId) {
         roots.push(current)
       }
     }
 
+    roots.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id))
+    const oldestRoot = selectedRoots[selectedRoots.length - 1]
+    const nextCursor = hasMore && oldestRoot
+      ? Buffer.from(JSON.stringify({ createdAt: oldestRoot.createdAt.toISOString(), id: oldestRoot.id })).toString('base64url')
+      : null
+
     return NextResponse.json({
       success: true,
       comments: roots,
-      total: comments.length,
+      total: totalRoots,
+      hasMore,
+      nextCursor,
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POST COMMENTS ERROR:', error)

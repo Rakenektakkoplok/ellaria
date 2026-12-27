@@ -114,6 +114,9 @@ export default function PostDetailPage() {
 
   const [post, setPost] = useState<Post | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
+  const [commentsCursor, setCommentsCursor] = useState<string | null>(null)
+  const [commentsHasMore, setCommentsHasMore] = useState(false)
+  const [loadingMoreComments, setLoadingMoreComments] = useState(false)
   const [content, setContent] = useState('')
   const [mentionUsers, setMentionUsers] = useState<User[]>([])
   const [selectedMentions, setSelectedMentions] = useState<string[]>([])
@@ -143,7 +146,7 @@ export default function PostDetailPage() {
     try {
       const [postRes, commentRes] = await Promise.all([
         fetch(`/api/posts/${postId}`, { cache: 'no-store' }),
-        fetch(`/api/posts/${postId}/comments`, { cache: 'no-store' }),
+        fetch(`/api/posts/${postId}/comments?limit=30`, { cache: 'no-store' }),
       ])
 
       const [postData, commentData] = await Promise.all([
@@ -161,6 +164,8 @@ export default function PostDetailPage() {
 
       setPost(postData.post)
       setComments(commentData.comments || [])
+      setCommentsCursor(commentData.nextCursor || null)
+      setCommentsHasMore(Boolean(commentData.hasMore))
       setEditContent(postData.post.content || '')
     } catch (err) {
       setError(
@@ -174,6 +179,23 @@ export default function PostDetailPage() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  async function loadMoreComments() {
+    if (!commentsCursor || loadingMoreComments) return
+    setLoadingMoreComments(true)
+    try {
+      const response = await fetch(`/api/posts/${postId}/comments?limit=30&cursor=${encodeURIComponent(commentsCursor)}`, { cache: 'no-store' })
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Gagal memuat komentar')
+      setComments(current => [...(data.comments || []), ...current])
+      setCommentsCursor(data.nextCursor || null)
+      setCommentsHasMore(Boolean(data.hasMore))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat komentar')
+    } finally {
+      setLoadingMoreComments(false)
+    }
+  }
 
   async function uploadCommentImage(file: File): Promise<string> {
     const base64 = await new Promise<string>((resolve, reject) => {
@@ -1022,6 +1044,11 @@ export default function PostDetailPage() {
           ) : (
             <div className="mt-5">
               {comments.map((comment) => renderComment(comment))}
+              {commentsHasMore && (
+                <button type="button" onClick={loadMoreComments} disabled={loadingMoreComments} className="mt-3 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-medium text-sky-200 transition hover:bg-white/[0.07] disabled:opacity-50">
+                  {loadingMoreComments ? 'Memuat komentar...' : 'Muat komentar sebelumnya'}
+                </button>
+              )}
             </div>
           )}
         </section>
