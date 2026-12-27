@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -100,6 +101,13 @@ export async function GET() {
       return json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
         401
+      )
+    }
+
+    if (!(await isActiveUser(userId))) {
+      return json(
+        { success: false, message: 'Akun tidak dapat mengakses pengaturan notifikasi.' },
+        403
       )
     }
 
