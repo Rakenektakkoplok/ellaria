@@ -4,17 +4,21 @@ import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Role } from '@prisma/client'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
+
+const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 async function requireFounder() {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return { ok: false as const, status: 401, message: 'Silakan login.' }
+  if (!(await isActiveUser(session.user.id))) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+    select: { role: true, userRoles: { select: { role: true } } },
   })
-  if (!user || user.isBanned) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
+  if (!user) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   const roles = new Set([user.role, ...user.userRoles.map((item) => item.role)])
   if (!roles.has(Role.FOUNDER)) return { ok: false as const, status: 403, message: 'Khusus Founder.' }
   return { ok: true as const, userId: session.user.id }
@@ -23,31 +27,48 @@ async function requireFounder() {
 export async function GET(req: Request) {
   try {
     const auth = await requireFounder()
-    if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status })
+    if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status, headers: privateHeaders })
     const params = new URL(req.url).searchParams
-    const status = ['PENDING', 'APPROVED', 'REJECTED'].includes((params.get('status') || 'PENDING').toUpperCase())
-      ? (params.get('status') || 'PENDING').toUpperCase()
-      : 'PENDING'
-    const role = params.get('role')
-    const where = {
-      status,
-      ...(role === 'CREATOR' || role === 'TRANSLATOR' ? { requestedRole: role as Role } : {}),
+    const rawStatus = (params.get('status') || 'PENDING').toUpperCase()
+    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(rawStatus)) {
+      return NextResponse.json({ success: false, message: 'Filter status tidak valid.' }, { status: 400, headers: privateHeaders })
     }
-    const data = await prisma.roleApplication.findMany({
-      where,
-      orderBy: { createdAt: 'asc' },
-      take: 100,
-      include: { user: { select: { id: true, username: true, displayName: true, email: true, avatar: true, isBanned: true } } },
-    })
-    return NextResponse.json({ success: true, data }, { headers: { 'Cache-Control': 'no-store' } })
+    const rawRole = (params.get('role') || 'ALL').toUpperCase()
+    if (!['ALL', 'CREATOR', 'TRANSLATOR'].includes(rawRole)) {
+      return NextResponse.json({ success: false, message: 'Filter role tidak valid.' }, { status: 400, headers: privateHeaders })
+    }
+    const rawPage = Number(params.get('page') || '1')
+    if (!Number.isInteger(rawPage) || rawPage < 1 || rawPage > 100000) {
+      return NextResponse.json({ success: false, message: 'Nomor halaman tidak valid.' }, { status: 400, headers: privateHeaders })
+    }
+    const pageSize = 50
+    const where = {
+      status: rawStatus as 'PENDING' | 'APPROVED' | 'REJECTED',
+      ...(rawRole !== 'ALL' ? { requestedRole: rawRole as Role } : {}),
+    }
+    const [total, data] = await prisma.$transaction([
+      prisma.roleApplication.count({ where }),
+      prisma.roleApplication.findMany({
+        where,
+        orderBy: { createdAt: 'asc' },
+        skip: (rawPage - 1) * pageSize,
+        take: pageSize,
+        include: { user: { select: { id: true, username: true, displayName: true, email: true, avatar: true, isBanned: true } } },
+      }),
+    ])
+    const totalPages = Math.max(1, Math.ceil(total / pageSize))
+    if (rawPage > totalPages) {
+      return NextResponse.json({ success: false, message: 'Halaman tidak tersedia.', total, page: rawPage, totalPages }, { status: 400, headers: privateHeaders })
+    }
+    return NextResponse.json({ success: true, data, total, page: rawPage, pageSize, totalPages }, { headers: privateHeaders })
   } catch (error) {
     console.error('FOUNDER_ROLE_APPLICATIONS_GET:', error)
-    return NextResponse.json({ success: false, message: 'Gagal memuat pengajuan.' }, { status: 500 })
+    return NextResponse.json({ success: false, message: 'Gagal memuat pengajuan.' }, { status: 500, headers: privateHeaders })
   }
 }
 
 const reviewSchema = z.object({
-  applicationId: z.string().min(1),
+  applicationId: z.string().trim().min(1),
   decision: z.enum(['APPROVE', 'REJECT']),
   reviewNote: z.string().trim().max(1000).optional().default(''),
 })
@@ -55,9 +76,15 @@ const reviewSchema = z.object({
 export async function PATCH(req: Request) {
   try {
     const auth = await requireFounder()
-    if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status })
-    const parsed = reviewSchema.safeParse(await req.json())
-    if (!parsed.success) return NextResponse.json({ success: false, message: 'Data keputusan tidak valid.' }, { status: 400 })
+    if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status, headers: privateHeaders })
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format keputusan tidak valid.' }, { status: 400, headers: privateHeaders })
+    }
+    const parsed = reviewSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data keputusan tidak valid.' }, { status: 400, headers: privateHeaders })
     const { applicationId, decision, reviewNote } = parsed.data
 
     await prisma.$transaction(async (tx) => {
@@ -84,9 +111,7 @@ export async function PATCH(req: Request) {
           update: {},
         })
         const current = await tx.user.findUnique({ where: { id: application.userId }, select: { role: true } })
-        if (current?.role === Role.USER) {
-          await tx.user.update({ where: { id: application.userId }, data: { role } })
-        }
+        if (current?.role === Role.USER) await tx.user.update({ where: { id: application.userId }, data: { role } })
 
         if (role === Role.CREATOR) {
           await tx.creatorProfile.upsert({
@@ -101,7 +126,6 @@ export async function PATCH(req: Request) {
             update: { languages: application.languages },
           })
         }
-
         await tx.auditLog.create({
           data: { userId: auth.userId, action: 'ROLE_APPLICATION_APPROVED', targetType: 'USER', targetId: application.userId, details: { applicationId, role } },
         })
@@ -111,15 +135,14 @@ export async function PATCH(req: Request) {
         })
       }
     })
-
-    return NextResponse.json({ success: true, message: decision === 'APPROVE' ? 'Pengajuan disetujui dan role sudah diberikan.' : 'Pengajuan ditolak.' })
+    return NextResponse.json({ success: true, message: decision === 'APPROVE' ? 'Pengajuan disetujui dan role sudah diberikan.' : 'Pengajuan ditolak.' }, { headers: privateHeaders })
   } catch (error) {
     const code = error instanceof Error ? error.message : ''
-    if (code === 'APPLICATION_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengajuan tidak ditemukan.' }, { status: 404 })
-    if (code === 'APPLICATION_ALREADY_REVIEWED') return NextResponse.json({ success: false, message: 'Pengajuan sudah diproses.' }, { status: 409 })
-    if (code === 'CANNOT_REVIEW_OWN_APPLICATION') return NextResponse.json({ success: false, message: 'Tidak dapat memproses pengajuan sendiri.' }, { status: 403 })
-    if (code === 'APPLICANT_BANNED') return NextResponse.json({ success: false, message: 'Akun pemohon sedang dibatasi.' }, { status: 409 })
+    if (code === 'APPLICATION_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengajuan tidak ditemukan.' }, { status: 404, headers: privateHeaders })
+    if (code === 'APPLICATION_ALREADY_REVIEWED') return NextResponse.json({ success: false, message: 'Pengajuan sudah diproses.' }, { status: 409, headers: privateHeaders })
+    if (code === 'CANNOT_REVIEW_OWN_APPLICATION') return NextResponse.json({ success: false, message: 'Tidak dapat memproses pengajuan sendiri.' }, { status: 403, headers: privateHeaders })
+    if (code === 'APPLICANT_BANNED') return NextResponse.json({ success: false, message: 'Akun pemohon sedang dibatasi.' }, { status: 409, headers: privateHeaders })
     console.error('FOUNDER_ROLE_APPLICATIONS_PATCH:', error)
-    return NextResponse.json({ success: false, message: 'Gagal memproses pengajuan.' }, { status: 500 })
+    return NextResponse.json({ success: false, message: 'Gagal memproses pengajuan.' }, { status: 500, headers: privateHeaders })
   }
 }
