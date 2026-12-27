@@ -141,8 +141,23 @@ export default function GlobalChatPage() {
         throw new Error(data.message || 'Pesan gagal dimuat.')
       }
 
-      setMessages(data.messages || [])
-      setHasOlderMessages(Boolean(data.hasMore))
+      const incoming = (data.messages || []) as ChatMessage[]
+
+      if (showLoading) {
+        setMessages(incoming)
+        setHasOlderMessages(Boolean(data.hasMore))
+      } else {
+        setMessages(current => {
+          const merged = new Map<string, ChatMessage>()
+          for (const message of current) merged.set(message.id, message)
+          for (const message of incoming) merged.set(message.id, message)
+          return Array.from(merged.values()).sort((a, b) => {
+            const timeDifference = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+            return timeDifference || a.id.localeCompare(b.id)
+          })
+        })
+        if (data.hasMore) setHasOlderMessages(true)
+      }
       setError('')
     } catch (cause) {
       setError(
@@ -172,9 +187,11 @@ export default function GlobalChatPage() {
       if (!response.ok || !data.success) throw new Error(data.message || 'Pesan lama gagal dimuat.')
 
       if (Array.isArray(data.messages) && data.messages.length) {
+        shouldStickRef.current = false
         setMessages(current => {
           const known = new Set(current.map(message => message.id))
-          return [...data.messages.filter((message: ChatMessage) => !known.has(message.id)), ...current]
+          const older = data.messages.filter((message: ChatMessage) => !known.has(message.id))
+          return [...older, ...current]
         })
         requestAnimationFrame(() => {
           if (container) container.scrollTop = container.scrollHeight - previousHeight
