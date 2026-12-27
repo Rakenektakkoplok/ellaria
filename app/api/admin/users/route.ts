@@ -4,6 +4,7 @@ import type { Session } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Role, Prisma } from '@prisma/client'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 type AdminCheckResult = {
   authorized: boolean
@@ -13,6 +14,12 @@ type AdminCheckResult = {
 }
 
 const privilegedRoles: Role[] = [Role.ADMIN, Role.MODERATOR, Role.FOUNDER]
+
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
 
 async function checkAdmin(): Promise<AdminCheckResult> {
   const session = await getServerSession(authOptions)
@@ -36,10 +43,12 @@ async function checkAdmin(): Promise<AdminCheckResult> {
   ])
 
   const isFounder = roles.has(Role.FOUNDER)
+  const active = user ? await isActiveUser(session.user.id) : false
 
   return {
     authorized: Boolean(
       user &&
+      active &&
       !user.isBanned &&
       (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
     ),
@@ -58,7 +67,7 @@ export async function GET(req: Request) {
     const auth = await checkAdmin()
 
     if (!auth.authorized) {
-      return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+      return privateJson({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
     const { searchParams } = new URL(req.url)
@@ -120,7 +129,7 @@ export async function GET(req: Request) {
       followingCount: user._count.follows,
     }))
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       users: normalizedUsers,
       data: normalizedUsers,
@@ -128,7 +137,7 @@ export async function GET(req: Request) {
     })
   } catch (error) {
     console.error('ADMIN USERS GET ERROR:', error)
-    return NextResponse.json({ success: false, message: 'Gagal mengambil data user' }, { status: 500 })
+    return privateJson({ success: false, message: 'Gagal mengambil data user' }, { status: 500 })
   }
 }
 
@@ -137,26 +146,35 @@ export async function PATCH(req: Request) {
     const auth = await checkAdmin()
 
     if (!auth.authorized || !auth.session?.user?.id) {
-      return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+      return privateJson({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const body = await req.json()
-    const userId = String(body.userId || '')
-    const action = String(body.action || '').toUpperCase()
-    const requestedRole = body.role as Role | undefined
-    const roleAction = String(body.roleAction || 'ADD').toUpperCase()
-    let banValue = typeof body.isBanned === 'boolean' ? body.isBanned : undefined
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return privateJson({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return privateJson({ success: false, message: 'Data permintaan tidak valid.' }, { status: 400 })
+    }
+    const payload = body as Record<string, unknown>
+    const userId = String(payload.userId || '')
+    const action = String(payload.action || '').toUpperCase()
+    const requestedRole = payload.role as Role | undefined
+    const roleAction = String(payload.roleAction || 'ADD').toUpperCase()
+    let banValue = typeof payload.isBanned === 'boolean' ? payload.isBanned : undefined
 
     if (!userId) {
-      return NextResponse.json({ success: false, message: 'userId wajib diisi' }, { status: 400 })
+      return privateJson({ success: false, message: 'userId wajib diisi' }, { status: 400 })
     }
 
     if (requestedRole && !Object.values(Role).includes(requestedRole)) {
-      return NextResponse.json({ success: false, message: 'Role tidak valid' }, { status: 400 })
+      return privateJson({ success: false, message: 'Role tidak valid' }, { status: 400 })
     }
 
     if (requestedRole && !auth.isFounder && !auth.isAdmin) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Hanya Admin atau Founder yang dapat mengubah role pengguna.' },
         { status: 403 }
       )
@@ -174,45 +192,45 @@ export async function PATCH(req: Request) {
     })
 
     if (!target) {
-      return NextResponse.json({ success: false, message: 'User tidak ditemukan' }, { status: 404 })
+      return privateJson({ success: false, message: 'User tidak ditemukan' }, { status: 404 })
     }
 
     const targetRoles = new Set<Role>([target.role, ...target.userRoles.map((item) => item.role)])
     const targetIsPrivileged = privilegedRoles.some((role) => targetRoles.has(role))
 
     if (targetIsPrivileged && !auth.isFounder) {
-      return NextResponse.json({ success: false, message: 'Hanya Founder yang dapat mengelola akun dengan role istimewa' }, { status: 403 })
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengelola akun dengan role istimewa' }, { status: 403 })
     }
 
     if (requestedRole && privilegedRoles.includes(requestedRole) && !auth.isFounder) {
-      return NextResponse.json({ success: false, message: 'Hanya Founder yang dapat mengatur Admin, Moderator, atau Founder' }, { status: 403 })
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengatur Admin, Moderator, atau Founder' }, { status: 403 })
     }
 
     if (action === 'BAN') banValue = true
     if (action === 'UNBAN') banValue = false
 
     if (banValue === true && targetRoles.has(Role.FOUNDER)) {
-      return NextResponse.json({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini' }, { status: 403 })
+      return privateJson({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini' }, { status: 403 })
     }
 
     if (action === 'COINS' && !auth.isFounder && !auth.isAdmin) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Hanya Admin atau Founder yang dapat mengubah saldo Coin.' },
         { status: 403 }
       )
     }
 
-    const amount = action === 'COINS' ? Number(body.amount) : 0
+    const amount = action === 'COINS' ? Number(payload.amount) : 0
     if (action === 'COINS' && (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 1000000)) {
-      return NextResponse.json({ success: false, message: 'Jumlah coin tidak valid' }, { status: 400 })
+      return privateJson({ success: false, message: 'Jumlah coin tidak valid' }, { status: 400 })
     }
 
     if (requestedRole && !['ADD', 'REMOVE'].includes(roleAction)) {
-      return NextResponse.json({ success: false, message: 'Aksi role tidak valid' }, { status: 400 })
+      return privateJson({ success: false, message: 'Aksi role tidak valid' }, { status: 400 })
     }
 
     if (requestedRole === Role.FOUNDER && roleAction === 'REMOVE') {
-      return NextResponse.json({ success: false, message: 'Gunakan prosedur khusus untuk memindahkan kepemilikan Founder' }, { status: 403 })
+      return privateJson({ success: false, message: 'Gunakan prosedur khusus untuk memindahkan kepemilikan Founder' }, { status: 403 })
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -349,19 +367,19 @@ export async function PATCH(req: Request) {
 
     const result = { ...updated, roles: normalizeRoles(updated.role, updated.userRoles) }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'User berhasil diperbarui',
       data: result,
     })
   } catch (error) {
     if (error instanceof Error && error.message === 'ADMIN_COIN_BALANCE_INSUFFICIENT') {
-      return NextResponse.json({ success: false, message: 'Saldo Coin tidak mencukupi untuk pengurangan ini.' }, { status: 409 })
+      return privateJson({ success: false, message: 'Saldo Coin tidak mencukupi untuk pengurangan ini.' }, { status: 409 })
     }
     if (error instanceof Error && error.message === 'FOUNDER_ROLE_PROTECTED') {
-      return NextResponse.json({ success: false, message: 'Role Founder tidak dapat dicabut langsung' }, { status: 403 })
+      return privateJson({ success: false, message: 'Role Founder tidak dapat dicabut langsung' }, { status: 403 })
     }
     console.error('ADMIN USERS PATCH ERROR:', error)
-    return NextResponse.json({ success: false, message: 'Gagal memperbarui user' }, { status: 500 })
+    return privateJson({ success: false, message: 'Gagal memperbarui user' }, { status: 500 })
   }
 }
