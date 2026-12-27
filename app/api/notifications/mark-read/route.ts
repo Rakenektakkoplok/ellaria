@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function POST(req: Request) {
   try {
@@ -15,6 +16,10 @@ export async function POST(req: Request) {
         },
         { status: 401 }
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah notifikasi.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     let body: unknown

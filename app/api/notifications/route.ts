@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -102,6 +103,10 @@ export async function GET(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
+    }
+
     const { searchParams } = new URL(req.url)
     const unreadParam = searchParams.get('unread')
     const limitParam = searchParams.get('limit')
@@ -188,6 +193,10 @@ export async function POST(req: Request) {
         },
         401
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
     if (!hasNotificationPermission(session)) {
@@ -378,6 +387,10 @@ export async function PATCH(req: Request) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
+    }
+
     let body: unknown
 
     try {
@@ -471,6 +484,10 @@ export async function DELETE(req: Request) {
         },
         401
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
     const { searchParams } = new URL(req.url)

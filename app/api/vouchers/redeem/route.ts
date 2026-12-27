@@ -5,6 +5,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,22 +15,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: 'Silakan masuk terlebih dahulu.' }, { status: 401 })
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true, isBanned: true },
-  })
-  if (!user || user.isBanned) {
+  if (!(await isActiveUser(session.user.id))) {
     return NextResponse.json({ success: false, message: 'Akun tidak dapat menggunakan fitur ini.' }, { status: 403 })
   }
 
-  let body: { code?: unknown }
+  let body: unknown
   try {
     body = await request.json()
   } catch {
     return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
   }
 
-  const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ success: false, message: 'Data permintaan tidak valid.' }, { status: 400 })
+  }
+
+  const codeValue = (body as Record<string, unknown>).code
+  const code = typeof codeValue === 'string' ? codeValue.trim().toUpperCase() : ''
   if (!/^[A-Z0-9_-]{4,32}$/.test(code)) {
     return NextResponse.json({ success: false, message: 'Masukkan kode redeem yang valid.' }, { status: 400 })
   }
@@ -63,12 +65,12 @@ export async function POST(request: Request) {
       if (claimed.count !== 1) throw new Error('VOUCHER_EXHAUSTED')
 
       await tx.voucherRedemption.create({
-        data: { voucherId: voucher.id, userId: user.id },
+        data: { voucherId: voucher.id, userId: session.user.id },
       })
 
       const balance = await WalletService.addCoinsInTransaction(
         tx,
-        user.id,
+        session.user.id,
         coins,
         'BONUS',
         voucher.id,
