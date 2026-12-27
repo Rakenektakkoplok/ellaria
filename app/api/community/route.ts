@@ -60,8 +60,33 @@ export async function GET() {
       })
     }
 
+    const currentUser = session?.user?.id
+      ? await prisma.user.findUnique({
+          where: { id: session.user.id },
+          select: {
+            role: true,
+            userRoles: { select: { role: true } },
+          },
+        })
+      : null
+    const currentRoles = currentUser
+      ? [currentUser.role, ...currentUser.userRoles.map((item) => item.role)]
+      : []
+    const canViewAllCommunities = currentRoles.some((role) =>
+      ['ADMIN', 'FOUNDER'].includes(role)
+    )
+
     const communities = await prisma.community.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        OR: [
+          { type: { not: 'private' } },
+          ...(session?.user?.id
+            ? [{ members: { some: { userId: session.user.id } } }]
+            : []),
+          ...(canViewAllCommunities ? [{ type: 'private' }] : []),
+        ],
+      },
       include: {
         _count: {
           select: {

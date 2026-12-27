@@ -68,6 +68,13 @@ export async function POST(req: Request) {
       })
     }
 
+    if (community.type === 'private') {
+      return NextResponse.json(
+        { success: false, message: 'Komunitas privat hanya dapat dimasuki melalui undangan.' },
+        { status: 403 }
+      )
+    }
+
     await prisma.communityMember.create({
       data: {
         communityId,

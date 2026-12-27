@@ -76,7 +76,7 @@ export default function MissionsPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C3DCF7]/80">ELLARIA REWARDS</p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight">Misi Ellaria</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
-              Selesaikan aktivitas di Ellaria untuk mendapatkan Coin dan EXP. Progres tersimpan otomatis selama kamu menggunakan akun yang sama.
+              Selesaikan aktivitas di Ellaria untuk mendapatkan Coin, EXP, dan hadiah koleksi seperti item, avatar frame, title, atau banner. Progres tersimpan otomatis selama kamu menggunakan akun yang sama.
             </p>
             <div className="mt-6 grid max-w-sm grid-cols-2 gap-3">
               <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
