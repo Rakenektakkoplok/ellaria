@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { createHttpClient } from '@ably/pubsub-server'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function POST(req: Request) {
   try {
@@ -14,6 +15,10 @@ export async function POST(req: Request) {
         { success: false, message: 'Anda harus login' },
         { status: 401 }
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses realtime.' }, { status: 403 })
     }
 
     const body = await req.json().catch(() => null)

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 import { MissionService } from '@/lib/missions/mission.service'
 
 export const dynamic = 'force-dynamic'
@@ -14,6 +15,10 @@ export async function GET(req: Request) {
         { success: false, message: 'Unauthorized' },
         { status: 401, headers: { 'Cache-Control': 'no-store' } }
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses misi.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
     }
 
     await MissionService.checkAndCompleteMissions(session.user.id)

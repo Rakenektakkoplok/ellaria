@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
   try {
@@ -16,6 +17,10 @@ export async function GET() {
         },
         { status: 401 }
       )
+    }
+
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses status VIP.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
     }
 
     const vip = await prisma.userVIP.findUnique({
