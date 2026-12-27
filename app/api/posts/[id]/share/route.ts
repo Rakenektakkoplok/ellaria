@@ -219,20 +219,27 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
+    const eligibleRecipientIds = eligibleRecipients.map((user) => user.id)
+    const eligibleRecipientIdSet = new Set(eligibleRecipientIds)
+
     const blocks = await prisma.userBlock.findMany({
       where: {
         OR: [
           {
             blockerId: senderId,
-            blockedId: {
-              in: eligibleRecipients.map((user) => user.id),
-            },
+            blockedId: { in: eligibleRecipientIds },
           },
           {
             blockedId: senderId,
-            blockerId: {
-              in: eligibleRecipients.map((user) => user.id),
-            },
+            blockerId: { in: eligibleRecipientIds },
+          },
+          {
+            blockerId: post.userId,
+            blockedId: { in: eligibleRecipientIds },
+          },
+          {
+            blockedId: post.userId,
+            blockerId: { in: eligibleRecipientIds },
           },
         ],
       },
@@ -245,11 +252,12 @@ export async function POST(req: Request, { params }: Context) {
     const blockedIds = new Set<string>()
 
     for (const block of blocks) {
-      blockedIds.add(
-        block.blockerId === senderId
-          ? block.blockedId
-          : block.blockerId
-      )
+      if (eligibleRecipientIdSet.has(block.blockerId)) {
+        blockedIds.add(block.blockerId)
+      }
+      if (eligibleRecipientIdSet.has(block.blockedId)) {
+        blockedIds.add(block.blockedId)
+      }
     }
 
     eligibleRecipients = eligibleRecipients.filter(
