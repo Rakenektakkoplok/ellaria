@@ -622,15 +622,13 @@ export default function PostDetailPage() {
               })}
               <button type="button" disabled={busyAction === `comment-${comment.id}`} onClick={() => toggleCommentLike(comment.id, comment.isLiked)} className="inline-flex items-center gap-1 hover:text-pink-200"><Heart size={13} fill={comment.isLiked ? 'currentColor' : 'none'} />{comment._count.likes}</button>
 
-              {!isReply && (
-                <button
-                  type="button"
-                  onClick={() => setReplyTo(comment)}
-                  className="transition hover:text-sky-200"
-                >
-                  Balas
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setReplyTo(comment)}
+                className="transition hover:text-sky-200"
+              >
+                Balas
+              </button>
 
               {!comment.isOwner && !isEditingThis && (
                 <ReportButton

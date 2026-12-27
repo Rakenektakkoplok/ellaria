@@ -187,7 +187,15 @@ export async function PATCH(req: Request, { params }: Context) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data komentar tidak valid' },
+        { status: 400 }
+      )
+    }
     const data = updateSchema.parse(body)
 
     const result = await getOwnedComment(

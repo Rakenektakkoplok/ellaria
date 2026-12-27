@@ -22,7 +22,16 @@ const userSelect = {
 
 const mediaSchema = z.object({
   type: z.enum(['IMAGE', 'GIF', 'STICKER', 'VIDEO']),
-  url: z.string().url().max(2048),
+  url: z.string().url().max(2048).refine(
+    (value) => {
+      try {
+        return new URL(value).protocol === 'https:'
+      } catch {
+        return false
+      }
+    },
+    { message: 'URL media harus menggunakan HTTPS' }
+  ),
   altText: z.string().max(300).optional().nullable(),
   width: z.number().int().positive().max(10000).optional().nullable(),
   height: z.number().int().positive().max(10000).optional().nullable(),
@@ -208,7 +217,15 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format data komentar tidak valid' },
+        { status: 400 }
+      )
+    }
     const data = commentSchema.parse(body)
 
     if (data.parentId) {
