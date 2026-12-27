@@ -227,6 +227,20 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
+    if (!(await isActiveUser(session.user.id))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat memeriksa pengaturan blokir.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, message: 'Anda harus login' },
+        { status: 401 }
+      )
+    }
+
     const block = await prisma.userBlock.findUnique({
       where: {
         blockerId_blockedId: {

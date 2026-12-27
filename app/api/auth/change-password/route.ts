@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { BruteForceProtection } from '@/lib/security/bruteforce'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 const schema = z.object({
   currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
@@ -47,9 +48,9 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, passwordHash: true, isBanned: true },
+      select: { id: true, passwordHash: true },
     })
-    if (!user || user.isBanned) {
+    if (!user || !(await isActiveUser(userId))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat melakukan tindakan ini.' }, { status: 403 })
     }
     if (!user.passwordHash) {
