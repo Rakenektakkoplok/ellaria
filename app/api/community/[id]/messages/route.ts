@@ -85,6 +85,20 @@ export async function GET(req: Request, { params }: Params) {
       Math.max(Number(searchParams.get('limit')) || 50, 1),
       100
     )
+    const before = searchParams.get('before')
+    const cursorMessage = before
+      ? await prisma.chatMessage.findFirst({
+          where: { id: before, communityId: routeParams.id },
+          select: { id: true },
+        })
+      : null
+
+    if (before && !cursorMessage) {
+      return NextResponse.json(
+        { success: false, message: 'Penanda pesan lama tidak valid.' },
+        { status: 400 }
+      )
+    }
 
     const latestMessages = await prisma.chatMessage.findMany({
       where: { communityId: routeParams.id },
@@ -102,13 +116,20 @@ export async function GET(req: Request, { params }: Params) {
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
+      ...(cursorMessage ? { cursor: { id: cursorMessage.id }, skip: 1 } : {}),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
     })
 
-    const messages = latestMessages.reverse()
+    const hasMore = latestMessages.length > limit
+    const messages = latestMessages.slice(0, limit).reverse()
 
-    return NextResponse.json({ success: true, messages })
+    return NextResponse.json({
+      success: true,
+      messages,
+      hasMore,
+      nextCursor: messages[0]?.id ?? null,
+    })
   } catch (error) {
     console.error('GET COMMUNITY MESSAGES ERROR:', error)
 

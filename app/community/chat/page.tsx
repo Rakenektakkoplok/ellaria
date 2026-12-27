@@ -109,6 +109,8 @@ export default function GlobalChatPage() {
 
   const [community, setCommunity] = useState<Community | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [hasOlderMessages, setHasOlderMessages] = useState(false)
+  const [loadingOlderMessages, setLoadingOlderMessages] = useState(false)
   const [content, setContent] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -140,6 +142,7 @@ export default function GlobalChatPage() {
       }
 
       setMessages(data.messages || [])
+      setHasOlderMessages(Boolean(data.hasMore))
       setError('')
     } catch (cause) {
       setError(
@@ -151,6 +154,39 @@ export default function GlobalChatPage() {
       if (showLoading) setLoading(false)
     }
   }, [])
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!community?.id || !messages.length || !hasOlderMessages || loadingOlderMessages) return
+
+    setLoadingOlderMessages(true)
+    const container = scrollRef.current
+    const previousHeight = container?.scrollHeight ?? 0
+
+    try {
+      const before = encodeURIComponent(messages[0].id)
+      const response = await fetch(
+        `/api/community/${encodeURIComponent(community.id)}/messages?limit=100&before=${before}`,
+        { cache: 'no-store' }
+      )
+      const data = await response.json()
+      if (!response.ok || !data.success) throw new Error(data.message || 'Pesan lama gagal dimuat.')
+
+      if (Array.isArray(data.messages) && data.messages.length) {
+        setMessages(current => {
+          const known = new Set(current.map(message => message.id))
+          return [...data.messages.filter((message: ChatMessage) => !known.has(message.id)), ...current]
+        })
+        requestAnimationFrame(() => {
+          if (container) container.scrollTop = container.scrollHeight - previousHeight
+        })
+      }
+      setHasOlderMessages(Boolean(data.hasMore))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Pesan lama gagal dimuat.')
+    } finally {
+      setLoadingOlderMessages(false)
+    }
+  }, [community?.id, messages, hasOlderMessages, loadingOlderMessages])
 
   useEffect(() => {
     if (status === 'loading') return
@@ -390,6 +426,19 @@ export default function GlobalChatPage() {
         className="relative flex-1 overflow-y-auto overscroll-contain bg-[radial-gradient(ellipse_at_top,rgba(77,125,160,0.12),transparent_55%)] px-3 py-5 sm:px-6"
       >
         <div className="mx-auto max-w-3xl">
+          {hasOlderMessages && (
+            <div className="mb-5 flex justify-center">
+              <button
+                type="button"
+                onClick={loadOlderMessages}
+                disabled={loadingOlderMessages}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white/65 transition hover:bg-white/[0.08] disabled:opacity-50"
+              >
+                {loadingOlderMessages && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {loadingOlderMessages ? 'Memuat pesan lama...' : 'Muat pesan sebelumnya'}
+              </button>
+            </div>
+          )}
           <div className="mb-6 flex justify-center">
             <div className="rounded-full border border-[#8eb8d7]/10 bg-[#8eb8d7]/[0.06] px-3 py-1.5 text-[10px] text-[#a9cce5]/65">
               Selamat datang di Global Chat Ellaria
