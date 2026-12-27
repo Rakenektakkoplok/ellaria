@@ -103,6 +103,8 @@ export default function CoinsPage() {
   const [isUnlimited, setIsUnlimited] = useState(false)
   const [transactions, setTransactions] = useState<CoinTransaction[]>([])
   const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryItem[]>([])
+  const [paymentHistoryPage, setPaymentHistoryPage] = useState(1)
+  const [paymentHistoryTotalPages, setPaymentHistoryTotalPages] = useState(1)
   const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false)
   const [historyPage, setHistoryPage] = useState(1)
   const [historyTotalPages, setHistoryTotalPages] = useState(1)
@@ -188,13 +190,16 @@ export default function CoinsPage() {
     }
   }, [])
 
-  const loadPaymentHistory = useCallback(async () => {
+  const loadPaymentHistory = useCallback(async (pageNumber = 1, append = false) => {
     try {
       setPaymentHistoryLoading(true)
-      const response = await fetch('/api/payments?page=1&limit=8', { cache: 'no-store' })
+      const response = await fetch(`/api/payments?page=${pageNumber}&limit=8`, { cache: 'no-store' })
       const result = await response.json()
       if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat riwayat pembayaran.')
-      setPaymentHistory(Array.isArray(result.data) ? result.data : [])
+      const rows = Array.isArray(result.data) ? result.data : []
+      setPaymentHistory((current) => append ? [...current, ...rows] : rows)
+      setPaymentHistoryPage(Number(result.pagination?.page) || pageNumber)
+      setPaymentHistoryTotalPages(Number(result.pagination?.totalPages) || 1)
     } catch (err) {
       console.error('COIN PAYMENT HISTORY ERROR:', err)
     } finally {
@@ -969,6 +974,14 @@ export default function CoinsPage() {
                   </div>
                 )
               })}
+            </div>
+          )}
+          {paymentHistoryPage < paymentHistoryTotalPages && (
+            <div className="border-t border-white/10 p-4 text-center">
+              <button type="button" onClick={() => loadPaymentHistory(paymentHistoryPage + 1, true)} disabled={paymentHistoryLoading}
+                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-white/5 disabled:opacity-50">
+                {paymentHistoryLoading ? 'Memuat...' : 'Muat pembayaran sebelumnya'}
+              </button>
             </div>
           )}
         </section>
