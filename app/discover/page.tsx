@@ -159,7 +159,7 @@ export default function DiscoverPage() {
           {loading ? <div className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" /> : posts.length ? (
             <div className="grid gap-3 sm:grid-cols-3">
               {posts.map(post => (
-                <Link key={post.id} href="/discover/posts" className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/75 p-4 transition hover:border-[#A8C9EE]/30 hover:bg-[#29415A]">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/75 p-4 transition hover:border-[#A8C9EE]/30 hover:bg-[#29415A]">
                   <div className="flex items-center gap-2">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#A8C9EE]/10 text-xs font-semibold text-[#A8C9EE]">{post.user.avatar ? <img src={post.user.avatar} alt="" className="h-full w-full object-cover" /> : (post.user.displayName || post.user.username).slice(0, 1).toUpperCase()}</span>
                     <span className="min-w-0 truncate text-xs font-medium text-[#DCE9F7]">{post.user.displayName || post.user.username}</span>
