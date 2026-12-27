@@ -144,7 +144,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           isPublished: true,
         },
         orderBy: [
-          { chapterNumber: 'desc' },
+          { chapterNumber: 'asc' },
           { createdAt: 'asc' },
           { id: 'asc' },
         ],
@@ -170,7 +170,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
   const hasChapters = series.chapters.length > 0
   const firstChapter = hasChapters
-    ? series.chapters[series.chapters.length - 1]
+    ? series.chapters[0]
     : null
 
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
