@@ -8,12 +8,18 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 50
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -25,7 +31,7 @@ export async function GET(req: Request) {
     const userId = session.user.id
 
     if (!(await isActiveUser(userId))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses daftar blokir.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -54,7 +60,7 @@ export async function GET(req: Request) {
       })
 
       if (!cursorRecord) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Cursor tidak valid',
@@ -112,7 +118,7 @@ export async function GET(req: Request) {
       ? items[items.length - 1]?.id ?? null
       : null
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: items.map((record) => ({
         blockId: record.id,
@@ -129,7 +135,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('GET BLOCKED USERS ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengambil daftar pengguna yang diblokir',
