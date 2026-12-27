@@ -134,7 +134,7 @@ export async function POST(req: Request) {
 
       create: {
         userId: session.user.id,
-        seriesId: body.seriesId,
+        seriesId,
       },
     })
 
