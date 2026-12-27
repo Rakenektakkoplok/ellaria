@@ -455,7 +455,13 @@ export async function PATCH(req: Request) {
         const targetRoles = new Set<Role>([target.role, ...target.userRoles.map(item => item.role)])
         if (targetRoles.has(Role.FOUNDER) || targetRoles.has(Role.ADMIN) || targetRoles.has(Role.MODERATOR)) return { protected: true as const }
         const shouldSuspend = rawAction === 'SUSPEND_ACCOUNT'
-        if (target.isBanned === shouldSuspend) return { notFound: false as const, unchanged: true as const, isBanned: target.isBanned }
+        if (target.isBanned === shouldSuspend) {
+          await tx.report.update({
+            where: { id: report.id },
+            data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+          })
+          return { notFound: false as const, unchanged: true as const, isBanned: target.isBanned }
+        }
         const updated = await tx.user.update({
           where: { id: target.id },
           data: { isBanned: shouldSuspend },
@@ -469,6 +475,10 @@ export async function PATCH(req: Request) {
             targetType: 'USER',
             details: { reportId: report.id, reason: report.reason, previousIsBanned: target.isBanned, newIsBanned: updated.isBanned },
           },
+        })
+        await tx.report.update({
+          where: { id: report.id },
+          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
         })
         return { notFound: false as const, unchanged: false as const, isBanned: updated.isBanned }
       })
@@ -499,7 +509,13 @@ export async function PATCH(req: Request) {
         })
         if (!story) return { notFound: true as const }
         const shouldArchive = rawAction === 'ARCHIVE_STORY'
-        if (story.isArchived === shouldArchive) return { notFound: false as const, unchanged: true as const, isArchived: story.isArchived }
+        if (story.isArchived === shouldArchive) {
+          await tx.report.update({
+            where: { id: report.id },
+            data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+          })
+          return { notFound: false as const, unchanged: true as const, isArchived: story.isArchived }
+        }
         const updated = await tx.story.update({
           where: { id: story.id },
           data: { isArchived: shouldArchive },
@@ -513,6 +529,10 @@ export async function PATCH(req: Request) {
             targetType: 'STORY',
             details: { reportId: report.id, reason: report.reason, previousIsArchived: story.isArchived, newIsArchived: updated.isArchived },
           },
+        })
+        await tx.report.update({
+          where: { id: report.id },
+          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
         })
         return { notFound: false as const, unchanged: false as const, isArchived: updated.isArchived }
       })
@@ -542,6 +562,10 @@ export async function PATCH(req: Request) {
         })
         if (!comment) return { notFound: true as const }
         await tx.postComment.delete({ where: { id: comment.id } })
+        await tx.report.update({
+          where: { id: report.id },
+          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+        })
         await tx.auditLog.create({
           data: {
             userId: currentUser.id,
@@ -628,6 +652,10 @@ export async function PATCH(req: Request) {
             action === 'HIDE_COMMENT'
 
           if (comment.isHidden === shouldHide) {
+            await tx.commentReport.update({
+              where: { id: report.id },
+              data: { status: 'RESOLVED' },
+            })
             return {
               notFound: false as const,
               unchanged: true as const,
@@ -663,6 +691,10 @@ export async function PATCH(req: Request) {
                 reason: report.reason,
               },
             },
+          })
+          await tx.commentReport.update({
+            where: { id: report.id },
+            data: { status: 'RESOLVED' },
           })
 
           return {
