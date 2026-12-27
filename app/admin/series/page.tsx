@@ -37,7 +37,7 @@ export default function AdminSeriesPage() {
     cover: '',
   })
 
-  async function loadSeries() {
+  async function loadSeries(targetPage = page) {
     try {
       setLoading(true)
       setError('')
@@ -52,7 +52,7 @@ export default function AdminSeriesPage() {
         params.set('type', type)
       }
 
-      params.set('page', String(page))
+      params.set('page', String(targetPage))
       params.set('limit', '20')
 
       const response = await fetch(
@@ -193,7 +193,7 @@ export default function AdminSeriesPage() {
   function handleSearch(event: FormEvent) {
     event.preventDefault()
     setPage(1)
-    loadSeries()
+    loadSeries(1)
   }
 
   return (
