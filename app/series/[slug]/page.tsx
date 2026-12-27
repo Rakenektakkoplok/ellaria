@@ -143,9 +143,11 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         where: {
           isPublished: true,
         },
-        orderBy: {
-          chapterNumber: 'desc',
-        },
+        orderBy: [
+          { chapterNumber: 'desc' },
+          { createdAt: 'asc' },
+          { id: 'asc' },
+        ],
         select: {
           id: true,
           chapterNumber: true,
@@ -157,7 +159,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
       },
       _count: {
         select: {
-          chapters: true,
+          chapters: { where: { isPublished: true } },
           bookmarks: true,
         },
       },

@@ -31,9 +31,11 @@ export async function GET(
           where: {
             isPublished: true,
           },
-          orderBy: {
-            chapterNumber: 'desc',
-          },
+          orderBy: [
+            { chapterNumber: 'desc' },
+            { createdAt: 'asc' },
+            { id: 'asc' },
+          ],
           select: {
             id: true,
             chapterNumber: true,
