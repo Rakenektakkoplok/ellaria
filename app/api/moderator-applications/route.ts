@@ -71,14 +71,26 @@ export async function POST(req: Request) {
       )
     }
 
-    if (session.user.isBanned) {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        role: true,
+        isBanned: true,
+        userRoles: { select: { role: true } },
+      },
+    })
+
+    if (!user || user.isBanned) {
       return NextResponse.json(
         { success: false, message: 'Akun yang dibatasi tidak dapat mengajukan moderator.' },
         { status: 403 },
       )
     }
 
-    const roles = new Set(session.user.roles ?? [session.user.role])
+    const roles = new Set([
+      user.role,
+      ...user.userRoles.map((item) => item.role),
+    ])
     if (roles.has('MODERATOR') || roles.has('ADMIN') || roles.has('FOUNDER')) {
       return NextResponse.json(
         { success: false, message: 'Akun ini sudah memiliki akses staf.' },
