@@ -18,12 +18,7 @@ export async function GET() {
     // Founder setup step. Creation is idempotent for normal requests.
     const session = await getServerSession(authOptions)
     if (session?.user?.id) {
-      const account = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { isBanned: true },
-      })
-
-      if (!account || account.isBanned) {
+      if (!(await isActiveUser(session.user.id))) {
         return NextResponse.json(
           { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
           { status: 403 }
@@ -132,8 +127,19 @@ export async function POST(req: Request) {
     // Global Chat adalah ruang resmi Ellaria: hanya ADMIN/FOUNDER
     // yang boleh membuatnya, dan endpoint ini tidak membuat duplikat.
     if (data.type === 'global') {
-      const role = session.user.role
-      if (role !== 'ADMIN' && role !== 'FOUNDER') {
+      const currentUser = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const roles = currentUser
+        ? [currentUser.role, ...currentUser.userRoles.map((item) => item.role)]
+        : []
+      const canManageGlobal = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+
+      if (!canManageGlobal) {
         return NextResponse.json(
           { success: false, message: 'Hanya ADMIN atau FOUNDER yang dapat menyiapkan Global Chat.' },
           { status: 403 }
