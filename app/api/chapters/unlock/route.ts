@@ -32,15 +32,28 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
-    const chapterId = body?.chapterId
-
-    if (!chapterId || typeof chapterId !== 'string') {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
       return NextResponse.json(
-        { success: false, message: 'chapterId wajib diisi' },
+        { success: false, message: 'Format permintaan tidak valid.' },
         { status: 400 }
       )
     }
+
+    const parsedBody = z.object({
+      chapterId: z.string().trim().min(1).max(191),
+    }).safeParse(body)
+
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { success: false, message: 'chapterId wajib diisi dan harus valid.' },
+        { status: 400 }
+      )
+    }
+
+    const chapterId = parsedBody.data.chapterId
 
     const userId = session.user.id
 
@@ -77,11 +90,31 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!chapter.isPublished) {
+    if (!chapter.isPublished || !chapter.series.published) {
       return NextResponse.json(
-        { success: false, message: 'Chapter belum diterbitkan' },
+        { success: false, message: 'Chapter atau karya belum diterbitkan.' },
         { status: 403 }
       )
+    }
+
+    const roles = new Set([
+      session.user.role,
+      ...(Array.isArray(session.user.roles) ? session.user.roles : []),
+    ])
+    const isPrivileged = roles.has('ADMIN') || roles.has('FOUNDER')
+    const isOwner =
+      chapter.series.ownerId === userId ||
+      chapter.series.creator?.user.id === userId
+
+    if (isOwner || isPrivileged) {
+      return NextResponse.json({
+        success: true,
+        message: 'Akses pengelola dikonfirmasi.',
+        unlocked: true,
+        alreadyUnlocked: true,
+        privilegedAccess: true,
+        cost: 0,
+      })
     }
 
     const existingEntitlement =
@@ -106,8 +139,10 @@ export async function POST(req: Request) {
     const cost = Math.max(0, chapter.coinPrice)
 
     if (!chapter.isPremium && !chapter.isLocked) {
-      await prisma.chapterEntitlement.create({
-        data: { userId, chapterId },
+      await prisma.chapterEntitlement.upsert({
+        where: { userId_chapterId: { userId, chapterId } },
+        create: { userId, chapterId },
+        update: {},
       })
 
       return NextResponse.json({
@@ -119,8 +154,10 @@ export async function POST(req: Request) {
     }
 
     if (cost === 0) {
-      await prisma.chapterEntitlement.create({
-        data: { userId, chapterId },
+      await prisma.chapterEntitlement.upsert({
+        where: { userId_chapterId: { userId, chapterId } },
+        create: { userId, chapterId },
+        update: {},
       })
 
       return NextResponse.json({
