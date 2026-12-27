@@ -86,6 +86,7 @@ export const authOptions: NextAuthOptions = {
           exp: user.exp,
           level: user.level,
           isBanned: user.isBanned,
+          sessionVersion: user.sessionVersion,
         }
       },
     }),
@@ -104,6 +105,7 @@ export const authOptions: NextAuthOptions = {
         if ('exp' in user) token.userExp = user.exp
         if ('level' in user) token.level = user.level
         if ('isBanned' in user) token.isBanned = user.isBanned
+        if ('sessionVersion' in user) token.sessionVersion = user.sessionVersion
       }
 
       // Sinkronisasi data akun terbaru dari database.
@@ -123,6 +125,7 @@ export const authOptions: NextAuthOptions = {
             exp: true,
             level: true,
             isBanned: true,
+            sessionVersion: true,
             userRoles: {
               select: { role: true },
             },
@@ -130,6 +133,8 @@ export const authOptions: NextAuthOptions = {
         })
 
         if (currentUser) {
+          if (typeof token.sessionVersion === 'number' && token.sessionVersion !== currentUser.sessionVersion) return null
+          token.sessionVersion = currentUser.sessionVersion
           token.username = currentUser.username
           token.avatar = currentUser.avatar
           token.role = currentUser.role

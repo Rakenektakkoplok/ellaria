@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useSession } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
+import { useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -11,6 +12,7 @@ import {
   Eye,
   Archive,
   Flag,
+  KeyRound,
   ChevronRight,
 } from 'lucide-react'
 
@@ -36,6 +38,12 @@ const securityLinks = [
 ]
 
 export default function AccountSecurityPage() {
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [savingPassword, setSavingPassword] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
+  const [passwordError, setPasswordError] = useState(false)
   const router = useRouter()
   const { status } = useSession()
 
@@ -74,6 +82,33 @@ export default function AccountSecurityPage() {
             Kelola privasi dan perlindungan interaksi akun Ellaria.
           </p>
         </header>
+
+        <section className="mb-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#C3DCF7]"><KeyRound size={19}/></span>
+            <div><h2 className="text-sm font-semibold">Ganti password</h2><p className="mt-1 text-xs text-white/45">Semua sesi login akan diminta masuk kembali setelah password diganti.</p></div>
+          </div>
+          <form className="mt-4 space-y-3" onSubmit={async (event) => {
+            event.preventDefault()
+            setSavingPassword(true); setPasswordMessage(''); setPasswordError(false)
+            try {
+              const response = await fetch('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword, newPassword, confirmPassword }) })
+              const data = await response.json()
+              if (!response.ok || !data.success) throw new Error(data.message || 'Gagal mengganti password.')
+              setPasswordMessage(data.message || 'Password berhasil diganti.')
+              setCurrentPassword(''); setNewPassword(''); setConfirmPassword('')
+              await signOut({ callbackUrl: '/login?passwordChanged=1' })
+            } catch (error) {
+              setPasswordError(true); setPasswordMessage(error instanceof Error ? error.message : 'Terjadi kesalahan.')
+            } finally { setSavingPassword(false) }
+          }}>
+            <input type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} placeholder="Password saat ini" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#A8C9EE]/40"/>
+            <input type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Password baru (min. 8 karakter)" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#A8C9EE]/40"/>
+            <input type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#A8C9EE]/40"/>
+            {passwordMessage && <p role="status" className={passwordError ? "text-xs text-rose-300" : "text-xs text-emerald-200"}>{passwordMessage}</p>}
+            <button type="submit" disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword} className="w-full rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 px-4 py-3 text-sm font-semibold text-[#D8E9FA] disabled:cursor-not-allowed disabled:opacity-40">{savingPassword ? 'Menyimpan...' : 'Ganti password dan keluar dari semua sesi'}</button>
+          </form>
+        </section>
 
         <section className="liquid-glass overflow-hidden rounded-2xl border border-white/[0.08]">
           {securityLinks.map((item, index) => {

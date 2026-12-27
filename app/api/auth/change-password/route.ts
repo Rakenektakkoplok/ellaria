@@ -1,0 +1,73 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { z } from 'zod'
+import bcrypt from 'bcryptjs'
+import { authOptions } from '@/lib/auth/auth'
+import { prisma } from '@/lib/db/prisma'
+
+const schema = z.object({
+  currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
+  newPassword: z.string()
+    .min(8, 'Password baru minimal 8 karakter')
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Gunakan huruf besar, huruf kecil, dan angka'),
+  confirmPassword: z.string(),
+}).refine((value) => value.newPassword === value.confirmPassword, {
+  message: 'Konfirmasi password tidak cocok',
+  path: ['confirmPassword'],
+}).refine((value) => value.currentPassword !== value.newPassword, {
+  message: 'Password baru harus berbeda dari password saat ini',
+  path: ['newPassword'],
+})
+
+export async function POST(request: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+    if (!userId) {
+      return NextResponse.json({ success: false, message: 'Silakan login kembali.' }, { status: 401 })
+    }
+
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data tidak valid.' }, { status: 400 })
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true, isBanned: true },
+    })
+    if (!user || user.isBanned) {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat melakukan tindakan ini.' }, { status: 403 })
+    }
+
+    const validPassword = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash)
+    if (!validPassword) {
+      return NextResponse.json({ success: false, message: 'Password saat ini salah.' }, { status: 400 })
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12)
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        sessionVersion: { increment: 1 },
+      },
+    })
+
+    return NextResponse.json({
+      success: true,
+      revokeAllSessions: true,
+      message: 'Password berhasil diganti. Semua sesi login lama akan diminta login ulang.',
+    })
+  } catch (error) {
+    console.error('CHANGE_PASSWORD_ERROR:', error)
+    return NextResponse.json({ success: false, message: 'Gagal mengganti password.' }, { status: 500 })
+  }
+}
