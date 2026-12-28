@@ -143,7 +143,7 @@ export default function AdminVouchersPage() {
         {notice && <p className="mb-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] p-3 text-sm text-emerald-200">{notice}</p>}
         {error && <p role="alert" className="mb-4 rounded-xl border border-red-400/20 bg-red-400/[0.07] p-3 text-sm text-red-200">{error}</p>}
 
-        <section className="overflow-hidden rounded-xl border border-white/10 bg-slate-950/45 backdrop-blur-xl">
+        <section className="overflow-hidden rounded-xl border border-white/10 bg-[#211a24]/80 backdrop-blur-xl">
           <div className="border-b border-white/10 px-5 py-4"><h2 className="font-semibold">Daftar kode</h2><p className="mt-1 text-xs text-white/40">Menampilkan hingga 100 kode terbaru.</p></div>
           {loading ? <div className="p-10 text-center text-sm text-white/45">Memuat kode...</div> : items.length === 0 ? <div className="p-10 text-center text-sm text-white/45">Belum ada redeem code.</div> : (
             <div className="divide-y divide-white/[0.06]">
