@@ -398,3 +398,11 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@layer utilities {
+  .font-ellaria-title { font-family: Cambria, 'Times New Roman', serif; font-weight: 700; letter-spacing: -0.015em; }
+  .font-times { font-family: 'Times New Roman', Times, serif; }
+  .font-cambria { font-family: Cambria, Georgia, serif; }
+  .font-lucida-bright { font-family: 'Lucida Bright', 'Book Antiqua', Georgia, serif; }
+}

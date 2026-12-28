@@ -96,10 +96,10 @@ export default function SeriesRating({
     <section className="rounded-xl border border-[#91b9d8]/10 bg-[#192a3d]/55 p-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-[var(--font-dm-serif)] text-sm tracking-wide text-[#edf5ff]">
+          <h2 className="font-ellaria-title text-sm tracking-wide text-[#edf5ff]">
             Rating Pembaca
           </h2>
-          <p className="mt-0.5 text-[10px] text-[#91a9bf]">
+          <p className="mt-0.5 font-lucida-bright text-[10px] text-[#91a9bf]">
             Bagikan penilaianmu untuk series ini.
           </p>
         </div>

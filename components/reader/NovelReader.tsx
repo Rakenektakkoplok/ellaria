@@ -26,7 +26,7 @@ export default function NovelReader({
 }: NovelReaderProps) {
   const [fontSize, setFontSize] = useState(18)
   const [lineHeight, setLineHeight] = useState(1.8)
-  const [fontFamily, setFontFamily] = useState<'serif' | 'sans'>('serif')
+  const [fontFamily, setFontFamily] = useState<'times' | 'cambria' | 'lucida'>('times')
 
   const articleRef = useRef<HTMLElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -329,7 +329,7 @@ export default function NovelReader({
     .filter(Boolean)
 
   return (
-    <main className="min-h-screen bg-[#101d2b] text-white">
+    <main className="min-h-screen bg-[#101d2b] font-times text-white">
       <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-3 py-2.5 sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
@@ -341,11 +341,11 @@ export default function NovelReader({
               <ArrowLeft size={18} />
             </Link>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
+              <p className="font-lucida-bright text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
             ELLARIA READER
           </p>
 
-              <h1 className="mt-1 truncate text-lg font-semibold text-white">
+              <h1 className="mt-1 truncate font-ellaria-title text-lg text-white">
                 {title}
               </h1>
             </div>
@@ -374,26 +374,29 @@ export default function NovelReader({
 
             <button
               type="button"
-              onClick={() => setFontFamily('serif')}
+              onClick={() => setFontFamily('times')}
               className={`rounded-lg px-3 py-2 text-xs ${
-                fontFamily === 'serif'
+                fontFamily === 'times'
                   ? 'bg-sky-200 text-[#101d2b]'
                   : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
               }`}
             >
-              Serif
+              Times New Roman
             </button>
 
             <button
               type="button"
-              onClick={() => setFontFamily('sans')}
+              onClick={() => setFontFamily('cambria')}
               className={`rounded-lg px-3 py-2 text-xs ${
-                fontFamily === 'sans'
+                fontFamily === 'cambria'
                   ? 'bg-sky-200 text-[#101d2b]'
                   : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
               }`}
             >
-              Sans
+              Cambria
+            </button>
+            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-sky-200 text-[#101d2b]' : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'}`}>
+              Lucida Bright
             </button>
           </div>
         </div>
@@ -402,7 +405,7 @@ export default function NovelReader({
       <article
         ref={articleRef}
         className={`mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14 ${
-          fontFamily === 'serif' ? 'font-serif' : 'font-sans'
+          fontFamily === 'times' ? 'font-times' : fontFamily === 'cambria' ? 'font-cambria' : 'font-lucida-bright'
         }`}
         style={{
           fontSize: `${fontSize}px`,

@@ -962,7 +962,7 @@ dispatchSaveRef.current(
   }
 
   return (
-    <main className="min-h-screen bg-[#142638] text-white">
+    <main className="min-h-screen bg-[#142638] font-times text-white">
 
       {/* READER HEADER */}
 
@@ -978,11 +978,11 @@ dispatchSaveRef.current(
           </Link>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">
+            <p className="truncate font-ellaria-title text-base font-bold">
               {title}
             </p>
 
-            <p className="text-[10px] text-white/45">
+            <p className="font-lucida-bright text-[10px] text-white/45">
               {viewMode === 'scroll'
                 ? 'Continuous Scroll'
                 : `Page ${currentPage + 1} / ${images.length}`}

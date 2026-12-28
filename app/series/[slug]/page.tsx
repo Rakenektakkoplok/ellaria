@@ -179,7 +179,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-6 text-[#edf5ff] sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-6 font-times text-[#edf5ff] sm:px-5">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
@@ -226,8 +226,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               {!hasChapters && <span className="rounded-full border border-amber-300/30 bg-amber-300/15 px-2.5 py-1 text-[10px] font-bold text-amber-200">COMING SOON</span>}
             </div>
 
-            <h1 className="mt-2 max-w-2xl font-[var(--font-dm-serif)] text-2xl tracking-[0.01em] text-[#f0f7ff] sm:text-3xl">{series.title}</h1>
-            {series.alternativeTitle && <p className="mt-1 font-[var(--font-jakarta)] text-[11px] italic tracking-wide text-[#91a9bf]">{series.alternativeTitle}</p>}
+            <h1 className="mt-2 max-w-2xl font-ellaria-title text-2xl tracking-[0.01em] text-[#f0f7ff] sm:text-3xl">{series.title}</h1>
+            {series.alternativeTitle && <p className="mt-1 font-lucida-bright text-[11px] italic tracking-wide text-[#91a9bf]">{series.alternativeTitle}</p>}
 
             {series.genres.length > 0 && (
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
@@ -282,15 +282,15 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
             <div className="min-w-0 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/45 p-3 text-left">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-px flex-1 bg-[#9bbbd5]/15" />
-                <h2 className="font-[var(--font-dm-serif)] text-base tracking-wide text-[#e5f2ff]">Sinopsis</h2>
+                <h2 className="font-ellaria-title text-base tracking-wide text-[#e5f2ff]">Sinopsis</h2>
                 <span className="h-px flex-1 bg-[#9bbbd5]/15" />
               </div>
               <SeriesSynopsis description={series.description || 'Belum ada sinopsis.'} />
               {(series.author || series.artist || series.owner) && (
                 <div className="mt-3 grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-3">
-                  {series.author && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Author</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.author}</p></div>}
-                  {series.artist && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Artist</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.artist}</p></div>}
-                  {series.owner && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Pengunggah</p><Link href={`/profile/${series.owner.username}`} className="mt-0.5 block break-words text-[11px] font-semibold text-[#c8e5ff] hover:text-white">{series.owner.displayName || series.owner.username}</Link></div>}
+                  {series.author && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#91a9bf]">Author</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.author}</p></div>}
+                  {series.artist && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#91a9bf]">Artist</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.artist}</p></div>}
+                  {series.owner && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#91a9bf]">Pengunggah</p><Link href={`/profile/${series.owner.username}`} className="mt-0.5 block break-words text-[11px] font-semibold text-[#c8e5ff] hover:text-white">{series.owner.displayName || series.owner.username}</Link></div>}
                 </div>
               )}
             </div>
@@ -300,7 +300,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         <section className="mt-5 rounded-xl border border-[#91b9d8]/15 bg-[#192a3d]/65 p-3 sm:mt-6 sm:p-4">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#edf5ff]">
+              <h2 className="font-cambria text-base font-bold text-[#edf5ff]">
                 Daftar Chapter
               </h2>
               <p className="mt-1 text-[10px] text-[#91a9bf]">
@@ -323,7 +323,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-[#edf5ff]">
+                        <p className="font-lucida-bright text-xs font-semibold text-[#edf5ff]">
                           Chapter {chapter.chapterNumber}
                         </p>
 
@@ -335,7 +335,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                       </div>
 
                       {chapter.title && (
-                        <p className="mt-1 truncate text-[10px] text-[#91a9bf]">
+                        <p className="mt-1 truncate font-lucida-bright text-[10px] text-[#91a9bf]">
                           {chapter.title}
                         </p>
                       )}

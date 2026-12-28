@@ -1,24 +1,10 @@
 
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, DM_Serif_Display } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/providers/Providers'
 import { Navbar } from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { BottomNav } from '@/components/layout/BottomNav'
-
-const jakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
-})
-
-const dmSerif = DM_Serif_Display({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-dm-serif',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ellaria-nine.vercel.app'),
@@ -64,8 +50,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="id" className={`${jakartaSans.variable} ${dmSerif.variable}`}>
-      <body className="min-h-screen bg-[#192838] font-sans text-white antialiased">
+    <html lang="id">
+      <body className="min-h-screen bg-[#192838] font-times text-white antialiased">
         <Providers>
           <Navbar />
           <div className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
