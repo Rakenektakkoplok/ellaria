@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BadgeCheck, Coins, Frame, Package, Sparkles } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Coins, Frame, Package, Search, Sparkles } from 'lucide-react'
 
 type Product = { id: string; name: string; description: string | null; price: number; image?: string | null; color?: string | null; style?: string; owned: boolean }
 type Catalog = { frames: Product[]; titles: Product[]; banners: Product[]; bannerEffects: Product[]; chatBubbles: Product[]; items: Product[]; balance: number; isUnlimited?: boolean }
@@ -19,6 +19,8 @@ export default function ShopPage() {
   const [busy,setBusy]=useState('')
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
+  const [search,setSearch]=useState('')
+  const [category,setCategory]=useState('ALL')
   async function load(silent = false){
     if(!silent)setLoading(true);setError('')
     try{
@@ -31,6 +33,14 @@ export default function ShopPage() {
     finally{if(!silent)setLoading(false)}
   }
   useEffect(()=>{void load()},[])
+  const products = catalog ? [
+    ...catalog.frames.map(item=>({kind:'frame' as const,item,category:'FRAME'})),
+    ...catalog.bannerEffects.map(item=>({kind:'bannerEffect' as const,item,category:'EFFECT'})),
+    ...catalog.chatBubbles.map(item=>({kind:'chatBubble' as const,item,category:'CHAT'})),
+    ...catalog.banners.map(item=>({kind:'banner' as const,item,category:'BANNER'})),
+    ...catalog.titles.map(item=>({kind:'title' as const,item,category:'TITLE'})),
+    ...catalog.items.map(item=>({kind:'item' as const,item,category:'ITEM'})),
+  ].filter(({item,category:kind}) => (category==='ALL'||category===kind) && `${item.name} ${item.description||''}`.toLowerCase().includes(search.trim().toLowerCase())) : []
   async function buy(kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item',id:string){
     if(busy)return
     setBusy(id);setError('');setNotice('')
@@ -53,20 +63,20 @@ export default function ShopPage() {
       <section className="mt-6 grid gap-4 md:grid-cols-3">{destinations.map(item=>{const Icon=item.icon;return <article key={item.href} className="liquid-glass rounded-2xl border border-white/10 bg-[#22364B]/75 p-5 shadow-lg shadow-black/10 sm:p-6"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.09] text-[#D6E8FA]"><Icon size={21}/></div><h2 className="mt-4 text-lg font-semibold">{item.title}</h2><p className="mt-2 min-h-12 text-xs leading-5 text-white/50">{item.description}</p><Link href={item.href} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.08] px-4 py-2.5 text-xs font-semibold text-[#D6E8FA]">{item.action}<ArrowRight size={14}/></Link></article>})}</section>
       {error&&<p role="alert" className="mt-5 rounded-xl border border-red-300/20 bg-red-300/[.06] p-3 text-xs text-red-100">{error}</p>}
       {notice&&<p role="status" className="mt-5 rounded-xl border border-emerald-300/20 bg-emerald-300/[.06] p-3 text-xs text-emerald-100">{notice}</p>}
-      <section className="mt-8"><div className="mb-4 flex items-center gap-2"><Sparkles size={18} className="text-[#C3D9EF]"/><div><h2 className="text-lg font-bold">Kosmetik Ellaria</h2><p className="text-xs text-white/45">Beli menggunakan Ellaria Coin. Produk yang sudah dimiliki tidak bisa dibeli dua kali.</p></div></div>
-        {loading?<p className="rounded-2xl border border-white/10 bg-white/[.03] p-8 text-center text-sm text-white/45">Memuat katalog...</p>:!catalog||(!catalog.frames.length&&!catalog.titles.length&&!catalog.banners.length&&!catalog.bannerEffects.length&&!catalog.chatBubbles.length&&!catalog.items.length)?<div className="rounded-2xl border border-dashed border-white/10 bg-white/[.02] p-8 text-center"><p className="text-sm text-white/55">Belum ada kosmetik yang tersedia.</p><p className="mt-2 text-xs text-white/35">Katalog akan muncul setelah Founder mengaktifkan produk.</p></div>:<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {catalog.frames.map(item=><ProductCard key={'f'+item.id} kind="frame" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.bannerEffects.map(item=><ProductCard key={'e'+item.id} kind='bannerEffect' item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.chatBubbles.map(item=><ProductCard key={'cb'+item.id} kind='chatBubble' item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.banners.map(item=><ProductCard key={'b'+item.id} kind="banner" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.titles.map(item=><ProductCard key={'t'+item.id} kind="title" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}
-          {catalog.items.length>0&&<div className="sm:col-span-2 lg:col-span-3 mt-5"><h2 className="mb-3 text-lg font-bold">Item Ellaria</h2><p className="mb-3 text-xs text-white/45">Koleksi item umum yang dapat dibeli dan disimpan di Inventory.</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{catalog.items.map(item=><ProductCard key={'i'+item.id} kind="item" item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}</div></div>}
-        </div>}
+      <section className="mt-7">
+        <div className="mb-3 flex items-center gap-2"><Sparkles size={17} className="text-[#C3D9EF]"/><div><h2 className="text-base font-bold">Katalog Ellaria</h2><p className="text-[11px] text-white/45">Cari dan pilih kosmetik atau item yang ingin dikumpulkan.</p></div></div>
+        {!loading && catalog && (
+          <div className="mb-4 space-y-3">
+            <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/35"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari nama item..." className="w-full rounded-xl border border-white/10 bg-[#101d2b]/70 py-2.5 pl-9 pr-3 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#A8C9EE]/35"/></div>
+            <div className="flex gap-2 overflow-x-auto pb-1">{[{value:'ALL',label:'Semua'},{value:'FRAME',label:'Frame'},{value:'BANNER',label:'Banner'},{value:'EFFECT',label:'Efek'},{value:'CHAT',label:'Chat Bubble'},{value:'TITLE',label:'Title'},{value:'ITEM',label:'Item'}].map(tab=><button key={tab.value} type="button" onClick={()=>setCategory(tab.value)} className={`shrink-0 rounded-lg border px-3 py-2 text-[11px] font-semibold ${category===tab.value?'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#D6E8FA]':'border-white/10 bg-white/[.03] text-white/50'}`}>{tab.label}</button>)}</div>
+          </div>
+        )}
+        {loading?<p className="rounded-xl border border-white/10 bg-white/[.03] p-7 text-center text-xs text-white/45">Memuat katalog...</p>:!catalog||products.length===0?<div className="rounded-xl border border-dashed border-white/10 bg-white/[.02] p-7 text-center"><p className="text-xs text-white/55">{catalog && (catalog.frames.length+catalog.titles.length+catalog.banners.length+catalog.bannerEffects.length+catalog.chatBubbles.length+catalog.items.length)>0?'Tidak ada item yang cocok.':'Belum ada kosmetik yang tersedia.'}</p></div>:<div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{products.map(({kind,item})=><ProductCard key={kind+item.id} kind={kind} item={item} busy={busy===item.id} disabled={Boolean(busy)} isUnlimited={Boolean(catalog.isUnlimited)} onBuy={buy}/>)}</div>}
       </section>
     </div>
   </main>
 }
 
 function ProductCard({kind,item,busy,disabled,isUnlimited,onBuy}:{kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item';item:Product;busy:boolean;disabled:boolean;isUnlimited:boolean;onBuy:(kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item',id:string)=>void}){
-  return <article className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4"><div className="flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-[#A8C9EE]/20 bg-[#192838]">{(kind==='frame'||kind==='banner')&&item.image?<img src={item.image} alt="" className="h-full w-full object-contain"/>:kind==='frame'?<Frame size={23} className="text-[#C3D9EF]"/>:kind==='item'?<Package size={23} className="text-[#C3D9EF]"/>:kind==='bannerEffect'||kind==='chatBubble'?<Sparkles size={23} className="text-[#C3D9EF]"/>:<BadgeCheck size={23} style={{color:item.color||'#C3D9EF'}}/>}</div><div className="min-w-0 flex-1"><h3 className="truncate text-sm font-semibold">{item.name}</h3><p className="mt-1 text-[10px] uppercase tracking-wide text-white/40">{kind==='frame'?'Avatar Frame':kind==='banner'?'Profile Banner':kind==='bannerEffect'?'Banner Effect':kind==='chatBubble'?'Chat Bubble':kind==='item'?'Item Ellaria':'Title'}</p></div></div>{kind==='chatBubble'&&<div className={`chat-bubble-preview chat-bubble--${item.style||'ice-glass'} mt-3`}>Contoh pesan Ellaria</div>}{item.description&&<p className="mt-3 min-h-10 text-xs leading-5 text-white/50">{item.description}</p>}<div className="mt-4 flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D6E8FA]"><Coins size={14}/>{isUnlimited?'Akses Founder':money(item.price)}</span><button type="button" onClick={()=>onBuy(kind,item.id)} disabled={item.owned||disabled} className="rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.09] px-3 py-2 text-xs font-semibold text-[#D6E8FA] disabled:opacity-45">{busy?'Memproses...':item.owned?'Dimiliki':isUnlimited?'Ambil':'Beli'}</button></div></article>
+  return <article className="flex min-w-0 items-center gap-3 rounded-xl border border-[#A8C9EE]/12 bg-[#22364B]/65 p-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#A8C9EE]/20 bg-[#192838]">{(kind==='frame'||kind==='banner')&&item.image?<img src={item.image} alt="" className="h-full w-full object-contain"/>:kind==='frame'?<Frame size={23} className="text-[#C3D9EF]"/>:kind==='item'?<Package size={23} className="text-[#C3D9EF]"/>:kind==='bannerEffect'||kind==='chatBubble'?<Sparkles size={23} className="text-[#C3D9EF]"/>:<BadgeCheck size={23} style={{color:item.color||'#C3D9EF'}}/>}</div><div className="min-w-0 flex-1"><h3 className="truncate text-xs font-semibold">{item.name}</h3><p className="mt-1 text-[10px] uppercase tracking-wide text-white/40">{kind==='frame'?'Avatar Frame':kind==='banner'?'Profile Banner':kind==='bannerEffect'?'Banner Effect':kind==='chatBubble'?'Chat Bubble':kind==='item'?'Item Ellaria':'Title'}</p></div></div>{kind==='chatBubble'&&<div className={`chat-bubble-preview chat-bubble--${item.style||'ice-glass'} mt-3`}>Contoh pesan Ellaria</div>}{item.description&&<p className="mt-1 line-clamp-2 text-[10px] leading-4 text-white/45">{item.description}</p>}<div className="mt-2 flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D6E8FA]"><Coins size={14}/>{isUnlimited?'Akses Founder':money(item.price)}</span><button type="button" onClick={()=>onBuy(kind,item.id)} disabled={item.owned||disabled} className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.09] px-2.5 py-1.5 text-[10px] font-semibold text-[#D6E8FA] disabled:opacity-45">{busy?'Memproses...':item.owned?'Dimiliki':isUnlimited?'Ambil':'Beli'}</button></div></article>
 }

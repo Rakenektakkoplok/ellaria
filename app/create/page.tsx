@@ -31,6 +31,7 @@ import {
 
 type Series = {
   id: string
+  type?: 'MANGA' | 'MANHWA' | 'MANHUA' | 'NOVEL' | 'ONE_SHOT'
   title: string
   slug: string
   description?: string | null
@@ -102,6 +103,8 @@ export default function CreatePage() {
   )
 
   const [series, setSeries] = useState<Series[]>([])
+  const [seriesSearch, setSeriesSearch] = useState('')
+  const [seriesKind, setSeriesKind] = useState<'ALL' | 'COMIC' | 'NOVEL'>('ALL')
   const [genres, setGenres] = useState<GenreOption[]>([])
   const [genreSearch, setGenreSearch] = useState('')
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
@@ -113,6 +116,13 @@ export default function CreatePage() {
   const [deletingSeriesId, setDeletingSeriesId] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  const visibleSeries = useMemo(() => series.filter((item) => {
+    const isNovel = item.type === 'NOVEL'
+    const matchesKind = seriesKind === 'ALL' || (seriesKind === 'NOVEL' ? isNovel : !isNovel)
+    const matchesSearch = item.title.toLowerCase().includes(seriesSearch.trim().toLowerCase())
+    return matchesKind && matchesSearch
+  }), [series, seriesKind, seriesSearch])
 
   const [form, setForm] = useState({
     title: '',
@@ -661,7 +671,7 @@ export default function CreatePage() {
                 <div>
                   <h2 className="font-semibold">Karya Saya</h2>
                   <p className="mt-1 text-xs text-white/45">
-                    Komik yang kamu kelola.
+                    Kelola komik dan novel dari satu tempat.
                   </p>
                 </div>
                 <button
@@ -673,6 +683,17 @@ export default function CreatePage() {
                   Muat ulang
                 </button>
               </div>
+
+              {!loading && series.length > 0 && (
+                <div className="mb-4 space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    {([{value:'ALL',label:'Semua'}, {value:'COMIC',label:'Comic'}, {value:'NOVEL',label:'Novel'}] as const).map((tab) => (
+                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-sky-200/35 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
+                    ))}
+                  </div>
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#101d2b]/80 px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-sky-200/35" />
+                </div>
+              )}
 
               {loading ? (
                 <div className="flex min-h-40 items-center justify-center rounded-2xl border border-white/10 bg-[#101d2b]/70">
@@ -702,8 +723,10 @@ export default function CreatePage() {
                   </button>
                 </div>
               ) : (
-                <div className="grid gap-3 md:grid-cols-2">
-                  {series.map((item) => (
+                visibleSeries.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/10 p-7 text-center text-xs text-white/40">Tidak ada karya yang cocok dengan pencarian ini.</div>
+                ) : <div className="grid gap-3 md:grid-cols-2">
+                  {visibleSeries.map((item) => (
                     <article
                       key={item.id}
                       className="flex min-w-0 gap-4 rounded-2xl border border-white/10 bg-[#101d2b]/80 p-4"
@@ -728,6 +751,7 @@ export default function CreatePage() {
                           <h3 className="truncate font-semibold">
                             {item.title}
                           </h3>
+                          <span className="rounded-full border border-sky-200/10 bg-sky-200/[.06] px-2 py-1 text-[9px] text-sky-100/70">{item.type === 'NOVEL' ? 'Novel' : 'Comic'}</span>
                           <span
                             className={`rounded-full px-2 py-1 text-[10px] font-medium ${
                               item.published

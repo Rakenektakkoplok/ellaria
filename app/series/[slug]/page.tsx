@@ -122,6 +122,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
       cover: true,
       author: true,
       artist: true,
+      owner: { select: { id: true, username: true, displayName: true, avatar: true } },
       status: true,
       type: true,
       rating: true,
@@ -187,16 +188,18 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           <span>Comics</span>
         </Link>
 
-        <section className="grid grid-cols-1 gap-5 rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-xl shadow-black/10 backdrop-blur-xl sm:grid-cols-[190px_1fr] sm:gap-7 sm:p-5">
-          <div>
-            <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#a7cce8]/20 bg-[#20364b] shadow-lg shadow-black/20">
+        <section className="relative isolate overflow-hidden rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
+          {series.cover && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"><img src={series.cover} alt="" className="h-full w-full scale-110 object-cover opacity-[0.12] blur-2xl"/><div className="absolute inset-0 bg-[#14263a]/75"/></div>}
+          <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-[112px_1fr] sm:gap-6">
+          <div className="w-28">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#a7cce8]/20 bg-[#20364b] shadow-lg shadow-black/20">
               <img
                 src={series.cover || '/images/placeholder-cover.jpg'}
                 alt={series.title}
                 className="h-full w-full object-cover"
               />
 
-              <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#081321]/70 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#081321]/70 to-transparent" />
 
               {series.isPremium && (
                 <span className="absolute right-2 top-2 rounded-md border border-[#e6d2a0]/30 bg-[#b99b5e] px-2 py-1 text-[10px] font-bold text-[#172334]">
@@ -321,8 +324,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 {series.description || 'Belum ada sinopsis.'}
               </p>
 
-              {(series.author || series.artist) && (
+              {(series.author || series.artist || series.owner) && (
                 <div className="mt-4 space-y-1 border-t border-white/10 pt-3 text-xs text-[#91a9bf]">
+                  {series.owner && <p className="flex items-center gap-2">Pengunggah: <Link href={`/profile/${series.owner.username}`} className="font-semibold text-[#dceafa] hover:text-white">{series.owner.displayName || series.owner.username}</Link></p>}
                   {series.author && (
                     <p>
                       Author:{' '}
@@ -338,6 +342,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 </div>
               )}
             </div>
+          </div>
           </div>
         </section>
 
