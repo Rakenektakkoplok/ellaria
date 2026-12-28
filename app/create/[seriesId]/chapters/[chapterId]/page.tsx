@@ -149,7 +149,7 @@ export default function ChapterEditorPage() {
   }
 
   async function uploadImages(files: FileList | null) {
-    if (!files || files.length === 0) return
+    if (!files || files.length === 0 || uploading) return
 
     setError('')
     setSuccess('')
@@ -305,7 +305,11 @@ export default function ChapterEditorPage() {
     } catch (err) {
       const uploadError = err instanceof Error ? err.message : 'Upload gagal.'
       await loadData(true)
-      setError(uploadError)
+      setError(
+        uploadedCount > 0
+          ? `${uploadedCount} dari ${selected.length} halaman berhasil disimpan. Upload berhenti: ${uploadError}`
+          : uploadError
+      )
     } finally {
       setUploading(false)
       setProgress({
