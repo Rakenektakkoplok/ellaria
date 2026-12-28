@@ -226,7 +226,7 @@ export default function ModeratorReportsPage() {
   }, [reports, search])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/moderator"
@@ -237,12 +237,12 @@ export default function ModeratorReportsPage() {
 
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9C8D8]">
               Ellaria Control
             </p>
 
-            <h1 className="mt-1 flex items-center gap-2 text-xl font-bold sm:text-2xl">
-              <ShieldCheck className="h-7 w-7 text-[#C3DCF7]" />
+            <h1 className="mt-1 flex items-center gap-2 font-[Cambria,Georgia,serif] text-xl font-bold sm:text-2xl">
+              <ShieldCheck className="h-7 w-7 text-[#E8DDE8]" />
               Pusat Laporan
             </h1>
 
@@ -262,10 +262,10 @@ export default function ModeratorReportsPage() {
           </button>
         </div>
 
-        <section className="mb-4 rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.045] p-3 sm:p-4">
+        <section className="mb-4 rounded-xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.045] p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-              <AlertTriangle className="h-4 w-4 text-[#A8C9EE]" />
+              <AlertTriangle className="h-4 w-4 text-[#D9C8D8]" />
               {visibleReports.length} laporan ditampilkan
             </div>
 
@@ -282,7 +282,7 @@ export default function ModeratorReportsPage() {
                 onClick={() => { setReports([]); setPage(1); setHasMore(false); setStatus(filter.value) }}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   status === filter.value
-                    ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#C3DCF7]'
+                    ? 'border-[#D9C8D8]/35 bg-[#D9C8D8]/15 text-[#E8DDE8]'
                     : 'border-white/10 bg-black/10 text-white/50 hover:bg-white/[0.07] hover:text-white/80'
                 }`}
               >
@@ -298,7 +298,7 @@ export default function ModeratorReportsPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari alasan, pelapor, konten, atau ID..."
-              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50"
+              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#D9C8D8]/50"
             />
           </div>
         </section>
@@ -380,7 +380,7 @@ export default function ModeratorReportsPage() {
               return (
                 <article
                   key={reportKey}
-                  className="rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.035] p-4 sm:p-5"
+                  className="rounded-xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.035] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +438,7 @@ export default function ModeratorReportsPage() {
                   </div>
 
                   <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A8C9EE]/65">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D9C8D8]/65">
                       Alasan laporan
                     </p>
 

@@ -144,14 +144,14 @@ export default function CommunityPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white sm:px-5 sm:py-6">
+    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white sm:px-5 sm:py-6">
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#83b5d8]">
               Ellaria Social
             </p>
-            <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
+            <h1 className="mt-2 font-[Cambria,Georgia,serif] text-xl font-bold tracking-tight sm:text-2xl">
               Community
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-[#9aafc3]">
@@ -189,7 +189,7 @@ export default function CommunityPage() {
         </header>
 
         {invitations.length > 0 && (
-          <section className="mb-4 rounded-xl border border-[#8eb8d7]/20 bg-[#192838]/75 p-3 sm:p-4">
+          <section className="mb-4 rounded-xl border border-[#8eb8d7]/20 bg-[#241d27]/75 p-3 sm:p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-white">Undangan komunitas</h2>
@@ -302,7 +302,7 @@ export default function CommunityPage() {
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-[#91bddc]">
                     Ruang publik
                   </span>
-                  <h2 className="mt-0.5 text-xl font-bold">
+                  <h2 className="mt-0.5 font-[Cambria,Georgia,serif] text-xl font-bold">
                     Global Chat
                   </h2>
                 </div>
@@ -388,7 +388,7 @@ export default function CommunityPage() {
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold">Komunitas lainnya</h2>
+              <h2 className="font-[Cambria,Georgia,serif] text-lg font-bold">Komunitas lainnya</h2>
               <p className="mt-1 text-xs text-[#8299af]">
                 Ruang komunitas yang tersedia di Ellaria.
               </p>

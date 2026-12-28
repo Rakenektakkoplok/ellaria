@@ -39,7 +39,7 @@ const areas = [
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-5 text-white md:pb-10">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-5 text-white md:pb-10">
       <div className="mx-auto max-w-4xl">
         <header className="liquid-glass relative overflow-hidden rounded-2xl border border-sky-100/15 p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
