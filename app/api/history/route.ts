@@ -35,12 +35,13 @@ export async function GET(req: Request) {
     const requestedChapterId = searchParams.get('chapterId')
 
     if (requestedSeriesId && requestedChapterId) {
-      const chapterHistory = await prisma.readingHistory.findUnique({
+      const chapterHistory = await prisma.readingHistory.findFirst({
         where: {
-          userId_chapterId: {
-            userId: session.user.id,
-            chapterId: requestedChapterId,
-          },
+          userId: session.user.id,
+          chapterId: requestedChapterId,
+          seriesId: requestedSeriesId,
+          chapter: { is: { isPublished: true } },
+          series: { is: { published: true, is18Plus: false } },
         },
         select: {
           id: true,
@@ -66,7 +67,17 @@ export async function GET(req: Request) {
     const history = await prisma.readingHistory.findMany({
       where: {
         userId: session.user.id,
-        series: { is18Plus: false },
+        series: {
+          is: {
+            published: true,
+            is18Plus: false,
+          },
+        },
+        chapter: {
+          is: {
+            isPublished: true,
+          },
+        },
       },
       include: {
         series: {
