@@ -211,7 +211,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
     ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
     : activeTab === 'favorites' && canSeeFavorites
-      ? { bookmarks: { some: { userId: user.id } } }
+      ? { bookmarks: { some: { userId: user.id } }, visibility: isOwner ? { in: ['PUBLIC', 'FOLLOWERS', 'PRIVATE'] } : 'PUBLIC' }
       : activeTab === 'shared'
         ? { userId: user.id, sharingGiveaway: { isNot: null }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
         : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
