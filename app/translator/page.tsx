@@ -164,7 +164,7 @@ export default function TranslatorDashboard() {
   ]
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#241d27] px-3 pb-24 pt-3 text-white sm:px-5 sm:pt-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#302331] px-3 pb-24 pt-3 text-white sm:px-5 sm:pt-4">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-36 top-16 h-80 w-80 rounded-full bg-rose-300/[0.07] blur-3xl" />
         <div className="absolute -right-36 top-[32%] h-96 w-96 rounded-full bg-rose-300/[0.06] blur-3xl" />
