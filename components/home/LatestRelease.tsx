@@ -23,7 +23,7 @@ export default function LatestRelease({
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-rose-200/75">
               Chapter terbaru
             </p>
             <h2 className="text-base font-bold text-white sm:text-lg">
@@ -33,7 +33,7 @@ export default function LatestRelease({
 
           <Link
             href="/new-update"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-rose-200/15"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -96,7 +96,7 @@ export default function LatestRelease({
                     )}
                   </div>
 
-                  <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                  <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-rose-200 sm:text-xs">
                     {item.title}
                   </p>
                 </Link>
