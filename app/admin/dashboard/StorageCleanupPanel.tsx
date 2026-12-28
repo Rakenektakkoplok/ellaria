@@ -110,7 +110,7 @@ export function StorageCleanupPanel() {
   }
 
   return (
-    <section className="glass-card mt-8 rounded-2xl border border-sky-300/10 bg-slate-900/50 p-5">
+    <section className="glass-card mt-8 rounded-2xl border border-rose-300/10 bg-[#241d27]/85 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -125,7 +125,7 @@ export function StorageCleanupPanel() {
           type="button"
           onClick={() => void loadFiles()}
           disabled={loading || deleting}
-          className="rounded-xl border border-sky-200/15 bg-sky-300/10 px-4 py-2 text-sm text-sky-100 transition hover:bg-sky-300/15 disabled:opacity-50"
+          className="rounded-xl border border-rose-200/15 bg-rose-300/10 px-4 py-2 text-sm text-rose-100 transition hover:bg-rose-300/15 disabled:opacity-50"
         >
           Periksa ulang
         </button>
@@ -160,7 +160,7 @@ export function StorageCleanupPanel() {
       </div>
 
       {message && (
-        <p className="mt-4 rounded-xl border border-sky-200/10 bg-sky-300/5 p-3 text-sm text-slate-200">
+        <p className="mt-4 rounded-xl border border-rose-200/10 bg-rose-300/5 p-3 text-sm text-rose-100/80">
           {message}
         </p>
       )}
@@ -175,18 +175,18 @@ export function StorageCleanupPanel() {
         {files.map(file => (
           <label
             key={file.key}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-sky-200/15 hover:bg-sky-300/[0.04]"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-rose-200/15 hover:bg-rose-300/[0.04]"
           >
             <input
               type="checkbox"
               checked={selected.includes(file.key)}
               onChange={() => toggleFile(file.key)}
               disabled={deleting}
-              className="mt-1 accent-sky-400"
+              className="mt-1 accent-rose-400"
             />
 
             <span className="min-w-0 flex-1">
-              <span className="block break-all text-sm text-slate-200">
+              <span className="block break-all text-sm text-rose-100/80">
                 {file.key}
               </span>
               <span className="mt-1 block text-xs text-slate-500">
