@@ -41,9 +41,9 @@ export default function AboutPage() {
   return (
     <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-5 text-white md:pb-10">
       <div className="mx-auto max-w-4xl">
-        <header className="liquid-glass relative overflow-hidden rounded-2xl border border-sky-100/15 p-4 sm:p-6">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
-          <p className="relative text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
+        <header className="liquid-glass relative overflow-hidden rounded-2xl border border-rose-100/15 p-4 sm:p-6">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-rose-300/10 blur-3xl" />
+          <p className="relative text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200/70">
             エラリア · ELLARIA
           </p>
           <h1 className="relative mt-2 font-[var(--font-dm-serif)] text-2xl text-white sm:text-3xl">
@@ -62,13 +62,13 @@ export default function AboutPage() {
             {areas.map((area) => {
               const Icon = area.icon
               return (
-                <article key={area.title} className="liquid-glass rounded-xl border border-sky-100/10 p-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.08] text-sky-100">
+                <article key={area.title} className="liquid-glass rounded-xl border border-rose-100/10 p-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.08] text-rose-100">
                     <Icon size={19} />
                   </span>
                   <h3 className="mt-3 text-sm font-semibold">{area.title}</h3>
                   <p className="mt-1.5 text-xs leading-6 text-white/50">{area.description}</p>
-                  <Link href={area.href} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200 transition hover:text-white">
+                  <Link href={area.href} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-rose-200 transition hover:text-white">
                     {area.action} <ArrowRight size={14} />
                   </Link>
                 </article>
