@@ -406,7 +406,7 @@ export default function ChapterEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#29242e] text-white">
         <Loader2
           className="animate-spin text-sky-200"
           size={28}
@@ -417,8 +417,8 @@ export default function ChapterEditorPage() {
 
   if (!chapter) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#101d2b] p-5 text-center">
+      <main className="min-h-screen bg-[#29242e] px-4 py-12 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#211d27] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
@@ -458,7 +458,7 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#29242e] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
@@ -481,7 +481,7 @@ export default function ChapterEditorPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-xl font-bold sm:text-3xl">
+          <h1 className="mt-4 font-['Cambria'] text-xl font-bold sm:text-3xl">
             Chapter {chapter.chapterNumber}
           </h1>
 
@@ -524,10 +524,10 @@ export default function ChapterEditorPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#101d2b] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#211d27] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-semibold">
+              <h2 className="font-['Cambria'] text-base font-bold">
                 Halaman Komik
               </h2>
 
@@ -601,7 +601,7 @@ export default function ChapterEditorPage() {
 
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">
+            <h2 className="font-['Cambria'] text-base font-bold">
               Daftar Halaman
             </h2>
 
@@ -617,7 +617,7 @@ export default function ChapterEditorPage() {
                 size={36}
               />
 
-              <h3 className="font-semibold">
+              <h3 className="font-['Cambria'] text-base font-bold">
                 Belum ada halaman
               </h3>
 
@@ -630,9 +630,9 @@ export default function ChapterEditorPage() {
               {images.map((image, index) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#211d27]"
                 >
-                  <div className="relative aspect-[3/4] bg-[#0b1622]">
+                  <div className="relative aspect-[3/4] bg-[#17141c]">
                     {image.url ? (
                       <img
                         src={image.url}
