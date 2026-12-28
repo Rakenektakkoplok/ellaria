@@ -29,7 +29,7 @@ import BlockUserButton from '@/components/profile/BlockUserButton'
 
 type Props = {
   params: Promise<{ username: string }>
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ tab?: string; filter?: string }>
 }
 
 const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
@@ -198,6 +198,9 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     : []
 
   const allowedTabs = ['posts', 'series', 'shared', 'liked', 'favorites'] as const
+  const allowedFilters = ['all', 'photos', 'text', 'mixed'] as const
+  const requestedFilter = query.filter?.toLowerCase() || 'all'
+  const activeFilter = allowedFilters.includes(requestedFilter as typeof allowedFilters[number]) ? requestedFilter : 'all'
   const requestedTab = query.tab?.toLowerCase() || 'posts'
   const activeTab = allowedTabs.includes(requestedTab as typeof allowedTabs[number])
     ? requestedTab
@@ -213,7 +216,12 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const profilePosts = activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
     ? []
     : await prisma.post.findMany({
-        where: postWhere,
+        where: {
+          ...postWhere,
+          ...(activeFilter === 'photos' ? { type: 'IMAGE' } : {}),
+          ...(activeFilter === 'text' ? { type: 'TEXT' } : {}),
+          ...(activeFilter === 'mixed' ? { type: 'MIXED' } : {}),
+        },
         select: {
           id: true,
           content: true,
@@ -398,8 +406,30 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             ))}
           </nav>
           {activeTab === 'series' ? (
-            <div className="p-4 text-center text-sm text-white/45">Karya series ditampilkan pada bagian Library di bawah profil.</div>
-          ) : profilePosts.length === 0 ? (
+            <div className="flex items-center justify-between gap-3 p-4 text-sm text-white/55">
+              <span>Menampilkan karya yang sudah dipublikasikan.</span>
+              <a href="#profile-series-library" className="shrink-0 rounded-lg border border-[#e7a9c6]/20 px-3 py-2 text-xs font-semibold text-[#f3dce8] hover:bg-[#e7a9c6]/10">Lihat karya</a>
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-2 overflow-x-auto border-b border-white/[0.06] px-3 py-2 [scrollbar-width:none]">
+                {[
+                  ['all', 'Semua'],
+                  ['photos', 'Foto'],
+                  ['text', 'Teks'],
+                  ['mixed', 'Media campuran'],
+                ].map(([filter, label]) => (
+                  <Link
+                    key={filter}
+                    href={`/profile/${encodeURIComponent(user.username)}?tab=${activeTab}&filter=${filter}`}
+                    aria-current={activeFilter === filter ? 'page' : undefined}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${activeFilter === filter ? 'border-[#e7a9c6]/35 bg-[#e7a9c6]/15 text-[#f6d9e7]' : 'border-white/10 text-white/45 hover:text-white/80'}`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+              {profilePosts.length === 0 ? (
             <div className="px-5 py-12 text-center">
               <FileText className="mx-auto h-7 w-7 text-white/25" />
               <h3 className="mt-3 font-semibold text-white/75">
@@ -429,7 +459,9 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   </div>
                 </article>
               ))}
-            </div>
+              </div>
+              )}
+            </>
           )}
         </section>
 
@@ -458,7 +490,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           </div>
         )}
 
-        {activeTab === 'series' && <section className="mt-8">
+        {activeTab === 'series' && <section id="profile-series-library" className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
