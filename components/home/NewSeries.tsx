@@ -61,9 +61,9 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/85 via-transparent to-[#071321]/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/85 via-transparent to-[#241d27]/20" />
 
-                  <span className="absolute left-2 top-2 rounded-lg border border-rose-200/35 bg-rose-200/85 px-1.5 py-0.5 text-[8px] font-bold text-slate-950 backdrop-blur-xl">
+                  <span className="absolute left-2 top-2 rounded-lg border border-rose-200/35 bg-rose-200/85 px-1.5 py-0.5 text-[8px] font-bold text-[#241d27] backdrop-blur-xl">
                     NEW
                   </span>
 
@@ -74,7 +74,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   )}
 
                   {item.type && (
-                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-slate-950/50 px-2 py-1 text-[9px] font-medium text-white/90 backdrop-blur-xl">
+                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/70 px-2 py-1 text-[9px] font-medium text-white/90 backdrop-blur-xl">
                       {item.type}
                     </span>
                   )}
