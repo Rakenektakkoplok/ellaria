@@ -366,7 +366,7 @@ export default function SeriesManagementPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#17131f] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/create"
@@ -394,7 +394,7 @@ export default function SeriesManagementPage() {
           <>
             <CreatorRevenueSchemePanel />
 
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#211a2b]/90">
+            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#382c39]/90">
               <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
                 <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#493b49] sm:h-44 sm:w-32">
                   {series.cover ? (
@@ -495,7 +495,7 @@ export default function SeriesManagementPage() {
               </div>
             </section>
 
-            <section className="mt-6 rounded-2xl border border-white/10 bg-[#211a2b]/55 p-3 sm:p-4">
+            <section className="mt-6 rounded-2xl border border-white/10 bg-[#382c39]/55 p-3 sm:p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-bold">Daftar Chapter</h2>
@@ -526,7 +526,7 @@ export default function SeriesManagementPage() {
                   {chapters.map((chapter) => (
                     <article
                       key={chapter.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#211a2b]/85 p-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#382c39]/85 p-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
