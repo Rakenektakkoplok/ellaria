@@ -408,7 +408,7 @@ export default function ChapterEditorPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#29242e] text-white">
         <Loader2
-          className="animate-spin text-sky-200"
+          className="animate-spin text-rose-200"
           size={28}
         />
       </main>
@@ -434,7 +434,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}`}
-            className="mt-5 inline-flex rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#102033]"
+            className="mt-5 inline-flex rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033]"
           >
             Kembali
           </Link>
@@ -462,7 +462,7 @@ export default function ChapterEditorPage() {
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-sky-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-rose-200"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
@@ -470,7 +470,7 @@ export default function ChapterEditorPage() {
 
         <header className="mb-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1 text-xs text-sky-200">
+            <span className="rounded-full border border-rose-200/20 bg-rose-200/10 px-3 py-1 text-xs text-rose-200">
               Image Comic
             </span>
 
@@ -497,7 +497,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}/chapters/${chapterId}/settings`}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-semibold text-sky-200 transition hover:bg-sky-200/15"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-200/15"
           >
             <Pencil size={16} />
             Pengaturan Chapter
@@ -540,7 +540,7 @@ export default function ChapterEditorPage() {
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#102033] transition hover:bg-sky-100 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#102033] transition hover:bg-rose-100 disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -579,7 +579,7 @@ export default function ChapterEditorPage() {
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-sky-200 transition-all"
+                  className="h-full rounded-full bg-rose-200 transition-all"
                   style={{
                     width: `${
                       progress.total
@@ -658,7 +658,7 @@ export default function ChapterEditorPage() {
                         disabled={index === 0 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, -1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke atas`}
-                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-rose-200/70 transition hover:bg-rose-200/10 disabled:opacity-25"
                       >
                         <ChevronUp size={15} />
                       </button>
@@ -667,7 +667,7 @@ export default function ChapterEditorPage() {
                         disabled={index === images.length - 1 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, 1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke bawah`}
-                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-rose-200/70 transition hover:bg-rose-200/10 disabled:opacity-25"
                       >
                         <ChevronDown size={15} />
                       </button>
