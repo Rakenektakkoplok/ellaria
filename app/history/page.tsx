@@ -322,7 +322,7 @@ export default function HistoryPage() {
         </div>
       ) : history.length === 0 ? (
         <div className="mx-auto max-w-5xl rounded-2xl border border-rose-100/10 bg-white/[0.03] py-8 text-center">
-          <p className="text-gray-400">Belum ada riwayat membaca</p>
+          <p className="text-white/45">Belum ada riwayat membaca</p>
         </div>
       ) : (
         <div className="mx-auto max-w-5xl space-y-3">
@@ -352,12 +352,12 @@ export default function HistoryPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-medium truncate">{item.series.title}</h3>
-                    <p className="text-sm text-gray-400 truncate">
+                    <p className="text-sm text-white/45 truncate">
                       Chapter {item.chapter.chapterNumber}
                       {item.chapter.title && ` - ${item.chapter.title}`}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-white/35">
                         {new Date(item.lastReadAt).toLocaleDateString()}
                       </p>
                       {displayProgress !== null && (
