@@ -31,6 +31,9 @@ export default function SeriesRating({
 
   useEffect(() => {
     let active = true
+    setData({ average: initialAverage, total: 0, myRating: null })
+    setLoading(true)
+    setMessage('')
 
     async function loadRating() {
       try {
