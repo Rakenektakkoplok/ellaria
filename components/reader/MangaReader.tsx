@@ -898,9 +898,28 @@ dispatchSaveRef.current(
 
   useEffect(() => {
     if (!controlsVisible || loading) return
-    const timer = window.setTimeout(() => setControlsVisible(false), 4200)
-    return () => window.clearTimeout(timer)
-  }, [controlsVisible, loading, viewMode, currentPage])
+
+    let timer: ReturnType<typeof setTimeout>
+    const hideControls = () => setControlsVisible(false)
+    const resetTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(hideControls, 4200)
+    }
+
+    resetTimer()
+    window.addEventListener('scroll', resetTimer, { passive: true })
+    window.addEventListener('pointermove', resetTimer, { passive: true })
+    window.addEventListener('touchstart', resetTimer, { passive: true })
+    window.addEventListener('keydown', resetTimer)
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', resetTimer)
+      window.removeEventListener('pointermove', resetTimer)
+      window.removeEventListener('touchstart', resetTimer)
+      window.removeEventListener('keydown', resetTimer)
+    }
+  }, [controlsVisible, loading])
 
   useEffect(() => {
     if (viewMode !== 'paged' || images.length === 0) return
