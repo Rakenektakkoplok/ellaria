@@ -362,7 +362,7 @@ export default function CreatePage() {
           </p>
           <Link
             href="/login"
-            className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033]"
+            className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]"
           >
             Masuk
           </Link>
@@ -503,7 +503,7 @@ export default function CreatePage() {
                 setSuccess('')
                 setShowForm(true)
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#102033] transition hover:bg-rose-100"
+              className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100"
             >
               <Plus size={18} />
               Komik Baru
@@ -687,10 +687,10 @@ export default function CreatePage() {
                 <div className="mb-4 rounded-2xl border border-white/10 bg-[#211a2b]/80 p-3 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {([{value:'ALL',label:'Semua'}, {value:'COMIC',label:'Comic'}, {value:'NOVEL',label:'Novel'}] as const).map((tab) => (
-                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-violet-200/35 bg-violet-200/15 text-violet-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
+                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-rose-200/35 bg-rose-200/15 text-rose-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
                     ))}
                   </div>
-                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-violet-200/40" />
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-rose-200/40" />
                 </div>
               )}
 
@@ -715,7 +715,7 @@ export default function CreatePage() {
                   <button
                     type="button"
                     onClick={() => setShowForm(true)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-2.5 text-sm font-semibold text-[#102033]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-2.5 text-sm font-semibold text-[#241d27]"
                   >
                     <Plus size={16} />
                     Buat Komik
@@ -730,7 +730,7 @@ export default function CreatePage() {
                       key={item.id}
                       className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#211a2b]/85 p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
                     >
-                      <div className="flex h-24 w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#493b59]">
+                      <div className="flex h-24 w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#493b49]">
                         {item.cover ? (
                           <img
                             src={item.cover}
@@ -778,7 +778,7 @@ export default function CreatePage() {
                         <div className="mt-3 grid grid-cols-2 gap-1.5">
                           <Link
                             href={`/create/${item.id}/settings`}
-                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-violet-200/20 bg-violet-200/[0.07] px-2 py-2 text-[10px] font-semibold text-violet-100 transition hover:bg-violet-200/15"
+                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-rose-200/20 bg-rose-200/[0.07] px-2 py-2 text-[10px] font-semibold text-rose-100 transition hover:bg-rose-200/15"
                           >
                             <PenLine size={15} />
                             Edit Informasi
@@ -823,7 +823,7 @@ export default function CreatePage() {
 
             <Link
               href="/translator"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-rose-200/15 bg-[#211923]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#142538]"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-rose-200/15 bg-[#211923]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#382838]"
             >
               <div className="flex min-w-0 items-center gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
@@ -852,7 +852,7 @@ export default function CreatePage() {
 
             <Link
               href="/admin/dashboard"
-              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#211923]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#142538]"
+              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#211923]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#382838]"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
@@ -1061,7 +1061,7 @@ export default function CreatePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#102033] transition hover:bg-rose-100 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
                 >
                   {saving ? (
                     <>
