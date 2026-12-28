@@ -608,7 +608,7 @@ export default function PostDetailPage() {
                       disabled={
                         !editingCommentContent.trim() || savingComment
                       }
-                      className="flex items-center gap-1 rounded-lg bg-rose-300 px-3 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                      className="flex items-center gap-1 rounded-lg bg-rose-300 px-3 py-2 text-xs font-semibold text-[#241d27] disabled:opacity-40"
                     >
                       <Check size={13} />
                       {savingComment ? 'Menyimpan...' : 'Simpan'}
@@ -738,7 +738,7 @@ export default function PostDetailPage() {
 
           <Link
             href="/discover/posts"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-slate-950"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-[#241d27]"
           >
             <ArrowLeft size={14} />
             Kembali ke Posts
@@ -869,7 +869,7 @@ export default function PostDetailPage() {
                     type="button"
                     onClick={saveEdit}
                     disabled={savingEdit}
-                    className="flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                    className="flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2 text-xs font-semibold text-[#241d27] disabled:opacity-40"
                   >
                     <Check size={14} />
                     {savingEdit ? 'Menyimpan...' : 'Simpan'}
@@ -1024,7 +1024,7 @@ export default function PostDetailPage() {
                 type="button"
                 onClick={submitComment}
                 disabled={(!content.trim() && commentImages.length === 0) || sending}
-                className="flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-rose-200 disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-[#241d27] transition hover:bg-rose-200 disabled:opacity-40"
               >
                 <Send size={14} />
                 {sending ? 'Mengirim...' : 'Kirim'}
