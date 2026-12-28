@@ -45,7 +45,8 @@ type CommentItem = {
 }
 
 type CommentsSectionProps = {
-  chapterId: string
+  chapterId?: string
+  seriesId?: string
 }
 
 const REPORT_REASONS = [
@@ -91,7 +92,10 @@ function createDefaultReportForm(): ReportFormState {
   }
 }
 
-export default function CommentsSection({ chapterId }: CommentsSectionProps) {
+export default function CommentsSection({ chapterId, seriesId }: CommentsSectionProps) {
+  const targetQuery = chapterId
+    ? `chapterId=${encodeURIComponent(chapterId)}`
+    : `seriesId=${encodeURIComponent(seriesId ?? '')}`
   const { data: session, status } = useSession()
   const [comments, setComments] = useState<CommentItem[]>([])
   const [content, setContent] = useState('')
@@ -109,7 +113,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
 
   const loadComments = useCallback(async () => {
     try {
-      const response = await fetch(`/api/comments?chapterId=${encodeURIComponent(chapterId)}`, {
+      const response = await fetch(`/api/comments?${targetQuery}`, {
         cache: 'no-store',
       })
       const data = await response.json()
@@ -120,7 +124,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
     } finally {
       setLoading(false)
     }
-  }, [chapterId])
+  }, [targetQuery])
 
   useEffect(() => {
     loadComments()
@@ -242,7 +246,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
       const response = await fetch('/api/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chapterId, content: trimmed, mediaUrl, mediaType: mediaUrl ? 'image' : null }),
+        body: JSON.stringify({ ...(chapterId ? { chapterId } : { seriesId }), content: trimmed, mediaUrl, mediaType: mediaUrl ? 'image' : null }),
       })
       const data = await response.json()
       if (!response.ok || !data.success) {
@@ -347,7 +351,7 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Diskusi Chapter</h2>
+              <h2 className="text-lg font-bold text-white">{chapterId ? "Diskusi Chapter" : "Diskusi Coming Soon"}</h2>
               <p className="text-xs text-white/40">{comments.length} komentar</p>
             </div>
           </div>
@@ -356,16 +360,16 @@ export default function CommentsSection({ chapterId }: CommentsSectionProps) {
         <div className="p-5 sm:p-7">
           {status === 'authenticated' ? (
             <form onSubmit={submitComment} className="mb-7">
-              <label htmlFor="chapter-comment" className="mb-2 block text-sm font-medium text-white/75">
+              <label htmlFor={chapterId ? "chapter-comment" : "series-comment"} className="mb-2 block text-sm font-medium text-white/75">
                 Tulis komentar
               </label>
               <textarea
-                id="chapter-comment"
+                id={chapterId ? "chapter-comment" : "series-comment"}
                 value={content}
                 onChange={event => setContent(event.target.value)}
                 maxLength={2000}
                 rows={3}
-                placeholder="Bagaimana pendapatmu tentang chapter ini?"
+                placeholder={chapterId ? "Bagaimana pendapatmu tentang chapter ini?" : "Apa pendapatmu tentang karya yang akan datang ini?"}
                 className="w-full resize-y rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/50 focus:ring-2 focus:ring-[#A8C9EE]/10"
               />
               {mediaUrl && <div className="mt-3 flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 p-2"><img src={mediaUrl} alt="Pratinjau lampiran komentar" className="h-20 w-20 rounded-lg object-cover" /><button type="button" onClick={() => setMediaUrl(null)} className="rounded-lg px-3 py-2 text-xs text-red-200 hover:bg-red-400/10">Hapus gambar</button></div>}

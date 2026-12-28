@@ -193,21 +193,6 @@ export async function PUT(req: Request) {
       }
 
       if (validated.published) {
-        const publishedChapterCount = await prisma.chapter.count({
-          where: { seriesId: series.id, isPublished: true },
-        })
-
-        if (publishedChapterCount === 0) {
-          return NextResponse.json(
-            {
-              success: false,
-              code: 'PUBLISHED_CHAPTER_REQUIRED',
-              message: 'Terbitkan minimal satu chapter sebelum mempublikasikan series.',
-            },
-            { status: 409 }
-          )
-        }
-
         const premiumChapters = await prisma.chapter.count({
           where: {
             seriesId: series.id,

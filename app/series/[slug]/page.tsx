@@ -8,6 +8,7 @@ import BookmarkButton from '@/components/series/BookmarkButton'
 import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
+import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
   BookOpen,
@@ -249,6 +250,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <span className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] text-[#c1d0df]">
                 {getStatusLabel(series.status)}
               </span>
+              {!hasChapters && <span className="rounded-md border border-amber-300/30 bg-amber-300/15 px-2.5 py-1 text-[10px] font-bold tracking-wide text-amber-200">COMING SOON</span>}
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-[#f0f7ff] sm:text-3xl">
@@ -406,13 +408,16 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/50 px-4 py-10 text-center text-xs text-[#91a9bf]">
-              Belum ada chapter yang dipublikasikan.
+            <div className="rounded-xl border border-amber-200/20 bg-gradient-to-br from-amber-200/[0.10] via-[#20364b]/70 to-[#20364b]/50 px-4 py-8 text-center">
+              <p className="text-xs font-bold tracking-[0.2em] text-amber-200">COMING SOON</p>
+              <p className="mt-2 text-sm font-semibold text-[#edf5ff]">Cerita ini sedang disiapkan.</p>
+              <p className="mt-1 text-xs leading-5 text-[#91a9bf]">Sambil menunggu chapter pertama, tinggalkan komentar dan bagikan teori kamu!</p>
             </div>
           )}
         </section>
 
         <SeriesReviews seriesId={series.id} />
+        {!hasChapters && <CommentsSection seriesId={series.id} />}
       </div>
     </main>
   )
