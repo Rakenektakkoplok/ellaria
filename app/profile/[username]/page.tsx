@@ -29,6 +29,7 @@ import BlockUserButton from '@/components/profile/BlockUserButton'
 
 type Props = {
   params: Promise<{ username: string }>
+  searchParams: Promise<{ tab?: string }>
 }
 
 const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
@@ -40,8 +41,8 @@ const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
   USER: { label: 'Reader', Icon: BookOpen },
 }
 
-export default async function PublicProfilePage({ params }: Props) {
-  const { username } = await params
+export default async function PublicProfilePage({ params, searchParams }: Props) {
+  const [{ username }, query] = await Promise.all([params, searchParams])
   const decodedUsername = decodeURIComponent(username)
   const session = await getServerSession(authOptions)
   const viewerId = session?.user?.id ?? null
@@ -196,6 +197,35 @@ export default async function PublicProfilePage({ params }: Props) {
       })
     : []
 
+  const allowedTabs = ['posts', 'series', 'shared', 'liked', 'favorites'] as const
+  const requestedTab = query.tab?.toLowerCase() || 'posts'
+  const activeTab = allowedTabs.includes(requestedTab as typeof allowedTabs[number])
+    ? requestedTab
+    : 'posts'
+  const canSeeFavorites = isOwner
+  const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
+    ? { likes: { some: { userId: user.id } }, visibility: 'PUBLIC' }
+    : activeTab === 'favorites' && canSeeFavorites
+      ? { bookmarks: { some: { userId: user.id } } }
+      : activeTab === 'shared'
+        ? { userId: user.id, sharingGiveaway: { isNot: null } }
+        : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
+  const profilePosts = activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
+    ? []
+    : await prisma.post.findMany({
+        where: postWhere,
+        select: {
+          id: true,
+          content: true,
+          mediaUrls: true,
+          type: true,
+          createdAt: true,
+          _count: { select: { likes: true, comments: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+      })
+
   const displayName =
     user.displayName?.trim() ||
     user.creatorProfile?.displayName ||
@@ -346,6 +376,61 @@ export default async function PublicProfilePage({ params }: Props) {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="mt-7 overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#4b3042]/65">
+          <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-white/10 px-2 [scrollbar-width:none]">
+            {[
+              ['posts', 'Postingan'],
+              ['series', 'Series'],
+              ['shared', 'Dibagikan'],
+              ['liked', 'Disukai'],
+              ...(canSeeFavorites ? [['favorites', 'Favorit']] : []),
+            ].map(([tab, label]) => (
+              <Link
+                key={tab}
+                href={`/profile/${encodeURIComponent(user.username)}?tab=${tab}`}
+                aria-current={activeTab === tab ? 'page' : undefined}
+                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#e7a9c6] text-[#f6d9e7]' : 'border-transparent text-white/45 hover:text-white/80'}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {activeTab === 'series' ? (
+            <div className="p-4 text-center text-sm text-white/45">Karya series ditampilkan pada bagian Library di bawah profil.</div>
+          ) : profilePosts.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <FileText className="mx-auto h-7 w-7 text-white/25" />
+              <h3 className="mt-3 font-semibold text-white/75">
+                {activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
+              </h3>
+              <p className="mt-1 text-xs text-white/35">Konten yang tersedia akan muncul di sini.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
+              {profilePosts.map(post => (
+                <article key={post.id} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#211923]/70">
+                  {post.mediaUrls[0] ? (
+                    <div className="aspect-square overflow-hidden bg-black/20">
+                      <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-[#70475f]/60 to-[#211923] p-3">
+                      <FileText className="h-7 w-7 text-[#e7a9c6]/55" />
+                    </div>
+                  )}
+                  <div className="p-2.5">
+                    <p className="line-clamp-3 min-h-10 break-words text-xs leading-5 text-white/75">{post.content || 'Postingan media'}</p>
+                    <div className="mt-2 flex items-center gap-3 text-[10px] text-white/40">
+                      <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" />{post._count.likes}</span>
+                      <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />{post._count.comments}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <ProfileStories
