@@ -170,7 +170,7 @@ export default function CreatorEarningsPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-200/65">
             ELLARIA CREATOR
           </p>
-          <h1 className="mt-2 text-xl font-bold md:text-2xl">
+          <h1 className="mt-2 font-['Cambria'] text-xl font-bold md:text-2xl">
             Riwayat Pendapatan
           </h1>
           <p className="mt-2 text-sm text-white/50">
@@ -184,7 +184,7 @@ export default function CreatorEarningsPage() {
               <Wallet size={21} />
             </div>
             <div>
-              <h2 className="font-semibold">Transparansi Pendapatan</h2>
+              <h2 className="font-['Cambria'] font-semibold">Transparansi Pendapatan</h2>
               <p className="mt-1 text-xs text-white/45">
                 Setiap transaksi menampilkan pembagian saat pembelian.
               </p>
@@ -230,7 +230,7 @@ export default function CreatorEarningsPage() {
         ) : items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/15 bg-[#241d27]/50 px-4 py-9 text-center">
             <Coins size={32} className="mx-auto mb-4 text-rose-200/60" />
-            <h2 className="font-semibold">Belum ada transaksi</h2>
+            <h2 className="font-['Cambria'] font-semibold">Belum ada transaksi</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/45">
               Transaksi chapter premium yang menghasilkan bagian Creator
               akan muncul di sini.
