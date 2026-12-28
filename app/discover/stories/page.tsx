@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -85,6 +85,7 @@ export default function StoriesPage() {
   const [viewerHasMore, setViewerHasMore] = useState(false)
   const [viewerCursor, setViewerCursor] = useState<string | null>(null)
   const [viewersLoadingMore, setViewersLoadingMore] = useState(false)
+  const viewersRequestRef = useRef(0)
 
   const orderedStories = useMemo(() => stories, [stories])
 
@@ -220,8 +221,11 @@ export default function StoriesPage() {
   }, [stories, activeId, markViewed])
 
   const resetViewers = useCallback(() => {
+    viewersRequestRef.current += 1
     setShowViewers(false)
     setViewers([])
+    setViewersLoading(false)
+    setViewersLoadingMore(false)
     setViewerTotal(0)
     setViewerHasMore(false)
     setViewerCursor(null)
@@ -289,38 +293,46 @@ export default function StoriesPage() {
   const loadViewers = useCallback(async () => {
     if (!active || !isOwner) return
 
+    const requestId = ++viewersRequestRef.current
+    const storyId = active.id
     setViewersLoading(true)
     setViewersError('')
     setShowViewers(true)
 
     try {
       const response = await fetch(
-        `/api/stories/${encodeURIComponent(active.id)}/viewers?limit=30`,
+        `/api/stories/${encodeURIComponent(storyId)}/viewers?limit=30`,
         { cache: 'no-store' }
       )
-
       const data = await response.json()
 
+      if (requestId !== viewersRequestRef.current) return
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Gagal memuat penonton.')
       }
 
-      setViewers(data.viewers || [])
-      setViewerTotal(data.total || 0)
+      setViewers(Array.isArray(data.viewers) ? data.viewers : [])
+      setViewerTotal(Number(data.total) || 0)
       setViewerHasMore(Boolean(data.hasMore))
       setViewerCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
     } catch (e) {
-      setViewersError(
-        e instanceof Error ? e.message : 'Terjadi kesalahan.'
-      )
+      if (requestId === viewersRequestRef.current) {
+        setViewersError(
+          e instanceof Error ? e.message : 'Terjadi kesalahan.'
+        )
+      }
     } finally {
-      setViewersLoading(false)
+      if (requestId === viewersRequestRef.current) {
+        setViewersLoading(false)
+      }
     }
   }, [active, isOwner])
 
   const loadMoreViewers = useCallback(async () => {
     if (!active || !isOwner || !viewerCursor || viewersLoadingMore) return
 
+    const requestId = viewersRequestRef.current
+    const storyId = active.id
     setViewersLoadingMore(true)
     setViewersError('')
 
@@ -330,11 +342,12 @@ export default function StoriesPage() {
         cursor: viewerCursor,
       })
       const response = await fetch(
-        `/api/stories/${encodeURIComponent(active.id)}/viewers?${query.toString()}`,
+        `/api/stories/${encodeURIComponent(storyId)}/viewers?${query.toString()}`,
         { cache: 'no-store' }
       )
       const data = await response.json()
 
+      if (requestId !== viewersRequestRef.current) return
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Gagal memuat penonton berikutnya.')
       }
@@ -351,11 +364,15 @@ export default function StoriesPage() {
       setViewerHasMore(Boolean(data.hasMore))
       setViewerCursor(typeof data.nextCursor === 'string' ? data.nextCursor : null)
     } catch (e) {
-      setViewersError(
-        e instanceof Error ? e.message : 'Gagal memuat penonton berikutnya.'
-      )
+      if (requestId === viewersRequestRef.current) {
+        setViewersError(
+          e instanceof Error ? e.message : 'Gagal memuat penonton berikutnya.'
+        )
+      }
     } finally {
-      setViewersLoadingMore(false)
+      if (requestId === viewersRequestRef.current) {
+        setViewersLoadingMore(false)
+      }
     }
   }, [active, isOwner, viewerCursor, viewersLoadingMore])
 
