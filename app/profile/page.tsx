@@ -53,7 +53,7 @@ export default async function ProfilePage() {
     <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(56,44,57,0.78)] shadow-lg shadow-[#1d1420]/15 backdrop-blur-sm">
-          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#241d27] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(36,29,39,.25), rgba(36,29,39,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#302331] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
             <div className="relative -mt-10 mb-4 flex items-end justify-between">
