@@ -63,7 +63,10 @@ async function getChapter(
         ? {}
         : {
             series: {
-              ownerId: userId,
+              OR: [
+                { ownerId: userId },
+                { creator: { is: { userId } } },
+              ],
             },
           }),
     },
