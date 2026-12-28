@@ -58,6 +58,7 @@ function ReaderPageImage({
   paged?: boolean
 }) {
   const [failed, setFailed] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const ratio = width && height ? `${width} / ${height}` : undefined
 
   if (!src || failed) {
@@ -67,15 +68,26 @@ function ReaderPageImage({
         aria-label={`${alt} — gambar tidak dapat dimuat`}
         data-reader-page-index={pageIndex}
         style={ratio ? { aspectRatio: ratio } : undefined}
-        className="mx-auto flex min-h-40 w-full items-center justify-center border-y border-rose-100/10 bg-[#382b37] px-4 text-center text-xs text-rose-100/55"
+        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-rose-100/10 bg-[#382b37] px-4 text-center text-xs text-rose-100/55"
       >
-        Halaman ini gagal dimuat. Muat ulang halaman untuk mencoba lagi.
+        <span>Halaman ini gagal dimuat.</span>
+        <button
+          type="button"
+          onClick={() => {
+            setFailed(false)
+            setRetryKey((value) => value + 1)
+          }}
+          className="rounded-lg border border-rose-100/20 px-3 py-2 text-rose-100 transition hover:bg-rose-100/10"
+        >
+          Coba muat ulang gambar
+        </button>
       </div>
     )
   }
 
   return (
     <img
+      key={retryKey}
       src={src}
       alt={alt}
       loading={loading}
