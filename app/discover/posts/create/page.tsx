@@ -514,7 +514,7 @@ export default function CreatePostPage() {
           type="button"
           onClick={submitPost}
           disabled={loading || (!content.trim() && images.length === 0)}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-4 py-3.5 text-sm font-semibold text-slate-950 disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-4 py-3.5 text-sm font-semibold text-[#241d27] disabled:opacity-40"
         >
           <Send size={17} />
           {loading ? 'Mengunggah dan menerbitkan...' : 'Terbitkan postingan'}
