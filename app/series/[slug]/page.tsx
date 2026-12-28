@@ -344,6 +344,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   )}
                 </div>
               )}
+            </div>
           </div>
         </section>
 
