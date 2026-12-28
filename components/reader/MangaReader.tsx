@@ -918,6 +918,41 @@ dispatchSaveRef.current(
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [viewMode, images.length])
 
+  useEffect(() => {
+    if (viewMode !== 'scroll' || images.length === 0) return
+    const container = scrollContentRef.current
+    if (!container || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const index = Number((entry.target as HTMLElement).dataset.readerPageIndex)
+        for (let next = index; next < Math.min(images.length, index + 3); next += 1) {
+          const image = container.querySelector<HTMLImageElement>(`img[data-reader-page-index="${next}"]`)
+          if (image) image.loading = 'eager'
+        }
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '1400px 0px', threshold: 0.01 })
+
+    container.querySelectorAll('img[data-reader-page-index]').forEach((image) => observer.observe(image))
+    return () => observer.disconnect()
+  }, [viewMode, images, chapterId])
+
+  useEffect(() => {
+    if (viewMode !== 'paged' || images.length === 0) return
+    const warmImage = (index: number) => {
+      if (index < 0 || index >= images.length) return
+      const preload = new window.Image()
+      preload.decoding = 'async'
+      preload.src = images[index].url
+      if (typeof preload.decode === 'function') void preload.decode().catch(() => undefined)
+    }
+    warmImage(currentPage + 1)
+    warmImage(currentPage + 2)
+    warmImage(currentPage - 1)
+  }, [viewMode, currentPage, images])
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#142638] text-white/55">
@@ -931,7 +966,7 @@ dispatchSaveRef.current(
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638] px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
 
           <Link
@@ -987,7 +1022,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[65px] z-40 border-b border-white/5 bg-[#142638]/80 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[65px] z-40 border-b border-white/5 bg-[#142638] px-4 py-2">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1014,11 +1049,7 @@ dispatchSaveRef.current(
 
       {/* READER */}
 
-      <div
-        style={{
-          filter: `brightness(${brightness}%)`,
-        }}
-      >
+      <div>
 
         {images.length === 0 ? (
           <div className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-5 text-center text-sm text-white/45">
@@ -1034,10 +1065,16 @@ dispatchSaveRef.current(
                 src={image.url}
                 alt={`${title} page ${index + 1}`}
                 loading={index < 2 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
                 decoding="async"
+                data-reader-page-index={index}
                 width={image.width ?? undefined}
                 height={image.height ?? undefined}
-                style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
+                style={{
+                  ...(image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : {}),
+                  filter: `brightness(${brightness}%)`,
+                  contentVisibility: 'auto',
+                }}
                 className="block h-auto w-full"
               />
             ))}
@@ -1057,8 +1094,10 @@ dispatchSaveRef.current(
     src={images[currentPage].url}
     alt={`${title} page ${currentPage + 1}`}
     decoding="async"
+    fetchPriority="high"
     width={images[currentPage].width ?? undefined}
     height={images[currentPage].height ?? undefined}
+    style={{ filter: `brightness(${brightness}%)` }}
     className="max-h-[calc(100dvh-140px)] w-full max-w-4xl object-contain"
   />
 
@@ -1071,7 +1110,7 @@ dispatchSaveRef.current(
       {/* PAGE NAVIGATION */}
 
       {viewMode === 'paged' && images.length > 0 && (
-        <div className="sticky bottom-0 border-t border-sky-100/10 bg-[#142638]/90 p-4 backdrop-blur">
+        <div className="sticky bottom-0 border-t border-sky-100/10 bg-[#142638] p-4">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button

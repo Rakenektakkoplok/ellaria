@@ -330,7 +330,7 @@ export default function NovelReader({
 
   return (
     <main className="min-h-screen bg-[#101d2b] text-white">
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-4 py-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838] px-4 py-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
