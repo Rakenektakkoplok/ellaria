@@ -233,13 +233,13 @@ export default function PostsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-[#F0E8F0] sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Link
               href="/discover"
-              className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#D9C8D8]/75 transition hover:text-[#D9C8D8]"
+              className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#e7a9c6]/75 transition hover:text-[#e7a9c6]"
             >
               <Compass size={13} />
               Discover
@@ -256,14 +256,14 @@ export default function PostsPage() {
 
           <Link
             href="/discover/posts/create"
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#D9C8D8] px-3 text-xs font-semibold text-[#241d27] transition hover:bg-[#D9C8D8]"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#e7a9c6] px-3 text-xs font-semibold text-[#211923] transition hover:bg-[#e7a9c6]"
           >
             <Plus size={16} />
             Buat
           </Link>
         </header>
 
-        <section className="mb-4 rounded-xl border border-[#D9C8D8]/10 bg-[#342b38]/80 p-1.5 backdrop-blur-md">
+        <section className="mb-4 rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/80 p-1.5 backdrop-blur-md">
           <nav className="grid grid-cols-3 gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -277,7 +277,7 @@ export default function PostsPage() {
                   aria-pressed={active}
                   className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'border border-[#D9C8D8]/20 bg-[#D9C8D8]/15 text-[#D9C8D8]'
+                      ? 'border border-[#e7a9c6]/20 bg-[#e7a9c6]/15 text-[#e7a9c6]'
                       : 'text-white/50 hover:bg-white/[0.045] hover:text-white/80'
                   }`}
                 >
@@ -307,7 +307,7 @@ export default function PostsPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="rounded-xl border border-[#D9C8D8]/10 bg-[#342b38] p-4"
+                className="rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042] p-4"
               >
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-white/[0.07]" />
@@ -323,9 +323,9 @@ export default function PostsPage() {
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div className="rounded-xl border border-[#D9C8D8]/10 bg-[#342b38]/80 px-5 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#D9C8D8]/10 bg-[#D9C8D8]/[0.07]">
-              <ImageIcon size={25} className="text-[#D9C8D8]/70" />
+          <div className="rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/80 px-5 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#e7a9c6]/10 bg-[#e7a9c6]/[0.07]">
+              <ImageIcon size={25} className="text-[#e7a9c6]/70" />
             </div>
 
             <h2 className="font-semibold">Belum ada postingan</h2>
@@ -337,7 +337,7 @@ export default function PostsPage() {
 
             <Link
               href="/discover/posts/create"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#D9C8D8] px-4 py-2.5 text-xs font-semibold text-[#241d27] transition hover:bg-[#D9C8D8]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] transition hover:bg-[#e7a9c6]"
             >
               <Plus size={15} />
               Buat postingan
@@ -351,7 +351,7 @@ export default function PostsPage() {
               return (
                 <article
                   key={post.id}
-                  className="overflow-hidden rounded-xl border border-[#D9C8D8]/10 bg-[#342b38]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
+                  className="overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
                 >
                   <div className="flex items-center gap-3 p-4">
                     <Link
@@ -367,7 +367,7 @@ export default function PostsPage() {
                           className="h-10 w-10 rounded-full border border-white/10 object-cover"
                         />
                       ) : (
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9C8D8]/10 bg-[#D9C8D8]/[0.09] font-semibold text-[#D9C8D8]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7a9c6]/10 bg-[#e7a9c6]/[0.09] font-semibold text-[#e7a9c6]">
                           {(post.user.displayName || post.user.username)
                             .charAt(0)
                             .toUpperCase()}
@@ -378,7 +378,7 @@ export default function PostsPage() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/profile/${post.user.username}`}
-                        className="block truncate text-sm font-semibold transition hover:text-[#D9C8D8]"
+                        className="block truncate text-sm font-semibold transition hover:text-[#e7a9c6]"
                       >
                         {post.user.displayName || post.user.username}
                       </Link>
@@ -393,14 +393,14 @@ export default function PostsPage() {
                   </div>
 
                   {isGiveaway && (
-                    <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.055] p-3">
+                    <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#e7a9c6]/15 bg-[#e7a9c6]/[0.055] p-3">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D9C8D8]/[0.1] text-[#D9C8D8]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e7a9c6]/[0.1] text-[#e7a9c6]">
                           <Gift size={18} />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#D9C8D8]">
+                          <p className="text-xs font-semibold text-[#e7a9c6]">
                             Sharing Giveaway
                           </p>
                           <p className="mt-0.5 text-[10px] text-white/50">
@@ -411,7 +411,7 @@ export default function PostsPage() {
 
                       <Link
                         href="/discover/sharing"
-                        className="shrink-0 rounded-lg border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.08] px-2.5 py-2 text-[10px] font-semibold text-[#D9C8D8] transition hover:bg-[#D9C8D8]/[0.14]"
+                        className="shrink-0 rounded-lg border border-[#e7a9c6]/15 bg-[#e7a9c6]/[0.08] px-2.5 py-2 text-[10px] font-semibold text-[#e7a9c6] transition hover:bg-[#e7a9c6]/[0.14]"
                       >
                         Lihat
                       </Link>
@@ -469,7 +469,7 @@ export default function PostsPage() {
 
                     <Link
                       href={`/discover/posts/${post.id}`}
-                      className="flex items-center gap-2 text-xs text-white/60 transition hover:text-[#D9C8D8]"
+                      className="flex items-center gap-2 text-xs text-white/60 transition hover:text-[#e7a9c6]"
                     >
                       <MessageCircle size={18} />
                       {post._count.comments}
@@ -489,8 +489,8 @@ export default function PostsPage() {
                       aria-label={post.isBookmarked ? 'Hapus bookmark' : 'Simpan postingan'}
                       className={`ml-auto transition disabled:opacity-40 ${
                         post.isBookmarked
-                          ? 'text-[#D9C8D8]'
-                          : 'text-white/60 hover:text-[#D9C8D8]'
+                          ? 'text-[#e7a9c6]'
+                          : 'text-white/60 hover:text-[#e7a9c6]'
                       }`}
                     >
                       <Bookmark
@@ -512,7 +512,7 @@ export default function PostsPage() {
                 type="button"
                 onClick={() => loadPosts(true)}
                 disabled={loadingMore}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D9C8D8]/15 bg-[#342b38]/80 px-6 py-3 text-xs font-semibold text-[#E8DDE8] transition hover:border-[#D9C8D8]/30 hover:bg-[#493b49] disabled:opacity-50"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/15 bg-[#4b3042]/80 px-6 py-3 text-xs font-semibold text-[#f3dce8] transition hover:border-[#e7a9c6]/30 hover:bg-[#4b3042] disabled:opacity-50"
               >
                 {loadingMore ? (
                   <Loader2 size={15} className="animate-spin" />
@@ -531,7 +531,7 @@ export default function PostsPage() {
               type="button"
               onClick={() => loadPosts(false)}
               disabled={loadingMore}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] text-white/40 transition hover:text-[#D9C8D8] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] text-white/40 transition hover:text-[#e7a9c6] disabled:opacity-40"
             >
               <RefreshCw size={13} />
               Muat ulang feed
