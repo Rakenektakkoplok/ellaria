@@ -48,7 +48,7 @@ export default function RedeemPage() {
               <Gift className="h-7 w-7" />
             </div>
             <h1 className="mt-3 text-xl font-bold tracking-tight">Redeem Code</h1>
-            <p className="mt-2 max-w-md text-sm leading-6 text-slate-300/65">
+            <p className="mt-2 max-w-md text-sm leading-6 text-white/60">
               Tukarkan kode hadiah resmi Ellaria untuk mendapatkan Ellaria Coin.
             </p>
           </div>
