@@ -23,6 +23,7 @@ export default async function ProfilePage() {
       coverImage: true,
       bio: true,
       role: true,
+      userRoles: { select: { role: true } },
       coins: true,
       exp: true,
       level: true,
@@ -45,6 +46,8 @@ export default async function ProfilePage() {
   const activeProfileBanner = user.profileBanners[0]?.banner
   const profileCoverImage = activeProfileBanner?.image || user.coverImage
   const activeBannerEffect = user.bannerEffects[0]?.effect
+  const profileRoles = Array.from(new Set([user.role, ...user.userRoles.map((item) => item.role)]))
+  const visibleRoles = profileRoles.filter((role) => role !== 'USER')
 
   return (
     <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white">
@@ -86,9 +89,15 @@ export default async function ProfilePage() {
             <div>
               <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-2xl font-bold">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
-              <p className="mt-2 text-xs uppercase tracking-wider text-[#A8C9EE]">
-                {user.role}
-              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {visibleRoles.length ? visibleRoles.map((role) => (
+                  <span key={role} className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A8C9EE]">
+                    {role}
+                  </span>
+                )) : (
+                  <span className="text-xs uppercase tracking-wider text-white/40">Reader</span>
+                )}
+              </div>
             </div>
 
             <p className="mt-5 text-sm leading-6 text-white/70">
