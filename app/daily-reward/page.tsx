@@ -115,11 +115,11 @@ export default function DailyRewardPage() {
           <span aria-hidden="true">←</span>
           Kembali ke Profil
         </a>
-        <a href="/missions" className="mt-3 inline-flex text-sm font-semibold text-sky-200 transition hover:text-sky-100">
+        <a href="/missions" className="mt-3 inline-flex text-sm font-semibold text-rose-200 transition hover:text-rose-100">
           Lihat Misi Ellaria →
         </a>
 
-        <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-sky-100/10 bg-[#2b2430]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
+        <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-rose-100/10 bg-[#2b2430]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
           <div className="relative overflow-hidden bg-gradient-to-br from-[#D9C8D8]/20 via-[#493b49] to-[#241d27] px-4 py-6 text-center">
             <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#D9C8D8]/10 blur-3xl" />
             <div className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-[#D9C8D8]/10 blur-3xl" />
