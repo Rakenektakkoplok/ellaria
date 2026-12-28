@@ -329,8 +329,10 @@ export default function NovelReader({
     const updateProgress = () => {
       const article = articleRef.current
       if (!article) return
+      const rect = article.getBoundingClientRect()
+      const contentTop = rect.top + window.scrollY
       const distance = Math.max(1, article.scrollHeight - window.innerHeight)
-      const offset = Math.max(0, Math.min(distance, window.scrollY - article.offsetTop + window.innerHeight))
+      const offset = Math.max(0, Math.min(distance, window.scrollY + window.innerHeight - contentTop))
       setReadingProgress(clampProgress((offset / distance) * 100))
     }
     updateProgress()
