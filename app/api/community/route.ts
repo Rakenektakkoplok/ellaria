@@ -25,19 +25,25 @@ export async function GET() {
         )
       }
 
-      let globalRoom = await prisma.community.findFirst({
-        where: { type: 'global', isActive: true },
-      })
+      const globalRoom = await prisma.$transaction(async (tx) => {
+        // Serialize first-time creation so simultaneous visitors cannot
+        // create duplicate official Global Chat rooms.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ellaria-global-community'))`
 
-      if (!globalRoom) {
-        globalRoom = await prisma.community.create({
+        const existingRoom = await tx.community.findFirst({
+          where: { type: 'global', isActive: true },
+        })
+
+        if (existingRoom) return existingRoom
+
+        return tx.community.create({
           data: {
             name: 'Global Chat',
             description: 'Ruang obrolan resmi komunitas Ellaria.',
             type: 'global',
           },
         })
-      }
+      })
 
       await prisma.communityMember.upsert({
         where: {
