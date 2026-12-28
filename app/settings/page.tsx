@@ -71,18 +71,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/profile"
-          className="liquid-glass mb-7 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#A8C9EE]/40 hover:text-[#D6E8FA]"
+          className="liquid-glass mb-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#A8C9EE]/40 hover:text-[#D6E8FA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Profil
         </Link>
 
-        <header className="mb-8">
-          <div className="liquid-glass mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-[#C3DCF7]">
+        <header className="mb-5">
+          <div className="liquid-glass mb-4 flex h-10 w-10 items-center justify-center rounded-2xl text-[#C3DCF7]">
             <Settings className="h-6 w-6" />
           </div>
 
@@ -114,13 +114,13 @@ export default function SettingsPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center gap-4 p-4 transition hover:bg-[#A8C9EE]/[0.07] sm:p-5 ${
+                  className={`group flex items-center gap-4 p-3 transition hover:bg-[#A8C9EE]/[0.07] sm:p-4 ${
                     index !== SETTINGS_ITEMS.length - 1
                       ? 'border-b border-white/[0.09]'
                       : ''
                   }`}
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.09] text-[#C3DCF7] transition group-hover:border-[#A8C9EE]/40 group-hover:bg-[#A8C9EE]/[0.16]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.09] text-[#C3DCF7] transition group-hover:border-[#A8C9EE]/40 group-hover:bg-[#A8C9EE]/[0.16]">
                     <Icon className="h-5 w-5" />
                   </div>
 
@@ -156,7 +156,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <p className="mt-8 text-center text-xs text-white/35">
+        <p className="mt-6 text-center text-xs text-white/35">
           Ellaria Settings
         </p>
       </div>

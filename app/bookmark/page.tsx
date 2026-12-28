@@ -228,7 +228,7 @@ export default function BookmarkPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#192838] px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-[#192838] px-3 py-5 text-white sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
@@ -258,7 +258,7 @@ export default function BookmarkPage() {
           <div
             role={actionFeedback.type === 'error' ? 'alert' : 'status'}
             aria-live="polite"
-            className={`mb-6 rounded-2xl border px-4 py-3 text-sm ${
+            className={`mb-6 rounded-xl border px-4 py-3 text-sm ${
               actionFeedback.type === 'success'
                 ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
                 : 'border-red-400/30 bg-red-500/10 text-red-200'
@@ -269,7 +269,7 @@ export default function BookmarkPage() {
         )}
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#192838]/80 px-6 py-16 text-center">
             <Loader2
               className="h-8 w-8 animate-spin text-[#A8C9EE]"
               aria-hidden="true"
@@ -281,9 +281,9 @@ export default function BookmarkPage() {
         ) : errorMessage ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-400/25 bg-[#090f18]/90 px-6 py-12 text-center shadow-xl"
+            className="rounded-xl border border-red-400/25 bg-[#192838]/80 px-6 py-12 text-center shadow-xl"
           >
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-red-300">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-red-400/25 bg-red-500/10 text-red-300">
               <Bookmark className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="text-base font-semibold text-white">
@@ -314,8 +314,8 @@ export default function BookmarkPage() {
             </div>
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#090f18]/90 px-6 py-14 text-center shadow-xl">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 text-[#A8C9EE]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#192838]/80 px-6 py-14 text-center shadow-xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE]/10 text-[#A8C9EE]">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="text-base font-semibold text-white">
@@ -340,7 +340,7 @@ export default function BookmarkPage() {
               return (
                 <article
                   key={item.bookmarkId}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#090f18] p-3.5 transition duration-200 hover:border-[#A8C9EE]/35 hover:bg-[#0c1320]"
+                  className="group flex flex-col justify-between overflow-hidden rounded-xl border border-white/[0.08] bg-[#090f18] p-3.5 transition duration-200 hover:border-[#A8C9EE]/35 hover:bg-[#0c1320]"
                 >
                   <div className="flex gap-3.5">
                     <Link

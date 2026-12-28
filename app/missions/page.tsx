@@ -62,7 +62,7 @@ export default function MissionsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/coins" className="text-sm text-white/55 transition hover:text-white">← Kembali ke Coin Center</Link>
@@ -71,27 +71,27 @@ export default function MissionsPage() {
           </button>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-[#22364B]/75">
-          <div className="border-b border-white/[0.06] bg-gradient-to-br from-[#A8C9EE]/15 via-[#29445F] to-[#192838] px-6 py-8 sm:px-8">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/75">
+          <div className="border-b border-white/[0.06] bg-gradient-to-br from-[#A8C9EE]/15 via-[#29445F] to-[#192838] px-4 py-6 sm:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C3DCF7]/80">ELLARIA REWARDS</p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight">Misi Ellaria</h1>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight">Misi Ellaria</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
               Selesaikan aktivitas di Ellaria untuk mendapatkan Coin, EXP, dan hadiah koleksi seperti item, avatar frame, title, atau banner. Progres tersimpan otomatis selama kamu menggunakan akun yang sama.
             </p>
             <div className="mt-6 grid max-w-sm grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
+              <div className="rounded-2xl border border-white/10 bg-black/10 p-3">
                 <p className="text-xs text-white/45">Misi tersedia</p><p className="mt-1 text-2xl font-bold">{missions.length}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
+              <div className="rounded-2xl border border-white/10 bg-black/10 p-3">
                 <p className="text-xs text-white/45">Selesai</p><p className="mt-1 text-2xl font-bold text-[#C3DCF7]">{completedCount}</p>
               </div>
             </div>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-3 sm:p-3">
             <div className="flex gap-2 overflow-x-auto pb-2">
               {tabs.map((item) => (
-                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition ${tab === item.id ? 'border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
+                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${tab === item.id ? 'border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
                   {item.label}
                 </button>
               ))}
@@ -100,9 +100,9 @@ export default function MissionsPage() {
             {loading ? (
               <div className="py-16 text-center text-sm text-white/45">Memuat misi...</div>
             ) : error ? (
-              <div className="mt-5 rounded-2xl border border-red-400/20 bg-red-400/5 p-5 text-center">
+              <div className="mt-5 rounded-2xl border border-red-400/20 bg-red-400/5 p-3 text-center">
                 <p className="text-sm text-red-200">{error}</p>
-                <button type="button" onClick={() => void loadMissions()} className="mt-4 rounded-xl bg-white/10 px-4 py-2 text-sm transition hover:bg-white/15">Coba Lagi</button>
+                <button type="button" onClick={() => void loadMissions()} className="mt-4 rounded-xl bg-white/10 px-3 py-2 text-xs transition hover:bg-white/15">Coba Lagi</button>
               </div>
             ) : visibleMissions.length === 0 ? (
               <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
@@ -118,7 +118,7 @@ export default function MissionsPage() {
                   const percent = Math.min(100, Math.round((progress / requirement) * 100))
                   const completed = Boolean(userMission?.completed)
                   return (
-                    <article key={mission.id} className="rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+                    <article key={mission.id} className="rounded-2xl border border-white/10 bg-white/[0.025] p-3 sm:p-3">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">

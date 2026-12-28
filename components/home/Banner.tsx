@@ -89,9 +89,9 @@ export default function Banner() {
   const next = () => canNavigate && setActive(current => (current + 1) % banners.length)
 
   return (
-    <section className="px-3 py-4 sm:px-4 sm:py-5">
-      <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[24px] border border-sky-100/15 bg-[#101d2b] shadow-[0_10px_28px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_1fr]">
-        <div className="relative order-1 min-h-[190px] overflow-hidden bg-gradient-to-br from-[#263e5b] via-[#17283d] to-[#0c1421] sm:min-h-[250px] md:order-2 md:min-h-[340px]">
+    <section className="px-3 py-3 sm:px-4 sm:py-4">
+      <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[20px] border border-sky-100/15 bg-[#101d2b] shadow-[0_6px_18px_rgba(0,0,0,0.18)] md:grid-cols-[1fr_1fr]">
+        <div className="relative order-1 min-h-[160px] overflow-hidden bg-gradient-to-br from-[#263e5b] via-[#17283d] to-[#0c1421] sm:min-h-[210px] md:order-2 md:min-h-[280px]">
           {banner?.image && (
             <img
               key={banner.id}
@@ -126,18 +126,18 @@ export default function Banner() {
           )}
         </div>
 
-        <div className="relative order-2 flex min-w-0 flex-col items-start justify-center px-5 py-7 sm:px-8 sm:py-9 md:order-1 md:px-10">
+        <div className="relative order-2 flex min-w-0 flex-col items-start justify-center px-4 py-5 sm:px-6 sm:py-7 md:order-1 md:px-8">
           <span className="inline-flex rounded-full border border-sky-100/20 bg-sky-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-sky-100/90">
             {isLoading ? 'Ellaria Featured' : hasError ? 'Ellaria' : 'Featured Comic & Novel'}
           </span>
-          <h1 className="mt-3 max-w-xl font-[var(--font-dm-serif)] text-2xl leading-tight text-white sm:text-3xl md:text-4xl">
+          <h1 className="mt-2 max-w-xl font-[var(--font-dm-serif)] text-xl leading-tight text-white sm:text-2xl md:text-3xl">
             {isLoading ? 'Memuat karya...' : hasError ? 'Banner belum tersedia' : title}
           </h1>
           <p className="mt-2 max-w-lg text-xs leading-relaxed text-white/65 sm:text-sm">
             {isLoading ? 'Sedang mengambil karya pilihan.' : hasError ? 'Coba muat ulang halaman beberapa saat lagi.' : description}
           </p>
           {!isLoading && !hasError && banner && (
-            <Link href={href} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-sky-100/25 bg-sky-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-sky-100/[0.25]">
+            <Link href={href} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-100/25 bg-sky-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-sky-100/[0.25]">
               Baca Sekarang <span aria-hidden="true">›</span>
             </Link>
           )}

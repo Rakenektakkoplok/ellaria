@@ -271,7 +271,7 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#101d2b] px-4 py-8 text-white sm:px-6">
+      <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
         <div className="flex justify-center py-12">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-200/20 border-t-sky-200" />
         </div>
@@ -280,8 +280,8 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#101d2b] px-4 py-8 text-white sm:px-6">
-      <div className="mx-auto mb-6 flex max-w-5xl items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+      <div className="mx-auto mb-4 flex max-w-5xl items-center justify-between gap-3">
         <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
         {history.length > 0 && (
           <button
@@ -310,7 +310,7 @@ export default function HistoryPage() {
       )}
 
       {errorMessage ? (
-        <div className="mx-auto max-w-5xl rounded-2xl border border-sky-100/10 bg-white/[0.04] p-8 text-center backdrop-blur-xl">
+        <div className="mx-auto max-w-5xl rounded-xl border border-sky-100/10 bg-white/[0.04] p-6 text-center backdrop-blur-md">
           <p className="text-red-300 text-sm mb-4">{errorMessage}</p>
           <button
             type="button"
@@ -321,7 +321,7 @@ export default function HistoryPage() {
           </button>
         </div>
       ) : history.length === 0 ? (
-        <div className="mx-auto max-w-5xl rounded-2xl border border-sky-100/10 bg-white/[0.03] py-12 text-center">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-sky-100/10 bg-white/[0.03] py-8 text-center">
           <p className="text-gray-400">Belum ada riwayat membaca</p>
         </div>
       ) : (
@@ -337,7 +337,7 @@ export default function HistoryPage() {
             return (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-sky-100/10 bg-white/[0.04] p-3 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-4"
+                className="flex items-center justify-between gap-3 rounded-xl border border-sky-100/10 bg-white/[0.04] p-3 shadow-sm shadow-black/10 backdrop-blur-md sm:p-3"
               >
                 <Link
                   href={`/reader/${item.series.slug}/${item.chapterId}`}

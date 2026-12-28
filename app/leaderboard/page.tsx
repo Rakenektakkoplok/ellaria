@@ -86,17 +86,17 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-12 pt-6 text-white md:px-6 md:pt-8">
+    <main className="min-h-screen bg-[#192838] px-3 pb-8 pt-4 text-white md:px-5 md:pt-6">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/60 transition hover:text-white"
+          className="mb-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/60 transition hover:text-white"
         >
           <ArrowLeft size={15} />
           Kembali ke Beranda
         </Link>
 
-        <div className="mb-7">
+        <div className="mb-5">
           <div className="mb-2 flex items-center gap-2 text-yellow-200/70">
             <Trophy size={18} />
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
@@ -113,14 +113,14 @@ export default function LeaderboardPage() {
           </p>
         </div>
 
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {categories.map((item) => (
             <button
               key={item.id}
               type="button"
               disabled={!item.active}
               onClick={() => setCategory(item.id)}
-              className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 category === item.id
                   ? 'bg-sky-200 text-[#192838]'
                   : item.active
@@ -163,14 +163,14 @@ export default function LeaderboardPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-[#101d2b] p-12 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-7 text-center">
             <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200/20 border-t-sky-200" />
             <p className="mt-4 text-xs text-white/40">
               Memuat data ranking...
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-red-400/10 bg-[#101d2b] p-10 text-center">
+          <div className="rounded-xl border border-red-400/10 bg-[#192838]/80 p-7 text-center">
             <p className="text-sm font-semibold text-white/80">
               Ranking gagal dimuat
             </p>
@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
             </button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#101d2b] p-12 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-7 text-center">
             <Trophy
               size={30}
               className="mx-auto text-yellow-200/50"
@@ -199,13 +199,13 @@ export default function LeaderboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#192838]/80">
             <div className="divide-y divide-white/5">
               {entries.map((entry) => (
                 <Link
                   key={entry.id}
                   href={`/profile/${encodeURIComponent(entry.user.username)}`}
-                  className="flex items-center gap-3 px-4 py-4 transition hover:bg-white/[0.04] sm:px-5"
+                  className="flex items-center gap-2.5 px-3 py-3 transition hover:bg-white/[0.04] sm:px-4"
                 >
                   <div className="flex w-8 shrink-0 justify-center">
                     {entry.rank <= 3 ? (
@@ -226,7 +226,7 @@ export default function LeaderboardPage() {
                     )}
                   </div>
 
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200/20 bg-sky-200/10">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200/20 bg-sky-200/10">
                     {entry.user.avatar ? (
                       <img
                         src={entry.user.avatar}

@@ -480,7 +480,7 @@ export default function CoinsPage() {
     !isExpired
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/shop"
@@ -490,12 +490,12 @@ export default function CoinsPage() {
           Kembali ke Shop
         </Link>
 
-        <header className="mb-8">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
+        <header className="mb-5">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
             <Coins className="h-6 w-6" />
           </div>
 
-          <h1 className="text-3xl font-bold">Ellaria Coin</h1>
+          <h1 className="text-2xl font-bold">Ellaria Coin</h1>
 
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/50">
             Pilih paket koin untuk membuka chapter premium
@@ -508,7 +508,7 @@ export default function CoinsPage() {
             <div className="flex items-center gap-2 text-sm text-sky-100/70">
               <Wallet className="h-4 w-4" /> Saldo Ellaria Coin
             </div>
-            <p className="mt-3 text-3xl font-bold tracking-tight">
+            <p className="mt-3 text-2xl font-bold tracking-tight">
               {isUnlimited ? '∞' : balance === null ? '—' : formatCoins(balance)}
               <span className="ml-2 text-sm font-medium text-sky-200">Coin</span>
             </p>

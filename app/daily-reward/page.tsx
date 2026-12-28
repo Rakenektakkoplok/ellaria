@@ -106,7 +106,7 @@ export default function DailyRewardPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white">
       <div className="mx-auto max-w-3xl">
         <a
           href="/profile"
@@ -119,8 +119,8 @@ export default function DailyRewardPage() {
           Lihat Misi Ellaria →
         </a>
 
-        <section className="liquid-glass mt-6 overflow-hidden rounded-3xl border border-sky-100/10 bg-[#203247]/75 shadow-[0_18px_55px_rgba(3,12,24,0.24)]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#A8C9EE]/20 via-[#263D55] to-[#192838] px-6 py-10 text-center">
+        <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-sky-100/10 bg-[#203247]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#A8C9EE]/20 via-[#263D55] to-[#192838] px-4 py-6 text-center">
             <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
             <div className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
 
@@ -129,7 +129,7 @@ export default function DailyRewardPage() {
                 ELLARIA REWARDS
               </p>
 
-              <h1 className="mt-3 text-3xl font-bold tracking-tight">
+              <h1 className="mt-3 text-2xl font-bold tracking-tight">
                 Daily Reward
               </h1>
 
@@ -140,7 +140,7 @@ export default function DailyRewardPage() {
             </div>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-4">
             {loading ? (
               <div className="py-16 text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#A8C9EE]/20 border-t-[#A8C9EE]" />
@@ -149,7 +149,7 @@ export default function DailyRewardPage() {
                 </p>
               </div>
             ) : error && !data ? (
-              <div className="rounded-2xl border border-red-400/20 bg-red-400/5 p-5 text-center">
+              <div className="rounded-2xl border border-red-400/20 bg-red-400/5 p-4 text-center">
                 <p className="text-sm text-red-300">{error}</p>
                 <button
                   onClick={() => {
@@ -223,7 +223,7 @@ export default function DailyRewardPage() {
                   </div>
                 </div>
 
-                <div className="mt-7 rounded-2xl border border-[#A8C9EE]/20 bg-gradient-to-br from-[#A8C9EE]/[0.10] to-transparent p-5">
+                <div className="mt-7 rounded-2xl border border-[#A8C9EE]/20 bg-gradient-to-br from-[#A8C9EE]/[0.10] to-transparent p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#C3DCF7]">
                     {data.claimed ? 'Hadiah sudah diklaim' : 'Hadiah tersedia'}
                   </p>
