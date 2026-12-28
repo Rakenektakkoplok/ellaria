@@ -47,15 +47,15 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
               <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
-                className="group w-[112px] shrink-0 snap-start sm:w-[132px]"
+                className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
               >
-                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl">
+                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
                       alt={item.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[10px] text-white/40">
@@ -63,7 +63,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/75 via-[#071321]/5 to-transparent" />
 
                   <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-slate-900/55 px-1.5 py-0.5 text-[8px] font-bold text-white backdrop-blur-xl">
                     #{index + 1}
@@ -82,7 +82,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/85 transition group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                   {item.title}
                 </p>
               </Link>

@@ -30,9 +30,8 @@ export default function Community() {
   return (
     <section className="px-3 py-4 sm:px-4 sm:py-5">
       <div className="mx-auto max-w-7xl">
-        <div className="liquid-glass relative overflow-hidden rounded-[26px] p-4 shadow-[0_16px_45px_rgba(0,0,0,0.2)] sm:p-6">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-sky-400/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="liquid-glass relative overflow-hidden rounded-[26px] border border-sky-200/15 bg-gradient-to-br from-[#29445c]/90 via-[#1b3046]/95 to-[#142438] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.18)] sm:p-6">
+          <div className="pointer-events-none absolute right-0 top-0 h-32 w-32 rounded-full bg-sky-300/[0.08]" />
           <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
           <div className="relative">
@@ -62,7 +61,7 @@ export default function Community() {
                 return (
                   <div
                     key={feature.title}
-                    className="glass-card min-w-0 rounded-2xl border border-sky-100/10 bg-sky-100/[0.045] p-2.5 backdrop-blur-xl transition duration-300 hover:bg-sky-100/[0.09] sm:p-4"
+                    className="glass-card min-w-0 rounded-2xl border border-sky-100/10 bg-sky-100/[0.045] p-2.5 transition-colors duration-200 hover:bg-sky-100/[0.09] sm:p-4"
                   >
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.08] text-sky-100 sm:h-9 sm:w-9">
                       <Icon size={16} />

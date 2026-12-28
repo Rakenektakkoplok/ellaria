@@ -171,13 +171,12 @@ export default async function HomePage() {
     <main className="relative z-[1] min-h-screen text-white">
       <Announcement />
       <HomeShowcase />
-      <Community />
 
       <Trending items={trendingItems} />
       <NewSeries items={newSeriesItems} />
       <LatestRelease items={latestItems} />
-
       <GenreSection genres={data.genres} />
+      <Community />
       <GuideSection />
     </main>
   )

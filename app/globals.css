@@ -380,3 +380,21 @@ a {
   border: 1px solid rgba(116,164,210,.48) !important;
   box-shadow: inset 0 0 16px rgba(44,91,137,.16), 0 0 10px rgba(71,127,179,.08);
 }
+
+
+/* Keep long home sections inexpensive while scrolling on mobile. */
+@media (max-width: 768px) {
+  main > section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

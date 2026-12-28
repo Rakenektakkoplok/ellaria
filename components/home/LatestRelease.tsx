@@ -59,7 +59,7 @@ export default function LatestRelease({
                 <Link
                   key={item.id}
                   href={href}
-                  className="group w-[112px] shrink-0 snap-start sm:w-[132px]"
+                  className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
                 >
                   <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl">
                     {item.cover ? (
@@ -75,7 +75,7 @@ export default function LatestRelease({
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/75 via-[#071321]/5 to-transparent" />
 
                     {item.type && (
                       <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-slate-900/55 px-1.5 py-0.5 text-[8px] text-white/90 backdrop-blur-xl">
@@ -96,7 +96,7 @@ export default function LatestRelease({
                     )}
                   </div>
 
-                  <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/85 transition group-hover:text-sky-200 sm:text-xs">
+                  <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                     {item.title}
                   </p>
                 </Link>

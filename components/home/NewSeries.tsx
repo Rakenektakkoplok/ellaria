@@ -45,15 +45,15 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
               <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
-                className="group w-[112px] shrink-0 snap-start sm:w-[132px]"
+                className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
               >
-                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl">
+                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
                       alt={item.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[10px] text-white/40">
@@ -61,7 +61,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/85 via-transparent to-[#071321]/20" />
 
                   <span className="absolute left-2 top-2 rounded-lg border border-sky-200/35 bg-sky-200/85 px-1.5 py-0.5 text-[8px] font-bold text-slate-950 backdrop-blur-xl">
                     NEW
@@ -80,7 +80,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/85 transition group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                   {item.title}
                 </p>
               </Link>
