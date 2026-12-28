@@ -326,7 +326,7 @@ export default function SeriesManagementPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#211923] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
         <Loader2 className="animate-spin text-rose-200" size={28} />
       </main>
     )
@@ -334,8 +334,8 @@ export default function SeriesManagementPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#211923] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#211923] p-7 text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#302331] p-7 text-center">
           <BookOpen className="mx-auto mb-4 text-rose-200" size={34} />
           <h1 className="text-xl font-bold">Create Studio</h1>
           <p className="mt-2 text-sm text-white/55">
@@ -351,8 +351,8 @@ export default function SeriesManagementPage() {
 
   if (!canCreate) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#211923] px-4 text-white">
-        <div className="rounded-2xl border border-white/10 bg-[#211923] p-7 text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] px-4 text-white">
+        <div className="rounded-2xl border border-white/10 bg-[#302331] p-7 text-center">
           <h1 className="text-xl font-bold">Akses Ditolak</h1>
           <p className="mt-2 text-sm text-white/55">
             Halaman ini hanya tersedia untuk Creator, Admin, atau Founder.
@@ -498,7 +498,7 @@ export default function SeriesManagementPage() {
             <section className="mt-6 rounded-2xl border border-white/10 bg-[#382c39]/55 p-3 sm:p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold">Daftar Chapter</h2>
+                  <h2 className="font-cambria text-xl font-bold">Daftar Chapter</h2>
                   <p className="mt-1 text-sm text-white/45">
                     Kelola chapter dari series ini.
                   </p>
@@ -598,7 +598,7 @@ export default function SeriesManagementPage() {
 
         {showForm && (
           <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4 sm:pb-4">
-            <div className="max-h-[calc(90dvh-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#211923] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-[90dvh] sm:rounded-3xl sm:p-7">
+            <div className="max-h-[calc(90dvh-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#302331] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-[90dvh] sm:rounded-3xl sm:p-7">
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold">Chapter Baru</h2>
@@ -626,7 +626,7 @@ export default function SeriesManagementPage() {
                       value={form.chapterNumber}
                       onChange={(e) => setForm({ ...form, chapterNumber: e.target.value })}
                       placeholder="1"
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
                     />
                   </label>
                   <label className="text-sm text-white/65">
@@ -634,7 +634,7 @@ export default function SeriesManagementPage() {
                     <select
                       value={form.contentType}
                       onChange={(e) => setForm({ ...form, contentType: e.target.value })}
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
                     >
                       <option value="IMAGE">Image Comic</option>
                       <option value="NOVEL">Novel</option>
@@ -648,7 +648,7 @@ export default function SeriesManagementPage() {
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     placeholder="Opsional"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
 
@@ -659,7 +659,7 @@ export default function SeriesManagementPage() {
                     min="0"
                     value={form.coinPrice}
                     onChange={(e) => setForm({ ...form, coinPrice: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
 
@@ -726,7 +726,7 @@ export default function SeriesManagementPage() {
                         min="0"
                         value={form.waitSeconds}
                         onChange={(e) => setForm({ ...form, waitSeconds: e.target.value })}
-                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-white outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none"
                       />
                     </label>
                   )}
