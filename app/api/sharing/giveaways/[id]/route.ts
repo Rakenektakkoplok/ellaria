@@ -120,6 +120,66 @@ export async function PATCH(
         const nextClaimStatus =
           data.action === 'CLOSE' ? 'NOT_SELECTED' : 'CANCELLED'
 
+        const affectedClaims = pendingClaims.map((claim) => ({
+          id: claim.id,
+          userId: claim.userId,
+          username: claim.user.username,
+        }))
+
+        // A cancellation must also release selected deliveries that have
+        // not been sent yet. SENT deliveries are intentionally preserved:
+        // ownership has already moved to the recipient.
+        if (data.action === 'CANCEL') {
+          const unsentDeliveries = await tx.sharingDelivery.findMany({
+            where: {
+              giveawayId,
+              status: { in: ['WAITING_FOR_ITEM', 'READY_TO_SEND'] },
+            },
+            select: {
+              claimId: true,
+              recipientId: true,
+              recipient: {
+                select: { username: true },
+              },
+            },
+          })
+
+          await tx.sharingDelivery.updateMany({
+            where: {
+              giveawayId,
+              status: { in: ['WAITING_FOR_ITEM', 'READY_TO_SEND'] },
+            },
+            data: {
+              status: 'CANCELLED',
+            },
+          })
+
+          const selectedClaimIds = unsentDeliveries.map(
+            (delivery) => delivery.claimId
+          )
+
+          if (selectedClaimIds.length > 0) {
+            await tx.sharingClaim.updateMany({
+              where: {
+                id: { in: selectedClaimIds },
+                giveawayId,
+                status: 'SELECTED',
+              },
+              data: {
+                status: 'CANCELLED',
+              },
+            })
+          }
+
+          affectedClaims.push(
+            ...unsentDeliveries.map((delivery) => ({
+              id: delivery.claimId,
+              userId: delivery.recipientId,
+              username: delivery.recipient.username,
+            }))
+          )
+        }
+
         await tx.sharingGiveaway.update({
           where: {
             id: giveawayId,
@@ -145,12 +205,8 @@ export async function PATCH(
           giveawayId,
           status: nextStatus,
           claimStatus: nextClaimStatus,
-          affectedClaims: pendingClaims.map((claim) => ({
-            id: claim.id,
-            userId: claim.userId,
-            username: claim.user.username,
-          })),
-          affectedCount: pendingClaims.length,
+          affectedClaims,
+          affectedCount: affectedClaims.length,
         }
       },
       {
