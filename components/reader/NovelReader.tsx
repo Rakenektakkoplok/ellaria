@@ -302,6 +302,11 @@ export default function NovelReader({
         const progress = clampProgress(Number(result?.data?.progress ?? 0))
         if (cancelled || progress <= 0) return
 
+        // Keep the restored position as the lower bound for later saves.
+        // This prevents a delayed scroll event from overwriting the saved progress.
+        maxProgressRef.current = Math.max(maxProgressRef.current, progress)
+        lastSavedRef.current = Math.max(lastSavedRef.current ?? 0, progress)
+
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         })
