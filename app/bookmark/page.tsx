@@ -238,7 +238,7 @@ export default function BookmarkPage() {
               Ellaria Library
             </p>
             <h1 className="font-[Cambria,Georgia,serif] mt-2 flex items-center gap-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              <span className="h-7 w-1 rounded-full bg-[#D9C8D8] shadow-[0_0_12px_rgba(168,201,238,0.6)]" />
+              <span className="h-7 w-1 rounded-full bg-[#D9C8D8] shadow-[0_0_12px_rgba(217,160,189,0.6)]" />
               Bookmark Saya
             </h1>
             <p className="mt-2 text-sm text-white/50">
