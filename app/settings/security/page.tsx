@@ -53,14 +53,14 @@ export default function AccountSecurityPage() {
 
   if (status !== 'authenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-sm text-white/55">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-sm text-white/55">
         Memuat keamanan akun...
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/settings"
