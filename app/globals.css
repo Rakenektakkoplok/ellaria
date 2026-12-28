@@ -106,7 +106,7 @@
     border-radius: inherit;
     background: linear-gradient(
       120deg,
-      rgba(225, 240, 255, 0.09),
+      rgba(255, 220, 232, 0.09),
       transparent 35%,
       transparent 70%,
       rgba(218, 139, 165, 0.05)
@@ -122,7 +122,7 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: #aab8c8;
+    color: #c9aab8;
     opacity: 1;
   }
 
@@ -287,7 +287,7 @@
   }
 }
 
-/* Keep all page surfaces on the agreed Ellaria blue-gray base, even where
+/* Keep all page surfaces on the agreed Ellaria plum-and-rose base, even where
    older route-level utility classes still declare near-black backgrounds. */
 main.min-h-screen {
   min-width: 0;
@@ -305,7 +305,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(168, 201, 238, 0.8);
+  outline: 2px solid rgba(242, 174, 197, 0.85);
   outline-offset: 3px;
 }
 
@@ -322,7 +322,7 @@ a {
 }
 .profile-banner--aurora::after {
   opacity: 1;
-  background: linear-gradient(115deg, transparent 12%, rgba(117,190,255,.05) 32%, rgba(185,224,255,.42) 50%, rgba(117,190,255,.08) 67%, transparent 88%);
+  background: linear-gradient(115deg, transparent 12%, rgba(224,145,172,.05) 32%, rgba(255,190,208,.42) 50%, rgba(224,145,172,.08) 67%, transparent 88%);
   background-size: 220% 100%;
   animation: ellaria-banner-aurora 7s ease-in-out infinite;
 }
@@ -334,13 +334,13 @@ a {
 }
 .profile-banner--ice-flow::after {
   opacity: 1;
-  background: linear-gradient(90deg, transparent, rgba(158,218,255,.2), rgba(222,244,255,.45), rgba(158,218,255,.16), transparent);
+  background: linear-gradient(90deg, transparent, rgba(224,145,172,.2), rgba(255,215,226,.45), rgba(224,145,172,.16), transparent);
   background-size: 200% 100%;
   animation: ellaria-banner-flow 8s linear infinite;
 }
 .profile-banner--soft-glow::after {
   opacity: 1;
-  box-shadow: inset 0 0 22px rgba(156,207,255,.48);
+  box-shadow: inset 0 0 22px rgba(224,145,172,.48);
   animation: ellaria-banner-glow 3.8s ease-in-out infinite;
 }
 @keyframes ellaria-banner-aurora { 0%,100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
@@ -363,22 +363,22 @@ a {
   font-size: .75rem;
 }
 .chat-bubble--ice-glass {
-  border: 1px solid rgba(190,225,255,.62) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 14px rgba(132,195,255,.12);
+  border: 1px solid rgba(240,180,200,.62) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 14px rgba(224,145,172,.12);
 }
 .chat-bubble--frost-line {
-  border: 1px solid rgba(167,215,255,.5) !important;
-  box-shadow: inset 0 0 0 1px rgba(225,243,255,.12);
-  background-image: linear-gradient(135deg, rgba(174,220,255,.08), transparent 55%);
+  border: 1px solid rgba(240,180,200,.5) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,220,232,.12);
+  background-image: linear-gradient(135deg, rgba(224,145,172,.08), transparent 55%);
 }
 .chat-bubble--silver-wave {
   border: 1px solid transparent !important;
   background: linear-gradient(rgba(255,255,255,.055), rgba(255,255,255,.055)) padding-box,
-    linear-gradient(115deg, rgba(220,236,250,.3), rgba(143,190,230,.8), rgba(220,236,250,.35)) border-box !important;
+    linear-gradient(115deg, rgba(255,220,232,.3), rgba(220,145,172,.8), rgba(255,220,232,.35)) border-box !important;
 }
 .chat-bubble--midnight {
-  border: 1px solid rgba(116,164,210,.48) !important;
-  box-shadow: inset 0 0 16px rgba(44,91,137,.16), 0 0 10px rgba(71,127,179,.08);
+  border: 1px solid rgba(220,145,172,.48) !important;
+  box-shadow: inset 0 0 16px rgba(105,55,77,.16), 0 0 10px rgba(220,145,172,.08);
 }
 
 
@@ -415,6 +415,6 @@ a {
 
 @layer utilities {
   .ellaria-section-title { font-family: Cambria, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
-  .ellaria-meta { color: rgba(201, 219, 238, 0.68); font-size: 0.6875rem; line-height: 1.35; }
-  .ellaria-panel { border: 1px solid rgba(168, 201, 238, 0.14); background: rgba(34, 54, 75, 0.52); border-radius: 1rem; }
+  .ellaria-meta { color: rgba(231, 190, 204, 0.72); font-size: 0.6875rem; line-height: 1.35; }
+  .ellaria-panel { border: 1px solid rgba(232, 169, 186, 0.16); background: rgba(75, 48, 66, 0.56); border-radius: 1rem; }
 }
