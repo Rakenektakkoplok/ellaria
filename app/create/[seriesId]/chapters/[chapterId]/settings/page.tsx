@@ -152,7 +152,7 @@ export default function ChapterSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/create/${seriesId}/chapters/${chapterId}`}
@@ -162,11 +162,11 @@ export default function ChapterSettingsPage() {
           Kembali ke Editor Chapter
         </Link>
 
-        <section className="rounded-3xl border border-white/10 bg-[#101d2b]/90 p-5 sm:p-7">
+        <section className="rounded-2xl border border-white/10 bg-[#192838]/85 p-4 sm:p-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-sky-200/60">
             ELLARIA CREATOR STUDIO
           </p>
-          <h1 className="mt-2 text-2xl font-bold">Pengaturan Chapter</h1>
+          <h1 className="mt-2 text-xl font-bold">Pengaturan Chapter</h1>
           <p className="mt-2 text-sm text-white/45">
             Ubah informasi dan akses chapter tanpa mengubah halaman gambar yang sudah diunggah.
           </p>

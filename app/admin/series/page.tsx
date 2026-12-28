@@ -197,12 +197,12 @@ export default function AdminSeriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-7xl">
 
         {/* HEADER */}
 
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">
               Admin Series
@@ -228,13 +228,13 @@ export default function AdminSeriesPage() {
         {showForm && (
           <form
             onSubmit={createSeries}
-            className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+            className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-4"
           >
-            <h2 className="mb-4 text-lg font-semibold">
+            <h2 className="mb-3 text-base font-semibold">
               {editingId ? 'Edit Karya' : 'Tambah Series'}
             </h2>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2">
 
               <div>
                 <label className="mb-2 block text-xs text-gray-400">
@@ -247,7 +247,7 @@ export default function AdminSeriesPage() {
                     handleTitleChange(event.target.value)
                   }
                   placeholder="Contoh: Solo Leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A8C9EE]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#A8C9EE]"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="solo-leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A8C9EE]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#A8C9EE]"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export default function AdminSeriesPage() {
                       type: event.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-white/10 bg-[#0b1016] px-4 py-3 text-sm outline-none focus:border-[#A8C9EE]"
+                  className="w-full rounded-xl border border-white/10 bg-[#0b1016] px-3 py-2.5 text-sm outline-none focus:border-[#A8C9EE]"
                 >
                   <option value="MANHWA">MANHWA</option>
                   <option value="MANGA">MANGA</option>
@@ -306,7 +306,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A8C9EE]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#A8C9EE]"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export default function AdminSeriesPage() {
                   }
                   rows={4}
                   placeholder="Deskripsi series..."
-                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none focus:border-[#A8C9EE]"
+                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#A8C9EE]"
                 />
               </div>
 

@@ -171,7 +171,7 @@ export default function StoryPrivacyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/"
@@ -181,10 +181,10 @@ export default function StoryPrivacyPage() {
           Kembali ke Beranda
         </Link>
 
-        <section className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-5 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-7">
+        <section className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 shadow-md shadow-black/10 backdrop-blur-md sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-xl font-bold">
+              <h1 className="text-lg font-bold">
                 Privasi Story
               </h1>
 
@@ -206,7 +206,7 @@ export default function StoryPrivacyPage() {
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/discover/stories/create"
               className="rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#192838] transition hover:bg-[#C3DCF7]"

@@ -81,12 +81,12 @@ export default function AdminAnnouncementsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-7 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-4xl">
         <Link href="/admin/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm text-sky-200"><ArrowLeft size={16}/> Dashboard</Link>
-        <header className="mb-6"><div className="flex items-center gap-2 text-sky-200"><Bell size={18}/><span className="text-xs font-semibold uppercase tracking-widest">Admin Control</span></div><h1 className="mt-2 text-2xl font-bold">Pengumuman Berjalan</h1><p className="mt-1 text-sm text-white/55">Buat, edit, aktifkan, nonaktifkan, dan hapus pengumuman yang tampil di Ellaria.</p></header>
+        <header className="mb-4"><div className="flex items-center gap-2 text-sky-200"><Bell size={18}/><span className="text-xs font-semibold uppercase tracking-widest">Admin Control</span></div><h1 className="mt-1 text-xl font-bold">Pengumuman Berjalan</h1><p className="mt-1 text-sm text-white/55">Buat, edit, aktifkan, nonaktifkan, dan hapus pengumuman yang tampil di Ellaria.</p></header>
         {(error || notice) && <p role={error ? 'alert' : 'status'} className={`mb-4 rounded-xl border p-3 text-sm ${error ? 'border-red-300/20 bg-red-400/10 text-red-200' : 'border-emerald-300/20 bg-emerald-400/10 text-emerald-200'}`}>{error || notice}</p>}
-        <form onSubmit={save} className="mb-6 space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5">
+        <form onSubmit={save} className="mb-4 space-y-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">{editingId ? 'Edit Pengumuman' : 'Buat Pengumuman'}</h2>{editingId && <button type="button" onClick={resetForm} className="inline-flex items-center gap-1 text-xs text-white/60"><X size={14}/> Batal edit</button>}</div>
           <textarea className={field} rows={4} maxLength={2000} value={content} onChange={e=>setContent(e.target.value)} placeholder="Tulis informasi atau pengumuman untuk pengguna Ellaria..." />
           <div className="flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-sm text-white/70"><input type="checkbox" checked={isActive} onChange={e=>setIsActive(e.target.checked)} className="accent-sky-200"/> Tampilkan pengumuman</label><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#192838] disabled:opacity-50"><Plus size={16}/>{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Terbitkan Pengumuman'}</button></div>

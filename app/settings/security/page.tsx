@@ -60,30 +60,30 @@ export default function AccountSecurityPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/settings"
-          className="mb-6 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/75 transition hover:text-[#C3DCF7]"
+          className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/75 transition hover:text-[#C3DCF7]"
         >
           <ArrowLeft size={15} />
           Kembali ke Pengaturan
         </Link>
 
-        <header className="mb-6">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-[#C3DCF7]">
+        <header className="mb-4">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-[#C3DCF7]">
             <ShieldCheck size={23} />
           </div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A8C9EE]/70">
             Account protection
           </p>
-          <h1 className="mt-1 text-2xl font-bold">Keamanan Akun</h1>
+          <h1 className="mt-1 text-xl font-bold">Keamanan Akun</h1>
           <p className="mt-2 text-sm leading-6 text-white/50">
             Kelola privasi dan perlindungan interaksi akun Ellaria.
           </p>
         </header>
 
-        <section className="mb-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 sm:p-5">
+        <section className="mb-4 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#C3DCF7]"><KeyRound size={19}/></span>
             <div><h2 className="text-sm font-semibold">Ganti password</h2><p className="mt-1 text-xs text-white/45">Semua sesi login akan diminta masuk kembali setelah password diganti.</p></div>

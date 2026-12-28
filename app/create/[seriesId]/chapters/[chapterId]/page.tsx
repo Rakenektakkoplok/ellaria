@@ -418,7 +418,7 @@ export default function ChapterEditorPage() {
   if (!chapter) {
     return (
       <main className="min-h-screen bg-[#192838] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#101d2b] p-6 text-center">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#101d2b] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
@@ -458,7 +458,7 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
@@ -468,7 +468,7 @@ export default function ChapterEditorPage() {
           Kembali ke Series
         </Link>
 
-        <header className="mb-7">
+        <header className="mb-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1 text-xs text-sky-200">
               Image Comic
@@ -481,7 +481,7 @@ export default function ChapterEditorPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold sm:text-3xl">
+          <h1 className="mt-4 text-xl font-bold sm:text-3xl">
             Chapter {chapter.chapterNumber}
           </h1>
 

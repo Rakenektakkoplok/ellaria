@@ -226,7 +226,7 @@ export default function ModeratorReportsPage() {
   }, [reports, search])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6 sm:pt-7">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/moderator"
@@ -235,13 +235,13 @@ export default function ModeratorReportsPage() {
           Kembali ke Moderator Panel
         </Link>
 
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]">
               Ellaria Control
             </p>
 
-            <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold sm:text-3xl">
+            <h1 className="mt-1 flex items-center gap-2 text-xl font-bold sm:text-2xl">
               <ShieldCheck className="h-7 w-7 text-[#C3DCF7]" />
               Pusat Laporan
             </h1>
@@ -262,7 +262,7 @@ export default function ModeratorReportsPage() {
           </button>
         </div>
 
-        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.045] p-4 sm:p-5">
+        <section className="mb-4 rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.045] p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white/80">
               <AlertTriangle className="h-4 w-4 text-[#A8C9EE]" />
@@ -338,12 +338,12 @@ export default function ModeratorReportsPage() {
         )}
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-white/45">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-white/45">
             <RefreshCw className="mx-auto mb-3 h-5 w-5 animate-spin" />
             Memuat laporan...
           </div>
         ) : visibleReports.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-12 text-center">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-12 text-center">
             <ShieldCheck className="mx-auto mb-3 h-8 w-8 text-white/20" />
             <p className="font-medium text-white/70">Tidak ada laporan</p>
             <p className="mt-1 text-sm text-white/35">
@@ -380,7 +380,7 @@ export default function ModeratorReportsPage() {
               return (
                 <article
                   key={reportKey}
-                  className="rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.035] p-4 sm:p-5"
+                  className="rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.035] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">

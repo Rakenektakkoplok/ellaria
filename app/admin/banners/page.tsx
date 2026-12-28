@@ -234,10 +234,10 @@ export default function AdminBannersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-7xl">
 
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">
               Admin Banners
@@ -264,13 +264,13 @@ export default function AdminBannersPage() {
         {showForm && (
           <form
             onSubmit={createBanner}
-            className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+            className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-4"
           >
-            <h2 className="mb-4 text-lg font-semibold">
+            <h2 className="mb-3 text-base font-semibold">
               {editingId ? 'Edit Banner' : 'Tambah Banner'}
             </h2>
 
-            <div className="grid gap-4">
+            <div className="grid gap-3">
 
               <input
                 value={form.title}
@@ -294,7 +294,7 @@ export default function AdminBannersPage() {
               />
               <p className="-mt-3 text-right text-xs text-white/40">{form.description.length}/280</p>
 
-              <div className="rounded-xl border border-white/10 bg-[#0b1725]/70 p-4">
+              <div className="rounded-lg border border-white/10 bg-[#192838]/70 p-3">
                 <label className="mb-2 block text-sm font-medium text-slate-200">Gambar banner</label>
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-200/10 file:px-3 file:py-2 file:text-sky-100" />
                 <p className="mt-2 text-xs text-slate-400">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>

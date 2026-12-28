@@ -246,9 +246,9 @@ export default function StoryArchivePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-[#F5F7FB] sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-[#F5F7FB] sm:px-5">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <Link
             href="/settings"
             className="inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/80 px-3 py-2.5 text-xs text-[#C5DDF0] transition hover:bg-[#29415A]"
@@ -268,11 +268,11 @@ export default function StoryArchivePage() {
           </button>
         </div>
 
-        <header className="relative mb-6 overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#2B4560] via-[#22364B] to-[#1D3043] p-5 shadow-xl shadow-black/10 sm:p-7">
+        <header className="relative mb-6 overflow-hidden rounded-xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#2B4560]/85 via-[#22364B]/90 to-[#1D3043] p-4 shadow-md shadow-black/10 sm:p-5">
           <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
 
           <div className="relative flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-[#C5DDF0]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 text-[#C5DDF0]">
               <Archive size={23} />
             </div>
             <div className="min-w-0">
@@ -303,7 +303,7 @@ export default function StoryArchivePage() {
           </div>
         </header>
 
-        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-5">
+        <section className="mb-5 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-white/90">Penyimpanan arsip otomatis</h2>
@@ -329,7 +329,7 @@ export default function StoryArchivePage() {
         </section>
 
         <div className="mb-5 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/75 p-4 backdrop-blur-xl">
+          <div className="rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/75 p-4 backdrop-blur-xl">
             <div className="flex items-center gap-2 text-[#A8C9EE]">
               <Archive size={16} />
               <span className="text-[10px]">Total Story</span>
@@ -338,7 +338,7 @@ export default function StoryArchivePage() {
             <p className="mt-1 text-[10px] text-white/40">Koleksi arsipmu</p>
           </div>
 
-          <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/75 p-4 backdrop-blur-xl">
+          <div className="rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/75 p-4 backdrop-blur-xl">
             <div className="flex items-center gap-2 text-[#A8C9EE]">
               <ShieldCheck size={16} />
               <span className="text-[10px]">Privasi</span>
@@ -349,14 +349,14 @@ export default function StoryArchivePage() {
         </div>
 
         {notice && (
-          <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.07] p-4 text-xs text-[#DCE9F7]">
+          <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.07] p-4 text-xs text-[#DCE9F7]">
             <CheckCircle2 size={17} className="shrink-0 text-[#A8C9EE]" />
             {notice}
           </div>
         )}
 
         {error && (
-          <div className="mb-4 flex items-start gap-3 rounded-2xl border border-red-300/20 bg-red-300/[0.06] p-4 text-xs text-red-200">
+          <div className="mb-4 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-300/[0.06] p-4 text-xs text-red-200">
             <AlertCircle size={17} className="shrink-0" />
             <div className="min-w-0 flex-1">
               <p>{error}</p>
@@ -372,7 +372,7 @@ export default function StoryArchivePage() {
         )}
 
         {!enabled && (
-          <section className="mb-5 rounded-2xl border border-amber-200/15 bg-[#22364B]/80 p-5">
+          <section className="mb-5 rounded-xl border border-amber-200/15 bg-[#22364B]/80 p-5">
             <h2 className="text-sm font-semibold text-amber-100">
               Arsip Story sedang nonaktif
             </h2>
@@ -390,7 +390,7 @@ export default function StoryArchivePage() {
 
         {!error && stories.length === 0 && (
           <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-[#A8C9EE]/20 bg-[#22364B]/45 px-5 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#A8C9EE]">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#A8C9EE]">
               <Archive size={27} />
             </div>
             <h2 className="text-base font-semibold">Belum ada Story di arsip</h2>
@@ -425,7 +425,7 @@ export default function StoryArchivePage() {
                 return (
                   <article
                     key={story.id}
-                    className="overflow-hidden rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/80 shadow-lg shadow-black/10 backdrop-blur-xl"
+                    className="overflow-hidden rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/80 shadow-lg shadow-black/10 backdrop-blur-xl"
                   >
                     <div className="relative aspect-[3/4] overflow-hidden bg-[#152332]">
                       {story.mediaType === 'VIDEO' ? (

@@ -366,18 +366,18 @@ export default function EditProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/profile"
-          className="liquid-glass mb-6 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#A8C9EE]/40 hover:text-[#D6E8FA]"
+          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#A8C9EE]/40 hover:text-[#D6E8FA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Profil
         </Link>
 
-        <div className="liquid-glass overflow-hidden rounded-2xl">
-          <div className="border-b border-white/10 p-5 sm:p-7">
+        <div className="liquid-glass overflow-hidden rounded-xl">
+          <div className="border-b border-white/10 p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="liquid-glass flex h-11 w-11 items-center justify-center rounded-xl text-[#C3DCF7]">
                 <User className="h-5 w-5" />
@@ -396,7 +396,7 @@ export default function EditProfilePage() {
 
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 p-5 sm:p-7"
+            className="space-y-6 p-4 sm:p-5"
           >
             {error && (
               <div className="flex items-start gap-2 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-200">
@@ -443,7 +443,7 @@ export default function EditProfilePage() {
               </label>
 
               <div className="liquid-glass flex flex-col items-center gap-4 rounded-xl p-5 sm:flex-row">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#AEC9E5]/25 bg-[#101D2C]/70 p-1">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#AEC9E5]/25 bg-[#101D2C]/70 p-1">
                   {form.avatar ? (
                     <img
                       src={form.avatar}

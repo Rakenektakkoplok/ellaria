@@ -203,9 +203,9 @@ export default async function AdminDashboard() {
   ]
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+    <div className="container mx-auto px-3 py-5">
+      <div className="mb-5 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
         <p className="text-sm text-gray-400">
           Welcome, {session.user.username}
         </p>
@@ -215,13 +215,13 @@ export default async function AdminDashboard() {
 
       {isAdminOrFounder && <StorageCleanupPanel />}
 
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="glass-card p-6">
+      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="glass-card p-4">
           <h2 className="mb-4 text-lg font-medium">
             Quick Actions
           </h2>
 
-          <div className="space-y-5">
+          <div className="space-y-3">
             <section>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Konten & komunitas</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -266,7 +266,7 @@ export default async function AdminDashboard() {
           </div>
         </div>
 
-        <div className="glass-card p-6">
+        <div className="glass-card p-4">
           <h2 className="mb-4 text-lg font-medium">
             Recent Activity
           </h2>

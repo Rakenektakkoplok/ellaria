@@ -99,19 +99,19 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6">
+        <div className="mb-4">
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#A8C9EE]">
             Ellaria Control
           </p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Manajemen User</h1>
+          <h1 className="mt-2 text-xl font-bold sm:text-2xl">Manajemen User</h1>
           <p className="mt-1 text-sm text-white/50">
             Kelola status akun, coin, dan beberapa role dalam satu akun.
           </p>
         </div>
 
-        <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.04] p-3 sm:flex-row">
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04] p-3 sm:flex-row">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -137,11 +137,11 @@ export default function AdminUsersPage() {
         )}
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-12 text-center text-white/60">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] py-8 text-center text-white/60">
             Memuat user...
           </div>
         ) : users.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-white/50">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-7 text-center text-white/50">
             Tidak ada user ditemukan.
           </div>
         ) : (
@@ -154,7 +154,7 @@ export default function AdminUsersPage() {
               return (
                 <section
                   key={user.id}
-                  className="rounded-2xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#A8C9EE]/[0.07] to-white/[0.02] p-4 shadow-lg shadow-black/10"
+                  className="rounded-xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#A8C9EE]/[0.07] to-white/[0.02] p-3 shadow-sm shadow-black/10"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">

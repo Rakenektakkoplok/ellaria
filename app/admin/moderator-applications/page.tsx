@@ -176,7 +176,7 @@ export default function ModeratorApplicationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => router.push('/admin/dashboard')}
@@ -185,11 +185,11 @@ export default function ModeratorApplicationsPage() {
           ← Kembali ke Dashboard
         </button>
 
-        <div className="mb-6">
+        <div className="mb-4">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A8C9EE]">
             Ellaria Founder
           </p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+          <h1 className="mt-1 text-xl font-bold sm:text-2xl">
             Pengajuan Moderator
           </h1>
           <p className="mt-2 text-sm text-white/60">
@@ -198,7 +198,7 @@ export default function ModeratorApplicationsPage() {
         </div>
 
         {!isFounder ? (
-          <div className="rounded-2xl border border-red-400/20 bg-red-500/10 p-5 text-sm text-red-200">
+          <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-200">
             Halaman ini khusus Founder.
           </div>
         ) : (
@@ -242,7 +242,7 @@ export default function ModeratorApplicationsPage() {
                 Memuat pengajuan...
               </p>
             ) : visibleApplications.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-white/50">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/50">
                 Belum ada pengajuan pada kategori ini.
                 {applications.length > 0 && (
                   <p className="mt-2 text-xs text-white/35">

@@ -117,16 +117,16 @@ export default function AdminPaymentsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-slate-100 md:px-8">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-slate-100 md:px-6">
       <div className="mx-auto max-w-7xl">
         <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200/65 transition hover:text-sky-100">
           <ArrowLeft className="h-4 w-4" /> Dashboard Admin
         </Link>
 
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/50">Ellaria Finance</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">Pembayaran & Top Up</h1>
+            <h1 className="mt-2 text-xl font-bold tracking-tight md:text-2xl">Pembayaran & Top Up</h1>
             <p className="mt-2 text-sm text-slate-300/55">Pantau transaksi dan verifikasi pembayaran manual dengan aman.</p>
           </div>
           <button type="button" onClick={() => loadPayments(pagination.page)} disabled={loading || !!processingId} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm transition hover:bg-white/[0.08] disabled:opacity-50">
@@ -137,10 +137,10 @@ export default function AdminPaymentsPage() {
         {error && <div className="mb-5 rounded-xl border border-rose-300/15 bg-rose-300/10 p-4 text-sm text-rose-100">{error}</div>}
         {message && <div className="mb-5 rounded-xl border border-emerald-300/15 bg-emerald-300/10 p-4 text-sm text-emerald-100">{message}</div>}
 
-        <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mb-4 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map(item => {
             const Icon = item.icon
-            return <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+            return <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.045] p-3 shadow-sm shadow-black/10 backdrop-blur-md">
               <div className="flex items-center justify-between text-xs text-slate-300/50"><span>{item.label}</span><Icon className={'h-4 w-4 ' + item.tone} /></div>
               <p className="mt-3 text-xl font-bold tabular-nums">{item.value}</p>
             </div>
