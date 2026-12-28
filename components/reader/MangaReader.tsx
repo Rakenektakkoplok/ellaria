@@ -1075,7 +1075,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="sticky top-[58px] z-40 border-b border-rose-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-rose-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
