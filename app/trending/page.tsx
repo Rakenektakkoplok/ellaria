@@ -72,7 +72,7 @@ export default async function TrendingPage() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-[#241d27] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#493b49]/90 px-2 py-1 text-[10px] font-bold text-sky-200">
+                  <span className="absolute left-2 top-2 rounded-md bg-[#493b49]/90 px-2 py-1 text-[10px] font-bold text-rose-200">
                     #{index + 1}
                   </span>
 
@@ -81,7 +81,7 @@ export default async function TrendingPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-sky-200">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-rose-200">
                   {item.title}
                 </h2>
 
