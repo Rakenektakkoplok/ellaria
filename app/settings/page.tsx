@@ -61,7 +61,7 @@ export default function SettingsPage() {
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
         <div className="flex items-center gap-3 text-sm text-white/50">
           <Loader2 className="h-5 w-5 animate-spin text-[#D9C8D8]" />
           Memuat pengaturan...
@@ -71,7 +71,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/profile"
