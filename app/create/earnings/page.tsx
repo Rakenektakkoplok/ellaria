@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -80,6 +80,7 @@ function formatDate(value: string) {
 }
 
 export default function CreatorEarningsPage() {
+  const loadRequestRef = useRef(0)
   const [items, setItems] = useState<Earning[]>([])
   const [filter, setFilter] = useState<FilterStatus>('ALL')
   const [pagination, setPagination] = useState<Pagination>({
@@ -97,6 +98,8 @@ export default function CreatorEarningsPage() {
     nextFilter: FilterStatus,
     append = false
   ) => {
+    const requestId = ++loadRequestRef.current
+
     if (append) {
       setLoadingMore(true)
     } else {
@@ -118,6 +121,7 @@ export default function CreatorEarningsPage() {
       )
 
       const result = await response.json()
+      if (requestId !== loadRequestRef.current) return
 
       if (!response.ok || !result.success) {
         throw new Error(
@@ -133,14 +137,17 @@ export default function CreatorEarningsPage() {
 
       setPagination(result.pagination)
     } catch (err) {
+      if (requestId !== loadRequestRef.current) return
       setError(
         err instanceof Error
           ? err.message
           : 'Terjadi kesalahan.'
       )
     } finally {
-      setLoading(false)
-      setLoadingMore(false)
+      if (requestId === loadRequestRef.current) {
+        setLoading(false)
+        setLoadingMore(false)
+      }
     }
   }, [])
 
@@ -232,7 +239,7 @@ export default function CreatorEarningsPage() {
         ) : (
           <section className="space-y-3">
             <div className="flex items-center justify-between text-xs text-white/45">
-              <span>{formatCoins(pagination.total)} transaksi</span>
+              <span>{pagination.total.toLocaleString('id-ID')} transaksi</span>
               <span>Terbaru lebih dahulu</span>
             </div>
 
