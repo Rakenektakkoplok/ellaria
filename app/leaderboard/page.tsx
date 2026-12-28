@@ -215,7 +215,7 @@ export default function LeaderboardPage() {
                           entry.rank === 1
                             ? 'text-yellow-200'
                             : entry.rank === 2
-                              ? 'text-slate-300'
+                              ? 'text-white/65'
                               : 'text-orange-300'
                         }
                       />
