@@ -271,7 +271,7 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+      <div className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
         <div className="flex justify-center py-12">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-200/20 border-t-sky-200" />
         </div>
@@ -280,9 +280,9 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+    <div className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto mb-4 flex max-w-5xl items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
+        <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
         {history.length > 0 && (
           <button
             type="button"
