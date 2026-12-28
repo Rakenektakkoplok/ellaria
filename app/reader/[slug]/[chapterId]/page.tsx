@@ -185,6 +185,7 @@ export default async function ReaderPage({ params }: PageProps) {
 
   return (
     <>
+      <ViewTracker seriesSlug={slug} chapterId={chapter.id} />
       {type === 'NOVEL' ? (
         <NovelReader
           key={chapter.id}
