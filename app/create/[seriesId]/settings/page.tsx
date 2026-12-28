@@ -497,7 +497,7 @@ export default function SeriesSettingsPage() {
               <button
                 type="submit"
                 disabled={saving || uploading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3.5 text-sm font-bold text-[#102033] transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3.5 text-sm font-bold text-[#241d27] transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />
