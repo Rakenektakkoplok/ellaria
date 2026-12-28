@@ -48,6 +48,7 @@ export default function MangaReader({
   )
   const [currentPage, setCurrentPage] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [controlsVisible, setControlsVisible] = useState(true)
 
   const scrollContentRef = useRef<HTMLDivElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -896,6 +897,12 @@ dispatchSaveRef.current(
   }
 
   useEffect(() => {
+    if (!controlsVisible || loading) return
+    const timer = window.setTimeout(() => setControlsVisible(false), 4200)
+    return () => window.clearTimeout(timer)
+  }, [controlsVisible, loading, viewMode, currentPage])
+
+  useEffect(() => {
     if (viewMode !== 'paged' || images.length === 0) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -962,11 +969,14 @@ dispatchSaveRef.current(
   }
 
   return (
-    <main className="min-h-screen bg-[#302331] font-times text-white">
+    <main
+      className="min-h-screen bg-[#302331] font-times text-white"
+      onClick={() => setControlsVisible((visible) => !visible)}
+    >
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-2.5 py-2 sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-2.5 py-2 sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
@@ -1018,11 +1028,11 @@ dispatchSaveRef.current(
           </div>
 
         </div>
-      </header>
+      </header>}
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#302331]/95 px-3 py-1.5 sm:px-4">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="sticky top-[53px] z-40 border-b border-white/5 bg-[#302331]/95 px-3 py-1.5 sm:px-4">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1045,7 +1055,7 @@ dispatchSaveRef.current(
           </span>
 
         </div>
-      </div>
+      </div>}
 
       {/* READER */}
 
@@ -1084,7 +1094,7 @@ dispatchSaveRef.current(
         ) : (
 
           <div
-            className="flex min-h-[calc(100svh-108px)] w-full items-center justify-center px-1 touch-pan-y sm:px-3"
+            className="flex min-h-[calc(100svh-108px)] w-full items-center justify-center px-0 touch-pan-y sm:px-3"
             onTouchStart={handlePagedTouchStart}
             onTouchEnd={handlePagedTouchEnd}
             aria-label="Halaman komik. Geser ke kiri atau kanan untuk berpindah halaman."
@@ -1109,8 +1119,8 @@ dispatchSaveRef.current(
 
       {/* PAGE NAVIGATION */}
 
-      {viewMode === 'paged' && images.length > 0 && (
-        <div className="sticky bottom-0 z-40 border-t border-rose-100/10 bg-[#302331]/95 px-3 py-2.5">
+      {controlsVisible && viewMode === 'paged' && images.length > 0 && (
+        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-rose-100/10 bg-[#302331]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
@@ -1143,8 +1153,8 @@ dispatchSaveRef.current(
 
       {/* COIN INFO */}
 
-      {coinPrice > 0 && (
-        <div className="border-t border-rose-100/10 bg-[#241d27] px-4 py-5 text-center text-xs text-white/45">
+      {controlsVisible && coinPrice > 0 && (
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-rose-100/10 bg-[#241d27] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
