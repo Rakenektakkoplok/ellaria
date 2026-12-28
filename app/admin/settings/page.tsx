@@ -11,7 +11,7 @@ type RevenueScheme = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#A8C9EE]'
+  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#D9C8D8]'
 
 const emptyScheme = (): RevenueScheme => ({
   key: '',
@@ -232,7 +232,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-3 py-5 text-white">
+      <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white">
         <div className="mx-auto max-w-3xl text-sm text-gray-400">
           Memuat pengaturan Ellaria...
         </div>
@@ -241,10 +241,10 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="mb-4">
-          <h1 className="text-xl font-bold">Admin Settings</h1>
+          <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">Admin Settings</h1>
           <p className="mt-1 text-sm text-gray-400">
             Pengaturan utama Ellaria.
           </p>
@@ -295,13 +295,13 @@ export default function AdminSettingsPage() {
         </section>
 
         {isFounder && (
-          <section className="mt-4 space-y-4 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.04] p-4">
+          <section className="mt-4 space-y-4 rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.04] p-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold">
                   Kebijakan Pendapatan Creator
                 </h2>
-                <span className="rounded-full bg-[#A8C9EE]/15 px-2 py-1 text-xs text-[#D6E8FA]">
+                <span className="rounded-full bg-[#D9C8D8]/15 px-2 py-1 text-xs text-[#F0E8F0]">
                   Founder
                 </span>
               </div>
@@ -431,7 +431,7 @@ export default function AdminSettingsPage() {
                       onChange={event =>
                         updateScheme(index, 'active', event.target.checked)
                       }
-                      className="accent-[#A8C9EE]"
+                      className="accent-[#D9C8D8]"
                     />
                     Skema aktif dan tersedia untuk Creator
                   </label>
@@ -442,7 +442,7 @@ export default function AdminSettingsPage() {
                 type="button"
                 onClick={addScheme}
                 disabled={schemes.length >= 20}
-                className="w-full rounded-xl border border-dashed border-[#A8C9EE]/40 px-4 py-3 text-sm font-medium text-[#D6E8FA] hover:bg-[#A8C9EE]/10 disabled:opacity-40"
+                className="w-full rounded-xl border border-dashed border-[#D9C8D8]/40 px-4 py-3 text-sm font-medium text-[#F0E8F0] hover:bg-[#D9C8D8]/10 disabled:opacity-40"
               >
                 + Tambah Skema
               </button>
@@ -453,7 +453,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={saveSettings}
           disabled={saving}
-          className="mt-5 w-full rounded-xl bg-[#A8C9EE] px-6 py-3 font-semibold text-black disabled:opacity-50"
+          className="mt-5 w-full rounded-xl bg-[#D9C8D8] px-6 py-3 font-semibold text-black disabled:opacity-50"
         >
           {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
         </button>
