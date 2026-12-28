@@ -244,7 +244,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'prepare')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
         >
           <Package size={14} />
           {isBusy ? 'Memproses...' : 'Siapkan item'}
@@ -262,7 +262,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'send')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
         >
           <Send size={14} />
           {isBusy ? 'Mengirim...' : 'Kirim hadiah'}
@@ -280,7 +280,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'complete')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
         >
           <CheckCircle2 size={14} />
           {isBusy ? 'Memproses...' : 'Konfirmasi diterima'}
@@ -325,7 +325,7 @@ export default function SharingHistoryPage() {
               onClick={() => setDirection(tab.value)}
               className={`shrink-0 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                 direction === tab.value
-                  ? 'bg-[#e7a9c6] text-slate-950'
+                  ? 'bg-[#e7a9c6] text-[#241d27]'
                   : 'text-white/50 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
