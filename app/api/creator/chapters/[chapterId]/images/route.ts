@@ -239,7 +239,18 @@ export async function POST(
     const scopedPrefix =
       `chapters/${session.user.id}/${routeParams.chapterId}/`
     const legacyPrefix = `chapters/${session.user.id}-`
-    const isNewScopedKey = data.storageKey.startsWith(scopedPrefix)
+    const scopedRemainder = data.storageKey.startsWith(scopedPrefix)
+      ? data.storageKey.slice(scopedPrefix.length)
+      : ''
+    // Uploads are stored as one generated filename directly inside the
+    // chapter folder. Reject nested paths and traversal-like keys even when
+    // the user-controlled prefix matches the current chapter.
+    const isNewScopedKey =
+      Boolean(scopedRemainder) &&
+      !scopedRemainder.includes('/') &&
+      !scopedRemainder.includes('\\\\') &&
+      !scopedRemainder.includes('..') &&
+      !/[\\u0000-\\u001f]/.test(scopedRemainder)
     const isExistingLegacyKey =
       data.storageKey.startsWith(legacyPrefix) &&
       existing?.storageKey === data.storageKey
@@ -469,7 +480,16 @@ export async function DELETE(
 
     if (validated.data.storageKey) {
       const scopedPrefix = `chapters/${session.user.id}/${routeParams.chapterId}/`
-      if (!validated.data.storageKey.startsWith(scopedPrefix)) {
+      const scopedRemainder = validated.data.storageKey.startsWith(scopedPrefix)
+        ? validated.data.storageKey.slice(scopedPrefix.length)
+        : ''
+      const isSafeScopedKey =
+        Boolean(scopedRemainder) &&
+        !scopedRemainder.includes('/') &&
+        !scopedRemainder.includes('\\\\') &&
+        !scopedRemainder.includes('..') &&
+        !/[\\u0000-\\u001f]/.test(scopedRemainder)
+      if (!isSafeScopedKey) {
         return NextResponse.json(
           { success: false, message: 'Storage key tidak valid untuk chapter ini.' },
           { status: 400 }
