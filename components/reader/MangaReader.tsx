@@ -560,7 +560,7 @@ dispatchSaveRef.current(
         })
         if (cancelled) return
 
-        if (viewMode === 'paged') {
+        if (viewMode === 'paged' && images.length > 0) {
           setCurrentPage(
             Math.min(
               images.length - 1,
