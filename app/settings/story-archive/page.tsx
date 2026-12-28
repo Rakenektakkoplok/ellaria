@@ -388,7 +388,7 @@ export default function StoryArchivePage() {
           </section>
         )}
 
-        {enabled && !error && stories.length === 0 && (
+        {!error && stories.length === 0 && (
           <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-[#A8C9EE]/20 bg-[#22364B]/45 px-5 text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#A8C9EE]">
               <Archive size={27} />
@@ -407,7 +407,7 @@ export default function StoryArchivePage() {
           </section>
         )}
 
-        {enabled && stories.length > 0 && (
+        {stories.length > 0 && (
           <section>
             <div className="mb-4 flex items-center justify-between">
               <div>

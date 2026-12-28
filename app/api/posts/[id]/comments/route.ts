@@ -40,7 +40,7 @@ const mediaSchema = z.object({
 
 const commentSchema = z.object({
   content: z.string().trim().max(2000).default(''),
-  parentId: z.string().cuid().optional().nullable(),
+  parentId: z.string().min(1).max(64).optional().nullable(),
   media: z.array(mediaSchema).max(4).default([]),
   mentions: z.array(z.string().cuid()).max(20).default([]),
 }).refine(

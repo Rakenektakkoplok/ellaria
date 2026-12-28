@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Search, X, Check, Star, BookOpen, Languages, User, Users, Eye, ChevronLeft, ChevronRight } from "lucide-react"
@@ -105,6 +105,7 @@ export default function SearchContent() {
   const [loading, setLoading] = useState(false)
   const [genresLoading, setGenresLoading] = useState(true)
   const [error, setError] = useState("")
+  const searchRequestRef = useRef(0)
 
   const updateUrl = useCallback((p = 1) => {
     const params = new URLSearchParams()
@@ -140,6 +141,7 @@ export default function SearchContent() {
   }, [])
 
   const performSearch = useCallback(async (p = 1) => {
+    const requestId = ++searchRequestRef.current
     setLoading(true)
     setError("")
 
@@ -161,6 +163,7 @@ export default function SearchContent() {
       })
 
       const data = await res.json() as SearchResponse
+      if (requestId !== searchRequestRef.current) return
 
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Search failed")
@@ -180,6 +183,7 @@ export default function SearchContent() {
 
       updateUrl(pagination?.page || p)
     } catch {
+      if (requestId !== searchRequestRef.current) return
       setSeries([])
       setUsers([])
       setTranslators([])
@@ -189,7 +193,7 @@ export default function SearchContent() {
       setTotalPages(0)
       setError("Pencarian gagal. Periksa koneksi internet lalu coba lagi.")
     } finally {
-      setLoading(false)
+      if (requestId === searchRequestRef.current) setLoading(false)
     }
   }, [contentType, genre, query, sort, status, type, updateUrl])
 
