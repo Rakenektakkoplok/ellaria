@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 
 type ComingSoonItem = {
   id: string
@@ -27,12 +27,6 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
               Intip karya baru yang sedang menunggu chapter pertamanya.
             </p>
           </div>
-          <Link
-            href="/coming-soon"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-rose-200/15"
-          >
-            Lihat Semua <ArrowRight size={12} />
-          </Link>
         </div>
 
         {items.length === 0 ? (
