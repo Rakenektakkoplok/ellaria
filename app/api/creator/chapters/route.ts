@@ -170,6 +170,7 @@ export async function GET(req: Request) {
       select: {
         id: true,
         ownerId: true,
+        creator: { select: { userId: true } },
       },
     })
 
@@ -186,6 +187,7 @@ export async function GET(req: Request) {
 
     if (
       series.ownerId !== session.user.id &&
+      series.creator?.userId !== session.user.id &&
       !canManageAll
     ) {
       return NextResponse.json(
@@ -296,6 +298,7 @@ export async function POST(req: Request) {
 
     if (
       series.ownerId !== session.user.id &&
+      series.creator?.userId !== session.user.id &&
       !canManageAnySeries
     ) {
       return NextResponse.json(
