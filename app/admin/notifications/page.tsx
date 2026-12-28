@@ -61,24 +61,24 @@ export default function NotificationsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-3 py-4 text-white">
+      <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white">
         <p>Memuat notifikasi...</p>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-black px-3 py-4 text-white">
+    <main className="min-h-screen bg-[#160f18] px-3 py-4 text-white">
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold">
+          <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">
             Notifications
           </h1>
 
           {notifications.some(item => !item.isRead) && (
             <button
               onClick={() => markRead()}
-              className="text-sm text-blue-400"
+              className="text-sm text-rose-300"
             >
               Tandai semua dibaca
             </button>
@@ -101,7 +101,7 @@ export default function NotificationsPage() {
                 className={`w-full rounded-xl border p-4 text-left transition ${
                   notification.isRead
                     ? 'border-white/10 bg-white/5'
-                    : 'border-blue-500/30 bg-blue-500/10'
+                    : 'border-rose-400/30 bg-rose-400/10'
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -122,7 +122,7 @@ export default function NotificationsPage() {
                   </div>
 
                   {!notification.isRead && (
-                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-400" />
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-rose-300" />
                   )}
                 </div>
               </button>

@@ -102,13 +102,13 @@ export default function AdminVouchersPage() {
   return (
     <main className="min-h-screen px-3 py-5 text-white">
       <div className="mx-auto max-w-5xl">
-        <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200/70 hover:text-sky-100">
+        <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-rose-200/70 hover:text-rose-100">
           <ArrowLeft className="h-4 w-4" /> Admin Dashboard
         </Link>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200/50">Admin / Founder</p>
-            <h1 className="mt-1 text-xl font-bold">Kelola Redeem Code</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-200/50">Admin / Founder</p>
+            <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-bold">Kelola Redeem Code</h1>
             <p className="mt-1 text-sm text-white/45">Buat kode hadiah Coin, atur kuota, dan nonaktifkan kode kapan saja.</p>
           </div>
           <button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50">
@@ -116,26 +116,26 @@ export default function AdminVouchersPage() {
           </button>
         </div>
 
-        <form onSubmit={createVoucher} className="mb-5 rounded-xl border border-sky-300/15 bg-[#192838]/85 p-4 shadow-md shadow-sky-950/10 backdrop-blur-md sm:p-5">
+        <form onSubmit={createVoucher} className="mb-5 rounded-xl border border-rose-300/15 bg-[#241d27]/85 p-4 shadow-md shadow-rose-950/10 backdrop-blur-md sm:p-5">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200"><Plus className="h-5 w-5" /></div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-400/10 text-rose-200"><Plus className="h-5 w-5" /></div>
             <div><h2 className="font-semibold">Buat kode baru</h2><p className="text-xs text-white/40">Kode akan langsung aktif setelah dibuat.</p></div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs text-white/55">Kode
-              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32))} minLength={4} maxLength={32} required placeholder="ELLARIA-2026" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm font-semibold tracking-wider text-white outline-none focus:border-sky-300/50" />
+              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32))} minLength={4} maxLength={32} required placeholder="ELLARIA-2026" className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm font-semibold tracking-wider text-white outline-none focus:border-rose-300/50" />
             </label>
             <label className="text-xs text-white/55">Hadiah Coin
-              <input type="number" min="1" max="1000000000" step="1" required value={coins} onChange={(e) => setCoins(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-sky-300/50" />
+              <input type="number" min="1" max="1000000000" step="1" required value={coins} onChange={(e) => setCoins(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-rose-300/50" />
             </label>
             <label className="text-xs text-white/55">Batas penggunaan
-              <input type="number" min="1" max="1000000" step="1" required value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-sky-300/50" />
+              <input type="number" min="1" max="1000000" step="1" required value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-rose-300/50" />
             </label>
             <label className="text-xs text-white/55">Kedaluwarsa (opsional)
-              <input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} min={new Date(Date.now() + 60000).toISOString().slice(0, 16)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-sky-300/50" />
+              <input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} min={new Date(Date.now() + 60000).toISOString().slice(0, 16)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-white outline-none focus:border-rose-300/50" />
             </label>
           </div>
-          <button type="submit" disabled={saving || code.trim().length < 4} className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:opacity-50">
+          <button type="submit" disabled={saving || code.trim().length < 4} className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:opacity-50">
             {saving ? <><RefreshCw className="h-4 w-4 animate-spin" /> Membuat...</> : <><Gift className="h-4 w-4" /> Buat Redeem Code</>}
           </button>
         </form>
@@ -153,7 +153,7 @@ export default function AdminVouchersPage() {
                 return <div key={item.id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="break-all font-mono text-sm font-bold tracking-wider text-sky-100">{item.code}</p>
+                      <p className="break-all font-mono text-sm font-bold tracking-wider text-rose-100">{item.code}</p>
                       <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${item.isActive && !exhausted ? 'bg-emerald-400/10 text-emerald-200' : 'bg-white/10 text-white/40'}`}>{!item.isActive ? 'Nonaktif' : exhausted ? 'Kuota habis' : 'Aktif'}</span>
                     </div>
                     <p className="mt-2 text-sm text-white/70">+{coinsValue.toLocaleString('id-ID')} Coin <span className="text-white/30">·</span> {item.usedCount}/{item.maxUses} digunakan</p>
