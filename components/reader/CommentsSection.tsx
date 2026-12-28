@@ -363,8 +363,8 @@ export default function CommentsSection({ chapterId, seriesId }: CommentsSection
   const anyReportSubmitting = Object.values(reportForms).some(form => form.submitting)
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 sm:px-6">
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035] shadow-[0_16px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+    <section className="mx-auto w-full max-w-4xl px-4 pb-12 pt-8 sm:px-6">
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#382b37]/45 shadow-[0_16px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
         <div className="border-b border-white/[0.08] bg-gradient-to-r from-[#e7a9c6]/10 via-transparent to-transparent px-5 py-5 sm:px-7">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 text-[#fff0f5]">
