@@ -117,7 +117,7 @@ export default function AdminPaymentsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-slate-100 md:px-6">
+    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white/90 md:px-6">
       <div className="mx-auto max-w-7xl">
         <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-rose-200/65 transition hover:text-rose-100">
           <ArrowLeft className="h-4 w-4" /> Dashboard Admin
