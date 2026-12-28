@@ -440,7 +440,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           ) : (
             <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
               {profilePosts.map(post => (
-                <article key={post.id} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#211923]/70">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#211923]/70 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
                   {post.mediaUrls[0] ? (
                     <div className="aspect-square overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -457,7 +457,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                       <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />{post._count.comments}</span>
                     </div>
                   </div>
-                </article>
+                </Link>
               ))}
               </div>
               )}
