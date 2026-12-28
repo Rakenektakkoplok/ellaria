@@ -88,8 +88,8 @@ export default function MessageMedia({
   return (
     <div className="mt-2">
       {storyReply && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border border-sky-200/20 bg-sky-200/[0.08] px-2.5 py-2 text-[10px] font-medium text-sky-100">
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-sky-200/15">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-rose-200/20 bg-rose-200/[0.08] px-2.5 py-2 text-[10px] font-medium text-rose-100">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-rose-200/15">
             <svg
               viewBox="0 0 24 24"
               fill="none"
