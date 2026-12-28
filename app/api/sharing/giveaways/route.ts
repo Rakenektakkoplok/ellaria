@@ -115,7 +115,9 @@ export async function GET(req: Request) {
         _count: {
           select: {
             claims: true,
-            deliveries: true,
+            deliveries: {
+              where: { status: { not: 'CANCELLED' } },
+            },
           },
         },
         claims: {

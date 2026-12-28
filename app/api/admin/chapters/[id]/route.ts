@@ -197,6 +197,23 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
       )
     }
 
+    // Pertahankan riwayat akses Premium dan pendapatan kreator.
+    const [entitlementCount, earningCount] = await Promise.all([
+      prisma.chapterEntitlement.count({ where: { chapterId: id } }),
+      prisma.creatorEarning.count({ where: { chapterId: id } }),
+    ])
+
+    if (entitlementCount > 0 || earningCount > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
+          message: 'Chapter ini memiliki riwayat pembelian atau akses Premium. Nonaktifkan publikasinya agar riwayat pembaca dan transaksi tetap aman.',
+        },
+        { status: 409 }
+      )
+    }
+
     // Hapus record chapter dahulu. Relasi ChapterImage memakai onDelete: Cascade.
     await prisma.chapter.delete({ where: { id } })
 
