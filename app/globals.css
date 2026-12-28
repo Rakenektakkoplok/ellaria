@@ -7,7 +7,7 @@
   :root {
     --background: #211923;
     --foreground: #fff7fa;
-    --primary: #e8a9ba;
+    --primary: #e7a9c6;
     --primary-dark: #d27d98;
 
     --glass-bg: rgba(75, 48, 66, 0.55);
@@ -189,7 +189,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(to right, #f7dce4, #d77f98, #e8a9ba);
+    background: linear-gradient(to right, #f7dce4, #d77f98, #e7a9c6);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
