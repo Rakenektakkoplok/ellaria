@@ -1,45 +1,32 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 type ViewTrackerProps = {
   chapterId: string
 }
 
-/** Counts one chapter view per browser tab session. */
+/** Counts each reader visit once, including revisits in the same tab. */
 export default function ViewTracker({ chapterId }: ViewTrackerProps) {
-  useEffect(() => {
-    if (!chapterId) return
+  const trackedRef = useRef(false)
 
-    const key = `ellaria:view:chapter:${chapterId}`
-    try {
-      if (window.sessionStorage.getItem(key)) return
-      window.sessionStorage.setItem(key, 'pending')
-    } catch {
-      // Continue tracking when browser storage is restricted.
-    }
+  useEffect(() => {
+    if (!chapterId || trackedRef.current) return
+    trackedRef.current = true
+    let active = true
 
     fetch(`/api/chapters/${encodeURIComponent(chapterId)}/view`, {
       method: 'POST',
       cache: 'no-store',
       keepalive: true,
     })
-      .then((response) => {
-        if (!response.ok) throw new Error('Chapter view tracking failed')
-        try {
-          window.sessionStorage.setItem(key, 'counted')
-        } catch {
-          // The server-side increment still succeeded.
-        }
-      })
       .catch(() => {
-        try {
-          window.sessionStorage.removeItem(key)
-        } catch {
-          // Ignore unavailable browser storage.
-        }
+        if (active) trackedRef.current = false
       })
- 
+
+    return () => {
+      active = false
+    }
   }, [chapterId])
 
   return null
