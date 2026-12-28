@@ -330,13 +330,13 @@ export default function NovelReader({
 
   return (
     <main className="min-h-screen bg-[#101d2b] text-white">
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838] px-4 py-4">
+      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-3 py-2.5 sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
               href={backHref}
               aria-label="Kembali ke detail karya"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/10 bg-sky-100/[0.06] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-sky-100/[0.06] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white"
             >
               <ArrowLeft size={18} />
             </Link>
@@ -351,7 +351,7 @@ export default function NovelReader({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() =>
@@ -413,7 +413,7 @@ export default function NovelReader({
           paragraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="mb-7 whitespace-pre-wrap break-words text-white/85"
+              className="mb-5 whitespace-pre-wrap break-words text-white/85"
             >
               {paragraph}
             </p>
@@ -425,7 +425,7 @@ export default function NovelReader({
         )}
       </article>
 
-      <div className="mx-auto max-w-3xl px-5 pb-12 sm:px-8">
+      <div className="mx-auto max-w-3xl px-5 pb-8 sm:px-8">
         <div className="rounded-2xl border border-sky-100/10 bg-[#192838]/80 p-4">
           <div className="mb-3 flex items-center justify-between">
             <label

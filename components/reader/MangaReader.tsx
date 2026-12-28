@@ -966,13 +966,13 @@ dispatchSaveRef.current(
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638] px-4 py-3">
+      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/95 px-3 py-2 sm:px-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
 
           <Link
             href={backHref}
             aria-label="Kembali ke detail karya"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </Link>
@@ -1022,7 +1022,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[65px] z-40 border-b border-white/5 bg-[#142638] px-4 py-2">
+      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#142638]/95 px-3 py-1.5 sm:px-4">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1037,7 +1037,7 @@ dispatchSaveRef.current(
             onChange={event =>
               setBrightness(Number(event.target.value))
             }
-            className="w-32 accent-sky-200"
+            className="min-w-0 flex-1 max-w-32 accent-sky-200"
           />
 
           <span className="text-xs text-white/45">
@@ -1075,7 +1075,7 @@ dispatchSaveRef.current(
                   filter: `brightness(${brightness}%)`,
                   contentVisibility: 'auto',
                 }}
-                className="block h-auto w-full"
+                className="block h-auto w-full [content-visibility:auto]"
               />
             ))}
 
@@ -1110,14 +1110,14 @@ dispatchSaveRef.current(
       {/* PAGE NAVIGATION */}
 
       {viewMode === 'paged' && images.length > 0 && (
-        <div className="sticky bottom-0 border-t border-sky-100/10 bg-[#142638] p-4">
+        <div className="sticky bottom-0 z-40 border-t border-sky-100/10 bg-[#142638]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
               type="button"
               onClick={previousPage}
               disabled={currentPage === 0}
-              className="rounded-xl bg-white/[0.06] px-5 py-3 text-sm disabled:opacity-30"
+              className="rounded-lg bg-white/[0.06] px-4 py-2.5 text-xs disabled:opacity-30"
             >
               Sebelumnya
             </button>
@@ -1132,7 +1132,7 @@ dispatchSaveRef.current(
               disabled={
                 currentPage >= images.length - 1
               }
-              className="rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-black disabled:opacity-30"
+              className="rounded-lg bg-sky-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
             >
               Berikutnya
             </button>

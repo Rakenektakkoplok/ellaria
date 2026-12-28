@@ -191,7 +191,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
         <section className="relative isolate overflow-hidden rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-lg shadow-black/10 backdrop-blur-sm sm:p-5">
           {series.cover && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"><img src={series.cover} alt="" loading="lazy" decoding="async" className="h-full w-full scale-105 object-cover opacity-[0.09]"/><div className="absolute inset-0 bg-gradient-to-br from-[#14263a]/90 via-[#14263a]/85 to-[#0d1b2a]/95"/></div>}
-          <div className="relative grid grid-cols-[104px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-5">
+          <div className="relative grid grid-cols-[88px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4">
           <div className="w-full">
             <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#a7cce8]/20 bg-[#20364b] shadow-lg shadow-black/20">
               <img
@@ -277,9 +277,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               </div>
             )}
 
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/80 p-3">
-                <Eye size={14} className="mb-2 text-[#a9cce8]" />
+            <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/55 p-2.5">
+                <Eye size={14} className="mb-1 text-[#a9cce8]" />
                 <p className="text-sm font-semibold text-white">
                   {formatNumber(series.views)}
                 </p>
@@ -287,7 +287,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               </div>
 
               <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/80 p-3">
-                <Star size={14} className="mb-2 text-[#d9c28d]" />
+                <Star size={14} className="mb-1 text-[#d9c28d]" />
                 <p className="text-sm font-semibold text-white">
                   {series.rating.toFixed(1)}
                 </p>
@@ -314,7 +314,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
           </div>
 
-          <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[0.85fr_1.15fr]">
             <div className="min-w-0">
               <SeriesRating
                 seriesId={series.id}
@@ -350,7 +350,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
         </section>
 
-        <section className="mt-7 rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/65 p-3 backdrop-blur-xl sm:mt-9 sm:p-5">
+        <section className="mt-5 rounded-xl border border-[#91b9d8]/15 bg-[#192a3d]/65 p-3 sm:mt-6 sm:p-4">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-[#edf5ff]">
@@ -372,7 +372,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   <Link
                     key={chapter.id}
                     href={`/reader/${series.slug}/${chapter.id}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/65 p-3 transition hover:border-[#9bbbd5]/30 hover:bg-[#29445c]/80"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/55 px-3 py-2.5 transition hover:border-[#9bbbd5]/30 hover:bg-[#29445c]/80"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
