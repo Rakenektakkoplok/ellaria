@@ -366,7 +366,7 @@ export default function SeriesManagementPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#17131f] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/create"
@@ -394,9 +394,9 @@ export default function SeriesManagementPage() {
           <>
             <CreatorRevenueSchemePanel />
 
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#192838]/85">
+            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#211a2b]/90">
               <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
-                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-white/5 sm:h-44 sm:w-32">
+                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#493b59] sm:h-44 sm:w-32">
                   {series.cover ? (
                     <img src={series.cover} alt={series.title} className="h-full w-full object-cover" />
                   ) : (
@@ -420,7 +420,7 @@ export default function SeriesManagementPage() {
                     </span>
                   </div>
 
-                  <h1 className="mt-4 break-words text-2xl font-bold tracking-tight sm:text-3xl">
+                  <h1 className="mt-4 break-words text-2xl font-bold tracking-tight [font-family:Cambria,serif] sm:text-3xl">
                     {series.title}
                   </h1>
 
@@ -495,7 +495,7 @@ export default function SeriesManagementPage() {
               </div>
             </section>
 
-            <section className="mt-8">
+            <section className="mt-6 rounded-2xl border border-white/10 bg-[#211a2b]/55 p-3 sm:p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-bold">Daftar Chapter</h2>
@@ -522,11 +522,11 @@ export default function SeriesManagementPage() {
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {chapters.map((chapter) => (
                     <article
                       key={chapter.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#101d2b] p-4 sm:p-5"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#211a2b]/85 p-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">

@@ -152,7 +152,7 @@ export default function ChapterSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#17131f] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/create/${seriesId}/chapters/${chapterId}`}
@@ -162,11 +162,11 @@ export default function ChapterSettingsPage() {
           Kembali ke Editor Chapter
         </Link>
 
-        <section className="rounded-2xl border border-white/10 bg-[#192838]/85 p-4 sm:p-5">
+        <section className="rounded-2xl border border-white/10 bg-[#211a2b]/90 p-4 sm:p-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-sky-200/60">
             ELLARIA CREATOR STUDIO
           </p>
-          <h1 className="mt-2 text-xl font-bold">Pengaturan Chapter</h1>
+          <h1 className="mt-2 text-xl font-bold [font-family:Cambria,serif]">Pengaturan Chapter</h1>
           <p className="mt-2 text-sm text-white/45">
             Ubah informasi dan akses chapter tanpa mengubah halaman gambar yang sudah diunggah.
           </p>
@@ -195,7 +195,7 @@ export default function ChapterSettingsPage() {
                 step="0.1"
                 value={form.chapterNumber}
                 onChange={(e) => change('chapterNumber', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
               />
             </label>
 
@@ -205,7 +205,7 @@ export default function ChapterSettingsPage() {
                 maxLength={200}
                 value={form.title}
                 onChange={(e) => change('title', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
               />
             </label>
 
@@ -245,7 +245,7 @@ export default function ChapterSettingsPage() {
                         waitEnabled: Number(coinPrice) > 0 ? current.waitEnabled : false,
                       }))
                     }}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
                   />
                 </label>
               )}
@@ -294,7 +294,7 @@ export default function ChapterSettingsPage() {
                     max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
                   />
                 </label>
               )}
