@@ -373,7 +373,7 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-4 text-white md:pb-10">
+      <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white md:pb-10">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200/70">
@@ -480,7 +480,7 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -690,7 +690,7 @@ export default function CreatePage() {
                       <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-rose-200/35 bg-rose-200/15 text-rose-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
                     ))}
                   </div>
-                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#241d27] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-rose-200/40" />
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-rose-200/40" />
                 </div>
               )}
 
