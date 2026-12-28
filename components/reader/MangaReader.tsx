@@ -984,8 +984,8 @@ dispatchSaveRef.current(
 
             <p className="font-lucida-bright text-[10px] text-white/45">
               {viewMode === 'scroll'
-                ? 'Continuous Scroll'
-                : `Page ${currentPage + 1} / ${images.length}`}
+                ? 'Gulir panjang'
+                : `Halaman ${currentPage + 1} / ${images.length}`}
             </p>
           </div>
 
@@ -1000,7 +1000,7 @@ dispatchSaveRef.current(
                   : 'bg-white/[0.06]'
               }`}
             >
-              Scroll
+              Gulir
             </button>
 
             <button
@@ -1012,7 +1012,7 @@ dispatchSaveRef.current(
                   : 'bg-white/[0.06]'
               }`}
             >
-              Page
+              Halaman
             </button>
 
           </div>
@@ -1026,7 +1026,7 @@ dispatchSaveRef.current(
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
-            Brightness
+            Kecerahan
           </span>
 
           <input
