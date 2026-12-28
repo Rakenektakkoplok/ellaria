@@ -82,7 +82,7 @@ export default function DiscoverPage() {
   }, [loadHighlights])
 
   return (
-    <main className="min-h-screen bg-[#241d27] text-[#F5F7FB]">
+    <main className="min-h-screen bg-[#302331] text-[#F5F7FB]">
       <div className="mx-auto w-full max-w-5xl space-y-4 px-3 pb-28 pt-4 sm:px-5 sm:pt-6">
         <section className="relative overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-gradient-to-br from-[#4b3947]/80 via-[#382c39]/85 to-[#302331]/90 p-4 shadow-md shadow-black/10 sm:p-5">
           <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#e7a9c6]/10 blur-3xl" />
@@ -92,7 +92,7 @@ export default function DiscoverPage() {
             <p className="mt-1.5 max-w-lg text-xs leading-5 text-[#c9aebb]">Temukan cerita baru, kenali creator, dan ikut meramaikan komunitas Ellaria.</p>
             <form action="/search" method="GET" className="relative mt-3 max-w-2xl">
               <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#bda9ba]" />
-              <input type="search" name="q" placeholder="Cari komik, creator, atau pengguna..." className="h-10 w-full rounded-xl border border-white/10 bg-[#211923]/70 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-[#a995a5] focus:border-[#e7a9c6]/60" />
+              <input type="search" name="q" placeholder="Cari komik, creator, atau pengguna..." className="h-10 w-full rounded-xl border border-white/10 bg-[#211822]/70 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-[#a995a5] focus:border-[#e7a9c6]/60" />
             </form>
           </div>
         </section>
@@ -110,13 +110,13 @@ export default function DiscoverPage() {
           ) : stories.length ? (
             <div className="flex gap-3 overflow-x-auto pb-1">
               <Link href="/discover/stories/create" className="flex w-[72px] shrink-0 flex-col items-center gap-2">
-                <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full border border-dashed border-[#e7a9c6]/50 bg-[#241d27] text-[#e7a9c6]"><Plus size={24} /></span>
+                <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full border border-dashed border-[#e7a9c6]/50 bg-[#302331] text-[#e7a9c6]"><Plus size={24} /></span>
                 <span className="w-full truncate text-center text-[11px] text-[#e3d5df]">Story kamu</span>
               </Link>
               {stories.map(story => (
                 <Link key={story.id} href={`/discover/stories?story=${encodeURIComponent(story.id)}`} className="flex w-[72px] shrink-0 flex-col items-center gap-2">
                   <span className={`flex h-[58px] w-[58px] items-center justify-center rounded-full p-[3px] ${story.hasViewed ? 'bg-white/20' : 'bg-gradient-to-br from-[#f3c1d7] via-[#d98eae] to-[#8d5d77]'}`}>
-                    <span className="h-full w-full overflow-hidden rounded-full border-2 border-[#382c39] bg-[#241d27]">
+                    <span className="h-full w-full overflow-hidden rounded-full border-2 border-[#382c39] bg-[#302331]">
                       {story.user.avatar ? <img src={story.user.avatar} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-[#e7a9c6]">{(story.user.displayName || story.user.username).slice(0, 1).toUpperCase()}</span>}
                     </span>
                   </span>
@@ -125,7 +125,7 @@ export default function DiscoverPage() {
               ))}
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#241d27]/60 p-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#302331]/60 p-3">
               <p className="text-xs text-[#c9aebb]">Belum ada Story baru. Jadilah yang pertama berbagi.</p>
               <Link href="/discover/stories/create" className="shrink-0 rounded-lg bg-[#e7a9c6] px-3 py-2 text-xs font-semibold text-[#241d27]">Buat Story</Link>
             </div>
@@ -133,7 +133,7 @@ export default function DiscoverPage() {
         </section>
 
         <section className="grid gap-2.5 sm:grid-cols-2">
-          <Link href="/discover/posts" className="group rounded-xl border border-[#e7a9c6]/15 bg-[rgba(55,78,104,0.42)] p-3 transition hover:border-[#e7a9c6]/35 hover:bg-[#4b3947]/80 sm:p-4">
+          <Link href="/discover/posts" className="group rounded-xl border border-[#e7a9c6]/15 bg-[rgba(73,55,71,0.55)] p-3 transition hover:border-[#e7a9c6]/35 hover:bg-[#4b3947]/80 sm:p-4">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e7a9c6]/10 text-[#e7a9c6]"><Compass size={20} /></span>
               <ArrowRight size={17} className="text-[#a995a5] transition group-hover:translate-x-1 group-hover:text-[#e7a9c6]" />
@@ -142,7 +142,7 @@ export default function DiscoverPage() {
             <p className="mt-1 text-[11px] leading-4 text-[#c9aebb]">Posts, ilustrasi, diskusi, dan aktivitas pengguna Ellaria.</p>
             <span className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#e7a9c6]"><PenSquare size={14} /> Buka Feed</span>
           </Link>
-          <Link href="/discover/sharing" className="group rounded-xl border border-[#e7a9c6]/15 bg-[rgba(55,78,104,0.42)] p-3 transition hover:border-[#e7a9c6]/35 hover:bg-[#4b3947]/80 sm:p-4">
+          <Link href="/discover/sharing" className="group rounded-xl border border-[#e7a9c6]/15 bg-[rgba(73,55,71,0.55)] p-3 transition hover:border-[#e7a9c6]/35 hover:bg-[#4b3947]/80 sm:p-4">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e7a9c6]/10 text-[#e7a9c6]"><Gift size={20} /></span>
               <ArrowRight size={17} className="text-[#a995a5] transition group-hover:translate-x-1 group-hover:text-[#e7a9c6]" />
@@ -162,7 +162,7 @@ export default function DiscoverPage() {
           {loading ? <div className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" /> : posts.length ? (
             <div className="grid gap-2.5 sm:grid-cols-3">
               {posts.map(post => (
-                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="rounded-xl border border-[#e7a9c6]/12 bg-[rgba(55,78,104,0.42)] p-3 transition hover:border-[#e7a9c6]/30 hover:bg-[#4b3947]/80">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="rounded-xl border border-[#e7a9c6]/12 bg-[rgba(73,55,71,0.55)] p-3 transition hover:border-[#e7a9c6]/30 hover:bg-[#4b3947]/80">
                   <div className="flex items-center gap-2">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e7a9c6]/10 text-xs font-semibold text-[#e7a9c6]">{post.user.avatar ? <img src={post.user.avatar} alt="" className="h-full w-full object-cover" /> : (post.user.displayName || post.user.username).slice(0, 1).toUpperCase()}</span>
                     <span className="min-w-0 truncate text-xs font-medium text-[#f3dce8]">{post.user.displayName || post.user.username}</span>
