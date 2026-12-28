@@ -66,7 +66,7 @@ export default function MissionsPage() {
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/coins" className="text-sm text-white/55 transition hover:text-white">← Kembali ke Coin Center</Link>
-          <button type="button" onClick={() => void loadMissions(true)} disabled={refreshing || loading} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-sky-100 transition hover:bg-white/[0.08] disabled:opacity-50">
+          <button type="button" onClick={() => void loadMissions(true)} disabled={refreshing || loading} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-rose-100 transition hover:bg-white/[0.08] disabled:opacity-50">
             {refreshing ? 'Memperbarui...' : 'Perbarui Misi'}
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function MissionsPage() {
           <div className="p-3 sm:p-3">
             <div className="flex gap-2 overflow-x-auto pb-2">
               {tabs.map((item) => (
-                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${tab === item.id ? 'border-[#D9C8D8]/30 bg-[#D9C8D8]/10 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
+                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${tab === item.id ? 'border-[#D9C8D8]/30 bg-[#D9C8D8]/10 text-rose-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
                   {item.label}
                 </button>
               ))}
@@ -123,7 +123,7 @@ export default function MissionsPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="font-semibold">{mission.title}</h2>
-                            <span className="rounded-full border border-sky-300/15 bg-sky-300/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#F0E8F0]/75">
+                            <span className="rounded-full border border-rose-300/15 bg-rose-300/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#F0E8F0]/75">
                               {mission.type === 'DAILY' ? 'Harian' : mission.type === 'WEEKLY' ? 'Mingguan' : mission.type}
                             </span>
                           </div>
