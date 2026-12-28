@@ -19,8 +19,6 @@ export default function ViewTracker({ chapterId }: ViewTrackerProps) {
       // Continue tracking when browser storage is restricted.
     }
 
-    let active = true
-
     fetch(`/api/chapters/${encodeURIComponent(chapterId)}/view`, {
       method: 'POST',
       cache: 'no-store',
@@ -35,17 +33,13 @@ export default function ViewTracker({ chapterId }: ViewTrackerProps) {
         }
       })
       .catch(() => {
-        if (!active) return
         try {
           window.sessionStorage.removeItem(key)
         } catch {
           // Ignore unavailable browser storage.
         }
       })
-
-    return () => {
-      active = false
-    }
+ 
   }, [chapterId])
 
   return null
