@@ -558,7 +558,17 @@ dispatchSaveRef.current(
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         })
-        if (cancelled || viewMode !== 'scroll') return
+        if (cancelled) return
+
+        if (viewMode === 'paged') {
+          setCurrentPage(
+            Math.min(
+              images.length - 1,
+              Math.max(0, Math.ceil((progress / 100) * images.length) - 1)
+            )
+          )
+          return
+        }
 
         const element = scrollContentRef.current
         if (!element) return
