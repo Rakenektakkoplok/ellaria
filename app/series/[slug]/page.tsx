@@ -309,13 +309,16 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               </div>
             </div>
 
+          </div>
+          </div>
+
+          <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="mt-5">
               <SeriesRating
                 seriesId={series.id}
                 initialAverage={series.rating}
               />
             </div>
-
             <div className="mt-6 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/45 p-4">
               <h2 className="mb-2 text-sm font-bold text-[#e5f2ff]">
                 Sinopsis
@@ -341,8 +344,6 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   )}
                 </div>
               )}
-            </div>
-          </div>
           </div>
         </section>
 
