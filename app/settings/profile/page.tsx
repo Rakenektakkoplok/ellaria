@@ -356,7 +356,7 @@ export default function EditProfilePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#D9C8D8]" />
           Memuat profil...
@@ -366,7 +366,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/profile"
@@ -428,7 +428,7 @@ export default function EditProfilePage() {
                   updateField('username', event.target.value)
                 }
                 placeholder="Masukkan username"
-                className="w-full rounded-xl border border-[#D0B9CC]/15 bg-[#211d27]/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#D9C8D8]/50 focus:ring-2 focus:ring-[#D9C8D8]/10"
+                className="w-full rounded-xl border border-[#D0B9CC]/15 bg-[#211822]/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#D9C8D8]/50 focus:ring-2 focus:ring-[#D9C8D8]/10"
               />
 
               <p className="mt-2 text-xs text-white/40">
@@ -443,15 +443,15 @@ export default function EditProfilePage() {
               </label>
 
               <div className="liquid-glass flex flex-col items-center gap-4 rounded-xl p-5 sm:flex-row">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D0B9CC]/25 bg-[#211d27]/70 p-1">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D0B9CC]/25 bg-[#211822]/70 p-1">
                   {form.avatar ? (
                     <img
                       src={form.avatar}
                       alt="Pratinjau foto profil"
-                      className="h-full w-full rounded-full border-2 border-[#342b38] object-cover"
+                      className="h-full w-full rounded-full border-2 border-[#493747] object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#342b38]">
+                    <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#493747]">
                       <User className="h-10 w-10 text-white/30" />
                     </span>
                   )}
@@ -530,7 +530,7 @@ export default function EditProfilePage() {
                   updateField('bio', event.target.value)
                 }
                 placeholder="Ceritakan sedikit tentang dirimu..."
-                className="w-full resize-y rounded-xl border border-[#D0B9CC]/15 bg-[#211d27]/70 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/30 focus:border-[#D9C8D8]/50 focus:ring-2 focus:ring-[#D9C8D8]/10"
+                className="w-full resize-y rounded-xl border border-[#D0B9CC]/15 bg-[#211822]/70 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/30 focus:border-[#D9C8D8]/50 focus:ring-2 focus:ring-[#D9C8D8]/10"
               />
 
               <p className="mt-2 text-right text-xs text-white/40">
@@ -560,7 +560,7 @@ export default function EditProfilePage() {
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                     storyArchiveEnabled
                       ? 'border-[#E8DDE8]/50 bg-[#D9C8D8]/70'
-                      : 'border-white/15 bg-[#211d27]/80'
+                      : 'border-white/15 bg-[#211822]/80'
                   }`}
                 >
                   <span
