@@ -271,7 +271,7 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
+      <div className="min-h-screen bg-[#302331] px-3 py-5 text-white sm:px-5">
         <div className="flex justify-center py-12">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-rose-200/20 border-t-rose-200" />
         </div>
@@ -280,7 +280,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
+    <div className="min-h-screen bg-[#302331] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto mb-4 flex max-w-5xl items-center justify-between gap-3">
         <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
         {history.length > 0 && (
@@ -347,6 +347,8 @@ export default function HistoryPage() {
                     <img
                       src={item.series.cover || '/images/placeholder-cover.jpg'}
                       alt={item.series.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -361,9 +363,24 @@ export default function HistoryPage() {
                         {new Date(item.lastReadAt).toLocaleDateString()}
                       </p>
                       {displayProgress !== null && (
-                        <span className="text-xs font-medium text-rose-200">
-                          Progres {displayProgress}%
-                        </span>
+                        <div className="flex min-w-24 items-center gap-2">
+                          <div
+                            role="progressbar"
+                            aria-label={`Progres membaca ${item.series.title}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={displayProgress}
+                            className="h-1.5 w-14 overflow-hidden rounded-full bg-rose-100/10"
+                          >
+                            <div
+                              className="h-full rounded-full bg-rose-200"
+                              style={{ width: `${displayProgress}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-medium tabular-nums text-rose-200">
+                            {displayProgress}%
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>
