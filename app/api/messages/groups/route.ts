@@ -62,6 +62,19 @@ export async function POST(req: Request) {
       return json({ success: false, message: 'Username sendiri tidak perlu dimasukkan.' }, 400)
     }
 
+    const blockedMember = await prisma.userBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: userId, blockedId: { in: users.map((user) => user.id) } },
+          { blockerId: { in: users.map((user) => user.id) }, blockedId: userId },
+        ],
+      },
+      select: { id: true },
+    })
+    if (blockedMember) {
+      return json({ success: false, message: 'Grup tidak dapat dibuat karena ada anggota dengan hubungan blokir.' }, 403)
+    }
+
     const conversation = await prisma.conversation.create({
       data: {
         isGroup: true,
