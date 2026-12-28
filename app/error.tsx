@@ -24,7 +24,7 @@ export default function Error({
       role="alert"
       className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10"
     >
-      <section className="w-full max-w-md rounded-2xl border border-sky-200/10 bg-[#22364B] p-6 text-center shadow-lg sm:p-8">
+      <section className="w-full max-w-md rounded-2xl border border-rose-200/10 bg-[#382c39] p-6 text-center shadow-lg sm:p-8">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200/15 bg-amber-200/[0.07]">
           <AlertTriangle
             size={25}
@@ -54,7 +54,7 @@ export default function Error({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2 text-sm font-semibold text-[#192838] transition hover:bg-[#BBD7F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#22364B]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2 text-sm font-semibold text-[#241d27] transition hover:bg-[#f3c1d7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#382c39]"
           >
             <RefreshCw size={16} aria-hidden="true" />
             Coba lagi
@@ -62,7 +62,7 @@ export default function Error({
 
           <Link
             href={ROUTES.home}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-sky-200/15 bg-white/[0.04] px-4 py-2 text-sm font-medium text-[#F5F7FB] transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-200/15 bg-white/[0.04] px-4 py-2 text-sm font-medium text-[#F5F7FB] transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200"
           >
             <Home size={16} aria-hidden="true" />
             Halaman utama
