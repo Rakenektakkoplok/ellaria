@@ -319,7 +319,7 @@ export default function CoinTransactionsPage() {
         <div className="mt-6">
           <Link
             href="/profile"
-            className="text-sm text-[#d9b8cf] transition hover:text-[#C3DCF7]"
+            className="text-sm text-[#d9b8cf] transition hover:text-[#f3dce8]"
           >
             ← Kembali ke Profil
           </Link>
