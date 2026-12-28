@@ -248,7 +248,7 @@ export async function POST(
     const isNewScopedKey =
       Boolean(scopedRemainder) &&
       !scopedRemainder.includes('/') &&
-      !scopedRemainder.includes('\\\\') &&
+      !scopedRemainder.includes('\\') &&
       !scopedRemainder.includes('..') &&
       !/[\\u0000-\\u001f]/.test(scopedRemainder)
     const isExistingLegacyKey =
@@ -486,7 +486,7 @@ export async function DELETE(
       const isSafeScopedKey =
         Boolean(scopedRemainder) &&
         !scopedRemainder.includes('/') &&
-        !scopedRemainder.includes('\\\\') &&
+        !scopedRemainder.includes('\\') &&
         !scopedRemainder.includes('..') &&
         !/[\\u0000-\\u001f]/.test(scopedRemainder)
       if (!isSafeScopedKey) {
