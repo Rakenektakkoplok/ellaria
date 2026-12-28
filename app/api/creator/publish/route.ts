@@ -11,6 +11,14 @@ const publishSchema = z.object({
   seriesId: z.string().optional(),
   chapterId: z.string().optional(),
   published: z.boolean(),
+}).superRefine((value, ctx) => {
+  if (Boolean(value.seriesId) === Boolean(value.chapterId)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['seriesId'],
+      message: 'Pilih tepat satu target publikasi: series atau chapter.',
+    })
+  }
 })
 
 const revenuePolicySchema = z.object({
@@ -34,7 +42,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || !(await isActiveUser(userId))) return null
+  if (!user || user.isBanned || !(await isActiveUser(userId))) return null
 
   return Array.from(new Set([
     user.role,
