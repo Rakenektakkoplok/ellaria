@@ -424,7 +424,7 @@ export default function SharingPage() {
                             disabled={
                               busyId === giveaway.id || isFull
                             }
-                            className="rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-[#241d27] transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {busyId === giveaway.id
                               ? 'Memproses...'
