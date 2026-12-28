@@ -151,7 +151,25 @@ export async function POST(req: Request) {
     }
 
     try {
-      body = await req.json()
+      const parsedBody: unknown = await req.json()
+      if (
+        !parsedBody ||
+        typeof parsedBody !== 'object' ||
+        Array.isArray(parsedBody)
+      ) {
+        return privateJson(
+          {
+            success: false,
+            message: 'Format data riwayat tidak valid',
+          },
+          { status: 400 }
+        )
+      }
+      body = parsedBody as {
+        seriesId?: unknown
+        chapterId?: unknown
+        progress?: unknown
+      }
     } catch {
       return privateJson(
         {
