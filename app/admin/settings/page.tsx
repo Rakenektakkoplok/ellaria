@@ -233,7 +233,7 @@ export default function AdminSettingsPage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white">
-        <div className="mx-auto max-w-3xl text-sm text-gray-400">
+        <div className="mx-auto max-w-3xl text-sm text-white/45">
           Memuat pengaturan Ellaria...
         </div>
       </main>
@@ -245,7 +245,7 @@ export default function AdminSettingsPage() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-4">
           <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">Admin Settings</h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="mt-1 text-sm text-white/45">
             Pengaturan utama Ellaria.
           </p>
         </div>
@@ -254,7 +254,7 @@ export default function AdminSettingsPage() {
           <h2 className="text-lg font-semibold">Pengaturan Website</h2>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Nama Website
             </label>
             <input
@@ -265,7 +265,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Waktu Tunggu Unlock Gratis (detik)
             </label>
             <input
@@ -278,7 +278,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Harga 1 Chapter Premium
             </label>
             <input
@@ -288,7 +288,7 @@ export default function AdminSettingsPage() {
               onChange={event => setCoinPrice(event.target.value)}
               className={inputClass}
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-white/35">
               Harga dalam Coin Ellaria.
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function AdminSettingsPage() {
                   Founder
                 </span>
               </div>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-white/45">
                 Founder menentukan batas persentase. Creator nantinya memilih
                 salah satu skema yang tersedia.
               </p>
@@ -313,7 +313,7 @@ export default function AdminSettingsPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm text-gray-400">
+                <label className="mb-2 block text-sm text-white/45">
                   Batas Minimum Creator (%)
                 </label>
                 <input
@@ -328,7 +328,7 @@ export default function AdminSettingsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-400">
+                <label className="mb-2 block text-sm text-white/45">
                   Batas Maksimum Creator (%)
                 </label>
                 <input
@@ -343,7 +343,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-relaxed text-gray-400">
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-relaxed text-white/45">
               Persentase skema Creator wajib berada di antara batas minimum
               dan maksimum. Skema yang dinonaktifkan tidak boleh ditawarkan
               kepada Creator.
@@ -352,7 +352,7 @@ export default function AdminSettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-semibold">Daftar Skema</h3>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-white/35">
                   {schemes.length}/20 skema
                 </span>
               </div>
@@ -376,7 +376,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Nama Skema
                     </label>
                     <input
@@ -390,7 +390,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Key Unik
                     </label>
                     <input
@@ -408,7 +408,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Bagian Creator (%)
                     </label>
                     <input
