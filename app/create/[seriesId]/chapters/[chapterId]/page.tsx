@@ -406,7 +406,7 @@ export default function ChapterEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#29242e] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
         <Loader2
           className="animate-spin text-rose-200"
           size={28}
@@ -417,14 +417,14 @@ export default function ChapterEditorPage() {
 
   if (!chapter) {
     return (
-      <main className="min-h-screen bg-[#29242e] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#211d27] p-5 text-center">
+      <main className="min-h-screen bg-[#241d27] px-4 py-12 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#302331] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
           />
 
-          <h1 className="text-xl font-bold">
+          <h1 className="font-['Cambria'] text-xl font-bold">
             Chapter tidak tersedia
           </h1>
 
@@ -434,7 +434,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}`}
-            className="mt-5 inline-flex rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033]"
+            className="mt-5 inline-flex rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]"
           >
             Kembali
           </Link>
@@ -458,7 +458,7 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#29242e] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
@@ -524,7 +524,7 @@ export default function ChapterEditorPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#211d27] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#302331] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-['Cambria'] text-base font-bold">
@@ -540,7 +540,7 @@ export default function ChapterEditorPage() {
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#102033] transition hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -630,7 +630,7 @@ export default function ChapterEditorPage() {
               {images.map((image, index) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#211d27]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
                 >
                   <div className="relative aspect-[3/4] bg-[#17141c]">
                     {image.url ? (
