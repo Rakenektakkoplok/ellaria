@@ -207,7 +207,7 @@ export default function ShareButton({
             setMessage('')
             setMessageError(false)
           }}
-          className="inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-sky-300"
+          className="inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-rose-300"
         >
           <Share2 size={18} />
           Bagikan
@@ -216,7 +216,7 @@ export default function ShareButton({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-1.5 text-xs text-white/40 transition hover:text-sky-300"
+          className="inline-flex items-center gap-1.5 text-xs text-white/40 transition hover:text-rose-300"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? 'Tersalin' : 'Salin tautan'}
@@ -226,7 +226,7 @@ export default function ShareButton({
           <span
             role="status"
             className={`w-full text-xs ${
-              messageError ? 'text-red-300' : 'text-sky-200'
+              messageError ? 'text-red-300' : 'text-rose-200'
             }`}
           >
             {message}
@@ -247,7 +247,7 @@ export default function ShareButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="share-post-title"
-            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171923] shadow-2xl"
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#241d27] shadow-2xl"
           >
             <header className="flex items-center justify-between border-b border-white/10 px-4 py-4">
               <div>
@@ -283,7 +283,7 @@ export default function ShareButton({
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Cari nama atau username..."
-                  className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-400/60"
+                  className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-400/60"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export default function ShareButton({
                     <p className="text-xs font-medium text-white/70">
                       Penerima dipilih
                     </p>
-                    <span className="text-xs text-sky-300">
+                    <span className="text-xs text-rose-300">
                       {selected.length}/20
                     </span>
                   </div>
@@ -304,7 +304,7 @@ export default function ShareButton({
                         key={user.id}
                         type="button"
                         onClick={() => toggleUser(user)}
-                        className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 py-1 pl-1 pr-2 text-xs text-sky-100"
+                        className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-400/10 py-1 pl-1 pr-2 text-xs text-rose-100"
                       >
                         {user.avatar ? (
                           <img
@@ -404,7 +404,7 @@ export default function ShareButton({
                 type="button"
                 onClick={sendToUsers}
                 disabled={sharing || selected.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {sharing ? (
                   <Loader2 size={17} className="animate-spin" />
