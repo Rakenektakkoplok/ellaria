@@ -164,7 +164,7 @@ export default function TranslatorDashboard() {
   ]
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#142638] px-3 pb-24 pt-3 text-white sm:px-5 sm:pt-4">
+    <main className="relative min-h-screen overflow-hidden bg-[#241d27] px-3 pb-24 pt-3 text-white sm:px-5 sm:pt-4">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-36 top-16 h-80 w-80 rounded-full bg-sky-300/[0.07] blur-3xl" />
         <div className="absolute -right-36 top-[32%] h-96 w-96 rounded-full bg-blue-300/[0.06] blur-3xl" />
@@ -172,7 +172,7 @@ export default function TranslatorDashboard() {
       </div>
 
       <div className="relative mx-auto max-w-6xl">
-        <header className="overflow-hidden rounded-2xl border border-sky-100/[0.12] bg-gradient-to-br from-[#2c4961]/90 via-[#203b52]/95 to-[#142638] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.16)] backdrop-blur-md sm:p-5">
+        <header className="overflow-hidden rounded-2xl border border-sky-100/[0.12] bg-gradient-to-br from-[#493b49]/90 via-[#342b38]/95 to-[#241d27] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.16)] backdrop-blur-md sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100/15 bg-sky-100/[0.09] text-sky-100 shadow-inner">
@@ -208,7 +208,7 @@ export default function TranslatorDashboard() {
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
-            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/[0.08] bg-[#211d27]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Tugas baru</span>
                 <Clock3 size={17} className="text-white/60" />
@@ -221,7 +221,7 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/[0.08] bg-[#211d27]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Dalam proses</span>
                 <BookOpen size={17} className="text-sky-100/80" />
@@ -234,7 +234,7 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/[0.08] bg-[#211d27]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Pemeriksaan</span>
                 <Clock3 size={17} className="text-sky-100/80" />
@@ -247,7 +247,7 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
+            <div className="rounded-xl border border-white/[0.08] bg-[#211d27]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Perlu revisi</span>
                 <RotateCcw size={17} className="text-amber-100/80" />
@@ -260,7 +260,7 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="col-span-2 rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm sm:col-span-1">
+            <div className="col-span-2 rounded-xl border border-white/[0.08] bg-[#211d27]/45 p-3 backdrop-blur-sm sm:col-span-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Disetujui</span>
                 <CheckCircle2 size={17} className="text-emerald-100/80" />
@@ -294,7 +294,7 @@ export default function TranslatorDashboard() {
             </span>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-white/[0.08] bg-[#102235]/55 p-3 shadow-[0_12px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+          <div className="mt-5 rounded-2xl border border-white/[0.08] bg-[#211d27]/55 p-3 shadow-[0_12px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl">
             <div className="relative">
               <Search
                 size={17}
@@ -305,7 +305,7 @@ export default function TranslatorDashboard() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari judul Novel, chapter, atau bahasa..."
-                className="h-12 w-full rounded-xl border border-white/[0.07] bg-[#0d1c2b]/70 pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-sky-200/30"
+                className="h-12 w-full rounded-xl border border-white/[0.07] bg-[#160f18]/70 pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-sky-200/30"
               />
 
               {search && (
@@ -348,7 +348,7 @@ export default function TranslatorDashboard() {
           )}
 
           {loading ? (
-            <div className="mt-4 flex justify-center rounded-2xl border border-white/[0.08] bg-[#102235]/55 py-20">
+            <div className="mt-4 flex justify-center rounded-2xl border border-white/[0.08] bg-[#211d27]/55 py-20">
               <Loader2 className="animate-spin text-sky-100" size={28} />
             </div>
           ) : filteredTasks.length === 0 ? (
@@ -387,10 +387,10 @@ export default function TranslatorDashboard() {
               {filteredTasks.map((task) => (
                 <article
                   key={task.id}
-                  className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#20394e]/75 to-[#102235]/85 shadow-[0_12px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl transition duration-200 hover:border-sky-100/20 hover:shadow-[0_16px_45px_rgba(0,0,0,0.2)]"
+                  className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#2b2430]/75 to-[#211d27]/85 shadow-[0_12px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl transition duration-200 hover:border-sky-100/20 hover:shadow-[0_16px_45px_rgba(0,0,0,0.2)]"
                 >
                   <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-                    <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#263e52]">
+                    <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#493b49]">
                       {task.chapter.series.cover ? (
                         <img
                           src={task.chapter.series.cover}

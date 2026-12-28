@@ -28,18 +28,18 @@ export default async function ModeratorDashboardPage() {
   ])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-5xl">
         <Link href="/admin/dashboard" className="mb-4 inline-flex items-center gap-2 text-sm text-sky-200"><ArrowLeft size={16}/> Dashboard</Link>
         <header className="mb-5">
           <div className="flex items-center gap-2 text-sky-200"><ShieldCheck size={19}/><span className="text-xs font-semibold uppercase tracking-[0.2em]">Ellaria Trust & Safety</span></div>
-          <h1 className="mt-1 text-2xl font-bold">Moderator Panel</h1>
+          <h1 className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">Moderator Panel</h1>
           <p className="mt-2 text-sm text-white/55">Pusat kerja moderator untuk meninjau laporan pengguna dan menjaga keamanan komunitas.</p>
         </header>
         <section className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-amber-200/15 bg-amber-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan akun menunggu</p><p className="mt-1 text-2xl font-bold">{pendingAccounts}</p></div>
-          <div className="rounded-xl border border-amber-200/15 bg-amber-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan konten menunggu</p><p className="mt-1 text-2xl font-bold">{pendingContent}</p></div>
-          <div className="rounded-xl border border-sky-200/15 bg-sky-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-1 text-2xl font-bold">{pendingComments + pendingPostComments}</p></div><div className="rounded-xl border border-sky-200/15 bg-sky-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan selesai / ditinjau</p><p className="mt-1 text-2xl font-bold">{reviewedReports + reviewedCommentReports}</p></div>
+          <div className="rounded-xl border border-amber-200/15 bg-amber-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan akun menunggu</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">{pendingAccounts}</p></div>
+          <div className="rounded-xl border border-amber-200/15 bg-amber-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan konten menunggu</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">{pendingContent}</p></div>
+          <div className="rounded-xl border border-sky-200/15 bg-sky-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan komentar menunggu</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">{pendingComments + pendingPostComments}</p></div><div className="rounded-xl border border-sky-200/15 bg-sky-200/[0.06] p-3"><p className="text-xs text-white/55">Laporan selesai / ditinjau</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">{reviewedReports + reviewedCommentReports}</p></div>
         </section>
         <section className="mt-5 grid gap-3 md:grid-cols-2">
           <Link href="/admin/reports" className="group rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-sky-200/30 hover:bg-sky-200/[0.06]">
