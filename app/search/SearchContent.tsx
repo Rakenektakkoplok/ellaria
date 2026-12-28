@@ -74,7 +74,7 @@ function typeLabel(value: string) {
 
 function statusStyle(value: string) {
   if (value === "ONGOING") return "border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
-  if (value === "COMPLETED") return "border-sky-300/20 bg-sky-300/10 text-sky-200"
+  if (value === "COMPLETED") return "border-rose-300/20 bg-rose-300/10 text-rose-200"
   if (value === "HIATUS") return "border-amber-300/20 bg-amber-300/10 text-amber-200"
   return "border-white/10 bg-white/[0.05] text-white/55"
 }
