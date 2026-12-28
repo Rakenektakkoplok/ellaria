@@ -1,7 +1,7 @@
 
 'use client'
 
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import SeriesReviewReactions from './SeriesReviewReactions'
 import {
@@ -98,14 +98,19 @@ export default function SeriesReviews({ seriesId }: Props) {
   const [reporting, setReporting] = useState(false)
   const [message, setMessage] = useState('')
   const [noticeType, setNoticeType] = useState<'success' | 'error'>('success')
+  const loadRequestRef = useRef(0)
 
   const loadReviews = useCallback(async () => {
+    const requestId = ++loadRequestRef.current
+
     try {
       const response = await fetch(
         `/api/comments?seriesId=${encodeURIComponent(seriesId)}`,
         { cache: 'no-store' }
       )
       const result = await response.json()
+
+      if (requestId !== loadRequestRef.current) return
 
       if (!response.ok || !result.success) {
         setNoticeType('error')
@@ -115,15 +120,24 @@ export default function SeriesReviews({ seriesId }: Props) {
 
       setReviews(result.comments || [])
     } catch {
-      setNoticeType('error')
-      setMessage('Tidak dapat memuat ulasan. Periksa koneksi internet.')
+      if (requestId === loadRequestRef.current) {
+        setNoticeType('error')
+        setMessage('Tidak dapat memuat ulasan. Periksa koneksi internet.')
+      }
     } finally {
-      setLoading(false)
+      if (requestId === loadRequestRef.current) setLoading(false)
     }
   }, [seriesId])
 
   useEffect(() => {
-    loadReviews()
+    setReviews([])
+    setLoading(true)
+    setMessage('')
+    void loadReviews()
+
+    return () => {
+      loadRequestRef.current += 1
+    }
   }, [loadReviews])
 
   function notify(text: string, type: 'success' | 'error' = 'error') {
