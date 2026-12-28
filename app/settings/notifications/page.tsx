@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
@@ -173,10 +173,12 @@ export default function NotificationSettingsPage() {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const loadRequestRef = useRef(0)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
   const loadPreferences = useCallback(async () => {
+    const requestId = ++loadRequestRef.current
     try {
       const response = await fetch(
         '/api/notifications/preferences',
@@ -191,6 +193,7 @@ export default function NotificationSettingsPage() {
         )
       }
 
+      if (requestId !== loadRequestRef.current) return
       setPreferences({
         ...DEFAULT_PREFERENCES,
         ...result.data,
@@ -204,13 +207,9 @@ export default function NotificationSettingsPage() {
         },
       })
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan.'
-      )
+      if (requestId === loadRequestRef.current) setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
     } finally {
-      setLoading(false)
+      if (requestId === loadRequestRef.current) setLoading(false)
     }
   }, [])
 

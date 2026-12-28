@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -103,6 +103,7 @@ export default function CreatePage() {
   )
 
   const [series, setSeries] = useState<Series[]>([])
+  const creatorLoadRef = useRef(0)
   const [seriesSearch, setSeriesSearch] = useState('')
   const [seriesKind, setSeriesKind] = useState<'ALL' | 'COMIC' | 'NOVEL'>('ALL')
   const [genres, setGenres] = useState<GenreOption[]>([])
@@ -135,6 +136,7 @@ export default function CreatePage() {
   })
 
   const loadCreatorData = useCallback(async () => {
+    const requestId = ++creatorLoadRef.current
     if (!canCreate) {
       setLoading(false)
       return
@@ -152,6 +154,7 @@ export default function CreatePage() {
       const seriesResult = await seriesResponse.json()
       const statsResult = await statsResponse.json()
       const genresResult = await genresResponse.json()
+      if (requestId !== creatorLoadRef.current) return
       if (genresResponse.ok && genresResult.success) setGenres(genresResult.data ?? [])
 
       if (!seriesResponse.ok || !seriesResult.success) {
@@ -173,13 +176,9 @@ export default function CreatePage() {
         })
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan saat memuat Creator Studio.'
-      )
+      if (requestId === creatorLoadRef.current) setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat memuat Creator Studio.')
     } finally {
-      setLoading(false)
+      if (requestId === creatorLoadRef.current) setLoading(false)
     }
   }, [canCreate])
 

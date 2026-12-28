@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -53,9 +53,12 @@ export default function SharingPage() {
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
   const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const listGenerationRef = useRef(0)
   const [loadingMore, setLoadingMore] = useState(false)
 
   const loadGiveaways = useCallback(async (cursor?: string, silent = false) => {
+    const generation = cursor ? listGenerationRef.current : ++listGenerationRef.current
+    if (!cursor) setNextCursor(null)
     if (cursor) {
       setLoadingMore(true)
     } else if (!silent) {
@@ -78,6 +81,7 @@ export default function SharingPage() {
       if (!response.ok || !data.success) {
         throw new Error(data.message || 'Gagal memuat giveaway')
       }
+      if (generation !== listGenerationRef.current) return
 
       setGiveaways((current) =>
         cursor
@@ -87,12 +91,10 @@ export default function SharingPage() {
 
       setNextCursor(data.nextCursor || null)
     } catch (err) {
-      if (!silent) {
-        setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
-      }
+      if (generation === listGenerationRef.current && !silent) setError(err instanceof Error ? err.message : 'Terjadi kesalahan')
     } finally {
-      if (!silent && !cursor) setLoading(false)
-      if (cursor) setLoadingMore(false)
+      if (generation === listGenerationRef.current && !silent && !cursor) setLoading(false)
+      if (generation === listGenerationRef.current && cursor) setLoadingMore(false)
     }
   }, [])
 
