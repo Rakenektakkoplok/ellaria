@@ -230,24 +230,11 @@ export async function DELETE(req: Request) {
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { success: false, message: 'Anda harus login' },
-        { status: 401 }
-      )
-    }
-
-    if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
-        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
-        { status: 403 }
-      )
-    }
-
     const { searchParams } = new URL(req.url)
     const userId = searchParams.get('userId')
+    const list = searchParams.get('list')
+    const session = await getServerSession(authOptions)
+    const viewerId = session?.user?.id ?? null
 
     if (!userId) {
       return NextResponse.json(
@@ -256,7 +243,8 @@ export async function GET(req: Request) {
       )
     }
 
-    const list = searchParams.get('list')
+    // Public profile lists are readable without login. Block relationships are
+    // still respected whenever a signed-in viewer is available.
     if (list === 'followers' || list === 'following') {
       const target = await prisma.user.findUnique({
         where: { id: userId },
@@ -287,13 +275,13 @@ export async function GET(req: Request) {
       })
       const candidates = relations
         .map((relation) => list === 'followers' ? relation.follower : relation.following)
-        .filter((item) => !item.isBanned && item.id !== session.user.id)
-      const blocked = candidates.length
+        .filter((item) => !item.isBanned && item.id !== viewerId)
+      const blocked = viewerId && candidates.length
         ? await prisma.userBlock.findMany({
             where: {
               OR: [
-                { blockerId: session.user.id, blockedId: { in: candidates.map((item) => item.id) } },
-                { blockerId: { in: candidates.map((item) => item.id) }, blockedId: session.user.id },
+                { blockerId: viewerId, blockedId: { in: candidates.map((item) => item.id) } },
+                { blockerId: { in: candidates.map((item) => item.id) }, blockedId: viewerId },
               ],
             },
             select: { blockerId: true, blockedId: true },
@@ -305,7 +293,21 @@ export async function GET(req: Request) {
         users: candidates
           .filter((item) => !blockedIds.has(item.id))
           .map(({ id, username, displayName, avatar }) => ({ id, username, displayName, avatar })),
-      })
+      }, { headers: { 'Cache-Control': 'private, no-store' } })
+    }
+
+    if (!viewerId) {
+      return NextResponse.json(
+        { success: false, message: 'Anda harus login' },
+        { status: 401 }
+      )
+    }
+
+    if (!(await isActiveUser(viewerId))) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
+        { status: 403 }
+      )
     }
 
     const user = await prisma.user.findUnique({
@@ -329,7 +331,7 @@ export async function GET(req: Request) {
       prisma.follow.findUnique({
         where: {
           followerId_followingId: {
-            followerId: session.user.id,
+            followerId: viewerId,
             followingId: userId,
           },
         },
@@ -337,8 +339,8 @@ export async function GET(req: Request) {
       prisma.userBlock.findFirst({
         where: {
           OR: [
-            { blockerId: session.user.id, blockedId: userId },
-            { blockerId: userId, blockedId: session.user.id },
+            { blockerId: viewerId, blockedId: userId },
+            { blockerId: userId, blockedId: viewerId },
           ],
         },
         select: { id: true },
@@ -350,7 +352,7 @@ export async function GET(req: Request) {
       following: !!follow && !blocked,
       blocked: !!blocked,
       user,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     console.error('FOLLOW_STATUS_ERROR:', error)
 
