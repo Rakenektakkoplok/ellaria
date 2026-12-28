@@ -156,18 +156,18 @@ export default function CreatorEarningsPage() {
   }, [filter, loadItems])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/create"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200/80 transition hover:text-white"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-rose-200/80 transition hover:text-white"
         >
           <ArrowLeft size={17} />
           Kembali ke Create Studio
         </Link>
 
         <header className="mb-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/65">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-200/65">
             ELLARIA CREATOR
           </p>
           <h1 className="mt-2 text-xl font-bold md:text-2xl">
@@ -178,9 +178,9 @@ export default function CreatorEarningsPage() {
           </p>
         </header>
 
-        <section className="mb-5 rounded-xl border border-sky-200/15 bg-[#192838]/75 p-3 backdrop-blur-md sm:p-4">
+        <section className="mb-5 rounded-xl border border-rose-200/15 bg-[#241d27]/75 p-3 backdrop-blur-md sm:p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
               <Wallet size={21} />
             </div>
             <div>
@@ -200,7 +200,7 @@ export default function CreatorEarningsPage() {
               onClick={() => setFilter(item.value)}
               className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition ${
                 filter === item.value
-                  ? 'border-sky-200/40 bg-sky-200 text-[#102033]'
+                  ? 'border-rose-200/40 bg-rose-200 text-[#241d27]'
                   : 'border-white/10 bg-white/[0.04] text-white/60 hover:bg-white/10'
               }`}
             >
@@ -224,12 +224,12 @@ export default function CreatorEarningsPage() {
         )}
 
         {loading ? (
-          <div className="flex min-h-52 items-center justify-center rounded-2xl border border-white/10 bg-[#101d2b]/60">
-            <Loader2 className="animate-spin text-sky-200" size={25} />
+          <div className="flex min-h-52 items-center justify-center rounded-2xl border border-white/10 bg-[#241d27]/60">
+            <Loader2 className="animate-spin text-rose-200" size={25} />
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/15 bg-[#192838]/50 px-4 py-9 text-center">
-            <Coins size={32} className="mx-auto mb-4 text-sky-200/60" />
+          <div className="rounded-xl border border-dashed border-white/15 bg-[#241d27]/50 px-4 py-9 text-center">
+            <Coins size={32} className="mx-auto mb-4 text-rose-200/60" />
             <h2 className="font-semibold">Belum ada transaksi</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/45">
               Transaksi chapter premium yang menghasilkan bagian Creator
@@ -249,7 +249,7 @@ export default function CreatorEarningsPage() {
               return (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-white/10 bg-[#192838]/75 p-3 backdrop-blur-md transition hover:border-sky-200/20 sm:p-4"
+                  className="rounded-xl border border-white/10 bg-[#241d27]/75 p-3 backdrop-blur-md transition hover:border-rose-200/20 sm:p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -274,7 +274,7 @@ export default function CreatorEarningsPage() {
                       <p className="text-[10px] text-white/40">
                         Bagian Creator
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-lg font-bold text-sky-200">
+                      <p className="mt-1 flex items-center gap-1.5 text-lg font-bold text-rose-200">
                         <Coins size={15} />
                         {formatCoins(item.creatorCoins)}
                       </p>
@@ -319,7 +319,7 @@ export default function CreatorEarningsPage() {
                   loadItems(pagination.page + 1, filter, true)
                 }
                 disabled={loadingMore}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-medium text-sky-200 transition hover:bg-white/[0.08] disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-medium text-rose-200 transition hover:bg-white/[0.08] disabled:opacity-50"
               >
                 {loadingMore ? (
                   <>
@@ -337,7 +337,7 @@ export default function CreatorEarningsPage() {
           </section>
         )}
 
-        <p className="mt-7 rounded-xl border border-sky-200/10 bg-sky-200/[0.04] p-4 text-xs leading-5 text-white/45">
+        <p className="mt-7 rounded-xl border border-rose-200/10 bg-rose-200/[0.04] p-4 text-xs leading-5 text-white/45">
           Coin di halaman ini adalah saldo virtual Ellaria.
           Riwayat ini bukan bukti penarikan uang tunai. Status dan
           pembagian transaksi mengikuti catatan saat pembelian.
