@@ -190,8 +190,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
         <section className="relative isolate overflow-hidden rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
           {series.cover && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"><img src={series.cover} alt="" className="h-full w-full scale-110 object-cover opacity-[0.12] blur-2xl"/><div className="absolute inset-0 bg-[#14263a]/75"/></div>}
-          <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-[112px_1fr] sm:gap-6">
-          <div className="w-28">
+          <div className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-3 sm:gap-6">
+          <div className="w-full">
             <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#a7cce8]/20 bg-[#20364b] shadow-lg shadow-black/20">
               <img
                 src={series.cover || '/images/placeholder-cover.jpg'}
@@ -218,7 +218,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               {firstChapter ? (
                 <Link
                   href={`/reader/${series.slug}/${firstChapter.id}`}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#c4e2fa]/20 bg-[#8db9d8] text-xs font-bold text-[#102033] shadow-lg shadow-black/10 transition hover:bg-[#b1d5ee]"
+                  className="flex h-10 w-full items-center justify-center gap-1 rounded-xl border border-[#c4e2fa]/20 bg-[#8db9d8] px-1 text-[10px] font-bold text-[#102033] shadow-lg shadow-black/10 transition hover:bg-[#b1d5ee] sm:gap-2 sm:px-2 sm:text-xs"
                 >
                   <Play size={15} fill="currentColor" />
                   Mulai Membaca

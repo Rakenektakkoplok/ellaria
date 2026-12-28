@@ -87,7 +87,7 @@ export default function TranslationEditorPage() {
   }, [loadTask])
 
   async function saveTranslation(submit: boolean) {
-    if (!task || task.status === 'APPROVED' || task.status === 'SUBMITTED') {
+    if (saving || submitting || !task || task.status === 'APPROVED' || task.status === 'SUBMITTED') {
       return
     }
 
@@ -162,7 +162,9 @@ export default function TranslationEditorPage() {
     const handleSaveShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
-        void saveTranslation(false)
+        if (!saving && !submitting) {
+          void saveTranslation(false)
+        }
       }
     }
 
