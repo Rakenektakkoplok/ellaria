@@ -376,10 +376,10 @@ export default function NovelReader({
     .filter(Boolean)
 
   return (
-    <main className="min-h-screen bg-[#302331] font-times text-white selection:bg-rose-200/30">
+    <main className="min-h-screen bg-[#211923] font-times text-white selection:bg-rose-200/30">
       <div className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-white/10"><div className="h-full bg-rose-200 transition-[width] duration-150" style={{ width: String(readingProgress) + '%' }} /></div>
       {!controlsVisible && <button type="button" onClick={() => setControlsVisible(true)} className="fixed right-3 top-3 z-[80] rounded-full border border-rose-100/20 bg-[#382b37]/95 px-3 py-2 text-xs text-rose-100 shadow-lg backdrop-blur-xl">Tampilkan kontrol</button>}
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#211923]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
