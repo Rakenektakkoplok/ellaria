@@ -27,6 +27,7 @@ import FollowButton from '@/components/profile/FollowButton'
 import ReportUserButton from '@/components/profile/ReportUserButton'
 import BlockUserButton from '@/components/profile/BlockUserButton'
 import FollowStats from '@/components/profile/FollowStats'
+import ShareProfileButton from '@/components/profile/ShareProfileButton'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -327,6 +328,15 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
 
               <p className="mt-1 text-sm text-white/40">@{user.username}</p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ShareProfileButton username={user.username} />
+                {isOwner && (
+                  <Link href="/settings/profile" className="inline-flex items-center rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white/70 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]">
+                    Edit Profile
+                  </Link>
+                )}
+              </div>
 
               {profileBio ? (
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-white/65">
