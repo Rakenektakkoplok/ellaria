@@ -225,13 +225,13 @@ export default async function AdminDashboard() {
             <section>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Konten & komunitas</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Link href="/admin/series" className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Series</Link>
-                <Link href="/admin/chapters" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Chapter</Link>
+                <Link href="/admin/series" className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Kelola Series</Link>
+                <Link href="/admin/chapters" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Kelola Chapter</Link>
                 {isAdminOrFounder && <>
-                  <Link href="/admin/banners" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Banner Home</Link>
-                  <Link href="/admin/community" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Komunitas</Link>
-                  <Link href="/admin/notifications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Notifikasi Admin</Link>
-                  <Link href="/admin/announcements" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengumuman Berjalan</Link>
+                  <Link href="/admin/banners" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Kelola Banner Home</Link>
+                  <Link href="/admin/community" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Kelola Komunitas</Link>
+                  <Link href="/admin/notifications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Notifikasi Admin</Link>
+                  <Link href="/admin/announcements" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengumuman Berjalan</Link>
                 </>}
               </div>
             </section>
@@ -239,16 +239,16 @@ export default async function AdminDashboard() {
             <section>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Pengguna & operasional</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Link href="/admin/users" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Pengguna</Link>
+                <Link href="/admin/users" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Kelola Pengguna</Link>
                 {canAccessReports && <>
-                  <Link href="/admin/reports" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pusat Laporan</Link>
-                  <Link href="/moderator" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Moderator Panel</Link>
+                  <Link href="/admin/reports" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pusat Laporan</Link>
+                  <Link href="/moderator" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Moderator Panel</Link>
                 </>}
                 {isAdminOrFounder && <>
-                  <Link href="/admin/payments" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Verifikasi Pembayaran</Link>
-                  <Link href="/admin/coins/packages" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Paket Coins</Link>
-                  <Link href="/admin/vouchers" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Redeem Code</Link>
-                  <Link href="/admin/settings" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengaturan Sistem</Link>
+                  <Link href="/admin/payments" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Verifikasi Pembayaran</Link>
+                  <Link href="/admin/coins/packages" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Paket Coins</Link>
+                  <Link href="/admin/vouchers" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Redeem Code</Link>
+                  <Link href="/admin/settings" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengaturan Sistem</Link>
                 </>}
               </div>
             </section>
@@ -256,11 +256,11 @@ export default async function AdminDashboard() {
             {isFounder && <section>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Founder control</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Link href="/admin/moderator-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengajuan Moderator</Link>
-                <Link href="/founder/role-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Pengajuan Creator & Translator</Link>
-                <Link href="/founder/rewards" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Misi & Daily Reward</Link>
-                <Link href="/founder/cosmetics" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Shop & Kosmetik</Link>
-                <Link href="/founder" className="rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-medium text-sky-100 transition hover:bg-sky-200/[0.12]">Reading Maintenance</Link>
+                <Link href="/admin/moderator-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengajuan Moderator</Link>
+                <Link href="/founder/role-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengajuan Creator & Translator</Link>
+                <Link href="/founder/rewards" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Misi & Daily Reward</Link>
+                <Link href="/founder/cosmetics" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Shop & Kosmetik</Link>
+                <Link href="/founder" className="rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-medium text-rose-100 transition hover:bg-rose-200/[0.12]">Reading Maintenance</Link>
               </div>
             </section>}
           </div>
