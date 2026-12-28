@@ -80,7 +80,7 @@ export default async function NewSeriesPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-sky-200">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-white/85 group-hover:text-rose-200">
                   {item.title}
                 </h2>
 
