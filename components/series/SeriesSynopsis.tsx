@@ -15,11 +15,11 @@ export default function SeriesSynopsis({ description }: { description: string })
 
   return (
     <div>
-      <p ref={paragraphRef} className={`whitespace-pre-line break-words text-[11px] leading-5 text-[#b2c3d3] ${expanded ? '' : 'line-clamp-4'}`}>
+      <p ref={paragraphRef} className={`whitespace-pre-line break-words text-[11px] leading-5 text-[#d9ccd6] ${expanded ? '' : 'line-clamp-4'}`}>
         {description}
       </p>
       {canExpand && (
-        <button type="button" onClick={() => setExpanded((value) => !value)} className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#a9d4f5] hover:text-white">
+        <button type="button" onClick={() => setExpanded((value) => !value)} className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#e7a9c6] hover:text-white">
           {expanded ? 'Tampilkan lebih sedikit' : 'Lihat selengkapnya'}
           {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </button>
