@@ -747,7 +747,7 @@ export default function StoriesPage() {
                           active.user.role,
                           ...(active.user.userRoles ?? []).map(item => item.role),
                         ].filter((role): role is string => Boolean(role) && role !== 'USER'))).map(role => (
-                          <span key={role} className="rounded border border-sky-100/15 bg-sky-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-sky-100/80">
+                          <span key={role} className="rounded border border-rose-100/15 bg-rose-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-rose-100/80">
                             {role}
                           </span>
                         ))}
