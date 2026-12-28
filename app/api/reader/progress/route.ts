@@ -125,14 +125,24 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: Record<string, unknown>
+    try {
+      const parsed: unknown = await req.json()
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Invalid JSON body')
+      }
+      body = parsed as Record<string, unknown>
+    } catch {
+      return privateJson(
+        { success: false, message: 'Format JSON tidak valid' },
+        { status: 400 }
+      )
+    }
 
-    if (
-      typeof body.seriesId !== 'string' ||
-      typeof body.chapterId !== 'string' ||
-      !body.seriesId ||
-      !body.chapterId
-    ) {
+    const seriesId = typeof body.seriesId === 'string' ? body.seriesId.trim() : ''
+    const chapterId = typeof body.chapterId === 'string' ? body.chapterId.trim() : ''
+
+    if (!seriesId || !chapterId) {
       return privateJson(
         {
           success: false,
@@ -145,8 +155,8 @@ export async function POST(req: Request) {
     const access = await getReaderAccess(
       reader.userId,
       reader.roles,
-      body.chapterId,
-      body.seriesId
+      chapterId,
+      seriesId
     )
 
     if (!access.allowed) {
@@ -162,12 +172,17 @@ export async function POST(req: Request) {
       )
     }
 
-    const rawLastPage = Number(body.lastPage ?? 0)
-    const rawProgress = Number(body.progress ?? 0)
+    const rawLastPage = body.lastPage === undefined ? 0 : body.lastPage
+    const rawProgress = body.progress === undefined ? 0 : body.progress
 
     if (
+      typeof rawLastPage !== 'number' ||
       !Number.isFinite(rawLastPage) ||
-      !Number.isFinite(rawProgress)
+      rawLastPage < 0 ||
+      typeof rawProgress !== 'number' ||
+      !Number.isFinite(rawProgress) ||
+      rawProgress < 0 ||
+      rawProgress > 100
     ) {
       return privateJson(
         { success: false, message: 'Progress tidak valid' },
@@ -175,30 +190,60 @@ export async function POST(req: Request) {
       )
     }
 
-    const lastPage = Math.max(0, Math.floor(rawLastPage))
-    const progress = Math.max(0, Math.min(100, rawProgress))
+    const lastPage = Math.floor(rawLastPage)
+    const progress = rawProgress
 
     const result = await prisma.$transaction(async (tx) => {
       const now = new Date()
+      const [existingProgress, existingHistory] = await Promise.all([
+        tx.readingProgress.findUnique({
+          where: {
+            userId_seriesId_chapterId: {
+              userId: reader.userId,
+              seriesId,
+              chapterId,
+            },
+          },
+          select: { lastPage: true, progress: true },
+        }),
+        tx.readingHistory.findUnique({
+          where: {
+            userId_chapterId: {
+              userId: reader.userId,
+              chapterId,
+            },
+          },
+          select: { progress: true },
+        }),
+      ])
+
+      // Progress hanya bergerak maju agar request lama tidak menimpa posisi terbaru.
+      const safeLastPage = Math.max(existingProgress?.lastPage ?? 0, lastPage)
+      const safeProgress = Math.max(
+        existingProgress?.progress ?? 0,
+        existingHistory?.progress ?? 0,
+        progress
+      )
+
       const savedProgress = await tx.readingProgress.upsert({
         where: {
           userId_seriesId_chapterId: {
             userId: reader.userId,
-            seriesId: body.seriesId,
-            chapterId: body.chapterId,
+            seriesId,
+            chapterId,
           },
         },
         update: {
-          lastPage,
-          progress,
+          lastPage: safeLastPage,
+          progress: safeProgress,
           lastReadAt: now,
         },
         create: {
           userId: reader.userId,
-          seriesId: body.seriesId,
-          chapterId: body.chapterId,
-          lastPage,
-          progress,
+          seriesId,
+          chapterId,
+          lastPage: safeLastPage,
+          progress: safeProgress,
           lastReadAt: now,
         },
       })
@@ -207,19 +252,19 @@ export async function POST(req: Request) {
         where: {
           userId_chapterId: {
             userId: reader.userId,
-            chapterId: body.chapterId,
+            chapterId,
           },
         },
         update: {
-          seriesId: body.seriesId,
-          progress,
+          seriesId,
+          progress: safeProgress,
           lastReadAt: now,
         },
         create: {
           userId: reader.userId,
-          seriesId: body.seriesId,
-          chapterId: body.chapterId,
-          progress,
+          seriesId,
+          chapterId,
+          progress: safeProgress,
           lastReadAt: now,
         },
       })
