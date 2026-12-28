@@ -146,7 +146,7 @@ export default async function VIPPage() {
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b] p-6"
+                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#302331] p-6"
                 >
                   {plan.days >= 30 && (
                     <div className="absolute right-4 top-4 rounded-full bg-[#d9b8cf]/10 px-3 py-1 text-xs font-semibold text-[#d9b8cf]">
@@ -192,7 +192,7 @@ export default async function VIPPage() {
         </section>
 
         {/* Note */}
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#101d2b] p-5">
+        <div className="mt-8 rounded-2xl border border-white/10 bg-[#302331] p-5">
           <p className="text-sm leading-6 text-white/50">
             Sistem paket VIP sudah terhubung dengan database Ellaria.
             Pembelian otomatis akan diaktifkan setelah sistem pembayaran
