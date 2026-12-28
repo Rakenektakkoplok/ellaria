@@ -465,29 +465,33 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           )}
         </section>
 
-        <ProfileStories
-          stories={stories.map(story => ({
-            ...story,
-            createdAt: story.createdAt.toISOString(),
-          }))}
-          isOwner={isOwner}
-        />
+        {activeTab === 'posts' && (
+          <>
+            <ProfileStories
+              stories={stories.map(story => ({
+                ...story,
+                createdAt: story.createdAt.toISOString(),
+              }))}
+              isOwner={isOwner}
+            />
 
-        {isOwner && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              href="/discover/stories/create"
-              className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
-            >
-              Buat Story
-            </Link>
-            <Link
-              href="/settings/story-privacy"
-              className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
-            >
-              Kelola privasi Story
-            </Link>
-          </div>
+            {isOwner && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href="/discover/stories/create"
+                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                >
+                  Buat Story
+                </Link>
+                <Link
+                  href="/settings/story-privacy"
+                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                >
+                  Kelola privasi Story
+                </Link>
+              </div>
+            )}
+          </>
         )}
 
         {activeTab === 'series' && <section id="profile-series-library" className="mt-8">
