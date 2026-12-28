@@ -120,16 +120,16 @@ export default function CoinTransactionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 text-slate-100">
+    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-slate-100">
       <div className="mx-auto max-w-4xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm text-sky-200">
+            <div className="mb-2 flex items-center gap-2 text-sm text-rose-200">
               <Coins className="h-4 w-4" />
               Ellaria Wallet
             </div>
 
-            <h1 className="text-xl font-bold md:text-2xl">
+            <h1 className="text-xl font-bold font-[Cambria] md:text-2xl">
               Riwayat Transaksi Koin
             </h1>
 
@@ -157,7 +157,7 @@ export default function CoinTransactionsPage() {
               <History className="h-4 w-4" />
               Total Transaksi
             </div>
-            <p className="mt-2 text-2xl font-bold">
+            <p className="mt-2 text-xl font-bold font-[Cambria]">
               {pagination.total.toLocaleString('id-ID')}
             </p>
           </div>
@@ -167,7 +167,7 @@ export default function CoinTransactionsPage() {
               <Coins className="h-4 w-4" />
               Halaman
             </div>
-            <p className="mt-2 text-2xl font-bold">
+            <p className="mt-2 text-xl font-bold font-[Cambria]">
               {pagination.totalPages > 0
                 ? `${pagination.page}/${pagination.totalPages}`
                 : '0'}
@@ -319,7 +319,7 @@ export default function CoinTransactionsPage() {
         <div className="mt-6">
           <Link
             href="/profile"
-            className="text-sm text-[#A8C9EE] transition hover:text-[#C3DCF7]"
+            className="text-sm text-[#d9b8cf] transition hover:text-[#C3DCF7]"
           >
             ← Kembali ke Profil
           </Link>

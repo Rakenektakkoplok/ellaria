@@ -50,10 +50,10 @@ export default async function ProfilePage() {
   const visibleRoles = profileRoles.filter((role) => role !== 'USER')
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-4 text-white">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(34,54,75,0.78)] shadow-lg shadow-slate-950/10 backdrop-blur-sm">
-          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(34,54,75,0.78)] shadow-lg shadow-[#160f18]/10 backdrop-blur-sm">
+          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
             <div className="relative -mt-10 mb-4 flex items-end justify-between">
@@ -65,7 +65,7 @@ export default async function ProfilePage() {
                     className="h-full w-full rounded-full border-4 border-[#0b1016] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#15283a] text-3xl font-bold text-[#A8C9EE]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#382c39] text-3xl font-bold text-[#d9b8cf]">
                     {initial}
                   </div>
                 )}
@@ -80,18 +80,18 @@ export default async function ProfilePage() {
 
               <a
                 href="/settings/profile"
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:border-[#A8C9EE]/40 hover:bg-[#A8C9EE]/10"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:border-[#d9b8cf]/40 hover:bg-[#d9b8cf]/10"
               >
                 Edit Profile
               </a>
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold font-[Cambria]">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#d9b8cf]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleRoles.length ? visibleRoles.map((role) => (
-                  <span key={role} className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#A8C9EE]">
+                  <span key={role} className="rounded-lg border border-[#d9b8cf]/20 bg-[#d9b8cf]/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#d9b8cf]">
                     {role}
                   </span>
                 )) : (
@@ -118,7 +118,7 @@ export default async function ProfilePage() {
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#A8C9EE]"
+                  className="h-full rounded-full bg-[#d9b8cf]"
                   style={{ width: `${Math.min((user.exp % 1000) / 10, 100)}%` }}
                 />
               </div>
@@ -127,7 +127,7 @@ export default async function ProfilePage() {
             <div className="mt-5 grid gap-2.5 md:grid-cols-2">
               <a
                 href="/bookmark"
-                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
+                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#d9b8cf]/30 hover:bg-[#d9b8cf]/10"
               >
                 <h2 className="font-semibold">Bookmark</h2>
                 <p className="mt-1 text-sm text-white/50">Lihat komik yang kamu simpan.</p>
@@ -135,7 +135,7 @@ export default async function ProfilePage() {
 
               <a
                 href="/history"
-                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
+                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#d9b8cf]/30 hover:bg-[#d9b8cf]/10"
               >
                 <h2 className="font-semibold">Riwayat Membaca</h2>
                 <p className="mt-1 text-sm text-white/50">Lanjutkan komik yang terakhir kamu baca.</p>

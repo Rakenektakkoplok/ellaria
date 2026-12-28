@@ -480,7 +480,7 @@ export default function CoinsPage() {
     !isExpired
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-6">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/shop"
@@ -491,11 +491,11 @@ export default function CoinsPage() {
         </Link>
 
         <header className="mb-5">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-400/15 text-rose-200">
             <Coins className="h-6 w-6" />
           </div>
 
-          <h1 className="text-2xl font-bold">Ellaria Coin</h1>
+          <h1 className="text-xl font-bold font-[Cambria]">Ellaria Coin</h1>
 
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/50">
             Pilih paket koin untuk membuka chapter premium
@@ -504,25 +504,25 @@ export default function CoinsPage() {
         </header>
 
         <section className="mb-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-sky-300/15 bg-gradient-to-br from-sky-400/10 to-blue-500/5 p-5">
-            <div className="flex items-center gap-2 text-sm text-sky-100/70">
+          <div className="rounded-2xl border border-rose-200/15 bg-gradient-to-br from-rose-300/10 to-fuchsia-400/5 p-5">
+            <div className="flex items-center gap-2 text-sm text-rose-100/70">
               <Wallet className="h-4 w-4" /> Saldo Ellaria Coin
             </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight">
+            <p className="mt-3 text-xl font-bold font-[Cambria] tracking-tight">
               {isUnlimited ? '∞' : balance === null ? '—' : formatCoins(balance)}
-              <span className="ml-2 text-sm font-medium text-sky-200">Coin</span>
+              <span className="ml-2 text-sm font-medium text-rose-200">Coin</span>
             </p>
             <button type="button" onClick={() => loadAccountData()} disabled={historyLoading}
-              className="mt-3 text-xs text-sky-200/70 transition hover:text-sky-100 disabled:opacity-50">
+              className="mt-3 text-xs text-rose-200/70 transition hover:text-rose-100 disabled:opacity-50">
               {historyLoading ? 'Memperbarui...' : 'Perbarui saldo'}
             </button>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <p className="text-sm text-white/45">Kegunaan koin</p>
             <p className="mt-2 text-sm leading-6 text-white/75">Gunakan Ellaria Coin untuk membuka chapter premium dan fitur yang tersedia di Ellaria.</p>
-            <Link href="/inventory" className="mt-3 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Lihat Inventory →</Link>
-            <Link href="/redeem" className="mt-2 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Tukarkan Redeem Code →</Link>
-            <Link href="/missions" className="mt-2 inline-flex text-xs font-semibold text-sky-200 transition hover:text-sky-100">Lihat Misi & Reward →</Link>
+            <Link href="/inventory" className="mt-3 inline-flex text-xs font-semibold text-rose-200 transition hover:text-rose-100">Lihat Inventory →</Link>
+            <Link href="/redeem" className="mt-2 inline-flex text-xs font-semibold text-rose-200 transition hover:text-rose-100">Tukarkan Redeem Code →</Link>
+            <Link href="/missions" className="mt-2 inline-flex text-xs font-semibold text-rose-200 transition hover:text-rose-100">Lihat Misi & Reward →</Link>
           </div>
         </section>
 
@@ -609,7 +609,7 @@ export default function CoinsPage() {
             )}
 
             {payment.instructions && isManual && isPending && (
-              <p className="mt-4 whitespace-pre-line rounded-xl bg-sky-500/10 p-4 text-sm leading-6 text-sky-200">
+              <p className="mt-4 whitespace-pre-line rounded-xl bg-rose-400/10 p-4 text-sm leading-6 text-rose-200">
                 {payment.instructions}
               </p>
             )}
@@ -619,7 +619,7 @@ export default function CoinsPage() {
                 href={payment.checkoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-400 px-4 py-3 font-semibold text-white transition hover:bg-rose-300"
               >
                 Buka Halaman Pembayaran
                 <ExternalLink className="h-4 w-4" />
@@ -669,7 +669,7 @@ export default function CoinsPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-8 text-white/50 transition hover:border-sky-400/50 hover:bg-sky-500/5"
+                    className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-8 text-white/50 transition hover:border-rose-300/50 hover:bg-rose-400/5"
                   >
                     <ImageIcon className="h-8 w-8" />
                     <span className="text-sm">
@@ -683,7 +683,7 @@ export default function CoinsPage() {
                     type="button"
                     onClick={uploadProof}
                     disabled={uploading || !proofFile}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-400 px-4 py-3 font-semibold text-white transition hover:bg-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
@@ -795,25 +795,25 @@ export default function CoinsPage() {
                         onClick={() => setSelectedId(item.id)}
                         className={`rounded-2xl border p-5 text-left transition ${
                           selected
-                            ? 'border-sky-400 bg-sky-500/10'
+                            ? 'border-rose-300 bg-rose-400/10'
                             : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                         }`}
                       >
                         <div className="mb-4 flex items-center justify-between">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-400/15 text-rose-200">
                             <Coins className="h-5 w-5" />
                           </div>
 
                           {selected && (
-                            <CheckCircle2 className="h-5 w-5 text-sky-300" />
+                            <CheckCircle2 className="h-5 w-5 text-rose-200" />
                           )}
                         </div>
 
                         <h3 className="font-semibold">{item.name}</h3>
 
-                        <p className="mt-2 text-2xl font-bold">
+                        <p className="mt-2 text-xl font-bold font-[Cambria]">
                           {formatCoins(item.coins)}
-                          <span className="ml-1 text-sm font-medium text-sky-300">
+                          <span className="ml-1 text-sm font-medium text-rose-200">
                             Coin
                           </span>
                         </p>
@@ -825,7 +825,7 @@ export default function CoinsPage() {
                         )}
 
                         <div className="mt-4 border-t border-white/10 pt-4">
-                          <p className="text-sm font-semibold text-sky-300">
+                          <p className="text-sm font-semibold text-rose-200">
                             {formatRupiah(item.price)}
                           </p>
                         </div>
@@ -836,7 +836,7 @@ export default function CoinsPage() {
 
                 <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                   <div className="mb-4 flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-sky-300" />
+                    <CreditCard className="h-5 w-5 text-rose-200" />
                     <h3 className="font-semibold">
                       Ringkasan Pembelian
                     </h3>
@@ -853,7 +853,7 @@ export default function CoinsPage() {
                         </p>
                       </div>
 
-                      <strong className="text-sky-300">
+                      <strong className="text-rose-200">
                         {formatRupiah(selectedPackage.price)}
                       </strong>
                     </div>
@@ -867,7 +867,7 @@ export default function CoinsPage() {
                     type="button"
                     onClick={createPayment}
                     disabled={!selectedId || creating}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 font-semibold text-white transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-400 px-4 py-3 font-semibold text-white transition hover:bg-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {creating ? (
                       <>
@@ -890,7 +890,7 @@ export default function CoinsPage() {
         <section className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div className="flex items-center gap-2">
-              <History className="h-5 w-5 text-sky-200" />
+              <History className="h-5 w-5 text-rose-200" />
               <div>
                 <h2 className="font-semibold">Riwayat Transaksi</h2>
                 <p className="text-xs text-white/40">Catatan perubahan saldo koin akunmu.</p>
@@ -934,19 +934,19 @@ export default function CoinsPage() {
           {historyPage < historyTotalPages && (
             <div className="border-t border-white/10 p-4 text-center">
               <button type="button" onClick={() => loadAccountData(historyPage + 1, true)} disabled={historyLoading}
-                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-white/5 disabled:opacity-50">
+                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-rose-100 transition hover:bg-white/5 disabled:opacity-50">
                 {historyLoading ? 'Memuat...' : 'Muat transaksi sebelumnya'}
               </button>
             </div>
           )}
         </section>
-        <section className="mt-6 overflow-hidden rounded-2xl border border-sky-200/10 bg-white/[0.035] backdrop-blur-xl">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-rose-200/10 bg-white/[0.035] backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
             <div>
               <h2 className="font-semibold">Riwayat Pembayaran</h2>
               <p className="mt-1 text-xs text-white/40">Status setiap proses top up Coins.</p>
             </div>
-            <button type="button" onClick={() => loadPaymentHistory(1)} disabled={paymentHistoryLoading} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-sky-100/75 transition hover:bg-white/5 disabled:opacity-50">
+            <button type="button" onClick={() => loadPaymentHistory(1)} disabled={paymentHistoryLoading} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-rose-100/75 transition hover:bg-white/5 disabled:opacity-50">
               {paymentHistoryLoading ? 'Memuat...' : 'Refresh'}
             </button>
           </div>
@@ -979,7 +979,7 @@ export default function CoinsPage() {
           {paymentHistoryPage < paymentHistoryTotalPages && (
             <div className="border-t border-white/10 p-4 text-center">
               <button type="button" onClick={() => loadPaymentHistory(paymentHistoryPage + 1, true)} disabled={paymentHistoryLoading}
-                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-white/5 disabled:opacity-50">
+                className="rounded-xl border border-white/10 px-5 py-2.5 text-xs font-semibold text-rose-100 transition hover:bg-white/5 disabled:opacity-50">
                 {paymentHistoryLoading ? 'Memuat...' : 'Muat pembayaran sebelumnya'}
               </button>
             </div>
