@@ -401,8 +401,21 @@ a {
 
 
 @layer utilities {
-  .font-ellaria-title { font-family: Cambria, 'Times New Roman', serif; font-weight: 700; letter-spacing: -0.015em; }
+  .font-ellaria-title { font-family: Cambria, 'Times New Roman', serif; font-weight: 700; letter-spacing: -0.02em; }
   .font-times { font-family: 'Times New Roman', Times, serif; }
   .font-cambria { font-family: Cambria, Georgia, serif; }
   .font-lucida-bright { font-family: 'Lucida Bright', 'Book Antiqua', Georgia, serif; }
+}
+
+/* Shared editorial typography and compact page rhythm. */
+@layer base {
+  h1, h2 { font-family: Cambria, Georgia, 'Times New Roman', serif; }
+  h3, h4 { font-family: 'Lucida Bright', 'Book Antiqua', Georgia, serif; }
+}
+
+@layer utilities {
+  .ellaria-section-title { font-family: Cambria, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
+  .ellaria-meta { color: rgba(201, 219, 238, 0.68); font-size: 0.6875rem; line-height: 1.35; }
+  .ellaria-panel { border: 1px solid rgba(168, 201, 238, 0.14); background: rgba(34, 54, 75, 0.52); border-radius: 1rem; }
+}
 }

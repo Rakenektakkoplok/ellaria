@@ -179,7 +179,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-6 font-times text-[#edf5ff] sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 font-times text-[#edf5ff] sm:px-5 sm:py-5">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
@@ -198,8 +198,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
             </div>
           )}
 
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <div className="relative w-[136px] shrink-0 overflow-hidden rounded-xl border border-[#a7cce8]/25 bg-[#20364b] shadow-xl shadow-black/30 sm:w-[164px]">
+          <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+            <div className="relative w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#a7cce8]/25 bg-[#20364b] shadow-xl shadow-black/30 sm:w-[180px]">
               <div className="aspect-[3/4]">
                 <img
                   src={series.cover || '/images/placeholder-cover.jpg'}
@@ -226,7 +226,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               {!hasChapters && <span className="rounded-full border border-amber-300/30 bg-amber-300/15 px-2.5 py-1 text-[10px] font-bold text-amber-200">COMING SOON</span>}
             </div>
 
-            <h1 className="mt-2 max-w-2xl font-ellaria-title text-2xl tracking-[0.01em] text-[#f0f7ff] sm:text-3xl">{series.title}</h1>
+            <h1 className="mt-2 max-w-2xl font-ellaria-title text-[1.65rem] tracking-[0.01em] text-[#f0f7ff] sm:text-3xl">{series.title}</h1>
             {series.alternativeTitle && <p className="mt-1 font-lucida-bright text-[11px] italic tracking-wide text-[#91a9bf]">{series.alternativeTitle}</p>}
 
             {series.genres.length > 0 && (
@@ -251,38 +251,38 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <div className="min-w-[110px] flex-1"><ReportSeriesButton seriesId={series.id} seriesTitle={series.title} /></div>
             </div>
 
-            <div className="mt-4 grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
-                <Eye size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-xs font-semibold text-white">{formatNumber(series.views)}</p>
-                <p className="text-[10px] text-[#91a9bf]">Views</p>
+            <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="rounded-xl border border-[#9bbbd5]/15 bg-[#20364b]/55 px-3 py-3 shadow-sm shadow-black/10">
+                <Eye size={17} className="mx-auto mb-1.5 text-[#a9cce8]" />
+                <p className="font-cambria text-base font-bold tabular-nums text-white">{formatNumber(series.views)}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#a9bfd4]">Views</p>
               </div>
               <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
-                <Star size={14} className="mx-auto mb-1 text-[#d9c28d]" />
-                <p className="text-xs font-semibold text-white">{series.rating.toFixed(1)}</p>
-                <p className="text-[10px] text-[#91a9bf]">Rating</p>
+                <Star size={17} className="mx-auto mb-1.5 text-[#d9c28d]" />
+                <p className="font-cambria text-base font-bold tabular-nums text-white">{series.rating.toFixed(1)}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#a9bfd4]">Rating</p>
               </div>
               <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <BookOpen size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-xs font-semibold text-white">{series._count.chapters}</p>
-                <p className="text-[10px] text-[#91a9bf]">Chapters</p>
+                <p className="font-cambria text-base font-bold tabular-nums text-white">{series._count.chapters}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#a9bfd4]">Chapters</p>
               </div>
               <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <Bookmark size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-xs font-semibold text-white">{series._count.bookmarks}</p>
-                <p className="text-[10px] text-[#91a9bf]">Bookmarks</p>
+                <p className="font-cambria text-base font-bold tabular-nums text-white">{series._count.bookmarks}</p>
+                <p className="mt-0.5 text-[11px] font-medium text-[#a9bfd4]">Bookmarks</p>
               </div>
             </div>
           </div>
 
-          <div className="mx-auto mt-4 grid max-w-4xl gap-3 sm:grid-cols-[0.8fr_1.2fr]">
-            <div className="min-w-0 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/45 p-3">
+          <div className="mx-auto mt-5 grid max-w-4xl gap-3 sm:grid-cols-[0.9fr_1.1fr]">
+            <div className="min-w-0 rounded-xl border border-[#9bbbd5]/15 bg-[#20364b]/55 p-4">
               <SeriesRating seriesId={series.id} initialAverage={series.rating} />
             </div>
-            <div className="min-w-0 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/45 p-3 text-left">
+            <div className="min-w-0 rounded-xl border border-[#9bbbd5]/15 bg-[#20364b]/55 p-4 text-left">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-px flex-1 bg-[#9bbbd5]/15" />
-                <h2 className="font-ellaria-title text-base tracking-wide text-[#e5f2ff]">Sinopsis</h2>
+                <h2 className="font-ellaria-title text-lg tracking-wide text-[#e5f2ff]">Sinopsis</h2>
                 <span className="h-px flex-1 bg-[#9bbbd5]/15" />
               </div>
               <SeriesSynopsis description={series.description || 'Belum ada sinopsis.'} />
