@@ -483,7 +483,7 @@ export default function SharingGiveawayDetailPage() {
               {giveaway.isMine ? (
                 <Link
                   href={`/discover/sharing/${giveaway.id}/manage`}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3 text-xs font-semibold text-slate-950 transition hover:bg-[#f3dce8]"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3 text-xs font-semibold text-[#241d27] transition hover:bg-[#f3dce8]"
                 >
                   <Settings size={15} />
                   Kelola Giveaway
@@ -504,7 +504,7 @@ export default function SharingGiveawayDetailPage() {
                 <button
                   onClick={claimGiveaway}
                   disabled={claiming}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3 text-xs font-semibold text-slate-950 transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3 text-xs font-semibold text-[#241d27] transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Send size={15} />
                   {claiming ? 'Mengajukan klaim...' : 'Claim Giveaway'}
@@ -545,7 +545,7 @@ export default function SharingGiveawayDetailPage() {
             </p>
             <button
               onClick={() => router.push('/discover/sharing')}
-              className="mt-4 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-slate-950"
+              className="mt-4 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#241d27]"
             >
               Kembali ke Sharing
             </button>
