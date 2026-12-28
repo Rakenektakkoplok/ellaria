@@ -256,6 +256,58 @@ export async function GET(req: Request) {
       )
     }
 
+    const list = searchParams.get('list')
+    if (list === 'followers' || list === 'following') {
+      const target = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true },
+      })
+      if (!target) {
+        return NextResponse.json(
+          { success: false, message: 'User tidak ditemukan' },
+          { status: 404 }
+        )
+      }
+
+      const relationWhere = list === 'followers'
+        ? { followingId: userId }
+        : { followerId: userId }
+      const relations = await prisma.follow.findMany({
+        where: relationWhere,
+        select: {
+          follower: {
+            select: { id: true, username: true, displayName: true, avatar: true, isBanned: true },
+          },
+          following: {
+            select: { id: true, username: true, displayName: true, avatar: true, isBanned: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      })
+      const candidates = relations
+        .map((relation) => list === 'followers' ? relation.follower : relation.following)
+        .filter((item) => !item.isBanned && item.id !== session.user.id)
+      const blocked = candidates.length
+        ? await prisma.userBlock.findMany({
+            where: {
+              OR: [
+                { blockerId: session.user.id, blockedId: { in: candidates.map((item) => item.id) } },
+                { blockerId: { in: candidates.map((item) => item.id) }, blockedId: session.user.id },
+              ],
+            },
+            select: { blockerId: true, blockedId: true },
+          })
+        : []
+      const blockedIds = new Set(blocked.flatMap((item) => [item.blockerId, item.blockedId]))
+      return NextResponse.json({
+        success: true,
+        users: candidates
+          .filter((item) => !blockedIds.has(item.id))
+          .map(({ id, username, displayName, avatar }) => ({ id, username, displayName, avatar })),
+      })
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: {
