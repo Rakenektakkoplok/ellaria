@@ -341,7 +341,7 @@ export default function SeriesManagementPage() {
           <p className="mt-2 text-sm text-white/55">
             Masuk ke akun Ellaria untuk melanjutkan.
           </p>
-          <Link href="/login" className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033]">
+          <Link href="/login" className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]">
             Masuk
           </Link>
         </div>
@@ -357,7 +357,7 @@ export default function SeriesManagementPage() {
           <p className="mt-2 text-sm text-white/55">
             Halaman ini hanya tersedia untuk Creator, Admin, atau Founder.
           </p>
-          <Link href="/create" className="mt-5 inline-block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033]">
+          <Link href="/create" className="mt-5 inline-block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]">
             Kembali
           </Link>
         </div>
@@ -396,7 +396,7 @@ export default function SeriesManagementPage() {
 
             <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#211a2b]/90">
               <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
-                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#493b59] sm:h-44 sm:w-32">
+                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#493b49] sm:h-44 sm:w-32">
                   {series.cover ? (
                     <img src={series.cover} alt={series.title} className="h-full w-full object-cover" />
                   ) : (
@@ -441,7 +441,7 @@ export default function SeriesManagementPage() {
                       type="button"
                       onClick={toggleSeriesPublish}
                       disabled={publishing}
-                      className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#102033] transition hover:bg-rose-100 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
                     >
                       {publishing ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -516,7 +516,7 @@ export default function SeriesManagementPage() {
                   <button
                     type="button"
                     onClick={() => setShowForm(true)}
-                    className="mt-5 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#102033]"
+                    className="mt-5 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27]"
                   >
                     Tambah Chapter
                   </button>
@@ -735,7 +735,7 @@ export default function SeriesManagementPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#102033] transition hover:bg-rose-100 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
                 >
                   {saving && <Loader2 size={17} className="animate-spin" />}
                   {saving ? 'Menyimpan...' : 'Buat Chapter'}
