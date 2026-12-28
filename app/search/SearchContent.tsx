@@ -609,7 +609,7 @@ function FilterSelect({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full rounded-2xl border border-violet-200/15 bg-[#171326]/95 p-1.5 shadow-xl backdrop-blur-2xl">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full rounded-2xl border border-rose-200/15 bg-[#241d27]/95 p-1.5 shadow-xl backdrop-blur-2xl">
           {options.map(o => {
             const active = o.value === value
 
