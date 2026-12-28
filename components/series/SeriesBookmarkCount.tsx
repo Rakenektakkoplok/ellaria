@@ -17,8 +17,9 @@ export default function SeriesBookmarkCount({ seriesId, initialCount }: Props) {
   useEffect(() => {
     const handleChange = (event: Event) => {
       const detail = (event as CustomEvent<{ seriesId?: string; delta?: number }>).detail
-      if (detail?.seriesId !== seriesId || typeof detail.delta !== 'number') return
-      setCount((current) => Math.max(0, current + detail.delta))
+      const delta = detail?.delta
+      if (detail?.seriesId !== seriesId || typeof delta !== 'number') return
+      setCount((current) => Math.max(0, current + delta))
     }
 
     window.addEventListener('ellaria:bookmark-change', handleChange)
