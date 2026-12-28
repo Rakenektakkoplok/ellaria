@@ -154,8 +154,8 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
         scrolled || menuOpen || profileOpen
-          ? 'border-sky-100/15 bg-[#17283a]/96 shadow-lg backdrop-blur-xl'
-          : 'border-sky-100/[0.08] bg-[#17283a]/90 backdrop-blur-xl'
+          ? 'border-sky-100/15 bg-[rgba(34,54,75,0.88)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
+          : 'border-sky-100/[0.10] bg-[rgba(34,54,75,0.76)] backdrop-blur-sm'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -229,7 +229,7 @@ export function Navbar() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-sky-100/15 bg-[#111d2d] p-2 shadow-xl">
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-sky-100/15 bg-[rgba(30,48,68,0.96)] p-2 shadow-lg backdrop-blur-md">
                   <div className="border-b border-white/10 px-3 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {session.user?.username || 'User'}
@@ -292,7 +292,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-sky-100/10 bg-[#0c1421] px-3 py-4 shadow-2xl md:px-6 md:py-5">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-sky-100/10 bg-[rgba(28,45,64,0.96)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
