@@ -136,7 +136,8 @@ export default async function HomePage() {
       <RankingPodium />
       <Community />
       <Trending items={trendingItems} />
-      <NewSeries items={newSeriesItems} />\n      <ComingSoon items={comingSoonItems} />
+      <NewSeries items={newSeriesItems} />
+      <ComingSoon items={comingSoonItems} />
       <LatestRelease items={latestItems} />
       <GenreSection genres={data.genres} />
       <GuideShortcut />
