@@ -204,11 +204,11 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     : 'posts'
   const canSeeFavorites = isOwner
   const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
-    ? { likes: { some: { userId: user.id } }, visibility: 'PUBLIC' }
+    ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
     : activeTab === 'favorites' && canSeeFavorites
       ? { bookmarks: { some: { userId: user.id } } }
       : activeTab === 'shared'
-        ? { userId: user.id, sharingGiveaway: { isNot: null } }
+        ? { userId: user.id, sharingGiveaway: { isNot: null }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
         : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
   const profilePosts = activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
     ? []
@@ -458,7 +458,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           </div>
         )}
 
-        <section className="mt-8">
+        {activeTab === 'series' && <section className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
@@ -542,7 +542,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               ))}
             </div>
           )}
-        </section>
+        </section>}
       </div>
     </main>
   )
