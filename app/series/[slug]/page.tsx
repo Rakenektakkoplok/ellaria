@@ -199,7 +199,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           )}
 
           <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-            <div className="relative w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#e7b4cb]/25 bg-[#4b3947] shadow-xl shadow-black/30 sm:w-[180px]">
+            <div className="relative w-[168px] shrink-0 overflow-hidden rounded-xl border border-[#e7b4cb]/25 bg-[#4b3947] shadow-xl shadow-black/30 sm:w-[196px]">
               <div className="aspect-[3/4]">
                 <img
                   src={series.cover || '/images/placeholder-cover.jpg'}
@@ -257,17 +257,17 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 <p className="font-cambria text-base font-bold tabular-nums text-white">{formatNumber(series.views)}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Views</p>
               </div>
-              <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#4b3947]/40 px-2 py-1.5">
+              <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
                 <Star size={17} className="mx-auto mb-1.5 text-[#d9c28d]" />
                 <p className="font-cambria text-base font-bold tabular-nums text-white">{series.rating.toFixed(1)}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Rating</p>
               </div>
-              <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#4b3947]/40 px-2 py-1.5">
+              <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
                 <BookOpen size={14} className="mx-auto mb-1 text-[#e7b4cb]" />
                 <p className="font-cambria text-base font-bold tabular-nums text-white">{series._count.chapters}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Chapters</p>
               </div>
-              <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#4b3947]/40 px-2 py-1.5">
+              <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
                 <Bookmark size={14} className="mx-auto mb-1 text-[#e7b4cb]" />
                 <p className="font-cambria text-base font-bold tabular-nums text-white">{series._count.bookmarks}</p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Bookmarks</p>
