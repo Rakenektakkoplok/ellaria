@@ -155,7 +155,7 @@ export default function BlockedUsersPage() {
   if (status === 'loading' || status === 'unauthenticated') {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
-        <Loader2 className="h-5 w-5 animate-spin text-[#D9C8D8]" />
+        <Loader2 className="h-5 w-5 animate-spin text-[#F0B7C8]" />
       </main>
     )
   }
@@ -165,14 +165,14 @@ export default function BlockedUsersPage() {
       <div className="mx-auto max-w-2xl">
         <Link
           href="/settings"
-          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-white/70 transition hover:text-[#F0E8F0]"
+          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-white/70 transition hover:text-[#F7DCE5]"
         >
           <ArrowLeft className="h-4 w-4" />
           Pengaturan
         </Link>
 
         <header className="mb-4">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.09] text-[#E8DDE8]">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#F0B7C8]/20 bg-[#F0B7C8]/[0.09] text-[#F7DCE5]">
             <Ban className="h-5 w-5" />
           </div>
 
@@ -181,7 +181,7 @@ export default function BlockedUsersPage() {
               Pengguna yang Diblokir
             </h1>
 
-            <span className="shrink-0 rounded-lg bg-[#D9C8D8]/[0.09] px-2.5 py-1 text-xs font-medium text-[#E8DDE8]">
+            <span className="shrink-0 rounded-lg bg-[#F0B7C8]/[0.09] px-2.5 py-1 text-xs font-medium text-[#F7DCE5]">
               {pagination?.total ?? 0} akun
             </span>
           </div>
@@ -206,12 +206,12 @@ export default function BlockedUsersPage() {
         <section className="liquid-glass overflow-hidden rounded-xl">
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-10 text-sm text-white/45">
-              <Loader2 className="h-4 w-4 animate-spin text-[#D9C8D8]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#F0B7C8]" />
               Memuat daftar pengguna...
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center px-5 py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#D9C8D8]/[0.08] text-[#D9C8D8]">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F0B7C8]/[0.08] text-[#F0B7C8]">
                 <UserX className="h-5 w-5" />
               </div>
 
@@ -238,7 +238,7 @@ export default function BlockedUsersPage() {
                         : ''
                     }`}
                   >
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-[#D9C8D8]/[0.09]">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-[#F0B7C8]/[0.09]">
                       {user.avatar ? (
                         <img
                           src={user.avatar}
@@ -246,7 +246,7 @@ export default function BlockedUsersPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[#E8DDE8]">
+                        <div className="flex h-full w-full items-center justify-center text-[#F7DCE5]">
                           <UserCircle2 className="h-5 w-5" />
                         </div>
                       )}
@@ -264,7 +264,7 @@ export default function BlockedUsersPage() {
                     <button
                       onClick={() => handleUnblock(user)}
                       disabled={isProcessing}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.08] px-3 py-2 text-xs font-medium text-[#E8DDE8] transition hover:bg-[#D9C8D8]/[0.16] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#F0B7C8]/20 bg-[#F0B7C8]/[0.08] px-3 py-2 text-xs font-medium text-[#F7DCE5] transition hover:bg-[#F0B7C8]/[0.16] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isProcessing ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
