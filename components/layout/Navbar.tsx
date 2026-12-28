@@ -148,14 +148,14 @@ export function Navbar() {
   if (isConversationRoom || isReaderRoute) return null
 
   const glassButton =
-    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.05] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white'
+    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.05] text-white/75 transition hover:bg-rose-100/[0.12] hover:text-white'
 
   return (
     <header
       className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
         scrolled || menuOpen || profileOpen
-          ? 'border-sky-100/15 bg-[rgba(34,54,75,0.88)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
-          : 'border-sky-100/[0.10] bg-[rgba(34,54,75,0.76)] backdrop-blur-sm'
+          ? 'border-rose-100/15 bg-[rgba(34,54,75,0.88)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
+          : 'border-rose-100/[0.10] bg-[rgba(34,54,75,0.76)] backdrop-blur-sm'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -165,7 +165,7 @@ export function Navbar() {
           className="flex min-w-0 shrink-0 items-center gap-2"
           aria-label="Ellaria Home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-100/20 bg-rose-100/10 text-rose-100">
             <BookOpen size={19} />
           </span>
 
@@ -194,7 +194,7 @@ export function Navbar() {
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#17283a] bg-sky-200 px-1 text-[9px] font-bold text-[#0c1421]">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#17283a] bg-rose-200 px-1 text-[9px] font-bold text-[#211923]">
                   {unreadNotifications > 9
                     ? '9+'
                     : unreadNotifications}
@@ -213,9 +213,9 @@ export function Navbar() {
                 }}
                 aria-label="Profile menu"
                 aria-expanded={profileOpen}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-sky-100/15 bg-sky-100/[0.05] p-1.5"
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-rose-100/15 bg-rose-100/[0.05] p-1.5"
               >
-                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-sky-100/25 bg-sky-100/10">
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-rose-100/25 bg-rose-100/10">
                   {session.user?.avatar ? (
                     <img
                       src={session.user.avatar}
@@ -223,13 +223,13 @@ export function Navbar() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User size={16} className="text-sky-100" />
+                    <User size={16} className="text-rose-100" />
                   )}
                 </span>
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-sky-100/15 bg-[rgba(30,48,68,0.96)] p-2 shadow-lg backdrop-blur-md">
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-rose-100/15 bg-[rgba(30,48,68,0.96)] p-2 shadow-lg backdrop-blur-md">
                   <div className="border-b border-white/10 px-3 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {session.user?.username || 'User'}
@@ -270,7 +270,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="rounded-xl border border-sky-100/20 bg-sky-100/10 px-3 py-2.5 text-sm font-semibold text-sky-100"
+              className="rounded-xl border border-rose-100/20 bg-rose-100/10 px-3 py-2.5 text-sm font-semibold text-rose-100"
             >
               Login
             </Link>
@@ -292,7 +292,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-sky-100/10 bg-[rgba(28,45,64,0.96)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-rose-100/10 bg-[rgba(28,45,64,0.96)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
@@ -395,7 +395,7 @@ function MenuSection({
 }) {
   return (
     <section>
-      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-200/60">
+      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-200/60">
         {title}
       </p>
       <div className="grid grid-cols-2 gap-1.5">
@@ -425,8 +425,8 @@ function MenuLink({
       aria-current={active ? 'page' : undefined}
       className={`flex min-h-11 items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
         active
-          ? 'border-sky-100/15 bg-sky-100/10 text-sky-100'
-          : 'border-transparent text-white/70 hover:bg-sky-100/[0.06]'
+          ? 'border-rose-100/15 bg-rose-100/10 text-rose-100'
+          : 'border-transparent text-white/70 hover:bg-rose-100/[0.06]'
       }`}
     >
       <Icon size={17} />
@@ -450,7 +450,7 @@ function DropdownLink({
     <Link
       href={href}
       onClick={onClick}
-      className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/75 transition hover:bg-sky-100/[0.08] hover:text-sky-100"
+      className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/75 transition hover:bg-rose-100/[0.08] hover:text-rose-100"
     >
       {icon}
       {label}
