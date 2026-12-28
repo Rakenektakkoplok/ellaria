@@ -8,6 +8,7 @@ type TrendingItem = {
   slug: string
   cover?: string | null
   type?: string
+  description?: string | null
   is18Plus?: boolean
 }
 
@@ -84,6 +85,9 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
 
                 <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-rose-200 sm:text-xs">
                   {item.title}
+                </p>
+                <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
+                  {item.description?.trim() || 'Lihat cerita yang sedang ramai dibaca di Ellaria.'}
                 </p>
               </Link>
             ))}
