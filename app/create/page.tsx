@@ -357,7 +357,7 @@ export default function CreatePage() {
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#101d2b] p-7 text-center">
           <BookOpen className="mx-auto mb-4 text-sky-200" size={34} />
           <h1 className="text-xl font-bold">Create Studio</h1>
-          <p className="mt-2 text-sm text-white/55">
+          <p className="mt-1 text-xs text-white/55">
             Masuk ke akun Ellaria untuk melanjutkan.
           </p>
           <Link
@@ -373,7 +373,7 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+      <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white md:pb-10">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
@@ -480,17 +480,17 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/70">
               ELLARIA WORKSPACE
             </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+            <h1 className="mt-1.5 text-xl font-bold tracking-tight md:text-2xl">
               Create Studio
             </h1>
-            <p className="mt-2 text-sm text-white/55">
+            <p className="mt-1 text-xs text-white/55">
               Ruang untuk mengelola dan menerbitkan karya.
             </p>
           </div>
@@ -512,14 +512,14 @@ export default function CreatePage() {
         </header>
 
         {error && (
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">
+          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-xs text-red-100">
             <AlertCircle className="mt-0.5 shrink-0" size={18} />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-xs text-emerald-100">
             <CheckCircle2 className="mt-0.5 shrink-0" size={18} />
             <span>{success}</span>
           </div>
@@ -527,7 +527,7 @@ export default function CreatePage() {
 
         {canCreate && (
           <>
-            <section className="mb-8">
+            <section className="mb-6">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-semibold">Ringkasan Karya</h2>
                 {loading && (
@@ -538,7 +538,7 @@ export default function CreatePage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 {[
                   {
                     label: 'Total Komik',
@@ -566,7 +566,7 @@ export default function CreatePage() {
                   return (
                     <div
                       key={item.label}
-                      className="rounded-2xl border border-white/10 bg-[#101d2b]/80 p-4"
+                      className="rounded-xl border border-white/10 bg-[rgba(34,54,75,0.55)] p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-white/50">
@@ -574,7 +574,7 @@ export default function CreatePage() {
                         </span>
                         <Icon size={17} className="text-sky-200/80" />
                       </div>
-                      <p className="mt-3 text-2xl font-bold">
+                      <p className="mt-2 text-xl font-bold">
                         {formatNumber(item.value)}
                       </p>
                     </div>
@@ -583,7 +583,7 @@ export default function CreatePage() {
               </div>
             </section>
 
-            <section className="mb-8">
+            <section className="mb-6">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">Pendapatan Creator</h2>
@@ -594,7 +594,7 @@ export default function CreatePage() {
                 <Coins size={21} className="text-sky-200" />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 {earningCards.map((item) => {
                   const Icon = item.icon
 
@@ -609,7 +609,7 @@ export default function CreatePage() {
                         </span>
                         <Icon size={17} className="shrink-0 text-sky-200/80" />
                       </div>
-                      <p className="mt-3 text-2xl font-bold">
+                      <p className="mt-2 text-xl font-bold">
                         {formatNumber(item.value)}
                       </p>
                       <p className="mt-1 text-[11px] text-white/35">
@@ -665,7 +665,7 @@ export default function CreatePage() {
 
             <CreatorRevenueSchemePanel />
 
-            <section className="mb-8">
+            <section className="mb-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="font-semibold">Karya Saya</h2>
@@ -813,7 +813,7 @@ export default function CreatePage() {
         )}
 
         {canTranslate && (
-          <section className="mb-8">
+          <section className="mb-6">
             <div className="mb-4">
               <h2 className="font-semibold">Translator Studio</h2>
               <p className="mt-1 text-xs text-white/45">
@@ -842,7 +842,7 @@ export default function CreatePage() {
         )}
 
         {isFounder && (
-          <section className="mb-8">
+          <section className="mb-6">
             <div className="mb-4">
               <h2 className="font-semibold">Pengelolaan Ellaria</h2>
               <p className="mt-1 text-xs text-white/45">

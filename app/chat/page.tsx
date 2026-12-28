@@ -216,7 +216,7 @@ export default function ChatPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#0c1421] text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
         <Loader2 className="h-5 w-5 animate-spin text-sky-200" />
         <span className="ml-2 text-sm text-white/50">Memuat Chat...</span>
       </main>
@@ -225,7 +225,7 @@ export default function ChatPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#0c1421] px-4 text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] px-4 text-white">
         <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
           <MessageCircle className="mx-auto h-8 w-8 text-sky-200" />
           <h1 className="mt-3 text-lg font-semibold">Chat Ellaria</h1>
@@ -244,11 +244,11 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="min-h-0 bg-[#0c1421] px-3 pb-28 pt-3 text-white sm:px-5 sm:pt-4">
+    <main className="min-h-0 bg-[#192838] px-3 pb-28 pt-2 text-white sm:px-4 sm:pt-3">
       <section className="mx-auto max-w-2xl">
-        <header className="mb-4 flex items-center justify-between gap-3">
+        <header className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Chat</h1>
+            <h1 className="text-lg font-semibold tracking-tight">Chat</h1>
             <p className="mt-1 text-xs text-white/45">
               Pesan pribadi dan komunitas
             </p>
@@ -288,9 +288,9 @@ export default function ChatPage() {
 
         <Link
           href="/community/chat"
-          className="mb-4 flex items-center gap-3 rounded-xl border border-sky-100/15 bg-gradient-to-r from-sky-100/[0.09] to-white/[0.025] p-3 transition hover:bg-sky-100/[0.12]"
+          className="mb-3 flex items-center gap-2.5 rounded-xl border border-sky-100/15 bg-gradient-to-r from-sky-100/[0.09] to-white/[0.025] p-3 transition hover:bg-sky-100/[0.12]"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-sky-100/20 bg-sky-100/10 text-sky-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-sky-100/20 bg-sky-100/10 text-sky-100">
             <Users size={19} />
           </span>
           <span className="min-w-0 flex-1">
@@ -303,7 +303,7 @@ export default function ChatPage() {
         </Link>
 
         {requests.length > 0 && activeTab !== 'groups' && (
-          <section className="mb-4 overflow-hidden rounded-xl border border-sky-100/15 bg-sky-100/[0.035]">
+          <section className="mb-3 overflow-hidden rounded-xl border border-sky-100/15 bg-sky-100/[0.035]">
             <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-3">
               <div>
                 <h2 className="text-sm font-semibold text-sky-100">Permintaan Pesan</h2>
@@ -315,7 +315,7 @@ export default function ChatPage() {
               const sender = request.requester
               if (!sender) return null
               return (
-                <div key={request.id} className="border-b border-white/[0.06] px-3 py-3 last:border-b-0">
+                <div key={request.id} className="border-b border-white/[0.06] px-3 py-2.5 last:border-b-0">
                   <Link href={`/chat/${encodeURIComponent(request.id)}`} className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sky-100/15 bg-sky-100/10 text-sm font-semibold text-sky-100">
                       {sender.avatar ? <img src={sender.avatar} alt="" className="h-full w-full object-cover" /> : displayName(sender).slice(0, 1).toUpperCase()}
@@ -404,9 +404,9 @@ export default function ChatPage() {
                     <Link
                       key={conversation.id}
                       href={`/chat/${encodeURIComponent(conversation.id)}`}
-                      className="flex min-w-0 items-center gap-3 border-b border-white/[0.06] px-3 py-3 transition last:border-b-0 hover:bg-white/[0.04]"
+                      className="flex min-w-0 items-center gap-3 border-b border-white/[0.06] px-3 py-2.5 transition last:border-b-0 hover:bg-white/[0.04]"
                     >
-                      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-100/15 bg-sky-100/10 text-sm font-semibold text-sky-100">
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-100/15 bg-sky-100/10 text-sm font-semibold text-sky-100">
                         {conversation.isGroup ? <Users size={18} /> : user?.avatar ? (
                           <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
                         ) : title.slice(0, 1).toUpperCase()}

@@ -50,14 +50,14 @@ export default async function ProfilePage() {
   const visibleRoles = profileRoles.filter((role) => role !== 'USER')
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]/90 shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
-          <div className={`profile-banner relative h-32 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(34,54,75,0.78)] shadow-lg shadow-slate-950/10 backdrop-blur-sm">
+          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#A8C9EE]/70 via-[#A8C9EE]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
-          <div className="px-6 pb-8">
-            <div className="relative -mt-12 mb-6 flex items-end justify-between">
-              <div className="relative h-24 w-24 shrink-0">
+          <div className="px-4 pb-5 sm:px-5 sm:pb-6">
+            <div className="relative -mt-10 mb-4 flex items-end justify-between">
+              <div className="relative h-20 w-20 shrink-0">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
@@ -87,7 +87,7 @@ export default async function ProfilePage() {
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-2xl font-bold">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleRoles.length ? visibleRoles.map((role) => (
@@ -104,14 +104,14 @@ export default async function ProfilePage() {
               {user.bio || 'Belum ada bio.'}
             </p>
 
-            <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
               <StatCard label="Coin" value={user.coins.toLocaleString('id-ID')} />
               <StatCard label="Level" value={user.level.toLocaleString('id-ID')} />
               <StatCard label="Following" value={user.followingCount.toLocaleString('id-ID')} />
               <StatCard label="Followers" value={user.followersCount.toLocaleString('id-ID')} />
             </div>
 
-            <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-lg">
+            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-white/50">EXP</span>
                 <span className="text-sm font-semibold">{user.exp.toLocaleString('id-ID')} EXP</span>
@@ -124,10 +124,10 @@ export default async function ProfilePage() {
               </div>
             </div>
 
-            <div className="mt-8 grid gap-3 md:grid-cols-2">
+            <div className="mt-5 grid gap-2.5 md:grid-cols-2">
               <a
                 href="/bookmark"
-                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
+                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
               >
                 <h2 className="font-semibold">Bookmark</h2>
                 <p className="mt-1 text-sm text-white/50">Lihat komik yang kamu simpan.</p>
@@ -135,7 +135,7 @@ export default async function ProfilePage() {
 
               <a
                 href="/history"
-                className="rounded-xl border border-white/10 bg-white/5 p-5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
+                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#A8C9EE]/30 hover:bg-[#A8C9EE]/10"
               >
                 <h2 className="font-semibold">Riwayat Membaca</h2>
                 <p className="mt-1 text-sm text-white/50">Lanjutkan komik yang terakhir kamu baca.</p>
@@ -152,7 +152,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-lg">
       <p className="text-xs text-white/40">{label}</p>
-      <p className="mt-1 text-xl font-bold">{value}</p>
+      <p className="mt-1 text-lg font-bold">{value}</p>
     </div>
   )
 }
