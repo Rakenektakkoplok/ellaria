@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import type { SeriesStatus, SeriesType } from '@prisma/client'
 import BookmarkButton from '@/components/series/BookmarkButton'
-import ViewTracker from '@/components/series/ViewTracker'
+import SeriesViewCount from '@/components/series/SeriesViewCount'
 import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
@@ -181,7 +181,6 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
   return (
     <main className="min-h-screen bg-[#241d27] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
-      <ViewTracker seriesSlug={slug} />
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
@@ -256,7 +255,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
             <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3 shadow-sm shadow-black/10">
                 <Eye size={17} className="mx-auto mb-1.5 text-[#e7b4cb]" />
-                <p className="font-cambria text-base font-bold tabular-nums text-white">{formatNumber(series.views)}</p>
+                <p className="font-cambria text-base font-bold tabular-nums text-white"><SeriesViewCount seriesSlug={slug} initialViews={series.views} /></p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Views</p>
               </div>
               <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
