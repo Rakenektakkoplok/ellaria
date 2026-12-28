@@ -412,7 +412,7 @@ export default function NovelChapterEditor({
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-rose-100/10 bg-gradient-to-br from-[#20394e]/85 to-[#302331]/90 shadow-xl backdrop-blur-xl">
+        <section className="mt-6 overflow-hidden rounded-3xl border border-rose-100/10 bg-gradient-to-br from-[#4b3947]/85 to-[#302331]/90 shadow-xl backdrop-blur-xl">
           <div className="border-b border-white/[0.08] px-5 py-5">
             <div className="flex items-center gap-2">
               <Languages size={19} className="text-rose-100" />
@@ -531,7 +531,7 @@ export default function NovelChapterEditor({
                   !savedContent.trim() ||
                   isDirty
                 }
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-100/20 bg-rose-100/15 px-5 py-3 text-sm font-semibold text-sky-50 transition hover:bg-rose-100/20 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-100/20 bg-rose-100/15 px-5 py-3 text-sm font-semibold text-rose-50 transition hover:bg-rose-100/20 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {assigning
                   ? <Loader2 size={17} className="animate-spin" />
