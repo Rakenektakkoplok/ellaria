@@ -52,8 +52,8 @@ export default async function ProfilePage() {
   return (
     <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-4 text-white">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(34,54,75,0.78)] shadow-lg shadow-[#160f18]/10 backdrop-blur-sm">
-          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#0b1016] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(56,44,57,0.78)] shadow-lg shadow-[#160f18]/10 backdrop-blur-sm">
+          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#241d27] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(36,29,39,.25), rgba(36,29,39,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
             <div className="relative -mt-10 mb-4 flex items-end justify-between">
@@ -62,10 +62,10 @@ export default async function ProfilePage() {
                   <img
                     src={user.avatar}
                     alt={displayName}
-                    className="h-full w-full rounded-full border-4 border-[#0b1016] object-cover"
+                    className="h-full w-full rounded-full border-4 border-[#241d27] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#0b1016] bg-[#382c39] text-3xl font-bold text-[#d9b8cf]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#241d27] bg-[#382c39] text-3xl font-bold text-[#d9b8cf]">
                     {initial}
                   </div>
                 )}
@@ -87,7 +87,7 @@ export default async function ProfilePage() {
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold font-[Cambria]">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#C3DCF7", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#d9b8cf]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold font-[Cambria]">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#e5cddd", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#d9b8cf]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
               <p className="mt-1 text-sm text-white/50">@{user.username}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleRoles.length ? visibleRoles.map((role) => (
