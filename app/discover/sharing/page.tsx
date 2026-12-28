@@ -166,7 +166,7 @@ export default function SharingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <header className="mb-4">
           <Link
@@ -213,7 +213,7 @@ export default function SharingPage() {
 
               <Link
                 href="/discover/sharing/create"
-                className="shrink-0 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-3 py-2.5 text-xs font-semibold text-rose-200"
+                className="shrink-0 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-3 py-2.5 text-xs font-semibold text-[#f3dce8]"
               >
                 Buat Giveaway
               </Link>
@@ -246,7 +246,7 @@ export default function SharingPage() {
           <div className="rounded-xl border border-white/10 bg-white/[0.035] px-5 py-16 text-center">
             <Gift
               size={32}
-              className="mx-auto mb-3 text-rose-200/60"
+              className="mx-auto mb-3 text-[#f3dce8]/60"
             />
             <h2 className="font-semibold">Belum ada giveaway</h2>
             <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-white/45">
@@ -268,7 +268,7 @@ export default function SharingPage() {
               return (
                 <article
                   key={giveaway.id}
-                  className="overflow-hidden rounded-xl border border-white/10 bg-[#382c39]/85"
+                  className="overflow-hidden rounded-xl border border-white/10 bg-[#4b3042]/85"
                 >
                   <div className="flex items-center gap-3 p-4">
                     {giveaway.creator.avatar ? (
@@ -278,7 +278,7 @@ export default function SharingPage() {
                         className="h-10 w-10 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e7a9c6]/10 font-semibold text-rose-200">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e7a9c6]/10 font-semibold text-[#f3dce8]">
                         {(giveaway.creator.displayName ||
                           giveaway.creator.username)
                           .charAt(0)
@@ -324,14 +324,14 @@ export default function SharingPage() {
                       </p>
                     )}
 
-                    <div className="rounded-xl border border-rose-200/10 bg-rose-200/[0.045] p-3">
+                    <div className="rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.045] p-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/[0.09] text-rose-200">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f3dce8]/[0.09] text-[#f3dce8]">
                           <Package size={21} />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <p className="text-[10px] font-medium uppercase tracking-wider text-rose-200/60">
+                          <p className="text-[10px] font-medium uppercase tracking-wider text-[#f3dce8]/60">
                             Item giveaway
                           </p>
                           <h3 className="mt-1 truncate text-sm font-semibold">
@@ -358,7 +358,7 @@ export default function SharingPage() {
 
                       <div className="h-2 overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-full rounded-full bg-rose-300 transition-all"
+                          className="h-full rounded-full bg-[#e7a9c6] transition-all"
                           style={{
                             width: `${Math.min(
                               100,
@@ -402,7 +402,7 @@ export default function SharingPage() {
                         {giveaway.isMine && (
                           <Link
                             href={`/discover/sharing/${giveaway.id}/manage`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200/20 bg-rose-200/[0.08] px-3 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-[#f3dce8]/[0.14]"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f3dce8]/20 bg-[#f3dce8]/[0.08] px-3 py-2.5 text-xs font-semibold text-[#f3dce8] transition hover:bg-[#f3dce8]/[0.14]"
                           >
                             <Settings size={14} />
                             Kelola
@@ -410,7 +410,7 @@ export default function SharingPage() {
                         )}
 
                         {claimLabel ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200/15 bg-rose-200/[0.07] px-3 py-2.5 text-xs font-medium text-rose-200">
+                          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#f3dce8]/15 bg-[#f3dce8]/[0.07] px-3 py-2.5 text-xs font-medium text-[#f3dce8]">
                             <CheckCircle2 size={14} />
                             {claimLabel}
                           </span>
@@ -424,7 +424,7 @@ export default function SharingPage() {
                             disabled={
                               busyId === giveaway.id || isFull
                             }
-                            className="rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-[#241d27] transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {busyId === giveaway.id
                               ? 'Memproses...'
@@ -439,7 +439,7 @@ export default function SharingPage() {
                     {giveaway.postId && (
                       <Link
                         href={`/discover/posts/${giveaway.postId}`}
-                        className="mt-3 block text-center text-xs text-white/40 transition hover:text-rose-200"
+                        className="mt-3 block text-center text-xs text-white/40 transition hover:text-[#f3dce8]"
                       >
                         Lihat postingan
                       </Link>
