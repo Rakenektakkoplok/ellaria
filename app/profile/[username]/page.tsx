@@ -220,19 +220,19 @@ export default async function PublicProfilePage({ params }: Props) {
   const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/search"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/10 bg-[#382c39]/70 px-3 py-2 text-sm text-white/65 transition hover:border-[#e7a9c6]/30 hover:text-[#D6E8FA]"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/10 bg-[#382c39]/70 px-3 py-2 text-sm text-white/65 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Pencarian
         </Link>
 
         <section className="overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#382c39]/85 shadow-md shadow-black/10 backdrop-blur-md">
-          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#302331] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-            {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
+          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#302331] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+            {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
           </div>
 
           <div className="px-4 pb-5 md:px-6">
