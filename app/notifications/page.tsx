@@ -350,7 +350,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#241d27] px-3 py-5 text-white sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-hidden bg-[#302331] px-3 py-5 text-white sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full bg-[#D9C8D8]/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-4xl">
@@ -416,7 +416,7 @@ export default function NotificationsPage() {
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#241d27]/90 px-6 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-[#302331]/90 px-6 py-16 text-center">
             <Loader2 className="h-8 w-8 animate-spin text-[#D9C8D8]" />
             <p className="mt-3 text-sm font-medium text-white/70">
               Memuat notifikasi...
@@ -425,7 +425,7 @@ export default function NotificationsPage() {
         ) : errorMessage ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-400/25 bg-[#241d27]/90 px-6 py-12 text-center shadow-xl"
+            className="rounded-xl border border-red-400/25 bg-[#302331]/90 px-6 py-12 text-center shadow-xl"
           >
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-red-400/25 bg-red-500/10 text-red-300">
               <Bell className="h-5 w-5" />
@@ -460,7 +460,7 @@ export default function NotificationsPage() {
             </div>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.08] bg-[#241d27]/90 px-6 py-14 text-center shadow-xl">
+          <div className="rounded-xl border border-white/[0.08] bg-[#302331]/90 px-6 py-14 text-center shadow-xl">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#D9C8D8]/25 bg-[#D9C8D8]/10 text-[#D9C8D8]">
               <Inbox className="h-5 w-5" />
             </div>
@@ -491,7 +491,7 @@ export default function NotificationsPage() {
                   key={item.id}
                   className={`rounded-xl border p-4 transition ${
                     item.isRead
-                      ? 'border-white/[0.07] bg-[#241d27]/90'
+                      ? 'border-white/[0.07] bg-[#302331]/90'
                       : 'border-[#D9C8D8]/30 bg-[#D9C8D8]/[0.06]'
                   }`}
                 >
