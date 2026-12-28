@@ -901,7 +901,7 @@ export default function StoriesPage() {
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="story-report-title"
-                  className="w-full max-w-md rounded-xl border border-[#D9C8D8]/20 bg-[#20364B] p-4 shadow-2xl sm:p-5"
+                  className="w-full max-w-md rounded-xl border border-[#D9C8D8]/20 bg-[#4b3947] p-4 shadow-2xl sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h3 id="story-report-title" className="text-sm font-semibold">
@@ -972,7 +972,7 @@ export default function StoriesPage() {
             )}
 
             {showViewers && isOwner && (
-              <div className="max-h-[42%] min-h-0 border-t border-[#D9C8D8]/15 bg-gradient-to-b from-[#20364B] to-[#211d27]">
+              <div className="max-h-[42%] min-h-0 border-t border-[#D9C8D8]/15 bg-gradient-to-b from-[#4b3947] to-[#211d27]">
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                   <div>
                     <h3 className="text-sm font-semibold">Penonton Story</h3>
