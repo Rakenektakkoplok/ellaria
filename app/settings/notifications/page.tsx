@@ -149,12 +149,12 @@ function Toggle({
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
         checked
-          ? 'border-[#B8D8F8]/50 bg-[#8EB5DF]/70'
-          : 'border-white/15 bg-[#101D2C]/80'
+          ? 'border-[#E8DDE8]/50 bg-[#D9C8D8]/70'
+          : 'border-white/15 bg-[#211d27]/80'
       }`}
     >
       <span
-        className={`pointer-events-none block h-5 w-5 rounded-full border border-white/40 bg-[#F4F8FD] shadow-[0_1px_5px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
+        className={`pointer-events-none block h-5 w-5 rounded-full border border-white/40 bg-[#F0E8F0] shadow-[0_1px_5px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
           checked
             ? 'translate-x-[22px]'
             : 'translate-x-[3px]'
@@ -294,9 +294,9 @@ export default function NotificationSettingsPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
-          <Loader2 className="h-5 w-5 animate-spin text-[#A8C9EE]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#D9C8D8]" />
           Memuat pengaturan...
         </div>
       </main>
@@ -304,11 +304,11 @@ export default function NotificationSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/profile"
-          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#A8C9EE]/40 hover:text-[#D6E8FA]"
+          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#D9C8D8]/40 hover:text-[#F0E8F0]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali
@@ -318,12 +318,12 @@ export default function NotificationSettingsPage() {
           <div className="liquid-glass overflow-hidden rounded-xl">
             <div className="border-b border-white/10 p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="liquid-glass flex h-11 w-11 items-center justify-center rounded-xl text-[#C3DCF7]">
+                <div className="liquid-glass flex h-11 w-11 items-center justify-center rounded-xl text-[#E8DDE8]">
                   <Bell className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <h1 className="text-xl font-bold">
+                  <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">
                     Pengaturan Notifikasi
                   </h1>
                   <p className="mt-1 text-xs text-white/50">
@@ -342,7 +342,7 @@ export default function NotificationSettingsPage() {
               )}
 
               {message && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-sm text-[#D6E8FA]">
+                <div className="flex items-center gap-2 rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/10 p-3 text-sm text-[#F0E8F0]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   {message}
                 </div>
@@ -352,7 +352,7 @@ export default function NotificationSettingsPage() {
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     {preferences.enabled ? (
-                      <Bell className="h-5 w-5 text-[#C3DCF7]" />
+                      <Bell className="h-5 w-5 text-[#E8DDE8]" />
                     ) : (
                       <BellOff className="h-5 w-5 text-white/40" />
                     )}
@@ -395,10 +395,10 @@ export default function NotificationSettingsPage() {
                     return (
                       <div
                         key={item.key}
-                        className="flex items-center justify-between gap-3 p-4 transition hover:bg-[#A8C9EE]/[0.04]"
+                        className="flex items-center justify-between gap-3 p-4 transition hover:bg-[#D9C8D8]/[0.04]"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#A8C9EE]/15 bg-[#A8C9EE]/[0.07] text-[#C3DCF7]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.07] text-[#E8DDE8]">
                             <Icon className="h-4 w-4" />
                           </div>
 
@@ -427,7 +427,7 @@ export default function NotificationSettingsPage() {
 
               <section>
                 <div className="mb-3 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#C3DCF7]" />
+                  <Clock className="h-4 w-4 text-[#E8DDE8]" />
                   <h2 className="text-sm font-semibold">
                     Jangan Ganggu
                   </h2>
@@ -467,7 +467,7 @@ export default function NotificationSettingsPage() {
                             start: event.target.value,
                           })
                         }
-                        className="mt-2 w-full rounded-lg border border-[#AEC9E5]/15 bg-[#101D2C]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#A8C9EE]/50"
+                        className="mt-2 w-full rounded-lg border border-[#D0B9CC]/15 bg-[#211d27]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#D9C8D8]/50"
                       />
                     </label>
 
@@ -482,7 +482,7 @@ export default function NotificationSettingsPage() {
                             end: event.target.value,
                           })
                         }
-                        className="mt-2 w-full rounded-lg border border-[#AEC9E5]/15 bg-[#101D2C]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#A8C9EE]/50"
+                        className="mt-2 w-full rounded-lg border border-[#D0B9CC]/15 bg-[#211d27]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#D9C8D8]/50"
                       />
                     </label>
                   </div>
@@ -502,7 +502,7 @@ export default function NotificationSettingsPage() {
                 <div className="liquid-glass divide-y divide-white/[0.07] overflow-hidden rounded-xl">
                   <div className="flex items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3">
-                      <Volume2 className="h-5 w-5 text-[#C3DCF7]" />
+                      <Volume2 className="h-5 w-5 text-[#E8DDE8]" />
                       <div>
                         <p className="text-sm font-medium">Suara</p>
                         <p className="mt-1 text-xs text-white/45">
@@ -521,7 +521,7 @@ export default function NotificationSettingsPage() {
 
                   <div className="flex items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3">
-                      <Vibrate className="h-5 w-5 text-[#C3DCF7]" />
+                      <Vibrate className="h-5 w-5 text-[#E8DDE8]" />
                       <div>
                         <p className="text-sm font-medium">Getaran</p>
                         <p className="mt-1 text-xs text-white/45">
@@ -540,7 +540,7 @@ export default function NotificationSettingsPage() {
 
                   <div className="flex items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3">
-                      <Lock className="h-5 w-5 text-[#C3DCF7]" />
+                      <Lock className="h-5 w-5 text-[#E8DDE8]" />
                       <div>
                         <p className="text-sm font-medium">
                           Sembunyikan isi notifikasi
@@ -563,7 +563,7 @@ export default function NotificationSettingsPage() {
 
               <div className="liquid-glass rounded-xl p-4">
                 <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C3DCF7]" />
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#E8DDE8]" />
                   <p className="text-xs leading-relaxed text-white/50">
                     Pengaturan ini tersimpan pada akun Ellaria kamu.
                     Izin notifikasi browser atau perangkat tetap perlu
@@ -576,7 +576,7 @@ export default function NotificationSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#D6E8FA]/30 bg-gradient-to-r from-[#C3DCF7] to-[#82A9D5] px-4 py-3 text-sm font-semibold text-[#101A29] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F0E8F0]/30 bg-gradient-to-r from-[#E8DDE8] to-[#D0B9CC] px-4 py-3 text-sm font-semibold text-[#1b1720] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
