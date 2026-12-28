@@ -1,0 +1,25 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
+type Props = {
+  seriesId: string
+  initialCount: number
+}
+
+export default function SeriesBookmarkCount({ seriesId, initialCount }: Props) {
+  const [count, setCount] = useState(initialCount)
+
+  useEffect(() => {
+    const handleChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ seriesId?: string; delta?: number }>).detail
+      if (detail?.seriesId !== seriesId || typeof detail.delta !== 'number') return
+      setCount((current) => Math.max(0, current + detail.delta))
+    }
+
+    window.addEventListener('ellaria:bookmark-change', handleChange)
+    return () => window.removeEventListener('ellaria:bookmark-change', handleChange)
+  }, [seriesId])
+
+  return <>{count.toLocaleString('id-ID')}</>
+}
