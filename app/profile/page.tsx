@@ -50,9 +50,9 @@ export default async function ProfilePage() {
   const visibleRoles = profileRoles.filter((role) => role !== 'USER')
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-4 text-white">
+    <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(56,44,57,0.78)] shadow-lg shadow-[#160f18]/10 backdrop-blur-sm">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[rgba(56,44,57,0.78)] shadow-lg shadow-[#1d1420]/15 backdrop-blur-sm">
           <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#d9b8cf]/70 via-[#d9b8cf]/25 to-[#241d27] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(36,29,39,.25), rgba(36,29,39,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
@@ -62,10 +62,10 @@ export default async function ProfilePage() {
                   <img
                     src={user.avatar}
                     alt={displayName}
-                    className="h-full w-full rounded-full border-4 border-[#241d27] object-cover"
+                    className="h-full w-full rounded-full border-4 border-[#302331] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#241d27] bg-[#382c39] text-3xl font-bold text-[#d9b8cf]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#302331] bg-[#493747] text-3xl font-bold text-[#d9b8cf]">
                     {initial}
                   </div>
                 )}
