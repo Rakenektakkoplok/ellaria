@@ -26,20 +26,20 @@ export default async function NewSeriesPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E8C477]/70">
             Ellaria Library
           </p>
-          <h1 className="mt-2 text-2xl font-bold">New Series</h1>
+          <h1 className="font-[Cambria,Georgia,serif] mt-2 text-2xl font-bold">New Series</h1>
           <p className="mt-2 text-xs text-white/45">
             Jelajahi seri terbaru yang hadir di Ellaria.
           </p>
         </div>
 
         {series.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#22364B]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#342b38]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada seri baru
             </p>
@@ -55,7 +55,7 @@ export default async function NewSeriesPage() {
                 href={`/series/${item.slug}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#22364B]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#342b38]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -69,9 +69,9 @@ export default async function NewSeriesPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#E8C477]/90 px-2 py-1 text-[9px] font-bold text-[#192838]">
+                  <span className="absolute left-2 top-2 rounded-md bg-[#E8C477]/90 px-2 py-1 text-[9px] font-bold text-[#241d27]">
                     BARU
                   </span>
 

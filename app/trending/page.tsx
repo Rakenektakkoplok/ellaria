@@ -27,20 +27,20 @@ export default async function TrendingPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]/70">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9C8D8]/70">
             Pilihan pembaca
           </p>
-          <h1 className="mt-2 text-2xl font-bold">Trending</h1>
+          <h1 className="font-[Cambria,Georgia,serif] mt-2 text-2xl font-bold">Trending</h1>
           <p className="mt-2 text-xs text-white/45">
             Seri yang sedang banyak dibaca komunitas Ellaria.
           </p>
         </div>
 
         {series.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#263d54]/60 px-4 py-10 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#493b49]/60 px-4 py-10 text-center">
             <p className="text-sm font-semibold text-white/75">
               Belum ada komik trending
             </p>
@@ -56,7 +56,7 @@ export default async function TrendingPage() {
                 href={`/series/${item.slug}`}
                 className="group min-w-0"
               >
-                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#263d54]">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-[#493b49]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -70,9 +70,9 @@ export default async function TrendingPage() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#192838] via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27] via-transparent to-black/20" />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#263d54]/90 px-2 py-1 text-[10px] font-bold text-sky-200">
+                  <span className="absolute left-2 top-2 rounded-md bg-[#493b49]/90 px-2 py-1 text-[10px] font-bold text-sky-200">
                     #{index + 1}
                   </span>
 
@@ -89,7 +89,7 @@ export default async function TrendingPage() {
                   {item.description || 'Sedang populer di Ellaria.'}
                 </p>
 
-                <p className="mt-1 text-[10px] text-[#A8C9EE]/70">
+                <p className="mt-1 text-[10px] text-[#D9C8D8]/70">
                   {item.readingCount.toLocaleString('id-ID')} kali dibaca
                 </p>
               </Link>
