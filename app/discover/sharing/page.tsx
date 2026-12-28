@@ -166,7 +166,7 @@ export default function SharingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <header className="mb-4">
           <Link
