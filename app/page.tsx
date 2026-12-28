@@ -1,5 +1,4 @@
 
-import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 
 import Announcement from '@/components/home/Announcement'
@@ -13,8 +12,8 @@ import { prisma } from '@/lib/db/prisma'
 
 export const dynamic = 'force-dynamic'
 
-const getCachedHomeData = unstable_cache(
-  async () => {
+async function getHomeData() {
+  try {
     // Keep database reads sequential: the Neon pool has a small per-instance
     // connection limit, and parallel queries here can exhaust it under load.
     const trendingSeries = await prisma.series.findMany({
@@ -90,16 +89,6 @@ const getCachedHomeData = unstable_cache(
       latestChapters,
       genres,
     }
-  },
-  ['ellaria-home-data-v2'],
-  {
-    revalidate: 60,
-  }
-)
-
-async function getHomeData() {
-  try {
-    return await getCachedHomeData()
   } catch (error) {
     console.error('HOME DATA ERROR:', error)
 
