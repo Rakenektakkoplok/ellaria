@@ -406,7 +406,7 @@ export default function ManageSharingGiveawayPage() {
                 </div>
 
                 <div className="rounded-xl bg-white/[0.035] p-3">
-                  <Gift size={15} className="mb-2 text-rose-200/60" />
+                  <Gift size={15} className="mb-2 text-[#f3dce8]/60" />
                   <p className="text-lg font-bold tabular-nums">
                     {giveaway.claimLimit}
                   </p>
@@ -454,7 +454,7 @@ export default function ManageSharingGiveawayPage() {
                       }
                       onChange={toggleAll}
                       disabled={busy}
-                      className="h-4 w-4 accent-rose-300"
+                      className="h-4 w-4 accent-[#e7a9c6]"
                     />
                     Pilih semua yang tersedia
                   </label>
@@ -493,7 +493,7 @@ export default function ManageSharingGiveawayPage() {
                         key={claim.id}
                         className={`flex items-start gap-3 rounded-xl border p-3 ${
                           selectedIds.includes(claim.id)
-                            ? 'border-rose-300/40 bg-[#e7a9c6]/[0.06]'
+                            ? 'border-[#e7a9c6]/40 bg-[#e7a9c6]/[0.06]'
                             : 'border-white/[0.08] bg-white/[0.02]'
                         } ${canSelect ? 'cursor-pointer' : 'cursor-default'}`}
                       >
@@ -503,7 +503,7 @@ export default function ManageSharingGiveawayPage() {
                             checked={selectedIds.includes(claim.id)}
                             onChange={() => toggleClaim(claim.id)}
                             disabled={busy}
-                            className="mt-1 h-4 w-4 shrink-0 accent-rose-300"
+                            className="mt-1 h-4 w-4 shrink-0 accent-[#e7a9c6]"
                           />
                         ) : (
                           <div className="mt-1 h-4 w-4 shrink-0" />
@@ -548,7 +548,7 @@ export default function ManageSharingGiveawayPage() {
                             </span>
 
                             {deliveryLabel && (
-                              <span className="rounded-full border border-rose-200/15 bg-rose-200/[0.06] px-2 py-1 text-[10px] text-[#f3dce8]">
+                              <span className="rounded-full border border-[#f3dce8]/15 bg-[#f3dce8]/[0.06] px-2 py-1 text-[10px] text-[#f3dce8]">
                                 {deliveryLabel}
                               </span>
                             )}
@@ -632,7 +632,7 @@ export default function ManageSharingGiveawayPage() {
             </section>
 
             {selectedClaims.length > 0 && (
-              <section className="mt-5 rounded-xl border border-rose-200/10 bg-rose-200/[0.035] p-4">
+              <section className="mt-5 rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.035] p-4">
                 <div className="flex items-center gap-2 text-[#f3dce8]">
                   <Send size={15} />
                   <h2 className="text-xs font-semibold">
