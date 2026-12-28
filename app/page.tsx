@@ -36,7 +36,6 @@ async function getHomeData() {
       where: {
         published: true,
         is18Plus: false,
-        type: { not: 'NOVEL' },
         chapters: { none: { isPublished: true } },
       },
       orderBy: { createdAt: 'desc' },
