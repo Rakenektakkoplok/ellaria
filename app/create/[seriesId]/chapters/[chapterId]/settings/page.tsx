@@ -152,7 +152,7 @@ export default function ChapterSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#17131f] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/create/${seriesId}/chapters/${chapterId}`}
@@ -162,7 +162,7 @@ export default function ChapterSettingsPage() {
           Kembali ke Editor Chapter
         </Link>
 
-        <section className="rounded-2xl border border-white/10 bg-[#211a2b]/90 p-4 sm:p-5">
+        <section className="rounded-2xl border border-white/10 bg-[#382c39]/90 p-4 sm:p-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-rose-200/60">
             ELLARIA CREATOR STUDIO
           </p>
@@ -195,7 +195,7 @@ export default function ChapterSettingsPage() {
                 step="0.1"
                 value={form.chapterNumber}
                 onChange={(e) => change('chapterNumber', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#241d27] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
               />
             </label>
 
@@ -205,12 +205,12 @@ export default function ChapterSettingsPage() {
                 maxLength={200}
                 value={form.title}
                 onChange={(e) => change('title', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#241d27] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
               />
             </label>
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-              <h2 className="mb-4 font-semibold">Akses dan Premium</h2>
+              <h2 className="mb-4 font-['Cambria'] font-semibold">Akses dan Premium</h2>
 
               <label className="flex items-center justify-between gap-4 py-2 text-sm">
                 <span>Chapter Premium</span>
@@ -245,7 +245,7 @@ export default function ChapterSettingsPage() {
                         waitEnabled: Number(coinPrice) > 0 ? current.waitEnabled : false,
                       }))
                     }}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#241d27] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
               )}
@@ -294,7 +294,7 @@ export default function ChapterSettingsPage() {
                     max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#241d27] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
               )}
@@ -307,7 +307,7 @@ export default function ChapterSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3.5 text-sm font-bold text-[#102033] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3.5 text-sm font-bold text-[#241d27] disabled:opacity-50"
             >
               {saving ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
