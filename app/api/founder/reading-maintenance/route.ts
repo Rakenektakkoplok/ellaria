@@ -102,7 +102,16 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid.' },
+        { status: 400 },
+      )
+    }
+
     const parsed = updateSchema.safeParse(body)
 
     if (!parsed.success) {
