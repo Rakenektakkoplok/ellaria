@@ -19,7 +19,6 @@ import {
   BookOpen,
   ChevronRight,
   Eye,
-  Lock,
   Play,
   Star,
 } from 'lucide-react'
@@ -60,12 +59,6 @@ function getTypeLabel(type: SeriesType) {
     default:
       return type
   }
-}
-
-function formatNumber(value: number) {
-  if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`
-  if (value >= 1000) return `${(value / 1000).toFixed(1)}K`
-  return String(value)
 }
 
 export async function generateMetadata({ params }: SeriesPageProps): Promise<Metadata> {
