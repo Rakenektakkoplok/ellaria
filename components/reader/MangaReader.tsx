@@ -966,8 +966,8 @@ dispatchSaveRef.current(
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/95 px-3 py-2 sm:px-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/95 px-2.5 py-2 sm:px-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
             href={backHref}
@@ -989,12 +989,12 @@ dispatchSaveRef.current(
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
 
             <button
               type="button"
               onClick={handleSelectScrollMode}
-              className={`rounded-lg px-3 py-2 text-xs ${
+              className={`rounded-lg px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs ${
                 viewMode === 'scroll'
                   ? 'bg-sky-200 text-black'
                   : 'bg-white/[0.06]'
@@ -1057,7 +1057,7 @@ dispatchSaveRef.current(
           </div>
         ) : viewMode === 'scroll' ? (
 
-          <div ref={scrollContentRef} className="mx-auto max-w-4xl">
+          <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-1 sm:px-2">
 
             {images.map((image, index) => (
               <img
@@ -1075,7 +1075,7 @@ dispatchSaveRef.current(
                   filter: `brightness(${brightness}%)`,
                   contentVisibility: 'auto',
                 }}
-                className="block h-auto w-full [content-visibility:auto]"
+                className="mx-auto block h-auto w-full max-w-full object-contain [content-visibility:auto]"
               />
             ))}
 
@@ -1084,7 +1084,7 @@ dispatchSaveRef.current(
         ) : (
 
           <div
-            className="flex min-h-[80vh] w-full items-center justify-center px-0 touch-pan-y"
+            className="flex min-h-[calc(100svh-108px)] w-full items-center justify-center px-1 touch-pan-y sm:px-3"
             onTouchStart={handlePagedTouchStart}
             onTouchEnd={handlePagedTouchEnd}
             aria-label="Halaman komik. Geser ke kiri atau kanan untuk berpindah halaman."

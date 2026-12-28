@@ -413,7 +413,7 @@ export default function NovelReader({
           paragraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="mb-5 whitespace-pre-wrap break-words text-white/85"
+              className="mb-7 whitespace-pre-wrap break-words text-white/85"
             >
               {paragraph}
             </p>
@@ -425,7 +425,7 @@ export default function NovelReader({
         )}
       </article>
 
-      <div className="mx-auto max-w-3xl px-5 pb-8 sm:px-8">
+      <div className="mx-auto max-w-[680px] px-5 pb-8 sm:px-8">
         <div className="rounded-2xl border border-sky-100/10 bg-[#192838]/80 p-4">
           <div className="mb-3 flex items-center justify-between">
             <label
