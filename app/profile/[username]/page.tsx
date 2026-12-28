@@ -26,6 +26,7 @@ import StartChatButton from '@/components/profile/StartChatButton'
 import FollowButton from '@/components/profile/FollowButton'
 import ReportUserButton from '@/components/profile/ReportUserButton'
 import BlockUserButton from '@/components/profile/BlockUserButton'
+import FollowStats from '@/components/profile/FollowStats'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -365,8 +366,11 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatCard icon={<User className="h-3.5 w-3.5" />} label="Level" value={user.level.toLocaleString('id-ID')} />
               <StatCard icon={<FileText className="h-3.5 w-3.5" />} label="EXP" value={user.exp.toLocaleString('id-ID')} />
-              <StatCard icon={<Users className="h-3.5 w-3.5" />} label="Following" value={user.followingCount.toLocaleString('id-ID')} />
-              <StatCard icon={<Users className="h-3.5 w-3.5" />} label="Followers" value={user.followersCount.toLocaleString('id-ID')} />
+              <FollowStats
+                userId={user.id}
+                followersCount={user.followersCount}
+                followingCount={user.followingCount}
+              />
             </div>
 
             <div className="mt-4 rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-4">
