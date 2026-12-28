@@ -6,6 +6,8 @@ import { prisma } from '@/lib/db/prisma'
 import type { SeriesStatus, SeriesType } from '@prisma/client'
 import BookmarkButton from '@/components/series/BookmarkButton'
 import SeriesViewCount from '@/components/series/SeriesViewCount'
+import SeriesBookmarkCount from '@/components/series/SeriesBookmarkCount'
+import SeriesRatingAverage from '@/components/series/SeriesRatingAverage'
 import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
@@ -262,7 +264,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               </div>
               <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
                 <Star size={17} className="mx-auto mb-1.5 text-[#d9c28d]" />
-                <p className="font-cambria text-base font-bold tabular-nums text-white">{series.rating.toFixed(1)}</p>
+                <p className="font-cambria text-base font-bold tabular-nums text-white"><SeriesRatingAverage seriesId={series.id} initialAverage={series.rating} /></p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Rating</p>
               </div>
               <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
@@ -272,7 +274,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               </div>
               <div className="rounded-xl border border-[#d9a0bd]/15 bg-[#4b3947]/55 px-3 py-3">
                 <Bookmark size={14} className="mx-auto mb-1 text-[#e7b4cb]" />
-                <p className="font-cambria text-base font-bold tabular-nums text-white">{series._count.bookmarks}</p>
+                <p className="font-cambria text-base font-bold tabular-nums text-white"><SeriesBookmarkCount seriesId={series.id} initialCount={series._count.bookmarks} /></p>
                 <p className="mt-0.5 text-[11px] font-medium text-[#c9aebb]">Bookmarks</p>
               </div>
             </div>
