@@ -160,7 +160,10 @@ export async function GET(_request: Request, context: RouteContext) {
         if (!image) {
           const userId = viewerIdentity?.id
           const isUploader =
-            Boolean(userId) && key.startsWith('chapters/' + userId + '-')
+            Boolean(userId) && (
+              key.startsWith('chapters/' + userId + '/') ||
+              key.startsWith('chapters/' + userId + '-')
+            )
 
           if (!isUploader && !isChapterPrivileged) {
             return NextResponse.json(
