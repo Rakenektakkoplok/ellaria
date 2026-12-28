@@ -55,7 +55,7 @@ export default function ShopPage() {
     }catch(cause){setError(cause instanceof Error?cause.message:'Pembelian gagal.')}
     finally{setBusy('')}
   }
-  return <main className="min-h-screen bg-[#241d27] px-3 pb-28 pt-3 text-white sm:px-5 sm:pt-5">
+  return <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-3 text-white sm:px-5 sm:pt-5">
     <div className="mx-auto max-w-7xl">
       <section className="relative overflow-hidden rounded-2xl border border-[#D0B9CC]/15 bg-gradient-to-br from-[#493b49]/90 via-[#342b38]/90 to-[#29242e]/95 p-3 shadow-md shadow-black/10 sm:p-4">
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#D0B9CC]/10 blur-3xl"/>
@@ -82,7 +82,7 @@ export default function ShopPage() {
 function ProductCard({kind,item,busy,disabled,isUnlimited,onBuy}:{kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item';item:Product;busy:boolean;disabled:boolean;isUnlimited:boolean;onBuy:(kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item',id:string)=>void}){
   return (
     <article className="grid min-w-0 grid-cols-[48px_minmax(0,1fr)_82px] items-center gap-2 rounded-xl border border-[#D0B9CC]/15 bg-[#382c39]/75 p-2.5 sm:grid-cols-[56px_minmax(0,1fr)_96px] sm:gap-3">
-      <div className="row-span-3 flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D0B9CC]/20 bg-[#241d27] sm:h-14 sm:w-14">
+      <div className="row-span-3 flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#D0B9CC]/20 bg-[#302331] sm:h-14 sm:w-14">
         {(kind==='frame'||kind==='banner')&&item.image?<img src={item.image} alt="" className="h-full w-full object-contain"/>:kind==='frame'?<Frame size={23} className="text-[#D9C8D8]"/>:kind==='item'?<Package size={23} className="text-[#D9C8D8]"/>:kind==='bannerEffect'||kind==='chatBubble'?<Sparkles size={23} className="text-[#D9C8D8]"/>:<BadgeCheck size={23} style={{color:item.color||'#e5cddd'}}/>}
       </div>
       <div className="min-w-0 self-end">
