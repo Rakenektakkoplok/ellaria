@@ -329,19 +329,19 @@ export default function NovelReader({
     .filter(Boolean)
 
   return (
-    <main className="min-h-screen bg-[#101d2b] font-times text-white">
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-3 py-2.5 sm:px-4">
+    <main className="min-h-screen bg-[#241d27] font-times text-white">
+      <header className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
               href={backHref}
               aria-label="Kembali ke detail karya"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-sky-100/[0.06] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-100/10 bg-rose-100/[0.06] text-white/75 transition hover:bg-rose-100/[0.12] hover:text-white"
             >
               <ArrowLeft size={18} />
             </Link>
             <div className="min-w-0 flex-1">
-              <p className="font-lucida-bright text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
+              <p className="font-lucida-bright text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200/50">
             ELLARIA READER
           </p>
 
@@ -357,7 +357,7 @@ export default function NovelReader({
               onClick={() =>
                 setFontSize((value) => Math.max(14, value - 1))
               }
-              className="rounded-lg border border-sky-100/10 bg-sky-100/[0.06] px-3 py-2 text-xs text-sky-100"
+              className="rounded-lg border border-rose-100/10 bg-rose-100/[0.06] px-3 py-2 text-xs text-rose-100"
             >
               A-
             </button>
@@ -367,7 +367,7 @@ export default function NovelReader({
               onClick={() =>
                 setFontSize((value) => Math.min(28, value + 1))
               }
-              className="rounded-lg border border-sky-100/10 bg-sky-100/[0.06] px-3 py-2 text-xs text-sky-100"
+              className="rounded-lg border border-rose-100/10 bg-rose-100/[0.06] px-3 py-2 text-xs text-rose-100"
             >
               A+
             </button>
@@ -377,8 +377,8 @@ export default function NovelReader({
               onClick={() => setFontFamily('times')}
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'times'
-                  ? 'bg-sky-200 text-[#101d2b]'
-                  : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
+                  ? 'bg-rose-200 text-[#241d27]'
+                  : 'border border-rose-100/10 bg-rose-100/[0.06] text-white/65'
               }`}
             >
               Times New Roman
@@ -389,13 +389,13 @@ export default function NovelReader({
               onClick={() => setFontFamily('cambria')}
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'cambria'
-                  ? 'bg-sky-200 text-[#101d2b]'
-                  : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
+                  ? 'bg-rose-200 text-[#241d27]'
+                  : 'border border-rose-100/10 bg-rose-100/[0.06] text-white/65'
               }`}
             >
               Cambria
             </button>
-            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-sky-200 text-[#101d2b]' : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'}`}>
+            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-rose-200 text-[#241d27]' : 'border border-rose-100/10 bg-rose-100/[0.06] text-white/65'}`}>
               Lucida Bright
             </button>
           </div>
@@ -422,14 +422,14 @@ export default function NovelReader({
             </p>
           ))
         ) : (
-          <p className="rounded-2xl border border-sky-100/10 bg-sky-100/[0.04] p-5 text-center font-sans text-sm text-white/40">
+          <p className="rounded-2xl border border-rose-100/10 bg-rose-100/[0.04] p-5 text-center font-sans text-sm text-white/40">
             Isi chapter belum tersedia.
           </p>
         )}
       </article>
 
       <div className="mx-auto max-w-[680px] px-5 pb-8 sm:px-8">
-        <div className="rounded-2xl border border-sky-100/10 bg-[#192838]/80 p-4">
+        <div className="rounded-2xl border border-rose-100/10 bg-[#302331]/80 p-4">
           <div className="mb-3 flex items-center justify-between">
             <label
               htmlFor="novel-line-height"
@@ -437,7 +437,7 @@ export default function NovelReader({
             >
               Jarak baris
             </label>
-            <span className="text-xs tabular-nums text-sky-100/65">
+            <span className="text-xs tabular-nums text-rose-100/65">
               {lineHeight.toFixed(1)}
             </span>
           </div>
@@ -452,7 +452,7 @@ export default function NovelReader({
             onChange={(event) =>
               setLineHeight(Number(event.target.value))
             }
-            className="w-full accent-sky-200"
+            className="w-full accent-rose-200"
           />
         </div>
       </div>
