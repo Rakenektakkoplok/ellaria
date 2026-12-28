@@ -993,6 +993,11 @@ dispatchSaveRef.current(
     warmImage(currentPage - 1)
   }, [viewMode, currentPage, images])
 
+  const safeCurrentPage = Math.min(
+    Math.max(currentPage, 0),
+    Math.max(0, images.length - 1)
+  )
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
@@ -1028,7 +1033,7 @@ dispatchSaveRef.current(
             <p className="font-lucida-bright text-[10px] text-white/45">
               {viewMode === 'scroll'
                 ? 'Gulir panjang'
-                : `Halaman ${currentPage + 1} / ${images.length}`}
+                : `Halaman ${safeCurrentPage + 1} / ${images.length}`}
             </p>
           </div>
 
@@ -1144,12 +1149,12 @@ dispatchSaveRef.current(
           >
 
   <img
-    src={images[currentPage].url}
-    alt={`${title} page ${currentPage + 1}`}
+    src={images[safeCurrentPage].url}
+    alt={`${title} page ${safeCurrentPage + 1}`}
     decoding="async"
     fetchPriority="high"
-    width={images[currentPage].width ?? undefined}
-    height={images[currentPage].height ?? undefined}
+    width={images[safeCurrentPage].width ?? undefined}
+    height={images[safeCurrentPage].height ?? undefined}
     style={{ filter: `brightness(${brightness}%)` }}
     className="max-h-[calc(100dvh-140px)] w-full max-w-4xl object-contain"
   />
@@ -1176,7 +1181,7 @@ dispatchSaveRef.current(
             </button>
 
             <span className="text-xs text-white/55">
-              {currentPage + 1} / {images.length}
+              {safeCurrentPage + 1} / {images.length}
             </span>
 
             <button
