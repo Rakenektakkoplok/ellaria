@@ -116,7 +116,7 @@ export function StorageCleanupPanel() {
           <h2 className="text-lg font-semibold text-white">
             Storage Cleanup
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-white/45">
             File chapter tanpa referensi database dan berumur minimal 24 jam.
           </p>
         </div>
@@ -132,7 +132,7 @@ export function StorageCleanupPanel() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-white/65">
           {loading ? 'Memeriksa file...' : `${files.length} kandidat ditemukan`}
         </p>
 
@@ -141,7 +141,7 @@ export function StorageCleanupPanel() {
             type="button"
             onClick={toggleAll}
             disabled={loading || deleting || files.length === 0}
-            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 disabled:opacity-40"
+            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 disabled:opacity-40"
           >
             {selected.length === files.length && files.length > 0
               ? 'Batalkan pilihan'
@@ -167,7 +167,7 @@ export function StorageCleanupPanel() {
 
       <div className="mt-4 space-y-2">
         {!loading && files.length === 0 && (
-          <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5 text-center text-sm text-slate-400">
+          <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5 text-center text-sm text-white/45">
             Tidak ada file yatim yang memenuhi syarat.
           </div>
         )}
@@ -189,7 +189,7 @@ export function StorageCleanupPanel() {
               <span className="block break-all text-sm text-rose-100/80">
                 {file.key}
               </span>
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-white/35">
                 {formatSize(file.size)}
                 {file.lastModified
                   ? ` · ${new Date(file.lastModified).toLocaleString('id-ID')}`
@@ -200,7 +200,7 @@ export function StorageCleanupPanel() {
         ))}
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-slate-500">
+      <p className="mt-4 text-xs leading-relaxed text-white/35">
         File yang masih dipakai chapter tidak ditampilkan. Penghapusan
         dibatasi maksimal 100 file per proses dan dicatat di Audit Log.
       </p>
