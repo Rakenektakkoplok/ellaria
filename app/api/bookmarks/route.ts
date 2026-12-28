@@ -28,6 +28,10 @@ export async function GET() {
     const bookmarks = await prisma.bookmark.findMany({
       where: {
         userId: session.user.id,
+        series: {
+          published: true,
+          is18Plus: false,
+        },
       },
 
       include: {
@@ -106,10 +110,13 @@ export async function POST(req: Request) {
       )
     }
 
-    const series = await prisma.series.findUnique({
+    const series = await prisma.series.findFirst({
       where: {
         id: seriesId,
+        published: true,
+        is18Plus: false,
       },
+      select: { id: true },
     })
 
     if (!series) {
