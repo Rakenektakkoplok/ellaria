@@ -265,7 +265,7 @@ export default function SearchContent() {
 
         <header className="mb-5 sm:mb-8">
           <div className="mb-2 flex items-center gap-3">
-            <div className="h-7 w-1 rounded-full bg-violet-300 sm:h-8" />
+            <div className="h-7 w-1 rounded-full bg-rose-300 sm:h-8" />
             <h1 className="text-2xl font-bold text-white sm:text-3xl">Pencarian</h1>
           </div>
 
@@ -276,21 +276,21 @@ export default function SearchContent() {
 
         <form onSubmit={handleSearch} className="mb-6 flex flex-col gap-2.5 sm:mb-7 sm:flex-row">
           <div className="group relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-violet-300/55" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-rose-300/55" />
 
             <input
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Cari komik, author, translator..."
-              className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.045] pl-12 pr-4 text-sm text-white outline-none backdrop-blur-2xl placeholder:text-white/30 focus:border-violet-300/50 sm:h-14"
+              className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.045] pl-12 pr-4 text-sm text-white outline-none backdrop-blur-2xl placeholder:text-white/30 focus:border-rose-300/50 sm:h-14"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-violet-300/30 bg-violet-400/15 px-6 text-sm font-semibold text-violet-100 backdrop-blur-xl disabled:opacity-50 sm:h-14"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-rose-300/30 bg-rose-400/15 px-6 text-sm font-semibold text-rose-100 backdrop-blur-xl disabled:opacity-50 sm:h-14"
           >
             <Search className="h-4 w-4" />
             {loading ? "Mencari..." : "Cari"}
@@ -310,7 +310,7 @@ export default function SearchContent() {
                   onClick={() => changeTab(tab.value)}
                   className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-xs transition sm:h-11 sm:px-4 sm:text-sm ${
                     active
-                      ? "border-violet-300/25 bg-violet-400/15 text-violet-200"
+                      ? "border-rose-300/25 bg-rose-400/15 text-rose-200"
                       : "border-transparent text-white/45 hover:bg-white/[0.05]"
                   }`}
                 >
@@ -344,14 +344,14 @@ export default function SearchContent() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-violet-300/[0.045] p-3.5 sm:p-5">
+            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-rose-300/[0.045] p-3.5 sm:p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-white">Jelajahi Genre</h3>
                   <p className="mt-1 text-xs text-white/40">Pilih satu atau beberapa genre.</p>
                 </div>
 
-                <span className="text-xs text-violet-200/70">
+                <span className="text-xs text-rose-200/70">
                   {genresLoading ? "Memuat..." : `${genres.length} genre`}
                 </span>
               </div>
@@ -363,7 +363,7 @@ export default function SearchContent() {
                     value={genreSearch}
                     onChange={e => setGenreSearch(e.target.value)}
                     placeholder="Cari genre..."
-                    className="mb-3 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-violet-300/50"
+                    className="mb-3 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-300/50"
                   />
 
                   <div className="flex max-h-52 flex-wrap gap-2 overflow-y-auto">
@@ -372,7 +372,7 @@ export default function SearchContent() {
                       onClick={() => setGenre([])}
                       className={`rounded-full border px-3 py-2 text-xs ${
                         genre.length === 0
-                          ? "border-violet-200/40 bg-violet-300/20 text-violet-100"
+                          ? "border-rose-200/40 bg-rose-300/20 text-rose-100"
                           : "border-white/10 bg-white/[0.035] text-white/55"
                       }`}
                     >
@@ -391,7 +391,7 @@ export default function SearchContent() {
                             onClick={() => toggleGenre(g.slug)}
                             className={`rounded-full border px-3 py-2 text-xs ${
                               active
-                                ? "border-violet-200/40 bg-violet-300/20 text-violet-100"
+                                ? "border-rose-200/40 bg-rose-300/20 text-rose-100"
                                 : "border-white/10 bg-white/[0.035] text-white/55"
                             }`}
                           >
@@ -409,7 +409,7 @@ export default function SearchContent() {
                           key={slug}
                           type="button"
                           onClick={() => toggleGenre(slug)}
-                          className="rounded-full border border-violet-300/20 bg-violet-300/10 px-3 py-1.5 text-xs text-violet-100"
+                          className="rounded-full border border-rose-300/20 bg-rose-300/10 px-3 py-1.5 text-xs text-rose-100"
                         >
                           {genres.find(g => g.slug === slug)?.name || slug}
                           {" "}
@@ -448,7 +448,7 @@ export default function SearchContent() {
 
         {loading && (
           <div className="rounded-3xl border border-white/10 bg-white/[0.035] py-20 text-center text-sm text-white/50">
-            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-violet-300/20 border-t-violet-300" />
+            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-rose-300/20 border-t-rose-300" />
             Mencari...
           </div>
         )}
@@ -469,7 +469,7 @@ export default function SearchContent() {
 
         {!loading && !error && !hasResults && (
           <div className="rounded-3xl border border-white/10 bg-white/[0.035] px-5 py-16 text-center">
-            <Search className="mx-auto mb-4 h-8 w-8 text-violet-200/70" />
+            <Search className="mx-auto mb-4 h-8 w-8 text-rose-200/70" />
             <h2 className="font-semibold text-white">Tidak ada hasil</h2>
             <p className="mt-2 text-sm text-white/40">
               Coba kata kunci lain atau ubah filter pencarian.
@@ -564,7 +564,7 @@ export default function SearchContent() {
               Sebelumnya
             </button>
 
-            <span className="flex h-10 items-center rounded-xl border border-violet-300/15 bg-violet-300/10 px-4 text-sm text-violet-200">
+            <span className="flex h-10 items-center rounded-xl border border-rose-300/15 bg-rose-300/10 px-4 text-sm text-rose-200">
               {page} / {totalPages}
             </span>
 
@@ -602,7 +602,7 @@ function FilterSelect({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(v => !v)}
-        className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs text-white/80 backdrop-blur-xl hover:border-violet-300/30"
+        className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs text-white/80 backdrop-blur-xl hover:border-rose-300/30"
       >
         {selected.label}
         <span className={open ? "rotate-180" : ""}>⌄</span>
@@ -623,7 +623,7 @@ function FilterSelect({
                 }}
                 className={`flex w-full items-center justify-between gap-4 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-xs ${
                   active
-                    ? "bg-violet-300/15 text-violet-100"
+                    ? "bg-rose-300/15 text-rose-100"
                     : "text-white/65 hover:bg-white/[0.07]"
                 }`}
               >
@@ -650,7 +650,7 @@ function ResultSection({
   return (
     <section>
       <div className="mb-3 flex items-center gap-3">
-        <div className="h-6 w-1 rounded-full bg-violet-300" />
+        <div className="h-6 w-1 rounded-full bg-rose-300" />
         <h2 className="text-lg font-bold text-white">{title}</h2>
         <span className="rounded-full border border-white/[0.08] bg-white/[0.05] px-2 py-0.5 text-xs text-white/45">
           {count}
@@ -664,7 +664,7 @@ function ResultSection({
 function SeriesCard({ item }: { item: SeriesItem }) {
   return (
     <Link href={`/series/${item.slug}`} className="group min-w-0">
-      <article className="h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] shadow-lg backdrop-blur-xl transition hover:-translate-y-1 hover:border-violet-300/30">
+      <article className="h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] shadow-lg backdrop-blur-xl transition hover:-translate-y-1 hover:border-rose-300/30">
         <div className="relative aspect-[3/4] overflow-hidden bg-white/[0.04]">
           {item.cover ? (
             <img
@@ -679,7 +679,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
             </div>
           )}
 
-          <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/55 px-2 py-1 text-[10px] text-violet-100">
+          <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/55 px-2 py-1 text-[10px] text-rose-100">
             {typeLabel(item.type)}
           </span>
 
@@ -697,7 +697,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
         </div>
 
         <div className="p-3">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-white group-hover:text-violet-200">
+          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-white group-hover:text-rose-200">
             {item.title}
           </h3>
 
@@ -728,7 +728,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
               {item.genres.slice(0, 2).map(g => (
                 <span
                   key={g.id}
-                  className="truncate rounded-full bg-violet-300/[0.07] px-2 py-1 text-[9px] text-violet-100/70"
+                  className="truncate rounded-full bg-rose-300/[0.07] px-2 py-1 text-[9px] text-rose-100/70"
                 >
                   {g.name}
                 </span>
@@ -758,17 +758,17 @@ function PersonCard({
 }) {
   return (
     <Link href={href} className="group">
-      <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3 backdrop-blur-xl transition hover:border-violet-300/30 hover:bg-violet-300/[0.06]">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-violet-300/10 bg-violet-300/10">
+      <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rose-300/10 bg-rose-300/10">
           {avatar ? (
             <img src={avatar} alt={name} loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <User className="h-5 w-5 text-violet-200/70" />
+            <User className="h-5 w-5 text-rose-200/70" />
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-white group-hover:text-violet-200">
+          <h3 className="truncate text-sm font-semibold text-white group-hover:text-rose-200">
             {name}
           </h3>
 
@@ -781,7 +781,7 @@ function PersonCard({
           )}
 
           {meta && (
-            <p className="mt-1 truncate text-[11px] text-violet-200/65">{meta}</p>
+            <p className="mt-1 truncate text-[11px] text-rose-200/65">{meta}</p>
           )}
         </div>
       </article>
@@ -791,13 +791,13 @@ function PersonCard({
 
 function CommunityCard({ item }: { item: CommunityItem }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 backdrop-blur-xl transition hover:border-violet-300/30 hover:bg-violet-300/[0.06]">
+    <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-violet-300/10 bg-violet-300/10">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rose-300/10 bg-rose-300/10">
           {item.avatar ? (
             <img src={item.avatar} alt={item.name} loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <Users className="h-5 w-5 text-violet-200/70" />
+            <Users className="h-5 w-5 text-rose-200/70" />
           )}
         </div>
 
