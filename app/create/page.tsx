@@ -373,7 +373,7 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white md:pb-10">
+      <main className="min-h-screen bg-[#17131f] px-3 pb-28 pt-4 text-white md:pb-10">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
@@ -480,7 +480,7 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#17131f] px-3 pb-28 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -668,9 +668,9 @@ export default function CreatePage() {
             <section className="mb-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="font-semibold">Karya Saya</h2>
+                  <h2 className="font-bold tracking-tight [font-family:Cambria,serif] text-lg">Koleksi Karya</h2>
                   <p className="mt-1 text-xs text-white/45">
-                    Kelola komik dan novel dari satu tempat.
+                    Pisahkan koleksi komik dan novel agar lebih mudah dikelola.
                   </p>
                 </div>
                 <button
@@ -684,13 +684,13 @@ export default function CreatePage() {
               </div>
 
               {!loading && series.length > 0 && (
-                <div className="mb-4 space-y-3">
+                <div className="mb-4 rounded-2xl border border-white/10 bg-[#211a2b]/80 p-3 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {([{value:'ALL',label:'Semua'}, {value:'COMIC',label:'Comic'}, {value:'NOVEL',label:'Novel'}] as const).map((tab) => (
-                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-sky-200/35 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
+                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-violet-200/35 bg-violet-200/15 text-violet-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
                     ))}
                   </div>
-                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#101d2b]/80 px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-sky-200/35" />
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-violet-200/40" />
                 </div>
               )}
 
@@ -724,13 +724,13 @@ export default function CreatePage() {
               ) : (
                 visibleSeries.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/10 p-7 text-center text-xs text-white/40">Tidak ada karya yang cocok dengan pencarian ini.</div>
-                ) : <div className="grid gap-2.5 md:grid-cols-2">
+                ) : <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   {visibleSeries.map((item) => (
                     <article
                       key={item.id}
-                      className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#101d2b]/75 p-3"
+                      className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#211a2b]/85 p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
                     >
-                      <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/5">
+                      <div className="flex h-24 w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#493b59]">
                         {item.cover ? (
                           <img
                             src={item.cover}
@@ -775,19 +775,19 @@ export default function CreatePage() {
                           </span>
                         </div>
 
-                        <div className="mt-4 flex flex-col gap-2">
+                        <div className="mt-3 grid grid-cols-2 gap-1.5">
                           <Link
                             href={`/create/${item.id}/settings`}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-3 py-2.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-200/15"
+                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-violet-200/20 bg-violet-200/[0.07] px-2 py-2 text-[10px] font-semibold text-violet-100 transition hover:bg-violet-200/15"
                           >
                             <PenLine size={15} />
-                            Edit Informasi Series
+                            Edit Informasi
                             <ArrowUpRight size={15} />
                           </Link>
 
                           <Link
                             href={`/create/${item.id}`}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
+                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-2 text-[10px] font-medium text-white/65 transition hover:bg-white/10 hover:text-white"
                           >
                             <BookOpen size={15} />
                             Kelola Chapter
@@ -797,10 +797,10 @@ export default function CreatePage() {
                             type="button"
                             onClick={() => void deleteSeries(item)}
                             disabled={Boolean(deletingSeriesId)}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-300/15 bg-red-300/[0.05] px-3 py-2.5 text-xs font-semibold text-red-200 transition hover:bg-red-300/10 disabled:opacity-50"
+                            className="col-span-2 inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-red-300/15 bg-red-300/[0.05] px-2 py-2 text-[10px] font-semibold text-red-200 transition hover:bg-red-300/10 disabled:opacity-50"
                           >
                             {deletingSeriesId === item.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
-                            Hapus Series
+                            Hapus Karya
                           </button>
                         </div>
                       </div>
