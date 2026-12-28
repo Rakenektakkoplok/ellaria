@@ -10,6 +10,8 @@ type NovelReaderProps = {
   title?: string
   content?: string
   backHref?: string
+  previousChapterHref?: string | null
+  nextChapterHref?: string | null
 }
 
 function clampProgress(value: number): number {
@@ -23,6 +25,8 @@ export default function NovelReader({
   title = 'Novel',
   content = '',
   backHref = '/discover',
+  previousChapterHref = null,
+  nextChapterHref = null,
 }: NovelReaderProps) {
   const [fontSize, setFontSize] = useState(18)
   const [lineHeight, setLineHeight] = useState(1.8)
@@ -439,6 +443,20 @@ export default function NovelReader({
               Lucida Bright
             </button>
           </div>
+          {(previousChapterHref || nextChapterHref) && (
+            <nav aria-label="Navigasi chapter" className="mt-2 flex items-center gap-2">
+              {previousChapterHref ? (
+                <Link href={previousChapterHref} className="flex-1 rounded-lg border border-rose-100/15 bg-rose-100/[0.05] px-3 py-2 text-center text-xs text-rose-100 transition hover:bg-rose-100/10">
+                  Chapter sebelumnya
+                </Link>
+              ) : <span className="flex-1" />}
+              {nextChapterHref ? (
+                <Link href={nextChapterHref} className="flex-1 rounded-lg bg-rose-200 px-3 py-2 text-center text-xs font-semibold text-[#241d27] transition hover:bg-rose-100">
+                  Chapter berikutnya
+                </Link>
+              ) : <span className="flex-1" />}
+            </nav>
+          )}
         </div>
       </header>}
 
