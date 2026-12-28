@@ -188,7 +188,7 @@ export default function InventoryPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#d9b8cf]" />
           Memuat inventory...
@@ -198,7 +198,7 @@ export default function InventoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
         <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#e5cddd]/75 transition hover:text-white">
           <ArrowLeft size={15} /> Kembali ke Shop
@@ -255,7 +255,7 @@ export default function InventoryPage() {
                 {data.frames.map(item => (
                   <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#d9b8cf]/20 bg-[#241d27]">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#d9b8cf]/20 bg-[#302331]">
                         {item.frame.image ? <img src={item.frame.image} alt="" className="h-full w-full object-contain" /> : <Frame size={22} className="text-[#d9b8cf]" />}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -346,7 +346,7 @@ export default function InventoryPage() {
                 {data.titles.map(item => (
                   <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d9b8cf]/15 bg-[#241d27]">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d9b8cf]/15 bg-[#302331]">
                         <Tag size={20} style={{ color: item.title.color || '#e5cddd' }} />
                       </div>
                       <div className="min-w-0 flex-1">
