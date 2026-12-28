@@ -445,7 +445,7 @@ export default function GlobalChatPage() {
 
   if (status === 'loading' || (loading && status === 'authenticated')) {
     return (
-      <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081522] text-white">
+      <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#192838] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#8eb8d7]" />
           Membuka komunitas...
@@ -456,8 +456,8 @@ export default function GlobalChatPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081522] px-4 text-white">
-        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#102338]/90 p-7 text-center backdrop-blur-xl">
+      <main className="fixed inset-0 z-[120] flex items-center justify-center bg-[#192838] px-4 text-white">
+        <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#192d42]/90 p-7 text-center backdrop-blur-xl">
           <MessageCircle className="mx-auto h-9 w-9 text-[#8eb8d7]" />
           <h1 className="mt-4 text-xl font-bold">Global Chat</h1>
           <p className="mt-2 text-sm text-white/50">
@@ -475,8 +475,8 @@ export default function GlobalChatPage() {
   }
 
   return (
-    <main className="fixed inset-0 z-[120] flex h-[100dvh] flex-col overflow-hidden bg-[#081522] text-white">
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0c1b2b]/95 px-3 pb-3 pt-[calc(12px+env(safe-area-inset-top))] shadow-lg backdrop-blur-2xl sm:px-5">
+    <main className="fixed inset-0 z-[120] flex h-[100dvh] flex-col overflow-hidden bg-[#192838] text-white">
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#142638]/95 px-3 pb-3 pt-[calc(12px+env(safe-area-inset-top))] shadow-sm backdrop-blur-md sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/chat"
@@ -536,7 +536,7 @@ export default function GlobalChatPage() {
               <button type="button" onClick={() => setManageOpen(false)} aria-label="Tutup pengelolaan anggota" className="rounded-lg p-2 text-white/50 hover:bg-white/5"><X className="h-4 w-4" /></button>
             </div>
             <form onSubmit={inviteMember} className="mb-3 flex gap-2">
-              <input value={memberUsername} onChange={event => setMemberUsername(event.target.value)} maxLength={30} placeholder="Username yang akan diundang" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#081522] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30" />
+              <input value={memberUsername} onChange={event => setMemberUsername(event.target.value)} maxLength={30} placeholder="Username yang akan diundang" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30" />
               <button type="submit" disabled={!memberUsername.trim() || memberActionBusy} className="inline-flex items-center gap-1.5 rounded-xl bg-[#a7d3f0] px-3 py-2.5 text-xs font-semibold text-[#102337] disabled:opacity-50"><UserPlus className="h-3.5 w-3.5" /> Undang</button>
             </form>
             {memberMessage && <p role="status" className="mb-3 rounded-lg bg-white/[0.05] px-3 py-2 text-[11px] text-[#b9d8ed]">{memberMessage}</p>}
@@ -713,7 +713,7 @@ export default function GlobalChatPage() {
         </div>
       )}
 
-      <footer className="z-10 shrink-0 border-t border-white/[0.08] bg-[#0c1b2b]/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-2xl sm:px-5">
+      <footer className="z-10 shrink-0 border-t border-white/[0.08] bg-[#142638]/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:px-5">
         <div className="mx-auto max-w-3xl">
           {replyTo && (
             <div className="mb-2 flex items-center gap-3 rounded-xl border border-[#8eb8d7]/15 bg-[#8eb8d7]/[0.07] px-3 py-2">

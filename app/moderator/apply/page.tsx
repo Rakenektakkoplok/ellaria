@@ -87,15 +87,15 @@ export default function ModeratorApplyPage() {
   const hasPending = applications.some((item) => item.status === 'PENDING')
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-10 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 py-6 text-white">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="text-sm text-[#A8C9EE] hover:underline">← Kembali ke Ellaria</Link>
         <Link href="/team/apply" className="ml-4 text-sm text-sky-200 hover:underline">Pengajuan Creator / Translator</Link>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#0b1016] p-6 shadow-2xl md:p-8">
-          <div className="mb-7">
+        <div className="mt-4 rounded-xl border border-white/10 bg-[#192838]/85 p-4 shadow-md md:p-5">
+          <div className="mb-5">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A8C9EE]">ELLARIA TEAM</p>
-            <h1 className="mt-2 text-3xl font-bold">Pengajuan Moderator</h1>
+            <h1 className="mt-1 text-2xl font-bold">Pengajuan Moderator</h1>
             <p className="mt-3 text-sm leading-6 text-white/60">
               Isi formulir ini jika kamu ingin membantu menjaga komunitas dan kualitas konten Ellaria.
               Pengajuan akan diperiksa oleh Founder. Mengirim formulir tidak otomatis memberikan role Moderator.
@@ -110,7 +110,7 @@ export default function ModeratorApplyPage() {
           ) : (
             <>
               {applications.length > 0 && (
-                <section className="mb-7 space-y-3">
+                <section className="mb-5 space-y-3">
                   <h2 className="font-semibold">Riwayat pengajuan</h2>
                   {applications.map((application) => (
                     <div key={application.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">

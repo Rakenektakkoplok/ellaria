@@ -1010,7 +1010,7 @@ export default function DirectMessagePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#0c1421] text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
         <Loader2 className="h-5 w-5 animate-spin text-sky-200" />
         <span className="ml-2 text-sm text-white/50">
           Membuka percakapan...
@@ -1021,7 +1021,7 @@ export default function DirectMessagePage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#0c1421] text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
         <a href="/login" className="text-sm text-sky-200 underline">
           Login untuk membuka pesan
         </a>
@@ -1031,7 +1031,7 @@ export default function DirectMessagePage() {
 
   if (!conversation || (!user && !conversation.isGroup)) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#0c1421] px-5 text-center text-white">
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#192838] px-5 text-center text-white">
         <p className="text-sm text-white/60">
           {error || 'Percakapan tidak ditemukan.'}
         </p>
@@ -1047,8 +1047,8 @@ export default function DirectMessagePage() {
   }
 
   return (
-    <main className="fixed inset-0 z-[120] flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#0c1421] text-white">
-      <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#0c1421]/95 px-3 py-3">
+    <main className="fixed inset-0 z-[120] flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#192838] text-white">
+      <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#192838]/95 px-3 py-3">
         <button
           type="button"
           onClick={() => router.push('/chat')}
@@ -1366,7 +1366,7 @@ export default function DirectMessagePage() {
       </section>
 
       {!isIncomingPending && !(isOutgoingPending && messages.length > 0) ? (
-      <footer className="shrink-0 border-t border-white/[0.08] bg-[#0c1421] px-3 py-3 sm:px-5">
+      <footer className="shrink-0 border-t border-white/[0.08] bg-[#192838] px-3 py-3 sm:px-5">
         {replyTo && (
           <div className="mx-auto mb-2 flex max-w-2xl items-center justify-between rounded-lg border border-sky-100/10 bg-sky-100/[0.05] px-3 py-2 text-xs text-white/55">
             <span className="truncate">
@@ -1440,7 +1440,7 @@ export default function DirectMessagePage() {
         </form>
       </footer>
       ) : (
-        <div className="shrink-0 border-t border-white/[0.08] bg-[#0c1421] px-4 py-4 text-center text-xs text-white/40">
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#192838] px-4 py-4 text-center text-xs text-white/40">
           {isIncomingPending ? 'Terima permintaan pesan untuk mulai membalas.' : 'Menunggu penerima menerima permintaan pesan.'}
         </div>
       )}

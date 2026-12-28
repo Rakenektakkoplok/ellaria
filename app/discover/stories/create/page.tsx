@@ -124,20 +124,20 @@ export default function CreateStoryPage() {
   const isVideo = Boolean(file && VIDEO_TYPES.includes(file.type))
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-xl">
         <Link href="/discover/stories" className="mb-5 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/70">
           <ArrowLeft size={15} /> Kembali ke Stories
         </Link>
 
-        <div className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/90 p-4 shadow-xl shadow-black/10 sm:p-6">
-          <h1 className="text-xl font-bold">Buat Story</h1>
+        <div className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/90 p-3 shadow-md shadow-black/10 sm:p-4">
+          <h1 className="text-lg font-bold">Buat Story</h1>
           <p className="mt-1 text-xs text-white/45">Bagikan momen yang akan tayang selama 24 jam.</p>
 
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="relative mt-5 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#A8C9EE]/25 bg-[#192838] text-[#A8C9EE]"
+            className="relative mt-4 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#A8C9EE]/25 bg-[#192838] text-[#A8C9EE]"
           >
             {preview && file ? (
               <>

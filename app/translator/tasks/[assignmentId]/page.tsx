@@ -187,8 +187,8 @@ export default function TranslationEditorPage() {
 
   if (!task) {
     return (
-      <main className="min-h-screen bg-[#142638] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-3xl border border-white/10 bg-[#1b3348]/80 p-7 text-center shadow-2xl backdrop-blur-2xl">
+      <main className="min-h-screen bg-[#142638] px-3 py-8 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#1b3348]/80 p-4 text-center shadow-md backdrop-blur-md">
           <AlertCircle className="mx-auto mb-4 text-red-200" size={30} />
           <h1 className="text-xl font-semibold">Tugas tidak tersedia</h1>
           <p className="mt-2 text-sm text-white/45">{error}</p>
@@ -228,7 +228,7 @@ export default function TranslationEditorPage() {
           : 'Tugas baru'
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#142638] px-3 pb-28 pt-5 text-white sm:px-6 sm:pt-7">
+    <main className="relative min-h-screen overflow-hidden bg-[#142638] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-5">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-sky-300/[0.055] blur-3xl" />
         <div className="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-blue-300/[0.055] blur-3xl" />
@@ -255,7 +255,7 @@ export default function TranslationEditorPage() {
           </button>
         </div>
 
-        <header className="overflow-hidden rounded-[28px] border border-sky-100/[0.12] bg-gradient-to-br from-[#2c4961]/90 via-[#203b52]/95 to-[#142638] p-5 shadow-[0_20px_65px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:p-7">
+        <header className="overflow-hidden rounded-2xl border border-sky-100/[0.12] bg-gradient-to-br from-[#2c4961]/90 via-[#203b52]/95 to-[#142638] p-5 shadow-[0_20px_65px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:p-7">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-sky-100/80">
             <Languages size={15} />
             {task.sourceLanguage} → {task.targetLanguage}

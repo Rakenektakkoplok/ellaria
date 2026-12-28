@@ -294,9 +294,9 @@ export default function ManageSharingGiveawayPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
-        <header className="mb-6">
+        <header className="mb-4">
           <Link
             href="/discover/sharing"
             className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
@@ -313,7 +313,7 @@ export default function ManageSharingGiveawayPage() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6E8FA]/60">
                 Community sharing
               </p>
-              <h1 className="mt-1 text-2xl font-bold">
+              <h1 className="mt-1 text-xl font-bold">
                 Kelola Giveaway
               </h1>
             </div>
@@ -345,13 +345,13 @@ export default function ManageSharingGiveawayPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-28 animate-pulse rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.04]"
+                className="h-28 animate-pulse rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : giveaway ? (
           <>
-            <section className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
+            <section className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/[0.09] text-[#D6E8FA]">
                   <Package size={21} />
@@ -422,7 +422,7 @@ export default function ManageSharingGiveawayPage() {
               </p>
             </section>
 
-            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
+            <section className="mt-5 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold">
@@ -592,7 +592,7 @@ export default function ManageSharingGiveawayPage() {
                 )}
             </section>
 
-            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
+            <section className="mt-5 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <h2 className="text-sm font-semibold">
                 Pengaturan giveaway
               </h2>
@@ -632,7 +632,7 @@ export default function ManageSharingGiveawayPage() {
             </section>
 
             {selectedClaims.length > 0 && (
-              <section className="mt-5 rounded-2xl border border-sky-200/10 bg-sky-200/[0.035] p-4">
+              <section className="mt-5 rounded-xl border border-sky-200/10 bg-sky-200/[0.035] p-4">
                 <div className="flex items-center gap-2 text-[#D6E8FA]">
                   <Send size={15} />
                   <h2 className="text-xs font-semibold">

@@ -206,9 +206,9 @@ export default function SharingGiveawayDetailPage() {
   const isFull = remaining <= 0
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
-        <header className="mb-6">
+        <header className="mb-4">
           <Link
             href="/discover/sharing"
             className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
@@ -224,7 +224,7 @@ export default function SharingGiveawayDetailPage() {
             </span>
           </div>
 
-          <h1 className="mt-2 text-2xl font-bold">
+          <h1 className="mt-1 text-xl font-bold">
             Detail Giveaway
           </h1>
 
@@ -258,13 +258,13 @@ export default function SharingGiveawayDetailPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-36 animate-pulse rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.04]"
+                className="h-36 animate-pulse rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : giveaway ? (
           <>
-            <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85">
+            <section className="overflow-hidden rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85">
               <div className="flex items-center gap-3 p-4">
                 {giveaway.creator.avatar ? (
                   <img
@@ -336,7 +336,7 @@ export default function SharingGiveawayDetailPage() {
               </div>
             </section>
 
-            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
+            <section className="mt-5 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/[0.09] text-[#D6E8FA]">
                   <Package size={23} />
@@ -429,7 +429,7 @@ export default function SharingGiveawayDetailPage() {
             </section>
 
             {giveaway.isClaimed && giveaway.myClaim && (
-              <section className="mt-5 rounded-2xl border border-sky-200/15 bg-sky-200/[0.05] p-4">
+              <section className="mt-5 rounded-xl border border-sky-200/15 bg-sky-200/[0.05] p-4">
                 <div className="flex items-center gap-2 text-[#D6E8FA]">
                   <CheckCircle2 size={17} />
                   <h2 className="text-sm font-semibold">
@@ -465,7 +465,7 @@ export default function SharingGiveawayDetailPage() {
               </section>
             )}
 
-            <section className="mt-5 rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
+            <section className="mt-5 rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 sm:p-5">
               <h2 className="text-sm font-semibold">
                 {giveaway.isMine
                   ? 'Pengelolaan giveaway'
@@ -532,7 +532,7 @@ export default function SharingGiveawayDetailPage() {
             </div>
           </>
         ) : (
-          <div className="rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.035] px-5 py-14 text-center">
+          <div className="rounded-xl border border-[#A8C9EE]/15 bg-white/[0.035] px-5 py-14 text-center">
             <Gift
               size={30}
               className="mx-auto mb-3 text-white/30"

@@ -120,16 +120,16 @@ export default function CoinTransactionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 text-slate-100">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-slate-100">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="mb-2 flex items-center gap-2 text-sm text-sky-200">
               <Coins className="h-4 w-4" />
               Ellaria Wallet
             </div>
 
-            <h1 className="text-2xl font-bold md:text-3xl">
+            <h1 className="text-xl font-bold md:text-2xl">
               Riwayat Transaksi Koin
             </h1>
 
@@ -151,8 +151,8 @@ export default function CoinTransactionsPage() {
           </button>
         </div>
 
-        <div className="mb-5 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="mb-4 grid grid-cols-2 gap-2.5">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center gap-2 text-sm text-gray-400">
               <History className="h-4 w-4" />
               Total Transaksi
@@ -162,7 +162,7 @@ export default function CoinTransactionsPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center gap-2 text-sm text-gray-400">
               <Coins className="h-4 w-4" />
               Halaman
