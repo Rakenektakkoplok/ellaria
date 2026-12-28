@@ -67,7 +67,11 @@ export async function GET(
         _count: {
           select: {
             claims: true,
-            deliveries: true,
+            deliveries: {
+              where: {
+                status: { not: 'CANCELLED' },
+              },
+            },
           },
         },
       },
