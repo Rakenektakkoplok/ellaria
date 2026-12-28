@@ -955,24 +955,24 @@ dispatchSaveRef.current(
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#142638] text-white/55">
+      <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
         Memuat chapter...
       </div>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#142638] font-times text-white">
+    <main className="min-h-screen bg-[#302331] font-times text-white">
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/95 px-2.5 py-2 sm:px-4">
+      <header className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-2.5 py-2 sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
             href={backHref}
             aria-label="Kembali ke detail karya"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </Link>
@@ -996,7 +996,7 @@ dispatchSaveRef.current(
               onClick={handleSelectScrollMode}
               className={`rounded-lg px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs ${
                 viewMode === 'scroll'
-                  ? 'bg-sky-200 text-black'
+                  ? 'bg-rose-200 text-black'
                   : 'bg-white/[0.06]'
               }`}
             >
@@ -1008,7 +1008,7 @@ dispatchSaveRef.current(
               onClick={handleSelectPagedMode}
               className={`rounded-lg px-3 py-2 text-xs ${
                 viewMode === 'paged'
-                  ? 'bg-sky-200 text-black'
+                  ? 'bg-rose-200 text-black'
                   : 'bg-white/[0.06]'
               }`}
             >
@@ -1022,7 +1022,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#142638]/95 px-3 py-1.5 sm:px-4">
+      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#302331]/95 px-3 py-1.5 sm:px-4">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1037,7 +1037,7 @@ dispatchSaveRef.current(
             onChange={event =>
               setBrightness(Number(event.target.value))
             }
-            className="min-w-0 flex-1 max-w-32 accent-sky-200"
+            className="min-w-0 flex-1 max-w-32 accent-rose-200"
           />
 
           <span className="text-xs text-white/45">
@@ -1110,7 +1110,7 @@ dispatchSaveRef.current(
       {/* PAGE NAVIGATION */}
 
       {viewMode === 'paged' && images.length > 0 && (
-        <div className="sticky bottom-0 z-40 border-t border-sky-100/10 bg-[#142638]/95 px-3 py-2.5">
+        <div className="sticky bottom-0 z-40 border-t border-rose-100/10 bg-[#302331]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
@@ -1132,7 +1132,7 @@ dispatchSaveRef.current(
               disabled={
                 currentPage >= images.length - 1
               }
-              className="rounded-lg bg-sky-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
+              className="rounded-lg bg-rose-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
             >
               Berikutnya
             </button>
@@ -1144,7 +1144,7 @@ dispatchSaveRef.current(
       {/* COIN INFO */}
 
       {coinPrice > 0 && (
-        <div className="border-t border-sky-100/10 bg-[#102235] px-4 py-5 text-center text-xs text-white/45">
+        <div className="border-t border-rose-100/10 bg-[#241d27] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
