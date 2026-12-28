@@ -11,6 +11,10 @@ export default function SeriesRatingAverage({ seriesId, initialAverage }: Props)
   const [average, setAverage] = useState(initialAverage)
 
   useEffect(() => {
+    setAverage(initialAverage)
+  }, [seriesId, initialAverage])
+
+  useEffect(() => {
     const handleChange = (event: Event) => {
       const detail = (event as CustomEvent<{ seriesId?: string; average?: number }>).detail
       if (detail?.seriesId !== seriesId || typeof detail.average !== 'number') return
