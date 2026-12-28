@@ -83,12 +83,12 @@ function getStatus(status: string) {
     case 'READY_TO_SEND':
       return {
         label: 'Siap dikirim',
-        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-rose-200/15',
+        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-[#f3dce8]/15',
       }
     case 'SENT':
       return {
         label: 'Sudah dikirim',
-        color: 'text-rose-200 bg-rose-300/10 border-rose-200/15',
+        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-[#f3dce8]/15',
       }
     case 'COMPLETED':
       return {
@@ -244,7 +244,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'prepare')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
         >
           <Package size={14} />
           {isBusy ? 'Memproses...' : 'Siapkan item'}
@@ -262,7 +262,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'send')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
         >
           <Send size={14} />
           {isBusy ? 'Mengirim...' : 'Kirim hadiah'}
@@ -280,7 +280,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'complete')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-[#241d27] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
         >
           <CheckCircle2 size={14} />
           {isBusy ? 'Memproses...' : 'Konfirmasi diterima'}
@@ -292,7 +292,7 @@ export default function SharingHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <header className="mb-4">
           <Link
@@ -325,7 +325,7 @@ export default function SharingHistoryPage() {
               onClick={() => setDirection(tab.value)}
               className={`shrink-0 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                 direction === tab.value
-                  ? 'bg-[#e7a9c6] text-[#241d27]'
+                  ? 'bg-[#e7a9c6] text-[#211923]'
                   : 'text-white/50 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
@@ -370,7 +370,7 @@ export default function SharingHistoryPage() {
             </p>
             <Link
               href="/discover/sharing"
-              className="mt-5 inline-flex rounded-xl border border-rose-200/20 px-4 py-2.5 text-xs font-medium text-[#f3dce8]"
+              className="mt-5 inline-flex rounded-xl border border-[#f3dce8]/20 px-4 py-2.5 text-xs font-medium text-[#f3dce8]"
             >
               Jelajahi Sharing
             </Link>
@@ -386,7 +386,7 @@ export default function SharingHistoryPage() {
               return (
                 <article
                   key={delivery.id}
-                  className="rounded-xl border border-[#e7a9c6]/15 bg-[#382c39]/85 p-4"
+                  className="rounded-xl border border-[#e7a9c6]/15 bg-[#4b3042]/85 p-4"
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e7a9c6]/[0.09] text-[#f3dce8]">
