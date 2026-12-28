@@ -188,7 +188,7 @@ export default function EditSeriesPage() {
       <main className="flex min-h-screen items-center justify-center bg-[#241d27] px-4 text-white">
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#241d27] p-7 text-center">
           <AlertCircle size={30} className="mx-auto mb-3 text-rose-200" />
-          <h1 className="text-xl font-bold">Akses tidak tersedia</h1>
+          <h1 className="font-['Cambria'] text-xl font-bold">Akses tidak tersedia</h1>
           <p className="mt-2 text-sm text-white/50">
             Masuk dengan akun Creator, Admin, atau Founder untuk mengedit series.
           </p>
@@ -223,7 +223,7 @@ export default function EditSeriesPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-200/60">
                 ELLARIA CREATOR STUDIO
               </p>
-              <h1 className="mt-1 text-xl font-bold">Edit Informasi Series</h1>
+              <h1 className="mt-1 font-['Cambria'] text-xl font-bold">Edit Informasi Series</h1>
             </div>
           </div>
 
