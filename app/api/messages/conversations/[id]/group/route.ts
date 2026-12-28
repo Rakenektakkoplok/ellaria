@@ -180,11 +180,13 @@ export async function POST(req: Request, { params }: Context) {
     if (!additions.length) return json({ success: false, message: 'Semua akun tersebut sudah menjadi anggota grup.' }, 409)
     if (group.participants.length + additions.length > 20) return json({ success: false, message: 'Grup maksimal 20 anggota.' }, 400)
 
+    const existingMemberIds = Array.from(currentIds)
+    const additionIds = additions.map((user) => user.id)
     const blockedMember = await prisma.userBlock.findFirst({
       where: {
         OR: [
-          { blockerId: userId, blockedId: { in: additions.map((user) => user.id) } },
-          { blockerId: { in: additions.map((user) => user.id) }, blockedId: userId },
+          { blockerId: { in: additionIds }, blockedId: { in: [...existingMemberIds, ...additionIds] } },
+          { blockerId: { in: existingMemberIds }, blockedId: { in: additionIds } },
         ],
       },
       select: { id: true },

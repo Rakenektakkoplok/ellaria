@@ -62,12 +62,11 @@ export async function POST(req: Request) {
       return json({ success: false, message: 'Username sendiri tidak perlu dimasukkan.' }, 400)
     }
 
+    const groupMemberIds = [userId, ...users.map((user) => user.id)]
     const blockedMember = await prisma.userBlock.findFirst({
       where: {
-        OR: [
-          { blockerId: userId, blockedId: { in: users.map((user) => user.id) } },
-          { blockerId: { in: users.map((user) => user.id) }, blockedId: userId },
-        ],
+        blockerId: { in: groupMemberIds },
+        blockedId: { in: groupMemberIds },
       },
       select: { id: true },
     })
