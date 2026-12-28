@@ -250,7 +250,7 @@ export async function POST(
       !scopedRemainder.includes('/') &&
       !scopedRemainder.includes('\\') &&
       !scopedRemainder.includes('..') &&
-      !/[\\u0000-\\u001f]/.test(scopedRemainder)
+      !Array.from(scopedRemainder).some((character) => character.charCodeAt(0) < 32)
     const isExistingLegacyKey =
       data.storageKey.startsWith(legacyPrefix) &&
       existing?.storageKey === data.storageKey
@@ -488,7 +488,7 @@ export async function DELETE(
         !scopedRemainder.includes('/') &&
         !scopedRemainder.includes('\\') &&
         !scopedRemainder.includes('..') &&
-        !/[\\u0000-\\u001f]/.test(scopedRemainder)
+        !Array.from(scopedRemainder).some((character) => character.charCodeAt(0) < 32)
       if (!isSafeScopedKey) {
         return NextResponse.json(
           { success: false, message: 'Storage key tidak valid untuk chapter ini.' },
