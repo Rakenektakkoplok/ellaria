@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight, BookOpen, Compass, Gift, Image as ImageIcon,
@@ -46,8 +46,10 @@ export default function DiscoverPage() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const requestIdRef = useRef(0)
 
   const loadHighlights = useCallback(async () => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
     setError('')
     try {
@@ -65,12 +67,13 @@ export default function DiscoverPage() {
       if (!postResponse.ok || !postData.success) {
         throw new Error(postData.message || 'Gagal memuat postingan.')
       }
+      if (requestId !== requestIdRef.current) return
       setStories(Array.isArray(storyData.stories) ? storyData.stories : [])
       setPosts(Array.isArray(postData.posts) ? postData.posts : [])
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Gagal memuat Discover.')
+      if (requestId === requestIdRef.current) setError(cause instanceof Error ? cause.message : 'Gagal memuat Discover.')
     } finally {
-      setLoading(false)
+      if (requestId === requestIdRef.current) setLoading(false)
     }
   }, [])
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   Languages,
@@ -52,8 +52,10 @@ export default function TranslatorDashboard() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
+  const requestIdRef = useRef(0)
 
   const loadTasks = useCallback(async () => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
     setError('')
 
@@ -68,13 +70,12 @@ export default function TranslatorDashboard() {
         throw new Error(result.message || 'Gagal memuat tugas.')
       }
 
+      if (requestId !== requestIdRef.current) return
       setTasks(Array.isArray(result.data) ? result.data : [])
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Terjadi kesalahan.'
-      )
+      if (requestId === requestIdRef.current) setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
     } finally {
-      setLoading(false)
+      if (requestId === requestIdRef.current) setLoading(false)
     }
   }, [])
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Coins, Frame, Package, Search, Sparkles } from 'lucide-react'
 
@@ -19,18 +19,20 @@ export default function ShopPage() {
   const [busy,setBusy]=useState('')
   const [error,setError]=useState('')
   const [notice,setNotice]=useState('')
+  const loadRequestRef=useRef(0)
   const [search,setSearch]=useState('')
   const [category,setCategory]=useState('ALL')
   async function load(silent = false){
+    const requestId=++loadRequestRef.current
     if(!silent)setLoading(true);setError('')
     try{
       const response=await fetch('/api/shop/cosmetics',{cache:'no-store'})
       const result=await response.json()
       if(response.status===401){window.location.href='/login';return}
       if(!response.ok||!result.success)throw new Error(result.message||'Gagal memuat Shop.')
-      setCatalog(result.data)
-    }catch(cause){setError(cause instanceof Error?cause.message:'Terjadi kesalahan.')}
-    finally{if(!silent)setLoading(false)}
+      if(requestId===loadRequestRef.current)setCatalog(result.data)
+    }catch(cause){if(requestId===loadRequestRef.current)setError(cause instanceof Error?cause.message:'Terjadi kesalahan.')}
+    finally{if(requestId===loadRequestRef.current&&!silent)setLoading(false)}
   }
   useEffect(()=>{void load()},[])
   const products = catalog ? [
