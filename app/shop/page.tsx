@@ -78,5 +78,23 @@ export default function ShopPage() {
 }
 
 function ProductCard({kind,item,busy,disabled,isUnlimited,onBuy}:{kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item';item:Product;busy:boolean;disabled:boolean;isUnlimited:boolean;onBuy:(kind:'frame'|'title'|'banner'|'bannerEffect'|'chatBubble'|'item',id:string)=>void}){
-  return <article className="flex min-w-0 items-center gap-3 rounded-xl border border-[#A8C9EE]/12 bg-[#22364B]/65 p-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#A8C9EE]/20 bg-[#192838]">{(kind==='frame'||kind==='banner')&&item.image?<img src={item.image} alt="" className="h-full w-full object-contain"/>:kind==='frame'?<Frame size={23} className="text-[#C3D9EF]"/>:kind==='item'?<Package size={23} className="text-[#C3D9EF]"/>:kind==='bannerEffect'||kind==='chatBubble'?<Sparkles size={23} className="text-[#C3D9EF]"/>:<BadgeCheck size={23} style={{color:item.color||'#C3D9EF'}}/>}</div><div className="min-w-0 flex-1"><h3 className="truncate text-xs font-semibold">{item.name}</h3><p className="mt-1 text-[10px] uppercase tracking-wide text-white/40">{kind==='frame'?'Avatar Frame':kind==='banner'?'Profile Banner':kind==='bannerEffect'?'Banner Effect':kind==='chatBubble'?'Chat Bubble':kind==='item'?'Item Ellaria':'Title'}</p></div>{kind==='chatBubble'&&<div className={`chat-bubble-preview chat-bubble--${item.style||'ice-glass'} mt-3`}>Contoh pesan Ellaria</div>}{item.description&&<p className="mt-1 line-clamp-2 text-[10px] leading-4 text-white/45">{item.description}</p>}<div className="mt-2 flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D6E8FA]"><Coins size={14}/>{isUnlimited?'Akses Founder':money(item.price)}</span><button type="button" onClick={()=>onBuy(kind,item.id)} disabled={item.owned||disabled} className="rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.09] px-2.5 py-1.5 text-[10px] font-semibold text-[#D6E8FA] disabled:opacity-45">{busy?'Memproses...':item.owned?'Dimiliki':isUnlimited?'Ambil':'Beli'}</button></div></article>
+  return (
+    <article className="grid min-w-0 grid-cols-[52px_minmax(0,1fr)_88px] items-center gap-2.5 rounded-xl border border-[#A8C9EE]/12 bg-[#22364B]/65 p-3 sm:grid-cols-[60px_minmax(0,1fr)_104px] sm:gap-3">
+      <div className="row-span-3 flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#A8C9EE]/20 bg-[#192838] sm:h-[60px] sm:w-[60px]">
+        {(kind==='frame'||kind==='banner')&&item.image?<img src={item.image} alt="" className="h-full w-full object-contain"/>:kind==='frame'?<Frame size={23} className="text-[#C3D9EF]"/>:kind==='item'?<Package size={23} className="text-[#C3D9EF]"/>:kind==='bannerEffect'||kind==='chatBubble'?<Sparkles size={23} className="text-[#C3D9EF]"/>:<BadgeCheck size={23} style={{color:item.color||'#C3D9EF'}}/>}
+      </div>
+      <div className="min-w-0 self-end">
+        <h3 className="break-words text-xs font-semibold leading-4 text-[#E4EFFA]">{item.name}</h3>
+        <p className="mt-1 text-[9px] uppercase tracking-wide text-white/40">{kind==='frame'?'Avatar Frame':kind==='banner'?'Profile Banner':kind==='bannerEffect'?'Banner Effect':kind==='chatBubble'?'Chat Bubble':kind==='item'?'Item Ellaria':'Title'}</p>
+      </div>
+      <div className="row-span-3 flex min-w-0 flex-col items-stretch justify-center gap-2">
+        <span className="text-center text-[10px] font-semibold leading-4 text-[#D6E8FA] sm:text-xs">{isUnlimited?'Akses Founder':money(item.price)}</span>
+        <button type="button" onClick={()=>onBuy(kind,item.id)} disabled={item.owned||disabled} className="w-full rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.09] px-1.5 py-2 text-[10px] font-semibold text-[#D6E8FA] disabled:opacity-45">{busy?'Memproses...':item.owned?'Dimiliki':isUnlimited?'Ambil':'Beli'}</button>
+      </div>
+      <div className="min-w-0 self-start">
+        {item.description&&<p className="line-clamp-2 break-words text-[10px] leading-4 text-white/55">{item.description}</p>}
+        {kind==='chatBubble'&&<div className={`chat-bubble-preview chat-bubble--${item.style||'ice-glass'} mt-2 max-w-full`}>Contoh pesan Ellaria</div>}
+      </div>
+    </article>
+  )
 }
