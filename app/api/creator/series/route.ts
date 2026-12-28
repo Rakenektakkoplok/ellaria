@@ -83,8 +83,10 @@ export async function GET() {
       )
     }
 
+    const canManageAll = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+
     const series = await prisma.series.findMany({
-      where: { ownerId: session.user.id },
+      where: canManageAll ? {} : { ownerId: session.user.id },
       include: {
         genres: { include: { genre: true } },
         _count: {
@@ -94,7 +96,9 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     })
 
-    return NextResponse.json({ success: true, data: series })
+    return NextResponse.json({ success: true, data: series }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+    })
   } catch {
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
