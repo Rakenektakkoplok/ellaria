@@ -176,7 +176,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     : null
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
+    <main className="min-h-screen bg-[#211923] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
@@ -285,9 +285,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <SeriesSynopsis description={series.description || 'Belum ada sinopsis.'} />
               {(series.author || series.artist || series.owner) && (
                 <div className="mt-3 grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-3">
-                  {series.author && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#302331]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Author</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#f3eaf0]">{series.author}</p></div>}
-                  {series.artist && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#302331]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Artist</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#f3eaf0]">{series.artist}</p></div>}
-                  {series.owner && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#302331]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Pengunggah</p><Link href={`/profile/${series.owner.username}`} className="mt-0.5 block break-words text-[11px] font-semibold text-[#f3dce8] hover:text-white">{series.owner.displayName || series.owner.username}</Link></div>}
+                  {series.author && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#211923]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Author</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#f3eaf0]">{series.author}</p></div>}
+                  {series.artist && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#211923]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Artist</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#f3eaf0]">{series.artist}</p></div>}
+                  {series.owner && <div className="rounded-lg border border-[#d9a0bd]/10 bg-[#211923]/65 px-2.5 py-2"><p className="font-ellaria-title text-[11px] italic text-[#bda9ba]">Pengunggah</p><Link href={`/profile/${series.owner.username}`} className="mt-0.5 block break-words text-[11px] font-semibold text-[#f3dce8] hover:text-white">{series.owner.displayName || series.owner.username}</Link></div>}
                 </div>
               )}
             </div>
