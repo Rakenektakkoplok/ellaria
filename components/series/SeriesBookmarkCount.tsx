@@ -11,6 +11,10 @@ export default function SeriesBookmarkCount({ seriesId, initialCount }: Props) {
   const [count, setCount] = useState(initialCount)
 
   useEffect(() => {
+    setCount(initialCount)
+  }, [seriesId, initialCount])
+
+  useEffect(() => {
     const handleChange = (event: Event) => {
       const detail = (event as CustomEvent<{ seriesId?: string; delta?: number }>).detail
       if (detail?.seriesId !== seriesId || typeof detail.delta !== 'number') return
