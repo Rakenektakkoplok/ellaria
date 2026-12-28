@@ -63,9 +63,9 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/75 via-[#071321]/5 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/75 via-[#241d27]/5 to-transparent" />
 
-                  <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-slate-900/55 px-1.5 py-0.5 text-[8px] font-bold text-white backdrop-blur-xl">
+                  <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-[#241d27]/70 px-1.5 py-0.5 text-[8px] font-bold text-white backdrop-blur-xl">
                     #{index + 1}
                   </span>
 
@@ -76,7 +76,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                   )}
 
                   {item.type && (
-                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-slate-950/50 px-2 py-1 text-[8px] text-white/90 backdrop-blur-xl">
+                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/70 px-2 py-1 text-[8px] text-white/90 backdrop-blur-xl">
                       {item.type}
                     </span>
                   )}
