@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/db/prisma'
 import type { SeriesStatus, SeriesType } from '@prisma/client'
 import BookmarkButton from '@/components/series/BookmarkButton'
+import ViewTracker from '@/components/series/ViewTracker'
 import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
@@ -180,6 +181,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
   return (
     <main className="min-h-screen bg-[#241d27] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
+      <ViewTracker seriesSlug={slug} />
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
