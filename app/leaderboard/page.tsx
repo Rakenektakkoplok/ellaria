@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-8 pt-4 text-white md:px-5 md:pt-6">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-8 pt-4 text-white md:px-5 md:pt-6">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
@@ -104,7 +104,7 @@ export default function LeaderboardPage() {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold md:text-3xl">
+          <h1 className="font-[Cambria,Georgia,serif] text-2xl font-bold md:text-3xl">
             Ranking
           </h1>
 
@@ -122,7 +122,7 @@ export default function LeaderboardPage() {
               onClick={() => setCategory(item.id)}
               className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 category === item.id
-                  ? 'bg-sky-200 text-[#192838]'
+                  ? 'bg-sky-200 text-[#241d27]'
                   : item.active
                     ? 'border border-white/10 bg-white/5 text-white/60'
                     : 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-white/25'
@@ -163,14 +163,14 @@ export default function LeaderboardPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-7 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#241d27]/80 p-7 text-center">
             <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200/20 border-t-sky-200" />
             <p className="mt-4 text-xs text-white/40">
               Memuat data ranking...
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-400/10 bg-[#192838]/80 p-7 text-center">
+          <div className="rounded-xl border border-red-400/10 bg-[#241d27]/80 p-7 text-center">
             <p className="text-sm font-semibold text-white/80">
               Ranking gagal dimuat
             </p>
@@ -180,13 +180,13 @@ export default function LeaderboardPage() {
             <button
               type="button"
               onClick={refresh}
-              className="mt-5 rounded-lg bg-sky-200 px-4 py-2 text-xs font-semibold text-[#192838]"
+              className="mt-5 rounded-lg bg-sky-200 px-4 py-2 text-xs font-semibold text-[#241d27]"
             >
               Coba lagi
             </button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-7 text-center">
+          <div className="rounded-xl border border-white/10 bg-[#241d27]/80 p-7 text-center">
             <Trophy
               size={30}
               className="mx-auto text-yellow-200/50"
@@ -199,7 +199,7 @@ export default function LeaderboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#192838]/80">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#241d27]/80">
             <div className="divide-y divide-white/5">
               {entries.map((entry) => (
                 <Link
