@@ -15,6 +15,10 @@ export default function SeriesViewCount({
   const trackedRef = useRef<string | null>(null)
 
   useEffect(() => {
+    setViews(initialViews)
+  }, [seriesSlug, initialViews])
+
+  useEffect(() => {
     if (!seriesSlug || trackedRef.current === seriesSlug) return
     trackedRef.current = seriesSlug
     let active = true
