@@ -7,6 +7,7 @@ import HomeShowcase from '@/components/home/HomeShowcase'
 import RankingPodium from '@/components/home/RankingPodium'
 import Trending from '@/components/home/Trending'
 import NewSeries from '@/components/home/NewSeries'
+import ComingSoon from '@/components/home/ComingSoon'
 import LatestRelease from '@/components/home/LatestRelease'
 import GenreSection from '@/components/home/GenreSection'
 import { prisma } from '@/lib/db/prisma'
@@ -31,6 +32,28 @@ async function getHomeData() {
       select: { id: true, title: true, slug: true, cover: true, type: true, description: true, is18Plus: true },
     })
 
+    const comingSoonSeries = await prisma.series.findMany({
+      where: {
+        published: true,
+        is18Plus: false,
+        type: { not: 'NOVEL' },
+        chapters: { none: { isPublished: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        cover: true,
+        type: true,
+        description: true,
+        author: true,
+        artist: true,
+        genres: { select: { genre: { select: { name: true } } } },
+      },
+    })
+
     const latestChapters = await prisma.chapter.findMany({
       where: { isPublished: true, series: { published: true, is18Plus: false } },
       orderBy: { createdAt: 'desc' },
@@ -50,10 +73,10 @@ async function getHomeData() {
       select: { id: true, name: true, slug: true },
     })
 
-    return { trendingSeries, newSeries, latestChapters, genres }
+    return { trendingSeries, newSeries, comingSoonSeries, latestChapters, genres }
   } catch (error) {
     console.error('HOME DATA ERROR:', error)
-    return { trendingSeries: [], newSeries: [], latestChapters: [], genres: [] }
+    return { trendingSeries: [], newSeries: [], comingSoonSeries: [], latestChapters: [], genres: [] }
   }
 }
 
@@ -89,7 +112,18 @@ export default async function HomePage() {
     id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
     type: String(item.type), description: item.description || null, is18Plus: item.is18Plus,
   }))
-  const latestItems = data.latestChapters.map((chapter) => ({
+  const comingSoonItems = data.comingSoonSeries.map((item) => ({
+    id: item.id,
+    title: item.title,
+    slug: item.slug,
+    cover: item.cover || null,
+    type: String(item.type),
+    description: item.description || null,
+    author: item.author || null,
+    artist: item.artist || null,
+    genres: item.genres.map((entry) => entry.genre.name),
+  }))
+\n  const latestItems = data.latestChapters.map((chapter) => ({
     id: chapter.series.id, chapterId: chapter.id, title: chapter.series.title,
     slug: chapter.series.slug, cover: chapter.series.cover || null,
     chapter: chapter.chapterNumber, type: String(chapter.series.type), is18Plus: chapter.series.is18Plus,
@@ -102,7 +136,7 @@ export default async function HomePage() {
       <RankingPodium />
       <Community />
       <Trending items={trendingItems} />
-      <NewSeries items={newSeriesItems} />
+      <NewSeries items={newSeriesItems} />\n      <ComingSoon items={comingSoonItems} />
       <LatestRelease items={latestItems} />
       <GenreSection genres={data.genres} />
       <GuideShortcut />
