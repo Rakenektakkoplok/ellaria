@@ -15,8 +15,8 @@ type FormState = {
   rewardCoins: number; rewardExp: number; rewardItem: string; rewardFrame: string; rewardTitle: string; rewardBanner: string; isActive: boolean
 }
 const EMPTY_FORM: FormState = { title: '', description: '', type: 'DAILY', requirement: 1, rewardCoins: 0, rewardExp: 0, rewardItem: '', rewardFrame: '', rewardTitle: '', rewardBanner: '', isActive: true }
-const field = 'w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-sm text-white outline-none transition focus:border-rose-300/50'
-const panel = 'rounded-2xl border border-rose-200/10 bg-slate-900/55 p-4 shadow-[0_12px_40px_rgba(2,12,28,0.18)]'
+const field = 'w-full rounded-xl border border-white/10 bg-[#17131b]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-rose-300/50'
+const panel = 'rounded-2xl border border-rose-200/10 bg-[#342b38]/75 p-4 shadow-[0_12px_40px_rgba(20,12,20,0.18)]'
 
 export default function FounderRewardsPage() {
   const [missions, setMissions] = useState<Mission[]>([])
