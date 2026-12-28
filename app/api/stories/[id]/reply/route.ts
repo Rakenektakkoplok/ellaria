@@ -181,6 +181,7 @@ export async function POST(req: Request, { params }: Context) {
       async (tx) => {
         const existing = await tx.conversation.findFirst({
           where: {
+            isGroup: false,
             participants: {
               some: { userId: senderId },
               every: {
