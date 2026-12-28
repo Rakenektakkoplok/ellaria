@@ -178,21 +178,21 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
         disabled={isBusy}
         aria-pressed={isBookmarked}
         aria-busy={isBusy}
-        className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8] disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6] disabled:cursor-not-allowed disabled:opacity-60 ${
           isBookmarked
-            ? 'border-[#9CC8E8]/50 bg-[#9CC8E8]/15 text-[#b9dcf5] hover:bg-[#9CC8E8]/20'
-            : 'border-[#9bbbd5]/15 bg-[#20364b]/65 text-[#c1d0df] hover:border-[#9CC8E8]/40 hover:bg-[#29445c]/80 hover:text-white'
+            ? 'border-[#e7a9c6]/50 bg-[#e7a9c6]/15 text-[#fff0f5] hover:bg-[#e7a9c6]/20'
+            : 'border-[#c9aab8]/15 bg-[#382c39]/65 text-[#e0cbd5] hover:border-[#e7a9c6]/40 hover:bg-[#493b49]/80 hover:text-white'
         }`}
       >
         {isBusy ? (
           <Loader2
-            className="h-4 w-4 animate-spin text-[#9CC8E8]"
+            className="h-4 w-4 animate-spin text-[#e7a9c6]"
             aria-hidden="true"
           />
         ) : (
           <Bookmark
             className={`h-4 w-4 ${
-              isBookmarked ? 'fill-current text-[#9CC8E8]' : ''
+              isBookmarked ? 'fill-current text-[#e7a9c6]' : ''
             }`}
             aria-hidden="true"
           />
