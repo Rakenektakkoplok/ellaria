@@ -36,6 +36,62 @@ function makeChapterKey(sId: string, cId: string): string {
   return `${sId}::${cId}`
 }
 
+function ReaderPageImage({
+  src,
+  alt,
+  width,
+  height,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  brightness = 100,
+  pageIndex,
+}: {
+  src: string
+  alt: string
+  width?: number | null
+  height?: number | null
+  loading?: 'eager' | 'lazy'
+  fetchPriority?: 'high' | 'low' | 'auto'
+  brightness?: number
+  pageIndex?: number
+}) {
+  const [failed, setFailed] = useState(false)
+  const ratio = width && height ? `${width} / ${height}` : undefined
+
+  if (!src || failed) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt} — gambar tidak dapat dimuat`}
+        data-reader-page-index={pageIndex}
+        style={ratio ? { aspectRatio: ratio } : undefined}
+        className="mx-auto flex min-h-40 w-full items-center justify-center border-y border-rose-100/10 bg-[#382b37] px-4 text-center text-xs text-rose-100/55"
+      >
+        Halaman ini gagal dimuat. Muat ulang halaman untuk mencoba lagi.
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
+      data-reader-page-index={pageIndex}
+      width={width ?? undefined}
+      height={height ?? undefined}
+      onError={() => setFailed(true)}
+      style={{
+        ...(ratio ? { aspectRatio: ratio } : {}),
+        filter: `brightness(${brightness}%)`,
+      }}
+      className="mx-auto block h-auto w-full max-w-full object-contain"
+    />
+  )
+}
+
 export default function MangaReader({
   seriesId,
   chapterId,
@@ -1118,22 +1174,16 @@ dispatchSaveRef.current(
           <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-0 sm:px-2">
 
             {images.map((image, index) => (
-              <img
+              <ReaderPageImage
                 key={`${chapterId}-${index}`}
                 src={image.url}
                 alt={`${title} page ${index + 1}`}
                 loading={index < 2 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
-                decoding="async"
-                data-reader-page-index={index}
-                width={image.width ?? undefined}
-                height={image.height ?? undefined}
-                style={{
-                  ...(image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : {}),
-                  filter: `brightness(${brightness}%)`,
-                  contentVisibility: 'auto',
-                }}
-                className="mx-auto block h-auto w-full max-w-full object-contain [content-visibility:auto]"
+                brightness={brightness}
+                width={image.width}
+                height={image.height}
+                pageIndex={index}
               />
             ))}
 
@@ -1148,15 +1198,15 @@ dispatchSaveRef.current(
             aria-label="Halaman komik. Geser ke kiri atau kanan untuk berpindah halaman."
           >
 
-  <img
+  <ReaderPageImage
     src={images[safeCurrentPage].url}
     alt={`${title} page ${safeCurrentPage + 1}`}
-    decoding="async"
+    loading="eager"
     fetchPriority="high"
-    width={images[safeCurrentPage].width ?? undefined}
-    height={images[safeCurrentPage].height ?? undefined}
-    style={{ filter: `brightness(${brightness}%)` }}
-    className="max-h-[calc(100dvh-140px)] w-full max-w-4xl object-contain"
+    width={images[safeCurrentPage].width}
+    height={images[safeCurrentPage].height}
+    brightness={brightness}
+    pageIndex={safeCurrentPage}
   />
 
 </div>
