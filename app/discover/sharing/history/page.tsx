@@ -83,12 +83,12 @@ function getStatus(status: string) {
     case 'READY_TO_SEND':
       return {
         label: 'Siap dikirim',
-        color: 'text-[#D6E8FA] bg-[#A8C9EE]/10 border-sky-200/15',
+        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-rose-200/15',
       }
     case 'SENT':
       return {
         label: 'Sudah dikirim',
-        color: 'text-sky-200 bg-sky-300/10 border-sky-200/15',
+        color: 'text-rose-200 bg-rose-300/10 border-rose-200/15',
       }
     case 'COMPLETED':
       return {
@@ -103,7 +103,7 @@ function getStatus(status: string) {
     default:
       return {
         label: status,
-        color: 'text-white/60 bg-white/5 border-[#A8C9EE]/15',
+        color: 'text-white/60 bg-white/5 border-[#e7a9c6]/15',
       }
   }
 }
@@ -244,7 +244,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'prepare')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
         >
           <Package size={14} />
           {isBusy ? 'Memproses...' : 'Siapkan item'}
@@ -262,7 +262,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'send')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
         >
           <Send size={14} />
           {isBusy ? 'Mengirim...' : 'Kirim hadiah'}
@@ -292,19 +292,19 @@ export default function SharingHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <header className="mb-4">
           <Link
             href="/discover/sharing"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
+            className="mb-4 inline-flex items-center gap-2 text-xs text-[#e7a9c6]/80"
           >
             <ArrowLeft size={15} />
             Sharing
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A8C9EE]/10 text-[#D6E8FA]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e7a9c6]/10 text-[#f3dce8]">
               <Gift size={21} />
             </div>
             <div>
@@ -318,14 +318,14 @@ export default function SharingHistoryPage() {
           </div>
         </header>
 
-        <div className="mb-5 flex gap-2 overflow-x-auto rounded-xl border border-[#A8C9EE]/15 bg-white/[0.025] p-1">
+        <div className="mb-5 flex gap-2 overflow-x-auto rounded-xl border border-[#e7a9c6]/15 bg-white/[0.025] p-1">
           {TABS.map((tab) => (
             <button
               key={tab.value}
               onClick={() => setDirection(tab.value)}
               className={`shrink-0 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                 direction === tab.value
-                  ? 'bg-[#A8C9EE] text-slate-950'
+                  ? 'bg-[#e7a9c6] text-slate-950'
                   : 'text-white/50 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
@@ -352,15 +352,15 @@ export default function SharingHistoryPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-36 animate-pulse rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04]"
+                className="h-36 animate-pulse rounded-xl border border-[#e7a9c6]/15 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : deliveries.length === 0 ? (
-          <div className="rounded-xl border border-[#A8C9EE]/15 bg-white/[0.035] px-5 py-16 text-center">
+          <div className="rounded-xl border border-[#e7a9c6]/15 bg-white/[0.035] px-5 py-16 text-center">
             <Gift
               size={32}
-              className="mx-auto mb-3 text-[#D6E8FA]/60"
+              className="mx-auto mb-3 text-[#f3dce8]/60"
             />
             <h2 className="font-semibold">
               Belum ada riwayat hadiah
@@ -370,7 +370,7 @@ export default function SharingHistoryPage() {
             </p>
             <Link
               href="/discover/sharing"
-              className="mt-5 inline-flex rounded-xl border border-sky-200/20 px-4 py-2.5 text-xs font-medium text-[#D6E8FA]"
+              className="mt-5 inline-flex rounded-xl border border-rose-200/20 px-4 py-2.5 text-xs font-medium text-[#f3dce8]"
             >
               Jelajahi Sharing
             </Link>
@@ -386,10 +386,10 @@ export default function SharingHistoryPage() {
               return (
                 <article
                   key={delivery.id}
-                  className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4"
+                  className="rounded-xl border border-[#e7a9c6]/15 bg-[#382c39]/85 p-4"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/[0.09] text-[#D6E8FA]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e7a9c6]/[0.09] text-[#f3dce8]">
                       <Package size={21} />
                     </div>
 
@@ -454,7 +454,7 @@ export default function SharingHistoryPage() {
                   {delivery.giveaway.postId && (
                     <Link
                       href={`/discover/posts/${delivery.giveaway.postId}`}
-                      className="mt-3 block border-t border-white/[0.07] pt-3 text-center text-xs text-white/40 transition hover:text-[#D6E8FA]"
+                      className="mt-3 block border-t border-white/[0.07] pt-3 text-center text-xs text-white/40 transition hover:text-[#f3dce8]"
                     >
                       Lihat postingan giveaway
                     </Link>
@@ -469,7 +469,7 @@ export default function SharingHistoryPage() {
           <button
             onClick={() => loadHistory(nextCursor)}
             disabled={loadingMore}
-            className="mx-auto mt-6 flex items-center gap-2 rounded-xl border border-[#A8C9EE]/15 px-4 py-3 text-xs text-white/60 transition hover:bg-white/[0.04] disabled:opacity-40"
+            className="mx-auto mt-6 flex items-center gap-2 rounded-xl border border-[#e7a9c6]/15 px-4 py-3 text-xs text-white/60 transition hover:bg-white/[0.04] disabled:opacity-40"
           >
             <RefreshCw
               size={14}
