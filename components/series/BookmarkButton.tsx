@@ -118,7 +118,7 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
             }
           )
 
-      let payload: { message?: string } | null = null
+      let payload: { message?: string; created?: boolean; deleted?: number } | null = null
 
       try {
         payload = await response.json()
@@ -149,9 +149,14 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
       }
 
       setIsBookmarked(targetBookmarked)
-      window.dispatchEvent(new CustomEvent('ellaria:bookmark-change', {
-        detail: { seriesId, delta: targetBookmarked ? 1 : -1 },
-      }))
+      const countDelta = targetBookmarked
+        ? (payload?.created ? 1 : 0)
+        : -Math.max(0, payload?.deleted ?? 0)
+      if (countDelta !== 0) {
+        window.dispatchEvent(new CustomEvent('ellaria:bookmark-change', {
+          detail: { seriesId, delta: countDelta },
+        }))
+      }
 
       setFeedback({
         type: 'success',
