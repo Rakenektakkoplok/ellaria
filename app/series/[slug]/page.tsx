@@ -12,6 +12,7 @@ import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
 import SeriesSynopsis from '@/components/series/SeriesSynopsis'
+import ChapterList from '@/components/series/ChapterList'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
@@ -302,71 +303,13 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
         </section>
 
-        <section className="mt-5 rounded-xl border border-[#d9a0bd]/15 bg-[#382c39]/65 p-3 sm:mt-6 sm:p-4">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="font-cambria text-base font-bold text-[#f3eaf0]">
-                Daftar Chapter
-              </h2>
-              <p className="mt-1 text-[10px] text-[#bda9ba]">
-                {series._count.chapters} chapter tersedia
-              </p>
-            </div>
-          </div>
-
-          {hasChapters ? (
-            <div className="space-y-2">
-              {series.chapters.map((chapter) => {
-                const isNew =
-                  chapter.createdAt.getTime() >= newChapterLimit
-
-                return (
-                  <Link
-                    key={chapter.id}
-                    href={`/reader/${series.slug}/${chapter.id}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-[#d9a0bd]/10 bg-[#4b3947]/55 px-3 py-2.5 transition hover:border-[#d9a0bd]/30 hover:bg-[#4b3947]/80"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-lucida-bright text-xs font-semibold text-[#f3eaf0]">
-                          Chapter {chapter.chapterNumber}
-                        </p>
-
-                        {isNew && (
-                          <span className="rounded border border-[#f3c1d7]/20 bg-[#d98eae]/20 px-1.5 py-0.5 text-[8px] font-bold text-[#f3dce8]">
-                            NEW
-                          </span>
-                        )}
-                      </div>
-
-                      {chapter.title && (
-                        <p className="mt-1 truncate font-lucida-bright text-[10px] text-[#bda9ba]">
-                          {chapter.title}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      {chapter.isPremium && (
-                        <Lock size={13} className="text-[#d9c28d]" />
-                      )}
-                      <span className="text-[10px] text-[#bda9ba]">
-                        {formatNumber(chapter.views)} views
-                      </span>
-                      <ChevronRight size={15} className="text-[#bda9ba]/60" />
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-amber-200/20 bg-gradient-to-br from-amber-200/[0.10] via-[#4b3947]/70 to-[#4b3947]/50 px-4 py-8 text-center">
-              <p className="text-xs font-bold tracking-[0.2em] text-amber-200">COMING SOON</p>
-              <p className="mt-2 text-sm font-semibold text-[#f3eaf0]">Cerita ini sedang disiapkan.</p>
-              <p className="mt-1 text-xs leading-5 text-[#bda9ba]">Sambil menunggu chapter pertama, tinggalkan komentar dan bagikan teori kamu!</p>
-            </div>
-          )}
-        </section>
+        <ChapterList
+          slug={series.slug}
+          chapters={series.chapters.map((chapter) => ({
+            ...chapter,
+            createdAt: chapter.createdAt.toISOString(),
+          }))}
+        />
 
         <SeriesReviews seriesId={series.id} />
         {!hasChapters && <CommentsSection seriesId={series.id} />}
