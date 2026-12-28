@@ -134,22 +134,22 @@ export async function PATCH(req: Request) {
 
     const { applicationId, decision, reviewNote } = parsed.data
 
-    if (decision === 'APPROVE') {
-      await prisma.$transaction(async (tx) => {
-        const rows = await tx.$queryRaw<
-          Array<{ id: string; userId: string; status: string }>
-        >`
-          SELECT "id", "userId", "status"
-          FROM "ModeratorApplication"
-          WHERE "id" = ${applicationId}
-          FOR UPDATE
-        `
+    await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<
+        Array<{ id: string; userId: string; status: string }>
+      >`
+        SELECT "id", "userId", "status"
+        FROM "ModeratorApplication"
+        WHERE "id" = ${applicationId}
+        FOR UPDATE
+      `
 
-        const application = rows[0]
-        if (!application) throw new Error('APPLICATION_NOT_FOUND')
-        if (application.status !== 'PENDING') throw new Error('APPLICATION_ALREADY_REVIEWED')
-        if (application.userId === auth.userId) throw new Error('CANNOT_REVIEW_OWN_APPLICATION')
+      const application = rows[0]
+      if (!application) throw new Error('APPLICATION_NOT_FOUND')
+      if (application.status !== 'PENDING') throw new Error('APPLICATION_ALREADY_REVIEWED')
+      if (application.userId === auth.userId) throw new Error('CANNOT_REVIEW_OWN_APPLICATION')
 
+      if (decision === 'APPROVE') {
         const targetRows = await tx.$queryRaw<
           Array<{ id: string; role: string; isBanned: boolean }>
         >`
@@ -176,44 +176,36 @@ export async function PATCH(req: Request) {
             WHERE "id" = ${application.userId}
           `
         }
+      }
 
-        await tx.$executeRaw`
-          UPDATE "ModeratorApplication"
-          SET
-            "status" = 'APPROVED',
-            "reviewerId" = ${auth.userId},
-            "reviewedAt" = CURRENT_TIMESTAMP,
-            "reviewNote" = ${reviewNote || null},
-            "updatedAt" = CURRENT_TIMESTAMP
-          WHERE "id" = ${applicationId}
-        `
-      })
-    } else {
-      const updated = await prisma.$executeRaw`
+      await tx.$executeRaw`
         UPDATE "ModeratorApplication"
         SET
-          "status" = 'REJECTED',
+          "status" = ${decision === 'APPROVE' ? 'APPROVED' : 'REJECTED'},
           "reviewerId" = ${auth.userId},
           "reviewedAt" = CURRENT_TIMESTAMP,
           "reviewNote" = ${reviewNote || null},
           "updatedAt" = CURRENT_TIMESTAMP
         WHERE "id" = ${applicationId}
           AND "status" = 'PENDING'
-          AND "userId" <> ${auth.userId}
       `
 
-      if (updated === 0) {
-        const exists = await prisma.$queryRaw<Array<{ id: string; status: string; userId: string }>>`
-          SELECT "id", "status", "userId"
-          FROM "ModeratorApplication"
-          WHERE "id" = ${applicationId}
-          LIMIT 1
-        `
-        if (!exists[0]) throw new Error('APPLICATION_NOT_FOUND')
-        if (exists[0].userId === auth.userId) throw new Error('CANNOT_REVIEW_OWN_APPLICATION')
-        throw new Error('APPLICATION_ALREADY_REVIEWED')
-      }
-    }
+      await tx.auditLog.create({
+        data: {
+          userId: auth.userId,
+          action: decision === 'APPROVE'
+            ? 'MODERATOR_APPLICATION_APPROVED'
+            : 'MODERATOR_APPLICATION_REJECTED',
+          targetType: 'USER',
+          targetId: application.userId,
+          details: {
+            applicationId,
+            role: 'MODERATOR',
+            reviewNote: reviewNote || null,
+          },
+        },
+      })
+    })
 
     return NextResponse.json({
       success: true,

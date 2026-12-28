@@ -259,15 +259,17 @@ export async function DELETE(
       )
     }
 
-    const earningsCount = await prisma.creatorEarning.count({
-      where: { seriesId: id },
-    })
+    const [earningsCount, entitlementCount] = await Promise.all([
+      prisma.creatorEarning.count({ where: { seriesId: id } }),
+      prisma.chapterEntitlement.count({ where: { chapter: { seriesId: id } } }),
+    ])
 
-    if (earningsCount > 0) {
+    if (earningsCount > 0 || entitlementCount > 0) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Karya ini memiliki riwayat pendapatan. Arsipkan dengan menonaktifkan publikasi agar catatan transaksi tetap aman.',
+          code: 'SERIES_HAS_FINANCIAL_HISTORY',
+          message: 'Karya ini memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Arsipkan dengan menonaktifkan publikasi agar transaksi dan akses pembaca tetap aman.',
         },
         { status: 409 }
       )
