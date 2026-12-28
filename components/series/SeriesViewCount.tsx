@@ -12,11 +12,11 @@ export default function SeriesViewCount({
   initialViews,
 }: SeriesViewCountProps) {
   const [views, setViews] = useState(initialViews)
-  const trackedRef = useRef(false)
+  const trackedRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!seriesSlug || trackedRef.current) return
-    trackedRef.current = true
+    if (!seriesSlug || trackedRef.current === seriesSlug) return
+    trackedRef.current = seriesSlug
     let active = true
 
     fetch(`/api/series/${encodeURIComponent(seriesSlug)}/view`, {
@@ -29,7 +29,7 @@ export default function SeriesViewCount({
         if (active) setViews((current) => current + 1)
       })
       .catch(() => {
-        if (active) trackedRef.current = false
+        if (active && trackedRef.current === seriesSlug) trackedRef.current = null
       })
 
     return () => {
