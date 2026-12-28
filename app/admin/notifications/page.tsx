@@ -86,7 +86,7 @@ export default function NotificationsPage() {
         </div>
 
         {notifications.length === 0 ? (
-          <div className="rounded-xl border border-white/10 p-4 text-center text-gray-400">
+          <div className="rounded-xl border border-white/10 p-4 text-center text-white/45">
             Belum ada notifikasi.
           </div>
         ) : (
@@ -110,11 +110,11 @@ export default function NotificationsPage() {
                       {notification.title || 'Notifikasi'}
                     </h2>
 
-                    <p className="mt-1 text-sm text-gray-300">
+                    <p className="mt-1 text-sm text-white/65">
                       {notification.message}
                     </p>
 
-                    <p className="mt-2 text-xs text-gray-500">
+                    <p className="mt-2 text-xs text-white/35">
                       {new Date(
                         notification.createdAt
                       ).toLocaleString('id-ID')}
