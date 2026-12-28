@@ -348,14 +348,14 @@ export default function AdminChaptersPage() {
   const queued = pending.filter(x => x.status === 'queued' || x.status === 'error').length
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-slate-100 sm:px-5 md:px-6 md:py-5">
+    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white/90 sm:px-5 md:px-6 md:py-5">
       <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(168,201,238,0.11),transparent_42%),radial-gradient(ellipse_at_90%_35%,rgba(132,171,211,0.07),transparent_38%)]" />
       <div className="relative z-10 mx-auto max-w-7xl">
         <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-rose-200">Studio chapter</p>
             <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-semibold sm:text-2xl">Admin Chapters</h1>
-            <p className="mt-2 text-sm text-slate-400">Kelola chapter, publikasi, dan halaman komik.</p>
+            <p className="mt-2 text-sm text-white/45">Kelola chapter, publikasi, dan halaman komik.</p>
           </div>
           <button type="button" onClick={() => setShowForm(x => !x)} className={buttonClass}>
             <Plus size={16} className="mr-2 inline" />{showForm ? 'Tutup Form' : 'Tambah Chapter'}
@@ -367,11 +367,11 @@ export default function AdminChaptersPage() {
             <div className="mb-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-rose-200">Chapter baru</p>
               <h2 className="mt-1 font-[Cambria,Georgia,serif] text-lg font-semibold">Buat chapter baru</h2>
-              <p className="mt-1 text-xs text-slate-400">Cari dan pilih series terlebih dahulu, lalu lengkapi detail chapter.</p>
+              <p className="mt-1 text-xs text-white/45">Cari dan pilih series terlebih dahulu, lalu lengkapi detail chapter.</p>
             </div>
 
             <div className="mb-4">
-              <label className="mb-2 block text-sm font-medium text-slate-300">Cari series</label>
+              <label className="mb-2 block text-sm font-medium text-white/70">Cari series</label>
               <div className="relative">
                 <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-rose-200" />
                 <input
@@ -381,14 +381,14 @@ export default function AdminChaptersPage() {
                   className="w-full min-w-0 rounded-xl border border-rose-200/20 bg-[#1b1720]/85 py-3 pl-11 pr-4 text-sm outline-none placeholder:text-rose-300/50 focus:border-rose-400/70 focus:ring-2 focus:ring-rose-500/15"
                 />
                 {seriesSearch && (
-                  <button type="button" onClick={() => setSeriesSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-white" aria-label="Hapus pencarian">
+                  <button type="button" onClick={() => setSeriesSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-white/45 hover:text-white" aria-label="Hapus pencarian">
                     <X size={15} />
                   </button>
                 )}
               </div>
               <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-rose-200/15 bg-[#1b1720]/75">
                 {seriesLoading ? (
-                  <p className="p-3 text-sm text-slate-400"><Loader2 size={15} className="mr-2 inline animate-spin" />Mencari series...</p>
+                  <p className="p-3 text-sm text-white/45"><Loader2 size={15} className="mr-2 inline animate-spin" />Mencari series...</p>
                 ) : series.length === 0 ? (
                   <p className="p-3 text-sm text-rose-300/50">{seriesSearch ? 'Series tidak ditemukan.' : 'Belum ada series.'}</p>
                 ) : (
@@ -397,7 +397,7 @@ export default function AdminChaptersPage() {
                       type="button"
                       key={s.id}
                       onClick={() => setForm(current => ({ ...current, seriesId: s.id }))}
-                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-rose-200/10 ${form.seriesId === s.id ? 'bg-rose-400/15 text-rose-100' : 'text-slate-300'}`}
+                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-rose-200/10 ${form.seriesId === s.id ? 'bg-rose-400/15 text-rose-100' : 'text-white/70'}`}
                     >
                       <span className="min-w-0 truncate">{s.title}</span>
                       {form.seriesId === s.id && <Check size={16} className="shrink-0 text-rose-200" />}
@@ -411,19 +411,19 @@ export default function AdminChaptersPage() {
             </div>
 
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <label className="block min-w-0 text-sm text-slate-300">
+              <label className="block min-w-0 text-sm text-white/70">
                 Nomor chapter (0 untuk prolog)
                 <input required type="number" min="0" step="any" value={form.number} onChange={e => setForm({ ...form, number: e.target.value })} placeholder="Contoh: 0 atau 12" className={inputClass} />
               </label>
-              <label className="block min-w-0 text-sm text-slate-300">
+              <label className="block min-w-0 text-sm text-white/70">
                 Judul (boleh kosong)
                 <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Kosong = Prolog / Chapter nomor" className={inputClass} />
               </label>
-              <label className="block min-w-0 text-sm text-slate-300">
+              <label className="block min-w-0 text-sm text-white/70">
                 Slug (opsional)
                 <input value={form.slug} onChange={e => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })} placeholder="chapter-12" className={inputClass} />
               </label>
-              <label className="block min-w-0 text-sm text-slate-300">
+              <label className="block min-w-0 text-sm text-white/70">
                 Harga coin
                 <input type="number" min="0" value={form.coinPrice} onChange={e => setForm({ ...form, coinPrice: e.target.value })} className={inputClass} />
               </label>
@@ -457,9 +457,9 @@ export default function AdminChaptersPage() {
 
         <section className={`${glass} overflow-hidden rounded-xl`}>
           {loading ? (
-            <p className="p-8 text-slate-400">Memuat chapter...</p>
+            <p className="p-8 text-white/45">Memuat chapter...</p>
           ) : chapters.length === 0 ? (
-            <p className="p-10 text-center text-slate-400">Belum ada chapter.</p>
+            <p className="p-10 text-center text-white/45">Belum ada chapter.</p>
           ) : chapters.map(c => {
             const n = chapterNo(c)
             const published = c.isPublished ?? true
@@ -468,7 +468,7 @@ export default function AdminChaptersPage() {
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-rose-200">CH {String(n).padStart(2, '0')}</span>
-                    <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-slate-400">{c.contentType || 'IMAGE'}</span>
+                    <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-white/45">{c.contentType || 'IMAGE'}</span>
                     <span className={`rounded-full px-2 py-1 text-[10px] ${published ? 'bg-emerald-300/10 text-emerald-200' : 'bg-amber-300/10 text-amber-200'}`}>{published ? 'PUBLISHED' : 'DRAFT'}</span>
                   </div>
                   <p className="break-words font-semibold">{c.title || (n === 0 ? 'Prolog' : `Chapter ${n}`)}</p>
@@ -490,7 +490,7 @@ export default function AdminChaptersPage() {
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-xl font-semibold">{selected?.title || `Chapter ${selected ? chapterNo(selected) : ''}`}</h2>
-                  <p className="text-sm text-slate-400">Urutkan file sebelum upload. Urutan bisa diubah manual.</p>
+                  <p className="text-sm text-white/45">Urutkan file sebelum upload. Urutan bisa diubah manual.</p>
                 </div>
                 <button type="button" onClick={closeUpload} disabled={uploading} className="shrink-0 rounded-lg border border-white/10 p-2"><X /></button>
               </div>
@@ -507,7 +507,7 @@ export default function AdminChaptersPage() {
                       <img src={x.preview} alt={x.file.name} className="h-24 w-16 shrink-0 rounded-lg object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm">{i + 1}. {x.file.name}</p>
-                        <p className="mt-1 text-xs text-slate-400">{(x.file.size / 1024).toFixed(0)} KB · {x.status}</p>
+                        <p className="mt-1 text-xs text-white/45">{(x.file.size / 1024).toFixed(0)} KB · {x.status}</p>
                         {x.error && <p className="break-words text-xs text-rose-300">{x.error}</p>}
                         <div className="mt-2 flex gap-2">
                           <button type="button" disabled={uploading || i === 0} onClick={() => movePending(x.id, -1)} className="rounded border border-white/10 p-1 disabled:opacity-30"><ArrowUp size={14} /></button>
@@ -523,12 +523,12 @@ export default function AdminChaptersPage() {
               <button type="button" disabled={uploading || queued === 0} onClick={uploadAll} className={`${buttonClass} mt-4 w-full`}>
                 {uploading ? <><Loader2 size={16} className="mr-2 inline animate-spin" />Mengupload...</> : `Upload ${queued} halaman`}
               </button>
-              {uploadMessage && <p className="mt-3 rounded-xl border border-rose-200/15 bg-white/[0.03] p-3 text-sm text-slate-300">{uploadMessage}</p>}
+              {uploadMessage && <p className="mt-3 rounded-xl border border-rose-200/15 bg-white/[0.03] p-3 text-sm text-white/70">{uploadMessage}</p>}
 
               <div className="mt-7">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h3 className="font-semibold">Halaman tersimpan</h3>
-                  <span className="text-xs text-slate-400">{images.length} halaman</span>
+                  <span className="text-xs text-white/45">{images.length} halaman</span>
                 </div>
                 {images.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-rose-200/20 p-8 text-center text-sm text-rose-300/50"><FileImage className="mx-auto mb-2" />Belum ada halaman tersimpan.</p>
