@@ -188,9 +188,9 @@ export default function InventoryPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
-          <Loader2 className="h-5 w-5 animate-spin text-[#A8C9EE]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#d9b8cf]" />
           Memuat inventory...
         </div>
       </main>
@@ -198,23 +198,23 @@ export default function InventoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
-        <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#C3D9EF]/75 transition hover:text-white">
+        <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#e5cddd]/75 transition hover:text-white">
           <ArrowLeft size={15} /> Kembali ke Shop
         </Link>
 
-        <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F]/85 via-[#22364B]/90 to-[#1B2B3D] p-4 shadow-md shadow-black/10 sm:p-5">
+        <section className="overflow-hidden rounded-2xl border border-[#d9b8cf]/15 bg-gradient-to-br from-[#4b3947]/85 via-[#382c39]/90 to-[#2b222d] p-4 shadow-md shadow-black/10 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C3D9EF]/70">Koleksi akun</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e5cddd]/70">Koleksi akun</p>
               <h1 className="mt-1 text-xl font-bold sm:text-2xl">Inventory</h1>
               <p className="mt-2 max-w-xl text-xs leading-5 text-white/60 sm:text-sm">
                 Kelola avatar frame, title, dan item yang sudah kamu miliki.
               </p>
             </div>
             <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-black/10 px-4 py-3">
-              <Coins size={18} className="text-[#D6E8FA]" />
+              <Coins size={18} className="text-[#f3e4ee]" />
               <div>
                 <p className="text-[9px] text-white/45">Saldo Ellaria Coin</p>
                 <p className="text-sm font-bold tabular-nums">{number(data?.balance || 0)}</p>
@@ -232,7 +232,7 @@ export default function InventoryPage() {
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {tabs.map(item => (
-            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#E2EFFB]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
+            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#d9b8cf]/35 bg-[#d9b8cf]/15 text-[#E2EFFB]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
               {item.label}
             </button>
           ))}
@@ -244,7 +244,7 @@ export default function InventoryPage() {
         {showFrames && (
           <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
-              <Frame size={17} className="text-[#C3D9EF]" />
+              <Frame size={17} className="text-[#e5cddd]" />
               <h2 className="text-sm font-bold">Avatar Frame</h2>
               <span className="text-[10px] text-white/35">{data?.frames.length || 0}</span>
             </div>
@@ -253,10 +253,10 @@ export default function InventoryPage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {data.frames.map(item => (
-                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                  <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#A8C9EE]/20 bg-[#192838]">
-                        {item.frame.image ? <img src={item.frame.image} alt="" className="h-full w-full object-contain" /> : <Frame size={22} className="text-[#A8C9EE]" />}
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#d9b8cf]/20 bg-[#241d27]">
+                        {item.frame.image ? <img src={item.frame.image} alt="" className="h-full w-full object-contain" /> : <Frame size={22} className="text-[#d9b8cf]" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-sm font-semibold">{item.frame.name}</h3>
@@ -264,7 +264,7 @@ export default function InventoryPage() {
                       </div>
                     </div>
                     {item.frame.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.frame.description}</p>}
-                    <button type="button" onClick={() => void equip('frames', item.frameId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[0.15] disabled:cursor-default disabled:opacity-60">
+                    <button type="button" onClick={() => void equip('frames', item.frameId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] transition hover:bg-[#d9b8cf]/[0.15] disabled:cursor-default disabled:opacity-60">
                       {saving === item.frameId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
                       {item.isActive ? 'Sedang dipakai' : 'Pakai frame'}
                     </button>
@@ -285,11 +285,11 @@ export default function InventoryPage() {
             <div className="mb-3 flex items-center gap-2"><ImageIconPlaceholder /><h2 className="text-sm font-bold">Profile Banner</h2><span className="text-[10px] text-white/35">{data?.banners.length || 0}</span></div>
             {!data?.banners.length ? <Empty text="Belum ada banner profil di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {data.banners.map(item => <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                {data.banners.map(item => <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                   <img src={item.banner.image} alt={item.banner.name} className="h-28 w-full rounded-xl object-cover" />
                   <h3 className="mt-3 text-sm font-semibold">{item.banner.name}</h3>
                   {item.banner.description && <p className="mt-1 text-xs text-white/50">{item.banner.description}</p>}
-                  <button type="button" onClick={() => void equip('banners', item.bannerId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai banner'}</button>
+                  <button type="button" onClick={() => void equip('banners', item.bannerId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai banner'}</button>
                   {item.isActive && <button type="button" onClick={() => void equip('banners', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas banner</button>}
                 </article>)}
               </div>
@@ -300,14 +300,14 @@ export default function InventoryPage() {
 
         {showBannerEffects && (
           <section className="mt-5">
-            <div className="mb-3 flex items-center gap-2"><Sparkles size={17} className="text-[#C3D9EF]" /><h2 className="text-sm font-bold">Banner Effects</h2><span className="text-[10px] text-white/35">{data?.bannerEffects.length || 0}</span></div>
+            <div className="mb-3 flex items-center gap-2"><Sparkles size={17} className="text-[#e5cddd]" /><h2 className="text-sm font-bold">Banner Effects</h2><span className="text-[10px] text-white/35">{data?.bannerEffects.length || 0}</span></div>
             {!data?.bannerEffects.length ? <Empty text="Belum ada efek banner di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {data.bannerEffects.map(item => <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
-                  <div className={"profile-banner profile-banner--"+item.effect.style+" relative h-20 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#29445F] to-[#172A3D]"} />
+                {data.bannerEffects.map(item => <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
+                  <div className={"profile-banner profile-banner--"+item.effect.style+" relative h-20 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#4b3947] to-[#172A3D]"} />
                   <h3 className="mt-3 text-sm font-semibold">{item.effect.name}</h3>
                   {item.effect.description && <p className="mt-1 text-xs text-white/50">{item.effect.description}</p>}
-                  <button type="button" onClick={() => void equip('bannerEffects', item.effectId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai efek'}</button>
+                  <button type="button" onClick={() => void equip('bannerEffects', item.effectId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai efek'}</button>
                   {item.isActive && <button type="button" onClick={() => void equip('bannerEffects', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas efek</button>}
                 </article>)}
               </div>
@@ -317,14 +317,14 @@ export default function InventoryPage() {
 
         {showChatBubbles && (
           <section className="mt-5">
-            <div className="mb-3 flex items-center gap-2"><MessageCircle size={17} className="text-[#C3D9EF]" /><h2 className="text-sm font-bold">Chat Bubble</h2><span className="text-[10px] text-white/35">{data?.chatBubbles.length || 0}</span></div>
+            <div className="mb-3 flex items-center gap-2"><MessageCircle size={17} className="text-[#e5cddd]" /><h2 className="text-sm font-bold">Chat Bubble</h2><span className="text-[10px] text-white/35">{data?.chatBubbles.length || 0}</span></div>
             {!data?.chatBubbles.length ? <Empty text="Belum ada chat bubble di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {data.chatBubbles.map(item => <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                {data.chatBubbles.map(item => <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                   <div className={"chat-bubble-preview chat-bubble--"+item.bubble.style}>Contoh pesan Ellaria</div>
                   <h3 className="mt-3 text-sm font-semibold">{item.bubble.name}</h3>
                   {item.bubble.description && <p className="mt-1 text-xs text-white/50">{item.bubble.description}</p>}
-                  <button type="button" onClick={() => void equip('chatBubbles', item.bubbleId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai bubble'}</button>
+                  <button type="button" onClick={() => void equip('chatBubbles', item.bubbleId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai bubble'}</button>
                   {item.isActive && <button type="button" onClick={() => void equip('chatBubbles', null)} disabled={Boolean(saving)} className="mt-2 h-9 w-full rounded-xl border border-white/10 text-[11px] text-white/55">Lepas bubble</button>}
                 </article>)}
               </div>
@@ -335,7 +335,7 @@ export default function InventoryPage() {
         {showTitles && (
           <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
-              <BadgeCheck size={17} className="text-[#C3D9EF]" />
+              <BadgeCheck size={17} className="text-[#e5cddd]" />
               <h2 className="text-sm font-bold">Title</h2>
               <span className="text-[10px] text-white/35">{data?.titles.length || 0}</span>
             </div>
@@ -344,10 +344,10 @@ export default function InventoryPage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {data.titles.map(item => (
-                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                  <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#A8C9EE]/15 bg-[#192838]">
-                        <Tag size={20} style={{ color: item.title.color || '#C3D9EF' }} />
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d9b8cf]/15 bg-[#241d27]">
+                        <Tag size={20} style={{ color: item.title.color || '#e5cddd' }} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-sm font-semibold" style={{ color: item.title.color || undefined }}>{item.title.name}</h3>
@@ -355,7 +355,7 @@ export default function InventoryPage() {
                       </div>
                     </div>
                     {item.title.description && <p className="mt-3 text-xs leading-5 text-white/50">{item.title.description}</p>}
-                    <button type="button" onClick={() => void equip('titles', item.titleId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.08] text-xs font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[0.15] disabled:cursor-default disabled:opacity-60">
+                    <button type="button" onClick={() => void equip('titles', item.titleId)} disabled={item.isActive || Boolean(saving)} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] transition hover:bg-[#d9b8cf]/[0.15] disabled:cursor-default disabled:opacity-60">
                       {saving === item.titleId ? <Loader2 size={14} className="animate-spin" /> : item.isActive ? <Check size={14} /> : <Sparkles size={14} />}
                       {item.isActive ? 'Sedang dipakai' : 'Pakai title'}
                     </button>
@@ -374,7 +374,7 @@ export default function InventoryPage() {
         {showItems && (
           <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
-              <Package size={17} className="text-[#C3D9EF]" />
+              <Package size={17} className="text-[#e5cddd]" />
               <h2 className="text-sm font-bold">Item lainnya</h2>
               <span className="text-[10px] text-white/35">{data?.items.length || 0}</span>
             </div>
@@ -383,11 +383,11 @@ export default function InventoryPage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {data.items.map(item => (
-                  <article key={item.id} className="rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/80 p-4">
+                  <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold">{item.item.name}</h3>
-                        <p className="mt-1 text-[10px] uppercase tracking-wide text-[#C3D9EF]/60">{item.item.type}</p>
+                        <p className="mt-1 text-[10px] uppercase tracking-wide text-[#e5cddd]/60">{item.item.type}</p>
                       </div>
                       {item.isActive && <span className="rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-2 py-1 text-[9px] text-emerald-100">Aktif</span>}
                     </div>
@@ -397,7 +397,7 @@ export default function InventoryPage() {
                       {item.item.isTransferable && (
                         <Link
                           href="/discover/sharing/create"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/[.07] px-2.5 py-1.5 text-[10px] font-semibold text-[#D6E8FA] transition hover:bg-[#A8C9EE]/[.13]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#d9b8cf]/20 bg-[#d9b8cf]/[.07] px-2.5 py-1.5 text-[10px] font-semibold text-[#f3e4ee] transition hover:bg-[#d9b8cf]/[.13]"
                         >
                           <Share2 size={12} /> Bagikan di Sharing
                         </Link>
@@ -410,9 +410,9 @@ export default function InventoryPage() {
           </section>
         )}
 
-        <div className="mt-8 rounded-2xl border border-[#A8C9EE]/12 bg-[#22364B]/55 p-4">
+        <div className="mt-8 rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/55 p-4">
           <p className="text-xs leading-5 text-white/50">Kosmetik yang belum kamu miliki akan tersedia melalui Shop setelah katalog dan harga item diaktifkan.</p>
-          <Link href="/shop" className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#D6E8FA]">Kembali ke Ellaria Shop <ArrowLeft size={13} /></Link>
+          <Link href="/shop" className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#f3e4ee]">Kembali ke Ellaria Shop <ArrowLeft size={13} /></Link>
         </div>
       </div>
     </main>
