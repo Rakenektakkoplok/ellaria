@@ -203,9 +203,9 @@ export default async function AdminDashboard() {
   ]
 
   return (
-    <div className="container mx-auto px-3 py-5">
+    <div className="mx-auto w-full max-w-7xl px-3 pb-24 pt-4 sm:px-5 sm:pt-5">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+        <h1 className="font-ellaria-title text-2xl">Admin Dashboard</h1>
         <p className="text-sm text-gray-400">
           Welcome, {session.user.username}
         </p>
@@ -215,8 +215,8 @@ export default async function AdminDashboard() {
 
       {isAdminOrFounder && <StorageCleanupPanel />}
 
-      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="glass-card p-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-[1.15fr_0.85fr]">
+        <div className="glass-card min-w-0 p-3 sm:p-4">
           <h2 className="mb-4 text-lg font-medium">
             Quick Actions
           </h2>
@@ -225,7 +225,7 @@ export default async function AdminDashboard() {
             <section>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Konten & komunitas</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Link href="/admin/series" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Series</Link>
+                <Link href="/admin/series" className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Series</Link>
                 <Link href="/admin/chapters" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Chapter</Link>
                 {isAdminOrFounder && <>
                   <Link href="/admin/banners" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-sky-200/30 hover:bg-sky-200/[0.07]">Kelola Banner Home</Link>

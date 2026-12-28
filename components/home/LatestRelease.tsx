@@ -59,9 +59,9 @@ export default function LatestRelease({
                 <Link
                   key={item.id}
                   href={href}
-                  className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
+                  className="group w-[116px] shrink-0 snap-start sm:w-[136px]"
                 >
-                  <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl">
+                  <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl">
                     {item.cover ? (
                       <img
                         src={item.cover}
@@ -96,7 +96,7 @@ export default function LatestRelease({
                     )}
                   </div>
 
-                  <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                  <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                     {item.title}
                   </p>
                 </Link>

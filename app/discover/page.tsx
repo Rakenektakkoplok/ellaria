@@ -88,7 +88,7 @@ export default function DiscoverPage() {
           <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#A8C9EE]/10 blur-3xl" />
           <div className="relative">
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A8C9EE]">Explore Ellaria</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Discover</h1>
+            <h1 className="font-ellaria-title mt-2 text-2xl tracking-tight sm:text-3xl">Discover</h1>
             <p className="mt-1.5 max-w-lg text-xs leading-5 text-[#C1D0DF]">Temukan cerita baru, kenali creator, dan ikut meramaikan komunitas Ellaria.</p>
             <form action="/search" method="GET" className="relative mt-3 max-w-2xl">
               <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#91A8C1]" />
@@ -100,7 +100,7 @@ export default function DiscoverPage() {
         <section className="overflow-hidden rounded-xl border border-[#A8C9EE]/15 bg-[rgba(55,78,104,0.55)] p-3 sm:p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold">Stories</h2>
+              <h2 className="font-ellaria-title text-lg">Stories</h2>
               <p className="mt-1 text-xs text-[#AAB9C9]">Cerita komunitas yang tayang selama 24 jam.</p>
             </div>
             <Link href="/discover/stories" className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8C9EE]">Semua <ArrowRight size={14} /></Link>
@@ -155,7 +155,7 @@ export default function DiscoverPage() {
 
         <section className="space-y-2.5">
           <div className="flex items-end justify-between gap-3">
-            <div><h2 className="text-base font-semibold">Popular in Community</h2><p className="mt-1 text-xs text-[#AAB9C9]">Postingan yang sedang mendapat perhatian.</p></div>
+            <div><h2 className="font-ellaria-title text-lg">Popular in Community</h2><p className="mt-1 text-xs text-[#AAB9C9]">Postingan yang sedang mendapat perhatian.</p></div>
             <Link href="/discover/posts" className="shrink-0 text-xs font-semibold text-[#A8C9EE]">Lihat feed</Link>
           </div>
           {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-300/15 bg-rose-300/5 p-3 text-xs text-rose-100"><span>{error}</span><button onClick={() => void loadHighlights()} className="inline-flex shrink-0 items-center gap-1 text-[#A8C9EE]"><RefreshCw size={13} /> Coba lagi</button></div>}
@@ -176,7 +176,7 @@ export default function DiscoverPage() {
         </section>
 
         <section className="space-y-2.5">
-          <div><h2 className="text-base font-semibold">Explore Ellaria</h2><p className="mt-1 text-xs text-[#AAB9C9]">Temukan lebih banyak hal menarik.</p></div>
+          <div><h2 className="font-ellaria-title text-lg">Explore Ellaria</h2><p className="mt-1 text-xs text-[#AAB9C9]">Temukan lebih banyak hal menarik.</p></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {exploreItems.map(item => {
               const Icon = item.icon

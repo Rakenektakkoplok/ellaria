@@ -45,9 +45,9 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
               <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
-                className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
+                className="group w-[116px] shrink-0 snap-start sm:w-[136px]"
               >
-                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
+                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -80,7 +80,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                   {item.title}
                 </p>
               </Link>
