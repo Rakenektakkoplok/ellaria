@@ -45,6 +45,7 @@ function ReaderPageImage({
   fetchPriority = 'auto',
   brightness = 100,
   pageIndex,
+  paged = false,
 }: {
   src: string
   alt: string
@@ -54,6 +55,7 @@ function ReaderPageImage({
   fetchPriority?: 'high' | 'low' | 'auto'
   brightness?: number
   pageIndex?: number
+  paged?: boolean
 }) {
   const [failed, setFailed] = useState(false)
   const ratio = width && height ? `${width} / ${height}` : undefined
@@ -87,7 +89,7 @@ function ReaderPageImage({
         ...(ratio ? { aspectRatio: ratio } : {}),
         filter: `brightness(${brightness}%)`,
       }}
-      className="mx-auto block h-auto w-full max-w-full object-contain"
+      className={'mx-auto block h-auto w-full max-w-full object-contain ' + (paged ? 'max-h-[calc(100dvh-140px)] max-w-4xl' : '')}
     />
   )
 }
@@ -1207,6 +1209,7 @@ dispatchSaveRef.current(
     height={images[safeCurrentPage].height}
     brightness={brightness}
     pageIndex={safeCurrentPage}
+    paged
   />
 
 </div>
