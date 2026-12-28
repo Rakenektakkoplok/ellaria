@@ -286,7 +286,7 @@ export default function NovelChapterEditor({
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">
+          <h1 className="mt-4 font-['Cambria'] text-2xl font-semibold sm:text-3xl">
             Chapter {chapterNumber}
           </h1>
 
@@ -340,7 +340,7 @@ export default function NovelChapterEditor({
                   ELLARIA
                 </p>
 
-                <h2 className="mb-8 text-center font-serif text-2xl font-semibold">
+                <h2 className="mb-8 text-center font-['Cambria'] text-2xl font-semibold">
                   {title || `Chapter ${chapterNumber}`}
                 </h2>
 
@@ -416,7 +416,7 @@ export default function NovelChapterEditor({
           <div className="border-b border-white/[0.08] px-5 py-5">
             <div className="flex items-center gap-2">
               <Languages size={19} className="text-rose-100" />
-              <h2 className="font-semibold">Penugasan Translator</h2>
+              <h2 className="font-['Cambria'] font-semibold">Penugasan Translator</h2>
             </div>
             <p className="mt-2 text-xs leading-5 text-white/45">
               Berikan salinan naskah tersimpan kepada Translator. Naskah
