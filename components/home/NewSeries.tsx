@@ -18,7 +18,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-rose-200/75">
               Temukan cerita baru
             </p>
             <h2 className="text-base font-bold text-white sm:text-lg">New Series</h2>
@@ -26,7 +26,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
 
           <Link
             href="/new-series"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-rose-200/15"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -47,7 +47,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                 href={`/series/${item.slug}`}
                 className="group w-[116px] shrink-0 snap-start sm:w-[136px]"
               >
-                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
+                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-rose-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -63,7 +63,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/85 via-transparent to-[#071321]/20" />
 
-                  <span className="absolute left-2 top-2 rounded-lg border border-sky-200/35 bg-sky-200/85 px-1.5 py-0.5 text-[8px] font-bold text-slate-950 backdrop-blur-xl">
+                  <span className="absolute left-2 top-2 rounded-lg border border-rose-200/35 bg-rose-200/85 px-1.5 py-0.5 text-[8px] font-bold text-slate-950 backdrop-blur-xl">
                     NEW
                   </span>
 
@@ -80,7 +80,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-rose-200 sm:text-xs">
                   {item.title}
                 </p>
               </Link>
