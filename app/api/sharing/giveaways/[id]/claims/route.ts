@@ -255,8 +255,19 @@ export async function PATCH(
             .map((delivery) => delivery.userInventoryId)
             .filter((id): id is string => Boolean(id))
         )
+        // Count every pending delivery for this sender and item, not only
+        // this giveaway. Otherwise the same inventory copies could be
+        // promised by multiple giveaways before any one is prepared.
         const waitingDeliveries = await tx.sharingDelivery.count({
-          where: { giveawayId, status: 'WAITING_FOR_ITEM' },
+          where: {
+            status: 'WAITING_FOR_ITEM',
+            giveaway: {
+              is: {
+                creatorId: userId,
+                inventoryItemId: giveaway.inventoryItemId,
+              },
+            },
+          },
         })
         const availableCapacity =
           ownedCopies.filter((copy) => !reservedCopyIds.has(copy.id)).length -
