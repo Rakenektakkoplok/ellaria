@@ -1003,13 +1003,13 @@ dispatchSaveRef.current(
 
   return (
     <main
-      className="min-h-screen bg-[#302331] font-times text-white"
+      className="min-h-screen bg-[#302331] font-times text-white selection:bg-rose-200/30"
       onClick={() => setControlsVisible((visible) => !visible)}
     >
 
       {/* READER HEADER */}
 
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-2.5 py-2 sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
@@ -1075,7 +1075,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="sticky top-[53px] z-40 border-b border-white/5 bg-[#302331]/95 px-3 py-1.5 sm:px-4">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="sticky top-[58px] z-40 border-b border-rose-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1110,7 +1110,7 @@ dispatchSaveRef.current(
           </div>
         ) : viewMode === 'scroll' ? (
 
-          <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-1 sm:px-2">
+          <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-0 sm:px-2">
 
             {images.map((image, index) => (
               <img
@@ -1197,7 +1197,7 @@ dispatchSaveRef.current(
       {/* COIN INFO */}
 
       {controlsVisible && coinPrice > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="border-t border-rose-100/10 bg-[#241d27] px-4 py-5 text-center text-xs text-white/45">
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-rose-100/10 bg-[#302331] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
