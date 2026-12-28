@@ -79,17 +79,6 @@ export async function GET(
       )
     }
 
-    await prisma.series.update({
-      where: {
-        id: series.id,
-      },
-      data: {
-        views: {
-          increment: 1,
-        },
-      },
-    })
-
     return NextResponse.json({
       success: true,
       data: series,
