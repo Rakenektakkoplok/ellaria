@@ -91,12 +91,12 @@ export default function FounderBulkImportPage() {
     finally { setBusy(false) }
   }
 
-  return <main className="mx-auto min-h-[75vh] max-w-4xl px-4 py-8 pb-32 text-white">
+  return <main className="mx-auto min-h-[75vh] max-w-4xl px-3 py-5 pb-28 text-white">
     <Link href="/founder" className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft size={16}/> Founder Control</Link>
-    <header className="mb-6"><div className="flex items-center gap-2 text-sky-300"><ShieldCheck size={18}/><span className="text-xs font-semibold uppercase tracking-[.18em]">Founder Control</span></div><h1 className="mt-2 text-2xl font-bold">Bulk Import Center</h1><p className="mt-2 text-sm leading-6 text-white/50">Masukkan banyak data sekaligus melalui CSV. Data akan divalidasi sebelum disimpan; format yang salah tidak akan diimpor sebagian.</p></header>
-    <section className="rounded-2xl border border-sky-200/10 bg-slate-900/55 p-4 sm:p-5">
+    <header className="mb-4"><div className="flex items-center gap-2 text-sky-300"><ShieldCheck size={18}/><span className="text-xs font-semibold uppercase tracking-[.18em]">Founder Control</span></div><h1 className="mt-1 text-xl font-bold">Bulk Import Center</h1><p className="mt-2 text-sm leading-6 text-white/50">Masukkan banyak data sekaligus melalui CSV. Data akan divalidasi sebelum disimpan; format yang salah tidak akan diimpor sebagian.</p></header>
+    <section className="rounded-xl border border-sky-200/10 bg-[#192838]/80 p-3 sm:p-4">
       <label className="block text-xs font-medium text-white/60">Kategori data</label>
-      <select value={kind} onChange={e=>{setKind(e.target.value as Kind);setCsv('');setFileName('');setAssetFiles([]);setResult(null);setError('')}} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-3 text-sm text-white outline-none focus:border-sky-300/50">
+      <select value={kind} onChange={e=>{setKind(e.target.value as Kind);setCsv('');setFileName('');setAssetFiles([]);setResult(null);setError('')}} className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none focus:border-sky-300/50">
         <option value="missions">Misi</option><option value="dailyRewards">Daily Reward</option><option value="inventoryItems">Item hadiah / Inventory</option><option value="titles">Title</option><option value="frames">Avatar Frame (tanpa gambar)</option><option value="bannerEffects">Banner Effect</option><option value="chatBubbles">Chat Bubble</option><option value="profileBanners">Profile Banner + gambar</option>
       </select>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3">

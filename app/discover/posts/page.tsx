@@ -233,9 +233,9 @@ export default function PostsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-28 pt-6 text-[#F5F7FB] sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-[#F5F7FB] sm:px-5">
       <div className="mx-auto max-w-2xl">
-        <header className="mb-6 flex items-center justify-between gap-3">
+        <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Link
               href="/discover"
@@ -245,7 +245,7 @@ export default function PostsPage() {
               Discover
             </Link>
 
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-xl font-bold tracking-tight">
               Posts
             </h1>
 
@@ -263,7 +263,7 @@ export default function PostsPage() {
           </Link>
         </header>
 
-        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/80 p-1.5 backdrop-blur-xl">
+        <section className="mb-4 rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/80 p-1.5 backdrop-blur-md">
           <nav className="grid grid-cols-3 gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -307,7 +307,7 @@ export default function PostsPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B] p-4"
+                className="rounded-xl border border-[#A8C9EE]/10 bg-[#22364B] p-4"
               >
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-white/[0.07]" />
@@ -323,8 +323,8 @@ export default function PostsPage() {
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/80 px-5 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A8C9EE]/10 bg-[#A8C9EE]/[0.07]">
+          <div className="rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/80 px-5 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#A8C9EE]/10 bg-[#A8C9EE]/[0.07]">
               <ImageIcon size={25} className="text-[#A8C9EE]/70" />
             </div>
 
@@ -351,7 +351,7 @@ export default function PostsPage() {
               return (
                 <article
                   key={post.id}
-                  className="overflow-hidden rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
+                  className="overflow-hidden rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
                 >
                   <div className="flex items-center gap-3 p-4">
                     <Link

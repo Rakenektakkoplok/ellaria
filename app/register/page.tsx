@@ -46,12 +46,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 text-white">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-3 py-10 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.13),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(84,129,174,0.12),transparent_35%)]" />
 
-      <section className="glass-card relative z-10 w-full max-w-md rounded-3xl border border-white/10 p-6 shadow-2xl shadow-slate-950/20 sm:p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-[0.18em] text-white">
+      <section className="glass-card relative z-10 w-full max-w-md rounded-2xl border border-white/10 p-4 shadow-md shadow-slate-950/15 sm:p-5">
+        <div className="mb-5 text-center">
+          <h1 className="text-2xl font-bold tracking-[0.16em] text-white">
             ELLARIA
           </h1>
           <p className="mt-2 text-sm text-white/50">
@@ -68,7 +68,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label htmlFor="displayName" className="mb-1.5 block text-sm font-medium text-white/80">
               Nama utama
@@ -80,7 +80,7 @@ export default function RegisterPage() {
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Contoh: Rαvyn"
               autoComplete="nickname"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
               minLength={2}
               maxLength={30}
@@ -127,7 +127,7 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
               autoComplete="email"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
             />
           </div>
@@ -143,7 +143,7 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
               autoComplete="new-password"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
               required
               minLength={8}
             />

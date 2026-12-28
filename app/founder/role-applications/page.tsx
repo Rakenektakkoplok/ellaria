@@ -76,14 +76,14 @@ export default function FounderRoleApplicationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#142638] px-4 py-8 text-white">
+    <main className="min-h-screen bg-[#142638] px-3 py-5 text-white">
       <div className="mx-auto max-w-5xl">
         <Link href="/founder" className="inline-flex items-center gap-2 text-sm text-sky-100/55 hover:text-white"><ArrowLeft size={16} /> Founder Control</Link>
-        <header className="mt-5 rounded-3xl border border-sky-100/10 bg-gradient-to-br from-[#2b4860]/85 to-[#102235]/90 p-6">
+        <header className="mt-4 rounded-2xl border border-sky-100/10 bg-gradient-to-br from-[#2b4860]/85 to-[#192838]/90 p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-100/50">FOUNDER REVIEW</p>
-          <h1 className="mt-2 text-2xl font-semibold">Pengajuan Creator & Translator</h1>
+          <h1 className="mt-1 text-xl font-semibold">Pengajuan Creator & Translator</h1>
           <p className="mt-2 text-sm text-white/50">Tinjau portofolio dan motivasi. Persetujuan akan menambahkan role tanpa menghapus role akun lainnya.</p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {['PENDING', 'APPROVED', 'REJECTED'].map((value) => <button key={value} onClick={() => changeStatus(value)} className={`rounded-full border px-4 py-2 text-xs ${status === value ? 'border-sky-100/30 bg-sky-100/15 text-sky-50' : 'border-white/10 bg-white/[0.03] text-white/45'}`}>{value === 'PENDING' ? 'Menunggu' : value === 'APPROVED' ? 'Disetujui' : 'Ditolak'}</button>)}
             <select value={role} onChange={(e) => changeRole(e.target.value)} className="rounded-full border border-white/10 bg-[#102235] px-4 py-2 text-xs text-white outline-none"><option value="ALL">Semua role</option><option value="CREATOR">Creator</option><option value="TRANSLATOR">Translator</option></select>
             <button onClick={() => void load()} disabled={loading} className="ml-auto inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/60"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Perbarui</button>

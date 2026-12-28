@@ -39,12 +39,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden px-4 py-16 text-white">
+    <main className="relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden px-3 py-10 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.13),transparent_34%),radial-gradient(circle_at_85%_80%,rgba(84,129,174,0.12),transparent_36%)]" />
 
-      <section className="liquid-glass relative z-10 w-full max-w-md rounded-3xl border border-sky-100/10 bg-[#142337]/75 p-6 shadow-2xl shadow-slate-950/25 sm:p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-[0.18em] text-white">
+      <section className="liquid-glass relative z-10 w-full max-w-md rounded-2xl border border-sky-100/10 bg-[#192838]/85 p-4 shadow-md shadow-slate-950/20 sm:p-5">
+        <div className="mb-5 text-center">
+          <h1 className="text-2xl font-bold tracking-[0.16em] text-white">
             ELLARIA
           </h1>
           <p className="mt-2 text-sm text-white/55">
@@ -58,7 +58,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-white/80">
               Email
@@ -70,7 +70,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-white/10 bg-[#0c1928]/70 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/60 focus:ring-2 focus:ring-sky-200/15"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1928]/70 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/60 focus:ring-2 focus:ring-sky-200/15"
               required
             />
           </div>
@@ -86,7 +86,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               placeholder="Masukkan password"
-              className="w-full rounded-xl border border-white/10 bg-[#0c1928]/70 px-4 py-3 text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/60 focus:ring-2 focus:ring-sky-200/15"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1928]/70 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/60 focus:ring-2 focus:ring-sky-200/15"
               required
             />
           </div>

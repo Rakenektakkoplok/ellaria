@@ -41,12 +41,12 @@ const sections = [
 
 export default function GuidePage() {
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-sky-100/60 transition hover:text-white"><ArrowLeft size={16}/> Kembali ke Beranda</Link>
-        <header className="mt-5 overflow-hidden rounded-3xl border border-sky-100/10 bg-gradient-to-br from-[#304d67] via-[#243c53] to-[#192b3d] p-6 shadow-xl sm:p-9">
+        <header className="mt-4 overflow-hidden rounded-2xl border border-sky-100/10 bg-gradient-to-br from-[#304d67]/90 via-[#243c53]/90 to-[#192b3d] p-4 shadow-md sm:p-5">
           <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-sky-100/60">ELLARIA エラリア</p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Panduan & Bantuan</h1>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Panduan & Bantuan</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/60">Panduan singkat untuk membaca, berkarya, berkomunitas, dan menggunakan fitur Ellaria dengan aman.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/discover" className="rounded-xl border border-sky-100/20 bg-sky-100/10 px-4 py-2.5 text-xs font-semibold text-sky-50">Mulai menjelajah</Link>
@@ -54,10 +54,10 @@ export default function GuidePage() {
           </div>
         </header>
 
-        <section className="mt-7 grid gap-3 md:grid-cols-2">
+        <section className="mt-5 grid gap-2.5 md:grid-cols-2">
           {sections.map((section) => {
             const Icon = section.icon
-            return <article id={section.id} key={section.id} className="rounded-2xl border border-sky-100/10 bg-[#22364B]/70 p-5 shadow-lg shadow-black/10 sm:p-6">
+            return <article id={section.id} key={section.id} className="rounded-xl border border-sky-100/10 bg-[#22364B]/70 p-3 shadow-sm shadow-black/10 sm:p-4">
               <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[.07] text-sky-100"><Icon size={19}/></span><h2 className="text-base font-semibold">{section.title}</h2></div>
               <p className="mt-4 text-sm leading-6 text-white/55">{section.description}</p>
               <div className="mt-5 flex flex-wrap gap-2">{section.links.map((link) => <Link key={link.href} href={link.href} className="rounded-lg border border-white/10 bg-white/[.035] px-3 py-2 text-[11px] font-medium text-sky-100/80 transition hover:bg-sky-100/10 hover:text-sky-50">{link.label}</Link>)}</div>

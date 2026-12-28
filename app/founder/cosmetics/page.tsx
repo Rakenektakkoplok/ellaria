@@ -103,14 +103,14 @@ export default function FounderCosmeticsPage() {
     finally { setSaving(false) }
   }
 
-  return <main className="mx-auto min-h-screen max-w-5xl px-4 py-8 text-white">
+  return <main className="mx-auto min-h-screen max-w-5xl px-3 py-5 text-white">
     <Link href="/founder" className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft size={16}/> Founder Control</Link>
-    <header className="mb-6"><p className="text-xs font-semibold uppercase tracking-[.18em] text-sky-300">Founder Control</p><h1 className="mt-2 text-2xl font-bold">Shop & Kosmetik</h1><p className="mt-2 text-sm text-white/50">Atur katalog Avatar Frame, Profile Banner, Banner Effects, Chat Bubble, dan Title, harga Ellaria Coin, serta ketersediaan di Shop.</p></header>
+    <header className="mb-4"><p className="text-xs font-semibold uppercase tracking-[.18em] text-sky-300">Founder Control</p><h1 className="mt-1 text-xl font-bold">Shop & Kosmetik</h1><p className="mt-2 text-sm text-white/50">Atur katalog Avatar Frame, Profile Banner, Banner Effects, Chat Bubble, dan Title, harga Ellaria Coin, serta ketersediaan di Shop.</p></header>
     {error && <p role="alert" className="mb-4 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
     {notice && <p role="status" className="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{notice}</p>}
-    <section className="rounded-2xl border border-sky-200/10 bg-slate-900/55 p-4">
+    <section className="rounded-xl border border-sky-200/10 bg-[#192838]/80 p-3">
       <h2 className="mb-4 font-semibold">{editing ? 'Edit kosmetik' : 'Tambah kosmetik'}</h2>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid gap-2.5 sm:grid-cols-2">
         <label className="text-xs text-white/55">Jenis<select className={field+' mt-1'} value={draft.kind} onChange={e=>{const kind=e.target.value as Kind;setDraft({...draft,kind,style:kind==='chatBubble'?'ice-glass':kind==='bannerEffect'?'aurora':draft.style})}}><option value="frame">Avatar Frame</option><option value="title">Title</option><option value="banner">Profile Banner</option><option value="bannerEffect">Banner Effect</option><option value="chatBubble">Chat Bubble</option></select></label>
         <label className="text-xs text-white/55">Nama<input required minLength={2} maxLength={80} className={field+' mt-1'} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
         <label className="text-xs text-white/55 sm:col-span-2">Deskripsi<textarea rows={2} maxLength={300} className={field+' mt-1'} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>

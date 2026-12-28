@@ -106,14 +106,14 @@ export default function FounderRewardsPage() {
     finally { setSaving(false) }
   }
 
-  if (loading) return <main className="mx-auto max-w-5xl px-4 py-10 text-white"><div className="animate-pulse rounded-2xl border border-white/10 bg-white/[0.04] p-6">Memuat pengaturan hadiah...</div></main>
+  if (loading) return <main className="mx-auto max-w-5xl px-3 py-5 text-white"><div className="animate-pulse rounded-xl border border-white/10 bg-white/[0.04] p-4">Memuat pengaturan hadiah...</div></main>
 
   return (
-    <main className="mx-auto min-h-[75vh] max-w-5xl px-4 py-8 text-white">
+    <main className="mx-auto min-h-[75vh] max-w-5xl px-3 py-5 text-white">
       <Link href="/founder" className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft size={16} /> Founder Control</Link>
-      <header className="mb-7">
+      <header className="mb-5">
         <div className="flex items-center gap-2 text-sky-300"><ShieldCheck size={18} /><span className="text-xs font-semibold uppercase tracking-[0.16em]">Founder Control</span></div>
-        <h1 className="mt-2 text-2xl font-bold">Misi &amp; Daily Reward</h1>
+        <h1 className="mt-1 text-xl font-bold">Misi &amp; Daily Reward</h1>
         <p className="mt-1 text-sm text-white/50">Atur target, hadiah, dan status misi Ellaria tanpa mengubah database secara manual.</p>
       </header>
       {error && <p role="alert" className="mb-4 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}

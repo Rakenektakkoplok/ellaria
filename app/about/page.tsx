@@ -39,14 +39,14 @@ const areas = [
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-8 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-5 text-white md:pb-10">
       <div className="mx-auto max-w-4xl">
-        <header className="liquid-glass relative overflow-hidden rounded-3xl border border-sky-100/15 p-6 sm:p-9">
+        <header className="liquid-glass relative overflow-hidden rounded-2xl border border-sky-100/15 p-4 sm:p-6">
           <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
             エラリア · ELLARIA
           </p>
-          <h1 className="relative mt-3 font-[var(--font-dm-serif)] text-3xl text-white sm:text-4xl">
+          <h1 className="relative mt-2 font-[var(--font-dm-serif)] text-2xl text-white sm:text-3xl">
             Cerita menyatukan kita.
           </h1>
           <p className="relative mt-3 max-w-2xl text-sm leading-7 text-white/60">
@@ -58,11 +58,11 @@ export default function AboutPage() {
 
         <section className="mt-7">
           <h2 className="text-lg font-semibold">Jelajahi Ellaria</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {areas.map((area) => {
               const Icon = area.icon
               return (
-                <article key={area.title} className="liquid-glass rounded-2xl border border-sky-100/10 p-5">
+                <article key={area.title} className="liquid-glass rounded-xl border border-sky-100/10 p-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.08] text-sky-100">
                     <Icon size={19} />
                   </span>

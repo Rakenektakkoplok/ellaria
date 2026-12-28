@@ -513,9 +513,9 @@ export default function StoriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-[#F5F7FB] sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-[#F5F7FB] sm:px-5">
       <div className="mx-auto max-w-4xl">
-        <header className="mb-6 flex items-center justify-between gap-3">
+        <header className="mb-4 flex items-center justify-between gap-3">
           <div>
             <Link
               href="/discover"
@@ -525,7 +525,7 @@ export default function StoriesPage() {
               Discover
             </Link>
 
-            <h1 className="text-2xl font-bold">Stories</h1>
+            <h1 className="text-xl font-bold">Stories</h1>
 
             <p className="mt-1 text-xs text-white/45">
               Cerita komunitas yang tayang selama 24 jam.
@@ -541,7 +541,7 @@ export default function StoriesPage() {
           </Link>
         </header>
 
-        <section className="mb-5 rounded-2xl border border-[#A8C9EE]/10 bg-gradient-to-br from-[#29435C]/90 to-[#203247]/90 p-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+        <section className="mb-4 rounded-xl border border-[#A8C9EE]/10 bg-gradient-to-br from-[#29435C]/90 to-[#203247]/90 p-3 shadow-sm shadow-black/10 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold">Story terbaru</h2>
@@ -589,7 +589,7 @@ export default function StoriesPage() {
             <Loader2 className="animate-spin" />
           </div>
         ) : groups.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#A8C9EE]/20 bg-[#22364B]/50 px-5 py-16 text-center">
+          <div className="rounded-xl border border-dashed border-[#A8C9EE]/20 bg-[#22364B]/50 px-5 py-16 text-center">
             <div className="text-sm font-semibold">Belum ada Story</div>
             <p className="mt-2 text-xs text-white/45">
               Jadilah yang pertama membagikan cerita.
@@ -610,7 +610,7 @@ export default function StoriesPage() {
               return (
                 <section
                   key={userId}
-                  className="rounded-2xl border border-[#A8C9EE]/10 bg-gradient-to-br from-[#29435C]/80 to-[#203247]/80 p-3 shadow-lg shadow-black/10 backdrop-blur-xl"
+                  className="rounded-xl border border-[#A8C9EE]/10 bg-gradient-to-br from-[#29435C]/80 to-[#203247]/80 p-3 shadow-lg shadow-black/10 backdrop-blur-md"
                 >
                   <button
                     type="button"
@@ -706,7 +706,7 @@ export default function StoriesPage() {
           onClick={closeStory}
         >
           <section
-            className="relative flex h-[min(94dvh,850px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#172535] shadow-2xl shadow-black/50"
+            className="relative flex h-[min(94dvh,850px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[#A8C9EE]/15 bg-[#172535] shadow-2xl shadow-black/50"
             onClick={event => event.stopPropagation()}
           >
             <div className="absolute left-0 right-0 top-0 z-20 bg-gradient-to-b from-black/75 to-transparent p-3">
@@ -901,7 +901,7 @@ export default function StoriesPage() {
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="story-report-title"
-                  className="w-full max-w-md rounded-2xl border border-[#A8C9EE]/20 bg-[#20364B] p-4 shadow-2xl sm:p-5"
+                  className="w-full max-w-md rounded-xl border border-[#A8C9EE]/20 bg-[#20364B] p-4 shadow-2xl sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h3 id="story-report-title" className="text-sm font-semibold">

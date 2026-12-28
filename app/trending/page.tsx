@@ -27,9 +27,9 @@ export default async function TrendingPage() {
   })
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-7 text-white sm:px-5">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-6">
+        <div className="mb-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]/70">
             Pilihan pembaca
           </p>
@@ -49,7 +49,7 @@ export default async function TrendingPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {series.map((item, index) => (
               <Link
                 key={item.id}
