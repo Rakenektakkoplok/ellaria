@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type SeriesViewCountProps = {
   seriesSlug: string
@@ -12,18 +12,11 @@ export default function SeriesViewCount({
   initialViews,
 }: SeriesViewCountProps) {
   const [views, setViews] = useState(initialViews)
+  const trackedRef = useRef(false)
 
   useEffect(() => {
-    if (!seriesSlug) return
-
-    const key = `ellaria:view:series:${seriesSlug}`
-    try {
-      if (window.sessionStorage.getItem(key)) return
-      window.sessionStorage.setItem(key, 'pending')
-    } catch {
-      // Continue tracking even when browser storage is restricted.
-    }
-
+    if (!seriesSlug || trackedRef.current) return
+    trackedRef.current = true
     let active = true
 
     fetch(`/api/series/${encodeURIComponent(seriesSlug)}`, {
@@ -34,18 +27,9 @@ export default function SeriesViewCount({
       .then((response) => {
         if (!response.ok) throw new Error('View tracking failed')
         if (active) setViews((current) => current + 1)
-        try {
-          window.sessionStorage.setItem(key, 'counted')
-        } catch {
-          // The server-side increment still succeeded.
-        }
       })
       .catch(() => {
-        try {
-          window.sessionStorage.removeItem(key)
-        } catch {
-          // Ignore unavailable browser storage.
-        }
+        if (active) trackedRef.current = false
       })
 
     return () => {
