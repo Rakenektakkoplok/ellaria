@@ -124,6 +124,15 @@ export default async function ProfilePage() {
               </div>
             </div>
 
+            <div className="mt-5">
+              <a
+                href={`/profile/${encodeURIComponent(user.username)}`}
+                className="inline-flex items-center rounded-xl border border-[#e7a9c6]/25 bg-[#e7a9c6]/10 px-4 py-2.5 text-sm font-semibold text-[#f6d9e7] transition hover:bg-[#e7a9c6]/15"
+              >
+                Lihat profil & postingan
+              </a>
+            </div>
+
             <div className="mt-5 grid gap-2.5 md:grid-cols-2">
               <a
                 href="/bookmark"
