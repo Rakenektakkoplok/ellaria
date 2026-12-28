@@ -156,7 +156,7 @@ export default function CreatorEarningsPage() {
   }, [filter, loadItems])
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/create"
@@ -166,11 +166,11 @@ export default function CreatorEarningsPage() {
           Kembali ke Create Studio
         </Link>
 
-        <header className="mb-7">
+        <header className="mb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/65">
             ELLARIA CREATOR
           </p>
-          <h1 className="mt-2 text-2xl font-bold md:text-3xl">
+          <h1 className="mt-2 text-xl font-bold md:text-2xl">
             Riwayat Pendapatan
           </h1>
           <p className="mt-2 text-sm text-white/50">
@@ -178,7 +178,7 @@ export default function CreatorEarningsPage() {
           </p>
         </header>
 
-        <section className="mb-6 rounded-2xl border border-sky-200/15 bg-[#101d2b]/75 p-4 backdrop-blur-xl sm:p-5">
+        <section className="mb-5 rounded-xl border border-sky-200/15 bg-[#192838]/75 p-3 backdrop-blur-md sm:p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
               <Wallet size={21} />
@@ -192,7 +192,7 @@ export default function CreatorEarningsPage() {
           </div>
         </section>
 
-        <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
           {filters.map(item => (
             <button
               key={item.value}
@@ -228,7 +228,7 @@ export default function CreatorEarningsPage() {
             <Loader2 className="animate-spin text-sky-200" size={25} />
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/15 bg-[#101d2b]/50 px-5 py-14 text-center">
+          <div className="rounded-xl border border-dashed border-white/15 bg-[#192838]/50 px-4 py-9 text-center">
             <Coins size={32} className="mx-auto mb-4 text-sky-200/60" />
             <h2 className="font-semibold">Belum ada transaksi</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/45">
@@ -249,7 +249,7 @@ export default function CreatorEarningsPage() {
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-white/10 bg-[#101d2b]/75 p-4 backdrop-blur-xl transition hover:border-sky-200/20 sm:p-5"
+                  className="rounded-xl border border-white/10 bg-[#192838]/75 p-3 backdrop-blur-md transition hover:border-sky-200/20 sm:p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">

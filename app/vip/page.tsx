@@ -37,16 +37,16 @@ export default async function VIPPage() {
   const isActive = !!vip && vip.expiresAt > now
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-8 pb-24 text-white">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 pb-24 text-white">
       <div className="mx-auto max-w-5xl">
 
         {/* Header */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-2xl text-[#A8C9EE]">
+        <div className="mb-5 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-2xl text-[#A8C9EE]">
             VIP
           </div>
 
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-bold">
             Ellaria VIP
           </h1>
 
@@ -56,7 +56,7 @@ export default async function VIPPage() {
         </div>
 
         {/* Current Status */}
-        <section className="mb-8 rounded-2xl border border-white/10 bg-[#101d2b] p-5">
+        <section className="mb-5 rounded-xl border border-white/10 bg-[#192838]/80 p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm text-white/50">
@@ -92,7 +92,7 @@ export default async function VIPPage() {
         </section>
 
         {/* Benefits */}
-        <section className="mb-10">
+        <section className="mb-7">
           <h2 className="mb-4 text-xl font-semibold">
             Benefit VIP
           </h2>
@@ -106,7 +106,7 @@ export default async function VIPPage() {
             ].map((benefit) => (
               <div
                 key={benefit}
-                className="rounded-xl border border-white/10 bg-[#101d2b] p-4"
+                className="rounded-xl border border-white/10 bg-[#192838]/80 p-3"
               >
                 <div className="flex items-start gap-3">
                   <span className="text-[#A8C9EE]">✓</span>
@@ -132,7 +132,7 @@ export default async function VIPPage() {
           </div>
 
           {plans.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#101d2b] p-8 text-center">
+            <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-6 text-center">
               <p className="text-white/60">
                 Belum ada paket VIP yang tersedia.
               </p>
@@ -163,7 +163,7 @@ export default async function VIPPage() {
                   </h3>
 
                   <div className="mt-5">
-                    <span className="text-3xl font-bold text-[#A8C9EE]">
+                    <span className="text-2xl font-bold text-[#A8C9EE]">
                       Rp{plan.price.toLocaleString('id-ID')}
                     </span>
                   </div>

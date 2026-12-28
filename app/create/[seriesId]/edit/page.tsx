@@ -204,7 +204,7 @@ export default function EditSeriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/create/${seriesId}`}
@@ -214,34 +214,34 @@ export default function EditSeriesPage() {
           Kembali ke Pengelolaan Series
         </Link>
 
-        <section className="rounded-3xl border border-white/10 bg-[#101d2b]/90 p-5 shadow-xl shadow-black/10 sm:p-7">
-          <div className="mb-7 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-200/15 bg-sky-200/10 text-sky-200">
+        <section className="rounded-2xl border border-white/10 bg-[#192838]/85 p-4 shadow-md shadow-black/10 sm:p-5">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sky-200/15 bg-sky-200/10 text-sky-200">
               <Pencil size={22} />
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200/60">
                 ELLARIA CREATOR STUDIO
               </p>
-              <h1 className="mt-1 text-2xl font-bold">Edit Informasi Series</h1>
+              <h1 className="mt-1 text-xl font-bold">Edit Informasi Series</h1>
             </div>
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-xs text-red-100">
               <AlertCircle size={18} className="mt-0.5 shrink-0" />
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-xs text-emerald-100">
               <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
               {success}
             </div>
           )}
 
-          <form onSubmit={saveChanges} className="space-y-5">
+          <form onSubmit={saveChanges} className="space-y-4">
             <label className="block text-sm text-white/65">
               Judul Series *
               <input
@@ -249,7 +249,7 @@ export default function EditSeriesPage() {
                 maxLength={160}
                 value={form.title}
                 onChange={(event) => updateField('title', event.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none transition focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none transition focus:border-sky-200/50"
               />
             </label>
 
@@ -261,7 +261,7 @@ export default function EditSeriesPage() {
                 onChange={(event) =>
                   updateField('alternativeTitle', event.target.value)
                 }
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
               />
             </label>
 
@@ -274,7 +274,7 @@ export default function EditSeriesPage() {
                 onChange={(event) =>
                   updateField('description', event.target.value)
                 }
-                className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
               />
               <span className="mt-1 block text-right text-[11px] text-white/30">
                 {form.description.length}/10000
@@ -288,7 +288,7 @@ export default function EditSeriesPage() {
                   maxLength={120}
                   value={form.author}
                   onChange={(event) => updateField('author', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
                 />
               </label>
 
@@ -298,7 +298,7 @@ export default function EditSeriesPage() {
                   maxLength={120}
                   value={form.artist}
                   onChange={(event) => updateField('artist', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
                 />
               </label>
             </div>
@@ -309,7 +309,7 @@ export default function EditSeriesPage() {
                 <select
                   value={form.type}
                   onChange={(event) => updateField('type', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
                 >
                   <option value="MANHWA">Manhwa</option>
                   <option value="MANGA">Manga</option>
@@ -324,7 +324,7 @@ export default function EditSeriesPage() {
                 <select
                   value={form.status}
                   onChange={(event) => updateField('status', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
                 >
                   <option value="ONGOING">Ongoing</option>
                   <option value="COMPLETED">Completed</option>

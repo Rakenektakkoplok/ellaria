@@ -144,14 +144,14 @@ export default function CommunityPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white sm:px-6 sm:py-9">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white sm:px-5 sm:py-6">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#83b5d8]">
               Ellaria Social
             </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               Community
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-[#9aafc3]">
@@ -189,7 +189,7 @@ export default function CommunityPage() {
         </header>
 
         {invitations.length > 0 && (
-          <section className="mb-6 rounded-2xl border border-[#8eb8d7]/20 bg-[#102238]/80 p-4 sm:p-5">
+          <section className="mb-4 rounded-xl border border-[#8eb8d7]/20 bg-[#192838]/75 p-3 sm:p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-white">Undangan komunitas</h2>

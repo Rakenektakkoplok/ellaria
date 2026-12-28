@@ -198,17 +198,17 @@ export default function InventoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
         <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-xs text-[#C3D9EF]/75 transition hover:text-white">
           <ArrowLeft size={15} /> Kembali ke Shop
         </Link>
 
-        <section className="overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F] via-[#22364B] to-[#1B2B3D] p-5 shadow-xl shadow-black/10 sm:p-7">
+        <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-gradient-to-br from-[#29445F]/85 via-[#22364B]/90 to-[#1B2B3D] p-4 shadow-md shadow-black/10 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C3D9EF]/70">Koleksi akun</p>
-              <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Inventory</h1>
+              <h1 className="mt-1 text-xl font-bold sm:text-2xl">Inventory</h1>
               <p className="mt-2 max-w-xl text-xs leading-5 text-white/60 sm:text-sm">
                 Kelola avatar frame, title, dan item yang sudah kamu miliki.
               </p>
@@ -230,7 +230,7 @@ export default function InventoryPage() {
           </div>
         </section>
 
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {tabs.map(item => (
             <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#A8C9EE]/35 bg-[#A8C9EE]/15 text-[#E2EFFB]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
               {item.label}
@@ -242,7 +242,7 @@ export default function InventoryPage() {
         {notice && <div role="status" className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3 text-xs text-emerald-100">{notice}</div>}
 
         {showFrames && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
               <Frame size={17} className="text-[#C3D9EF]" />
               <h2 className="text-sm font-bold">Avatar Frame</h2>
@@ -281,7 +281,7 @@ export default function InventoryPage() {
         )}
 
         {showBanners && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2"><ImageIconPlaceholder /><h2 className="text-sm font-bold">Profile Banner</h2><span className="text-[10px] text-white/35">{data?.banners.length || 0}</span></div>
             {!data?.banners.length ? <Empty text="Belum ada banner profil di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -299,7 +299,7 @@ export default function InventoryPage() {
 
 
         {showBannerEffects && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2"><Sparkles size={17} className="text-[#C3D9EF]" /><h2 className="text-sm font-bold">Banner Effects</h2><span className="text-[10px] text-white/35">{data?.bannerEffects.length || 0}</span></div>
             {!data?.bannerEffects.length ? <Empty text="Belum ada efek banner di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -316,7 +316,7 @@ export default function InventoryPage() {
         )}
 
         {showChatBubbles && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2"><MessageCircle size={17} className="text-[#C3D9EF]" /><h2 className="text-sm font-bold">Chat Bubble</h2><span className="text-[10px] text-white/35">{data?.chatBubbles.length || 0}</span></div>
             {!data?.chatBubbles.length ? <Empty text="Belum ada chat bubble di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -333,7 +333,7 @@ export default function InventoryPage() {
         )}
 
         {showTitles && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
               <BadgeCheck size={17} className="text-[#C3D9EF]" />
               <h2 className="text-sm font-bold">Title</h2>
@@ -372,7 +372,7 @@ export default function InventoryPage() {
         )}
 
         {showItems && (
-          <section className="mt-7">
+          <section className="mt-5">
             <div className="mb-3 flex items-center gap-2">
               <Package size={17} className="text-[#C3D9EF]" />
               <h2 className="text-sm font-bold">Item lainnya</h2>

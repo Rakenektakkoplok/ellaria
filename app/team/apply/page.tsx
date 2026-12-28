@@ -82,14 +82,14 @@ export default function RoleApplyPage() {
   const field = 'mt-2 w-full rounded-xl border border-white/10 bg-[#0d1d2c]/80 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-200/35'
 
   return (
-    <main className="min-h-screen bg-[#142638] px-4 py-8 text-white sm:py-12">
+    <main className="min-h-screen bg-[#142638] px-3 py-5 text-white sm:py-7">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-sky-100/60 hover:text-white"><ArrowLeft size={16} /> Kembali ke Ellaria</Link>
-        <header className="mt-6 rounded-3xl border border-sky-100/10 bg-gradient-to-br from-[#2b4860]/85 to-[#102235]/90 p-6 shadow-2xl sm:p-8">
+        <header className="mt-4 rounded-2xl border border-sky-100/10 bg-gradient-to-br from-[#2b4860]/85 to-[#192838]/90 p-4 shadow-md sm:p-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-sky-100/55">ELLARIA TEAM</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">Bergabung dengan tim</h1>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">Bergabung dengan tim</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">Ajukan akses Creator untuk menerbitkan karya atau Translator untuk membantu menerjemahkan chapter. Founder akan meninjau setiap pengajuan.</p>
-          <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setRequestedRole('CREATOR')} className={`rounded-2xl border p-4 text-left transition ${requestedRole === 'CREATOR' ? 'border-sky-100/30 bg-sky-100/10' : 'border-white/10 bg-black/10'}`}>
               <Palette size={20} className="text-sky-100" />
               <span className="mt-3 block text-sm font-semibold">Creator</span>
@@ -106,7 +106,7 @@ export default function RoleApplyPage() {
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-300/20 bg-red-300/10 p-3 text-sm text-red-100">{error}</p>}
         {notice && <p role="status" className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-3 text-sm text-emerald-100">{notice}</p>}
 
-        <section className="mt-5 rounded-3xl border border-white/10 bg-[#102235]/70 p-5 shadow-xl sm:p-7">
+        <section className="mt-4 rounded-2xl border border-white/10 bg-[#192838]/75 p-4 shadow-md sm:p-5">
           <div className="mb-5">
             <h2 className="text-lg font-semibold">Formulir {requestedRole === 'CREATOR' ? 'Creator' : 'Translator'}</h2>
             <p className="mt-1 text-xs text-white/40">Isi informasi dengan jujur. Pengajuan tidak otomatis memberikan akses role.</p>
@@ -114,7 +114,7 @@ export default function RoleApplyPage() {
           {pending ? (
             <div className="rounded-2xl border border-amber-200/20 bg-amber-200/10 p-4 text-sm text-amber-100">Pengajuan {requestedRole === 'CREATOR' ? 'Creator' : 'Translator'} kamu masih menunggu pemeriksaan Founder.</div>
           ) : (
-            <form onSubmit={submit} className="space-y-4">
+            <form onSubmit={submit} className="space-y-3">
               <label className="block text-sm font-medium">Alasan ingin bergabung
                 <textarea value={motivation} onChange={(e) => setMotivation(e.target.value)} minLength={40} maxLength={3000} required rows={5} placeholder="Ceritakan tujuan dan kontribusi yang ingin kamu berikan..." className={field} />
                 <span className="mt-1 block text-right text-[11px] text-white/30">{motivation.length}/3000</span>

@@ -164,7 +164,7 @@ export default function TranslatorDashboard() {
   ]
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#142638] px-3 pb-28 pt-3 text-white sm:px-6 sm:pt-5">
+    <main className="relative min-h-screen overflow-hidden bg-[#142638] px-3 pb-24 pt-3 text-white sm:px-5 sm:pt-4">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-36 top-16 h-80 w-80 rounded-full bg-sky-300/[0.07] blur-3xl" />
         <div className="absolute -right-36 top-[32%] h-96 w-96 rounded-full bg-blue-300/[0.06] blur-3xl" />
@@ -172,18 +172,18 @@ export default function TranslatorDashboard() {
       </div>
 
       <div className="relative mx-auto max-w-6xl">
-        <header className="overflow-hidden rounded-[28px] border border-sky-100/[0.12] bg-gradient-to-br from-[#2c4961]/90 via-[#203b52]/95 to-[#142638] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:p-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="overflow-hidden rounded-2xl border border-sky-100/[0.12] bg-gradient-to-br from-[#2c4961]/90 via-[#203b52]/95 to-[#142638] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.16)] backdrop-blur-md sm:p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100/15 bg-sky-100/[0.09] text-sky-100 shadow-inner">
                 <Languages size={23} />
               </div>
 
-              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-sky-100/55">
+              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-sky-100/55">
                 Ellaria Workspace
               </p>
 
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Translator Studio
               </h1>
 
@@ -207,13 +207,13 @@ export default function TranslatorDashboard() {
             </button>
           </div>
 
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-            <div className="rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4 backdrop-blur-xl">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Tugas baru</span>
                 <Clock3 size={17} className="text-white/60" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {counts.assigned}
               </p>
               <p className="mt-1 text-[11px] text-white/35">
@@ -221,12 +221,12 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4 backdrop-blur-xl">
+            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Dalam proses</span>
                 <BookOpen size={17} className="text-sky-100/80" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {counts.progress}
               </p>
               <p className="mt-1 text-[11px] text-white/35">
@@ -234,12 +234,12 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4 backdrop-blur-xl">
+            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Pemeriksaan</span>
                 <Clock3 size={17} className="text-sky-100/80" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {counts.submitted}
               </p>
               <p className="mt-1 text-[11px] text-white/35">
@@ -247,12 +247,12 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4 backdrop-blur-xl">
+            <div className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Perlu revisi</span>
                 <RotateCcw size={17} className="text-amber-100/80" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {counts.revision}
               </p>
               <p className="mt-1 text-[11px] text-white/35">
@@ -260,12 +260,12 @@ export default function TranslatorDashboard() {
               </p>
             </div>
 
-            <div className="col-span-2 rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4 backdrop-blur-xl sm:col-span-1">
+            <div className="col-span-2 rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3 backdrop-blur-sm sm:col-span-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/50">Disetujui</span>
                 <CheckCircle2 size={17} className="text-emerald-100/80" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {counts.approved}
               </p>
               <p className="mt-1 text-[11px] text-white/35">

@@ -249,7 +249,7 @@ export default function SeriesSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/create/${seriesId}`}
@@ -259,15 +259,15 @@ export default function SeriesSettingsPage() {
           Kembali ke Series
         </Link>
 
-        <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#101d2b]/90 shadow-xl shadow-black/10">
-          <div className="border-b border-white/10 bg-gradient-to-br from-sky-200/[0.10] to-transparent p-5 sm:p-7">
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#192838]/85 shadow-md shadow-black/10">
+          <div className="border-b border-white/10 bg-gradient-to-br from-sky-200/[0.10] to-transparent p-4 sm:p-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-200/20 bg-sky-200/10 text-sky-200">
               <Settings2 size={23} />
             </div>
             <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-sky-200/60">
               ELLARIA CREATOR STUDIO
             </p>
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+            <h1 className="mt-2 text-xl font-bold sm:text-2xl">
               Pengaturan Series
             </h1>
             <p className="mt-2 text-sm leading-6 text-white/45">
@@ -275,7 +275,7 @@ export default function SeriesSettingsPage() {
             </p>
           </div>
 
-          <div className="p-5 sm:p-7">
+          <div className="p-4 sm:p-5">
             {error && (
               <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">
                 <AlertCircle size={18} className="mt-0.5 shrink-0" />
@@ -290,14 +290,14 @@ export default function SeriesSettingsPage() {
               </div>
             )}
 
-            <form onSubmit={saveSettings} className="space-y-6">
+            <form onSubmit={saveSettings} className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-white/75">
                   Cover Series
                 </label>
 
                 <div className="mt-3 flex flex-col gap-4 sm:flex-row">
-                  <div className="flex h-52 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                  <div className="flex h-44 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
                     {form.cover ? (
                       <img
                         src={form.cover}

@@ -262,7 +262,7 @@ export default function CreatorTranslationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#142638] px-3 pb-28 pt-5 text-white sm:px-6">
+    <main className="min-h-screen bg-[#142638] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -284,16 +284,16 @@ export default function CreatorTranslationsPage() {
           </button>
         </div>
 
-        <header className="overflow-hidden rounded-3xl border border-sky-100/10 bg-gradient-to-br from-[#2a465e]/90 via-[#20384d]/95 to-[#142638] p-5 shadow-xl sm:p-8">
+        <header className="overflow-hidden rounded-2xl border border-sky-100/10 bg-gradient-to-br from-[#2a465e]/85 via-[#20384d]/90 to-[#142638] p-4 shadow-md sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100/15 bg-sky-100/10 text-sky-100">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sky-100/15 bg-sky-100/10 text-sky-100">
               <Languages size={23} />
             </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-100/50">
                 Ellaria Creator Workspace
               </p>
-              <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
+              <h1 className="mt-1 text-xl font-semibold sm:text-2xl">
                 Translation Inbox
               </h1>
             </div>
@@ -304,7 +304,7 @@ export default function CreatorTranslationsPage() {
             hasil tanpa mengubah naskah asli Novel.
           </p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: 'Semua tugas', value: counts.all },
               { label: 'Menunggu pemeriksaan', value: counts.submitted },
@@ -315,10 +315,10 @@ export default function CreatorTranslationsPage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-white/[0.08] bg-[#102235]/45 p-4"
+                className="rounded-xl border border-white/[0.08] bg-[#102235]/45 p-3"
               >
                 <p className="text-xs text-white/45">{item.label}</p>
-                <p className="mt-2 text-2xl font-semibold tabular-nums">
+                <p className="mt-2 text-xl font-semibold tabular-nums">
                   {item.value}
                 </p>
               </div>
@@ -338,7 +338,7 @@ export default function CreatorTranslationsPage() {
           </div>
         )}
 
-        <section className="mt-6 rounded-3xl border border-sky-100/10 bg-[#20384d]/65 p-4 shadow-xl backdrop-blur-xl sm:p-5">
+        <section className="mt-4 rounded-2xl border border-sky-100/10 bg-[#20384d]/65 p-3 shadow-md backdrop-blur-md sm:p-4">
           <div className="flex flex-col gap-3">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
@@ -346,7 +346,7 @@ export default function CreatorTranslationsPage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari judul, chapter, Translator, bahasa..."
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#142638] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-100/30"
+                className="h-10 w-full rounded-xl border border-white/10 bg-[#142638] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-100/30"
               />
             </div>
 
