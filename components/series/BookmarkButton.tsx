@@ -149,6 +149,9 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
       }
 
       setIsBookmarked(targetBookmarked)
+      window.dispatchEvent(new CustomEvent('ellaria:bookmark-change', {
+        detail: { seriesId, delta: targetBookmarked ? 1 : -1 },
+      }))
 
       setFeedback({
         type: 'success',
