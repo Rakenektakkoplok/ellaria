@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import {
   MessageCircle,
@@ -110,24 +110,44 @@ export default function CommentsSection({ chapterId, seriesId }: CommentsSection
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
+  const loadRequestRef = useRef(0)
 
   const loadComments = useCallback(async () => {
+    const requestId = ++loadRequestRef.current
+
     try {
       const response = await fetch(`/api/comments?${targetQuery}`, {
         cache: 'no-store',
       })
       const data = await response.json()
-      if (response.ok && data.success) setComments(data.comments || [])
-      else setMessage(data.message || 'Komentar gagal dimuat.')
+
+      if (requestId !== loadRequestRef.current) return
+
+      if (response.ok && data.success) {
+        setComments(data.comments || [])
+      } else {
+        setMessage(data.message || 'Komentar gagal dimuat.')
+      }
     } catch {
-      setMessage('Tidak dapat memuat komentar. Periksa koneksi internet kamu.')
+      if (requestId === loadRequestRef.current) {
+        setMessage('Tidak dapat memuat komentar. Periksa koneksi internet kamu.')
+      }
     } finally {
-      setLoading(false)
+      if (requestId === loadRequestRef.current) {
+        setLoading(false)
+      }
     }
   }, [targetQuery])
 
   useEffect(() => {
-    loadComments()
+    setLoading(true)
+    setComments([])
+    setMessage('')
+    void loadComments()
+
+    return () => {
+      loadRequestRef.current += 1
+    }
   }, [loadComments])
 
   function openReportForm(commentId: string) {
