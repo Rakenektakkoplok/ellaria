@@ -208,7 +208,7 @@ export default function AdminSeriesPage() {
               Admin Series
             </h1>
 
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-white/45">
               Kelola manga, manhwa, manhua, novel, dan
               series Ellaria.
             </p>
@@ -237,7 +237,7 @@ export default function AdminSeriesPage() {
             <div className="grid gap-3 md:grid-cols-2">
 
               <div>
-                <label className="mb-2 block text-xs text-gray-400">
+                <label className="mb-2 block text-xs text-white/45">
                   Judul
                 </label>
 
@@ -252,7 +252,7 @@ export default function AdminSeriesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs text-gray-400">
+                <label className="mb-2 block text-xs text-white/45">
                   Slug
                 </label>
 
@@ -270,7 +270,7 @@ export default function AdminSeriesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs text-gray-400">
+                <label className="mb-2 block text-xs text-white/45">
                   Tipe
                 </label>
 
@@ -293,7 +293,7 @@ export default function AdminSeriesPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-xs text-gray-400">
+                <label className="mb-2 block text-xs text-white/45">
                   URL Cover
                 </label>
 
@@ -311,7 +311,7 @@ export default function AdminSeriesPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-2 block text-xs text-gray-400">
+                <label className="mb-2 block text-xs text-white/45">
                   Deskripsi
                 </label>
 
@@ -393,11 +393,11 @@ export default function AdminSeriesPage() {
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
 
           {loading ? (
-            <div className="p-10 text-center text-sm text-gray-400">
+            <div className="p-10 text-center text-sm text-white/45">
               Memuat series...
             </div>
           ) : series.length === 0 ? (
-            <div className="p-10 text-center text-sm text-gray-400">
+            <div className="p-10 text-center text-sm text-white/45">
               Belum ada series.
             </div>
           ) : (
@@ -420,7 +420,7 @@ export default function AdminSeriesPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-[10px] text-gray-500">
+                        <div className="flex h-full items-center justify-center text-[10px] text-white/35">
                           NO COVER
                         </div>
                       )}
@@ -435,22 +435,22 @@ export default function AdminSeriesPage() {
                           {item.title}
                         </h3>
 
-                        <span className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-gray-400">
+                        <span className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-white/45">
                           {item.type}
                         </span>
                       </div>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-white/35">
                         /{item.slug}
                       </p>
 
                       {item.description && (
-                        <p className="mt-2 line-clamp-2 text-xs text-gray-400">
+                        <p className="mt-2 line-clamp-2 text-xs text-white/45">
                           {item.description}
                         </p>
                       )}
 
-                      <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-gray-500">
+                      <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-white/35">
                         <span>
                           {item._count?.chapters || 0} Chapters
                         </span>
@@ -492,7 +492,7 @@ export default function AdminSeriesPage() {
             Sebelumnya
           </button>
 
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-white/45">
             {page} / {totalPages}
           </span>
 
