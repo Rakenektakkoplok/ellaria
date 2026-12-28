@@ -194,6 +194,8 @@ export default async function ReaderPage({ params }: PageProps) {
           title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
           content={chapter.content ?? ''}
           backHref={`/series/${encodeURIComponent(slug)}`}
+          previousChapterHref={previousChapter ? `/reader/${encodeURIComponent(slug)}/${previousChapter.id}` : null}
+          nextChapterHref={nextChapter ? `/reader/${encodeURIComponent(slug)}/${nextChapter.id}` : null}
         />
       ) : (
         <MangaReader
@@ -203,6 +205,8 @@ export default async function ReaderPage({ params }: PageProps) {
           images={orderedImages}
           coinPrice={coinPrice}
           backHref={`/series/${encodeURIComponent(slug)}`}
+          previousChapterHref={previousChapter ? `/reader/${encodeURIComponent(slug)}/${previousChapter.id}` : null}
+          nextChapterHref={nextChapter ? `/reader/${encodeURIComponent(slug)}/${nextChapter.id}` : null}
         />
       )}
 
