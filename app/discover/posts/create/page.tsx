@@ -309,7 +309,7 @@ export default function CreatePostPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4 flex items-center gap-3">
           <Link
@@ -328,7 +328,7 @@ export default function CreatePostPage() {
           </div>
         </header>
 
-        <section className="rounded-xl border border-white/10 bg-[#22364B]/75 p-3 sm:p-4">
+        <section className="rounded-xl border border-white/10 bg-[#382c39]/75 p-3 sm:p-4">
           <div className="relative">
             <textarea
               ref={textareaRef}
@@ -346,7 +346,7 @@ export default function CreatePostPage() {
             />
 
             {showMentions && (
-              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#223247] p-2 shadow-md">
+              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#382c39] p-2 shadow-md">
                 <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/40">
                   Mention pengguna
                 </p>
@@ -371,7 +371,7 @@ export default function CreatePostPage() {
                           className="h-9 w-9 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-300/10 text-sm font-semibold text-sky-200">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-300/10 text-sm font-semibold text-rose-200">
                           {user.username.charAt(0).toUpperCase()}
                         </div>
                       )}
@@ -433,7 +433,7 @@ export default function CreatePostPage() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={loading || images.length >= MAX_IMAGES}
-              className="flex items-center gap-2 rounded-xl border border-sky-300/20 bg-sky-300/[0.08] px-3 py-2.5 text-xs font-medium text-sky-200 disabled:opacity-40"
+              className="flex items-center gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[0.08] px-3 py-2.5 text-xs font-medium text-rose-200 disabled:opacity-40"
             >
               <ImagePlus size={17} />
               Tambah gambar
@@ -475,13 +475,13 @@ export default function CreatePostPage() {
                   disabled={loading}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                     active
-                      ? 'border-sky-300/50 bg-sky-300/[0.08]'
+                      ? 'border-rose-300/50 bg-rose-300/[0.08]'
                       : 'border-white/10 bg-white/[0.025]'
                   }`}
                 >
                   <Icon
                     size={19}
-                    className={active ? 'text-sky-200' : 'text-white/45'}
+                    className={active ? 'text-rose-200' : 'text-white/45'}
                   />
 
                   <div className="min-w-0 flex-1">
@@ -494,7 +494,7 @@ export default function CreatePostPage() {
                   <div
                     className={`h-4 w-4 rounded-full border ${
                       active
-                        ? 'border-sky-300 bg-sky-300'
+                        ? 'border-rose-300 bg-rose-300'
                         : 'border-white/30'
                     }`}
                   />
@@ -514,7 +514,7 @@ export default function CreatePostPage() {
           type="button"
           onClick={submitPost}
           disabled={loading || (!content.trim() && images.length === 0)}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-300 px-4 py-3.5 text-sm font-semibold text-slate-950 disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-4 py-3.5 text-sm font-semibold text-slate-950 disabled:opacity-40"
         >
           <Send size={17} />
           {loading ? 'Mengunggah dan menerbitkan...' : 'Terbitkan postingan'}
