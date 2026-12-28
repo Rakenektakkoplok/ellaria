@@ -4,6 +4,7 @@ import { BookOpen } from 'lucide-react'
 import Announcement from '@/components/home/Announcement'
 import Community from '@/components/home/Community'
 import HomeShowcase from '@/components/home/HomeShowcase'
+import RankingPodium from '@/components/home/RankingPodium'
 import Trending from '@/components/home/Trending'
 import NewSeries from '@/components/home/NewSeries'
 import LatestRelease from '@/components/home/LatestRelease'
@@ -98,11 +99,12 @@ export default async function HomePage() {
     <main className="relative z-[1] min-h-screen text-white">
       <Announcement />
       <HomeShowcase />
+      <RankingPodium />
+      <Community />
       <Trending items={trendingItems} />
       <NewSeries items={newSeriesItems} />
       <LatestRelease items={latestItems} />
       <GenreSection genres={data.genres} />
-      <Community />
       <GuideShortcut />
     </main>
   )
