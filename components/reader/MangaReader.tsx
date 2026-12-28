@@ -1070,7 +1070,7 @@ dispatchSaveRef.current(
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
+      <div className="flex min-h-screen items-center justify-center bg-[#211923] text-white/55">
         Memuat chapter...
       </div>
     )
@@ -1078,13 +1078,13 @@ dispatchSaveRef.current(
 
   return (
     <main
-      className="min-h-screen bg-[#302331] font-times text-white selection:bg-rose-200/30"
+      className="min-h-screen bg-[#211923] font-times text-white selection:bg-rose-200/30"
       onClick={() => setControlsVisible((visible) => !visible)}
     >
 
       {/* READER HEADER */}
 
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#211923]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
@@ -1150,7 +1150,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-rose-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-rose-100/[0.07] bg-[#211923]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1233,7 +1233,7 @@ dispatchSaveRef.current(
       {/* PAGE NAVIGATION */}
 
       {controlsVisible && viewMode === 'paged' && images.length > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-rose-100/10 bg-[#302331]/95 px-3 py-2.5">
+        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-rose-100/10 bg-[#211923]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
@@ -1267,7 +1267,7 @@ dispatchSaveRef.current(
       {/* COIN INFO */}
 
       {controlsVisible && coinPrice > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="border-t border-rose-100/10 bg-[#302331] px-4 py-5 text-center text-xs text-white/45">
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-rose-100/10 bg-[#211923] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
