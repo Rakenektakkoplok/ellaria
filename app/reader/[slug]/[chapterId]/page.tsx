@@ -221,7 +221,7 @@ export default async function ReaderPage({ params }: PageProps) {
         </div>
       )}
 
-      <nav className="border-t border-rose-100/10 bg-[#302331] px-4 py-6">
+      <nav className="border-t border-rose-100/10 bg-[#211923] px-4 py-6">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           {previousChapter ? (
             <Link
@@ -244,7 +244,7 @@ export default async function ReaderPage({ params }: PageProps) {
           {nextChapter ? (
             <Link
               href={`/reader/${slug}/${nextChapter.id}`}
-              className="flex-1 rounded-xl bg-rose-200 px-4 py-3 text-center text-sm font-semibold text-[#302331] shadow-[0_6px_18px_rgba(231,169,198,0.12)] transition hover:bg-rose-100"
+              className="flex-1 rounded-xl bg-rose-200 px-4 py-3 text-center text-sm font-semibold text-[#211923] shadow-[0_6px_18px_rgba(231,169,198,0.12)] transition hover:bg-rose-100"
             >
               <span className="block text-xs opacity-65">
                 Chapter Berikutnya
