@@ -8,6 +8,7 @@ import BookmarkButton from '@/components/series/BookmarkButton'
 import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
+import SeriesSynopsis from '@/components/series/SeriesSynopsis'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
@@ -198,7 +199,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           )}
 
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <div className="relative w-[116px] shrink-0 overflow-hidden rounded-xl border border-[#a7cce8]/25 bg-[#20364b] shadow-xl shadow-black/30 sm:w-[144px]">
+            <div className="relative w-[136px] shrink-0 overflow-hidden rounded-xl border border-[#a7cce8]/25 bg-[#20364b] shadow-xl shadow-black/30 sm:w-[164px]">
               <div className="aspect-[3/4]">
                 <img
                   src={series.cover || '/images/placeholder-cover.jpg'}
@@ -225,8 +226,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               {!hasChapters && <span className="rounded-full border border-amber-300/30 bg-amber-300/15 px-2.5 py-1 text-[10px] font-bold text-amber-200">COMING SOON</span>}
             </div>
 
-            <h1 className="mt-2 max-w-2xl text-xl font-bold tracking-tight text-[#f0f7ff] sm:text-2xl">{series.title}</h1>
-            {series.alternativeTitle && <p className="mt-1 text-xs text-[#91a9bf]">{series.alternativeTitle}</p>}
+            <h1 className="mt-2 max-w-2xl font-[var(--font-dm-serif)] text-2xl tracking-[0.01em] text-[#f0f7ff] sm:text-3xl">{series.title}</h1>
+            {series.alternativeTitle && <p className="mt-1 font-[var(--font-jakarta)] text-[11px] italic tracking-wide text-[#91a9bf]">{series.alternativeTitle}</p>}
 
             {series.genres.length > 0 && (
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
@@ -251,24 +252,24 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
             </div>
 
             <div className="mt-4 grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/55 px-2 py-2.5">
+              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <Eye size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-sm font-semibold text-white">{formatNumber(series.views)}</p>
+                <p className="text-xs font-semibold text-white">{formatNumber(series.views)}</p>
                 <p className="text-[10px] text-[#91a9bf]">Views</p>
               </div>
-              <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/55 px-2 py-2.5">
+              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <Star size={14} className="mx-auto mb-1 text-[#d9c28d]" />
-                <p className="text-sm font-semibold text-white">{series.rating.toFixed(1)}</p>
+                <p className="text-xs font-semibold text-white">{series.rating.toFixed(1)}</p>
                 <p className="text-[10px] text-[#91a9bf]">Rating</p>
               </div>
-              <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/55 px-2 py-2.5">
+              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <BookOpen size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-sm font-semibold text-white">{series._count.chapters}</p>
+                <p className="text-xs font-semibold text-white">{series._count.chapters}</p>
                 <p className="text-[10px] text-[#91a9bf]">Chapters</p>
               </div>
-              <div className="rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/55 px-2 py-2.5">
+              <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#20364b]/40 px-2 py-1.5">
                 <Bookmark size={14} className="mx-auto mb-1 text-[#a9cce8]" />
-                <p className="text-sm font-semibold text-white">{series._count.bookmarks}</p>
+                <p className="text-xs font-semibold text-white">{series._count.bookmarks}</p>
                 <p className="text-[10px] text-[#91a9bf]">Bookmarks</p>
               </div>
             </div>
@@ -279,13 +280,17 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <SeriesRating seriesId={series.id} initialAverage={series.rating} />
             </div>
             <div className="min-w-0 rounded-xl border border-[#9bbbd5]/10 bg-[#20364b]/45 p-3 text-left">
-              <h2 className="mb-2 text-xs font-bold text-[#e5f2ff]">Sinopsis</h2>
-              <p className="whitespace-pre-line text-xs leading-6 text-[#b2c3d3]">{series.description || 'Belum ada sinopsis.'}</p>
+              <div className="mb-3 flex items-center gap-2">
+                <span className="h-px flex-1 bg-[#9bbbd5]/15" />
+                <h2 className="font-[var(--font-dm-serif)] text-base tracking-wide text-[#e5f2ff]">Sinopsis</h2>
+                <span className="h-px flex-1 bg-[#9bbbd5]/15" />
+              </div>
+              <SeriesSynopsis description={series.description || 'Belum ada sinopsis.'} />
               {(series.author || series.artist || series.owner) && (
-                <div className="mt-3 space-y-1 border-t border-white/10 pt-2.5 text-[11px] text-[#91a9bf]">
-                  {series.owner && <p>Pengunggah: <Link href={`/profile/${series.owner.username}`} className="font-semibold text-[#dceafa] hover:text-white">{series.owner.displayName || series.owner.username}</Link></p>}
-                  {series.author && <p>Author: <span className="text-[#dceafa]">{series.author}</span></p>}
-                  {series.artist && <p>Artist: <span className="text-[#dceafa]">{series.artist}</span></p>}
+                <div className="mt-3 grid gap-2 border-t border-white/10 pt-3 sm:grid-cols-3">
+                  {series.author && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Author</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.author}</p></div>}
+                  {series.artist && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Artist</p><p className="mt-0.5 break-words text-[11px] font-semibold text-[#e5f2ff]">{series.artist}</p></div>}
+                  {series.owner && <div className="rounded-lg border border-[#9bbbd5]/10 bg-[#192d41]/65 px-2.5 py-2"><p className="font-[var(--font-dm-serif)] text-[11px] italic text-[#91a9bf]">Pengunggah</p><Link href={`/profile/${series.owner.username}`} className="mt-0.5 block break-words text-[11px] font-semibold text-[#c8e5ff] hover:text-white">{series.owner.displayName || series.owner.username}</Link></div>}
                 </div>
               )}
             </div>

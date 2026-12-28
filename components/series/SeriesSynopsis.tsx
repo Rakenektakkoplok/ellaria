@@ -1,0 +1,28 @@
+'use client'
+
+import { useState } from 'react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
+
+export default function SeriesSynopsis({ description }: { description: string }) {
+  const [expanded, setExpanded] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
+
+  return (
+    <div>
+      <p
+        className={`whitespace-pre-line break-words text-[11px] leading-5 text-[#b2c3d3] ${expanded ? '' : 'line-clamp-4'}`}
+        ref={(node) => {
+          if (node && !canExpand) setCanExpand(node.scrollHeight > node.clientHeight + 2)
+        }}
+      >
+        {description}
+      </p>
+      {canExpand && (
+        <button type="button" onClick={() => setExpanded((value) => !value)} className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#a9d4f5] hover:text-white">
+          {expanded ? 'Tampilkan lebih sedikit' : 'Lihat selengkapnya'}
+          {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        </button>
+      )}
+    </div>
+  )
+}

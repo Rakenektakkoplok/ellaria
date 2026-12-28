@@ -93,21 +93,21 @@ export default function SeriesRating({
   const displayedRating = hovered || data.myRating || 0
 
   return (
-    <section className="rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+    <section className="rounded-xl border border-[#91b9d8]/10 bg-[#192a3d]/55 p-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-[#edf5ff]">
+          <h2 className="font-[var(--font-dm-serif)] text-sm tracking-wide text-[#edf5ff]">
             Rating Pembaca
           </h2>
-          <p className="mt-1 text-[11px] text-[#91a9bf]">
+          <p className="mt-0.5 text-[10px] text-[#91a9bf]">
             Bagikan penilaianmu untuk series ini.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#d9c28d]/20 bg-[#d9c28d]/10 px-3 py-2 text-right">
+        <div className="rounded-lg border border-[#d9c28d]/15 bg-[#d9c28d]/[0.07] px-2 py-1 text-right">
           <div className="flex items-center justify-end gap-1.5">
             <Star size={15} className="fill-[#d9c28d] text-[#d9c28d]" />
-            <span className="text-lg font-bold text-[#f2dfad]">
+            <span className="text-sm font-bold text-[#f2dfad]">
               {data.average.toFixed(1)}
             </span>
             <span className="text-[10px] text-[#a9bfd4]">/ 5</span>
@@ -118,8 +118,8 @@ export default function SeriesRating({
         </div>
       </div>
 
-      <div className="mt-4 rounded-xl border border-[#91b9d8]/10 bg-[#20364b]/65 p-3">
-        <p className="mb-2 text-[11px] font-medium text-[#c4d8e9]">
+      <div className="mt-2.5 rounded-lg border border-[#91b9d8]/10 bg-[#20364b]/45 p-2">
+        <p className="mb-1.5 text-[10px] font-medium text-[#c4d8e9]">
           {data.myRating
             ? 'Ubah rating kamu'
             : 'Berikan rating kamu'}
@@ -140,10 +140,10 @@ export default function SeriesRating({
                 onFocus={() => setHovered(value)}
                 onBlur={() => setHovered(0)}
                 onClick={() => submitRating(value)}
-                className="rounded-lg p-1.5 transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-md p-1 transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Star
-                  size={27}
+                  size={21}
                   className={
                     active
                       ? 'fill-[#e6ca8b] text-[#e6ca8b]'
@@ -155,7 +155,7 @@ export default function SeriesRating({
           })}
         </div>
 
-        <p className="mt-2 text-[10px] text-[#91a9bf]">
+        <p className="mt-1 text-[9px] text-[#91a9bf]">
           {loading
             ? 'Memuat rating...'
             : saving
