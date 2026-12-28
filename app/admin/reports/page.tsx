@@ -87,7 +87,7 @@ function statusClass(status: string) {
   if (status === 'PENDING') return 'border-amber-400/20 bg-amber-400/10 text-amber-200'
   if (status === 'RESOLVED') return 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
   if (status === 'REJECTED') return 'border-red-400/20 bg-red-400/10 text-red-200'
-  return 'border-sky-400/20 bg-sky-400/10 text-sky-200'
+  return 'border-rose-400/20 bg-rose-400/10 text-rose-200'
 }
 
 export default function ModeratorReportsPage() {
@@ -230,7 +230,7 @@ export default function ModeratorReportsPage() {
       <div className="mx-auto max-w-6xl">
         <Link
           href="/moderator"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/65 transition hover:border-sky-200/25 hover:bg-white/[0.07] hover:text-white"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/65 transition hover:border-rose-200/25 hover:bg-white/[0.07] hover:text-white"
         >
           Kembali ke Moderator Panel
         </Link>
@@ -578,7 +578,7 @@ export default function ModeratorReportsPage() {
                         type="button"
                         disabled={Boolean(processingAction) || report.status === 'REVIEWED'}
                         onClick={() => handleAction(report, 'REVIEWED')}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         {isReviewingThis ? 'Memproses...' : 'Tandai Ditinjau'}
