@@ -216,7 +216,7 @@ export default function ChatPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#211923] text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#211822] text-white">
         <Loader2 className="h-5 w-5 animate-spin text-rose-200" />
         <span className="ml-2 text-sm text-white/50">Memuat Chat...</span>
       </main>
@@ -225,7 +225,7 @@ export default function ChatPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#211923] px-4 text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#211822] px-4 text-white">
         <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
           <MessageCircle className="mx-auto h-8 w-8 text-rose-200" />
           <h1 className="mt-3 text-lg font-semibold">Chat Ellaria</h1>
@@ -244,7 +244,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="min-h-0 bg-[#211923] px-3 pb-28 pt-2 text-white sm:px-4 sm:pt-3">
+    <main className="min-h-0 bg-[#211822] px-3 pb-28 pt-2 text-white sm:px-4 sm:pt-3">
       <section className="mx-auto max-w-2xl">
         <header className="mb-3 flex items-center justify-between gap-3">
           <div>
@@ -411,7 +411,7 @@ export default function ChatPage() {
                           <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
                         ) : title.slice(0, 1).toUpperCase()}
                         {online && (
-                          <span className="absolute bottom-0 left-[58%] h-3 w-3 rounded-full border-2 border-[#111d2d] bg-emerald-400" />
+                          <span className="absolute bottom-0 left-[58%] h-3 w-3 rounded-full border-2 border-[#493747] bg-emerald-400" />
                         )}
                       </span>
 
