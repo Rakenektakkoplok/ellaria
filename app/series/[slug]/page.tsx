@@ -175,10 +175,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     ? series.chapters[0]
     : null
 
-  const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
-
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
+    <main className="min-h-screen bg-[#302331] px-3 py-4 font-times text-[#f3eaf0] sm:px-5 sm:py-5">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/"
@@ -193,7 +191,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           {series.cover && (
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
               <img src={series.cover} alt="" loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover opacity-[0.12] blur-2xl" />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#241d27]/80 via-[#241d27]/90 to-[#1b141d]/95" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#302331]/80 via-[#302331]/90 to-[#241a24]/95" />
             </div>
           )}
 
@@ -208,7 +206,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 />
               </div>
               {series.isPremium && (
-                <span className="absolute right-1.5 top-1.5 rounded-md border border-[#e6d2a0]/30 bg-[#b99b5e] px-2 py-1 text-[9px] font-bold text-[#241d27]">
+                <span className="absolute right-1.5 top-1.5 rounded-md border border-[#e6d2a0]/30 bg-[#b99b5e] px-2 py-1 text-[9px] font-bold text-[#302331]">
                   Premium
                 </span>
               )}
@@ -240,7 +238,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
             <div className="mt-4 flex w-full max-w-md flex-wrap items-center justify-center gap-2">
               {firstChapter ? (
-                <Link href={`/reader/${series.slug}/${firstChapter.id}`} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#d98eae] px-4 text-xs font-bold text-[#241d27] transition hover:bg-[#f3c1d7]">
+                <Link href={`/reader/${series.slug}/${firstChapter.id}`} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#d98eae] px-4 text-xs font-bold text-[#302331] transition hover:bg-[#f3c1d7]">
                   <Play size={15} fill="currentColor" /> Mulai Membaca
                 </Link>
               ) : (
