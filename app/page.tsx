@@ -123,7 +123,8 @@ export default async function HomePage() {
     artist: item.artist || null,
     genres: item.genres.map((entry) => entry.genre.name),
   }))
-\n  const latestItems = data.latestChapters.map((chapter) => ({
+
+  const latestItems = data.latestChapters.map((chapter) => ({
     id: chapter.series.id, chapterId: chapter.id, title: chapter.series.title,
     slug: chapter.series.slug, cover: chapter.series.cover || null,
     chapter: chapter.chapterNumber, type: String(chapter.series.type), is18Plus: chapter.series.is18Plus,
