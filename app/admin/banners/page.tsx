@@ -243,7 +243,7 @@ export default function AdminBannersPage() {
               Admin Banners
             </h1>
 
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-white/45">
               Kelola banner utama Ellaria.
             </p>
           </div>
@@ -362,11 +362,11 @@ export default function AdminBannersPage() {
         <div className="grid gap-5 md:grid-cols-2">
 
           {loading ? (
-            <div className="text-gray-400">
+            <div className="text-white/45">
               Memuat banner...
             </div>
           ) : banners.length === 0 ? (
-            <div className="text-gray-400">
+            <div className="text-white/45">
               Belum ada banner.
             </div>
           ) : (
@@ -389,12 +389,12 @@ export default function AdminBannersPage() {
                   </h3>
 
                   {banner.description && <p className="mt-2 line-clamp-2 text-sm text-rose-200">{banner.description}</p>}
-                  <p className="mt-1 text-xs text-gray-500">Tujuan: {banner.link || 'Belum diatur'}</p>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-white/35">Tujuan: {banner.link || 'Belum diatur'}</p>
+                  <p className="mt-1 text-xs text-white/35">
                     Order: {banner.order}
                   </p>
 
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-white/35">
                     {banner.isActive
                       ? 'Aktif'
                       : 'Nonaktif'}
@@ -404,7 +404,7 @@ export default function AdminBannersPage() {
                     <button
                       type="button"
                       onClick={() => startEditing(banner)}
-                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10"
                     >
                       Edit
                     </button>
