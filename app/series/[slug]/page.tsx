@@ -189,9 +189,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           <span>Comics</span>
         </Link>
 
-        <section className="relative isolate overflow-hidden rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-xl shadow-black/10 backdrop-blur-sm sm:p-5">
+        <section className="relative isolate overflow-hidden rounded-2xl border border-[#91b9d8]/15 bg-[#192a3d]/75 p-3 shadow-lg shadow-black/10 backdrop-blur-sm sm:p-5">
           {series.cover && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"><img src={series.cover} alt="" loading="lazy" decoding="async" className="h-full w-full scale-105 object-cover opacity-[0.09]"/><div className="absolute inset-0 bg-gradient-to-br from-[#14263a]/90 via-[#14263a]/85 to-[#0d1b2a]/95"/></div>}
-          <div className="relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-3 sm:gap-6">
+          <div className="relative grid grid-cols-[104px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-5">
           <div className="w-full">
             <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#a7cce8]/20 bg-[#20364b] shadow-lg shadow-black/20">
               <img
@@ -314,7 +314,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
           </div>
 
-          <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="min-w-0">
               <SeriesRating
                 seriesId={series.id}

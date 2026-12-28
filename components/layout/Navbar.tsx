@@ -154,8 +154,8 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
         scrolled || menuOpen || profileOpen
-          ? 'border-sky-100/15 bg-[#0c1421]/95 shadow-lg backdrop-blur-xl'
-          : 'border-sky-100/[0.08] bg-[#0c1421]/80 backdrop-blur-xl'
+          ? 'border-sky-100/15 bg-[#17283a]/96 shadow-lg backdrop-blur-xl'
+          : 'border-sky-100/[0.08] bg-[#17283a]/90 backdrop-blur-xl'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -194,7 +194,7 @@ export function Navbar() {
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#0c1421] bg-sky-200 px-1 text-[9px] font-bold text-[#0c1421]">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#17283a] bg-sky-200 px-1 text-[9px] font-bold text-[#0c1421]">
                   {unreadNotifications > 9
                     ? '9+'
                     : unreadNotifications}

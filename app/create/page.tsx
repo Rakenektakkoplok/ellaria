@@ -105,7 +105,7 @@ export default function CreatePage() {
   const [series, setSeries] = useState<Series[]>([])
   const creatorLoadRef = useRef(0)
   const [seriesSearch, setSeriesSearch] = useState('')
-  const [seriesKind, setSeriesKind] = useState<'ALL' | 'COMIC' | 'NOVEL'>('ALL')
+  const [seriesKind, setSeriesKind] = useState<'ALL' | 'COMIC' | 'NOVEL'>('COMIC')
   const [genres, setGenres] = useState<GenreOption[]>([])
   const [genreSearch, setGenreSearch] = useState('')
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
@@ -724,13 +724,13 @@ export default function CreatePage() {
               ) : (
                 visibleSeries.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-white/10 p-7 text-center text-xs text-white/40">Tidak ada karya yang cocok dengan pencarian ini.</div>
-                ) : <div className="grid gap-3 md:grid-cols-2">
+                ) : <div className="grid gap-2.5 md:grid-cols-2">
                   {visibleSeries.map((item) => (
                     <article
                       key={item.id}
-                      className="flex min-w-0 gap-4 rounded-2xl border border-white/10 bg-[#101d2b]/80 p-4"
+                      className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#101d2b]/75 p-3"
                     >
-                      <div className="flex h-24 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/5">
+                      <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/5">
                         {item.cover ? (
                           <img
                             src={item.cover}
