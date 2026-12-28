@@ -50,8 +50,8 @@ export default function FollowButton({
         aria-pressed={following}
         className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
           following
-            ? 'border-[#A8C9EE]/20 bg-[#172A3D]/70 text-[#D6E8FA] hover:bg-[#22364B]'
-            : 'border-[#A8C9EE]/25 bg-[#A8C9EE] text-[#192838] hover:bg-[#C3DCF7]'
+            ? 'border-[#e7a9c6]/25 bg-[#e7a9c6]/12 text-[#f3dce8] hover:bg-[#e7a9c6]/20'
+            : 'border-[#e7a9c6]/35 bg-[#e7a9c6] text-[#302331] hover:bg-[#f0bfd5]'
         }`}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
