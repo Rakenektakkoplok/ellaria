@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { redirect } from 'next/navigation'
+import FollowStats from '@/components/profile/FollowStats'
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions)
@@ -107,8 +108,13 @@ export default async function ProfilePage() {
             <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
               <StatCard label="Coin" value={user.coins.toLocaleString('id-ID')} />
               <StatCard label="Level" value={user.level.toLocaleString('id-ID')} />
-              <StatCard label="Following" value={user.followingCount.toLocaleString('id-ID')} />
-              <StatCard label="Followers" value={user.followersCount.toLocaleString('id-ID')} />
+              <div className="col-span-2">
+                <FollowStats
+                  userId={user.id}
+                  followersCount={user.followersCount}
+                  followingCount={user.followingCount}
+                />
+              </div>
             </div>
 
             <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-3 backdrop-blur-sm">
