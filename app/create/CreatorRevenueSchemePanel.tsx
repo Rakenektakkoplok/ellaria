@@ -111,10 +111,10 @@ export default function CreatorRevenueSchemePanel() {
   }
 
   return (
-    <section className="mb-8 rounded-2xl border border-white/10 bg-[#101d2b]/80 p-5">
+    <section className="mb-8 rounded-2xl border border-white/10 bg-[#241d27]/80 p-5">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
             <CircleDollarSign size={22} />
           </div>
           <div>
@@ -138,7 +138,7 @@ export default function CreatorRevenueSchemePanel() {
 
       {loading ? (
         <div className="flex min-h-28 items-center justify-center gap-2 text-sm text-white/50">
-          <Loader2 size={18} className="animate-spin text-sky-200" />
+          <Loader2 size={18} className="animate-spin text-rose-200" />
           Memuat skema pendapatan...
         </div>
       ) : !configured || schemes.length === 0 ? (
@@ -173,7 +173,7 @@ export default function CreatorRevenueSchemePanel() {
                   disabled={Boolean(savingKey)}
                   className={`rounded-xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     selected
-                      ? 'border-sky-200/50 bg-sky-200/[0.08]'
+                      ? 'border-rose-200/50 bg-rose-200/[0.08]'
                       : 'border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'
                   }`}
                 >
@@ -190,12 +190,12 @@ export default function CreatorRevenueSchemePanel() {
                     {saving ? (
                       <Loader2
                         size={19}
-                        className="animate-spin text-sky-200"
+                        className="animate-spin text-rose-200"
                       />
                     ) : selected ? (
                       <CheckCircle2
                         size={19}
-                        className="text-sky-200"
+                        className="text-rose-200"
                       />
                     ) : (
                       <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-white/50">
@@ -209,13 +209,13 @@ export default function CreatorRevenueSchemePanel() {
                       <p className="text-[10px] uppercase tracking-wider text-white/40">
                         Bagian Creator
                       </p>
-                      <p className="mt-1 text-2xl font-bold text-sky-200">
+                      <p className="mt-1 text-2xl font-bold text-rose-200">
                         {scheme.creatorSharePercent}%
                       </p>
                     </div>
 
                     {selected && (
-                      <span className="rounded-full bg-sky-200/10 px-2.5 py-1 text-[10px] font-semibold text-sky-200">
+                      <span className="rounded-full bg-rose-200/10 px-2.5 py-1 text-[10px] font-semibold text-rose-200">
                         Dipilih
                       </span>
                     )}
@@ -248,7 +248,7 @@ export default function CreatorRevenueSchemePanel() {
       )}
 
       <div className="mt-5 flex items-start gap-2 border-t border-white/10 pt-4 text-[11px] leading-5 text-white/40">
-        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-sky-200/60" />
+        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-rose-200/60" />
         Perubahan berlaku untuk transaksi baru. Transaksi sebelumnya
         tetap menggunakan pembagian yang tercatat saat pembelian.
       </div>
