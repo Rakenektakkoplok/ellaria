@@ -166,9 +166,9 @@ export default function SharingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
-        <header className="mb-6">
+        <header className="mb-4">
           <Link
             href="/discover"
             className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
@@ -186,7 +186,7 @@ export default function SharingPage() {
                 </span>
               </div>
 
-              <h1 className="text-2xl font-bold">Sharing</h1>
+              <h1 className="text-xl font-bold">Sharing</h1>
 
               <p className="mt-2 max-w-lg text-xs leading-5 text-white/45">
                 Temukan item yang dibagikan komunitas dan ajukan klaim
@@ -238,12 +238,12 @@ export default function SharingPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-52 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]"
+                className="h-52 animate-pulse rounded-xl border border-white/10 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : giveaways.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-16 text-center">
+          <div className="rounded-xl border border-white/10 bg-white/[0.035] px-5 py-16 text-center">
             <Gift
               size={32}
               className="mx-auto mb-3 text-sky-200/60"
@@ -268,7 +268,7 @@ export default function SharingPage() {
               return (
                 <article
                   key={giveaway.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#22364B]/85"
+                  className="overflow-hidden rounded-xl border border-white/10 bg-[#22364B]/85"
                 >
                   <div className="flex items-center gap-3 p-4">
                     {giveaway.creator.avatar ? (

@@ -309,9 +309,9 @@ export default function CreatePostPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-2xl">
-        <header className="mb-6 flex items-center gap-3">
+        <header className="mb-4 flex items-center gap-3">
           <Link
             href="/discover/posts"
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-white/70"
@@ -328,7 +328,7 @@ export default function CreatePostPage() {
           </div>
         </header>
 
-        <section className="rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+        <section className="rounded-xl border border-white/10 bg-[#22364B]/75 p-3 sm:p-4">
           <div className="relative">
             <textarea
               ref={textareaRef}
@@ -346,13 +346,13 @@ export default function CreatePostPage() {
             />
 
             {showMentions && (
-              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#223247] p-2 shadow-xl">
+              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#223247] p-2 shadow-md">
                 <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/40">
                   Mention pengguna
                 </p>
 
                 {searchingMentions ? (
-                  <p className="px-3 py-4 text-xs text-white/45">
+                  <p className="px-3 py-3 text-xs text-white/45">
                     Mencari pengguna...
                   </p>
                 ) : mentionUsers.length > 0 ? (
@@ -389,7 +389,7 @@ export default function CreatePostPage() {
                     </button>
                   ))
                 ) : (
-                  <p className="px-3 py-4 text-xs text-white/45">
+                  <p className="px-3 py-3 text-xs text-white/45">
                     Pengguna tidak ditemukan.
                   </p>
                 )}

@@ -100,15 +100,15 @@ export default function AdminVouchersPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 py-8 text-white">
+    <main className="min-h-screen px-3 py-5 text-white">
       <div className="mx-auto max-w-5xl">
         <Link href="/admin/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-sky-200/70 hover:text-sky-100">
           <ArrowLeft className="h-4 w-4" /> Admin Dashboard
         </Link>
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200/50">Admin / Founder</p>
-            <h1 className="mt-2 text-2xl font-bold">Kelola Redeem Code</h1>
+            <h1 className="mt-1 text-xl font-bold">Kelola Redeem Code</h1>
             <p className="mt-1 text-sm text-white/45">Buat kode hadiah Coin, atur kuota, dan nonaktifkan kode kapan saja.</p>
           </div>
           <button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50">
@@ -116,7 +116,7 @@ export default function AdminVouchersPage() {
           </button>
         </div>
 
-        <form onSubmit={createVoucher} className="mb-7 rounded-2xl border border-sky-300/15 bg-slate-950/55 p-5 shadow-xl shadow-sky-950/10 backdrop-blur-xl sm:p-6">
+        <form onSubmit={createVoucher} className="mb-5 rounded-xl border border-sky-300/15 bg-[#192838]/85 p-4 shadow-md shadow-sky-950/10 backdrop-blur-md sm:p-5">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200"><Plus className="h-5 w-5" /></div>
             <div><h2 className="font-semibold">Buat kode baru</h2><p className="text-xs text-white/40">Kode akan langsung aktif setelah dibuat.</p></div>
@@ -143,7 +143,7 @@ export default function AdminVouchersPage() {
         {notice && <p className="mb-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] p-3 text-sm text-emerald-200">{notice}</p>}
         {error && <p role="alert" className="mb-4 rounded-xl border border-red-400/20 bg-red-400/[0.07] p-3 text-sm text-red-200">{error}</p>}
 
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/45 backdrop-blur-xl">
+        <section className="overflow-hidden rounded-xl border border-white/10 bg-slate-950/45 backdrop-blur-xl">
           <div className="border-b border-white/10 px-5 py-4"><h2 className="font-semibold">Daftar kode</h2><p className="mt-1 text-xs text-white/40">Menampilkan hingga 100 kode terbaru.</p></div>
           {loading ? <div className="p-10 text-center text-sm text-white/45">Memuat kode...</div> : items.length === 0 ? <div className="p-10 text-center text-sm text-white/45">Belum ada redeem code.</div> : (
             <div className="divide-y divide-white/[0.06]">

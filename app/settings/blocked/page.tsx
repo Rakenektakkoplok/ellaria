@@ -165,13 +165,13 @@ export default function BlockedUsersPage() {
       <div className="mx-auto max-w-2xl">
         <Link
           href="/settings"
-          className="liquid-glass mb-6 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-white/70 transition hover:text-[#D6E8FA]"
+          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-white/70 transition hover:text-[#D6E8FA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Pengaturan
         </Link>
 
-        <header className="mb-6">
+        <header className="mb-4">
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.09] text-[#C3DCF7]">
             <Ban className="h-5 w-5" />
           </div>
@@ -203,7 +203,7 @@ export default function BlockedUsersPage() {
           </div>
         )}
 
-        <section className="liquid-glass overflow-hidden rounded-2xl">
+        <section className="liquid-glass overflow-hidden rounded-xl">
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-10 text-sm text-white/45">
               <Loader2 className="h-4 w-4 animate-spin text-[#A8C9EE]" />

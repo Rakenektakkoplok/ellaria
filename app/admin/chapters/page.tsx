@@ -36,7 +36,7 @@ type PendingFile = {
 const allowed = ['image/jpeg', 'image/png', 'image/webp']
 const maxSize = 5 * 1024 * 1024
 const chapterNo = (c: Chapter) => c.chapterNumber ?? c.number ?? 0
-const glass = 'border border-sky-200/15 bg-white/[0.045] shadow-xl shadow-sky-950/10 backdrop-blur-xl'
+const glass = 'border border-sky-200/15 bg-white/[0.045] shadow-xl shadow-sky-950/10 backdrop-blur-md'
 const inputClass = 'mt-2 w-full min-w-0 rounded-xl border border-sky-200/15 bg-[#101D2B]/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/15'
 const buttonClass = 'rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#170d2a] shadow-lg shadow-sky-950/20 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -348,13 +348,13 @@ export default function AdminChaptersPage() {
   const queued = pending.filter(x => x.status === 'queued' || x.status === 'error').length
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 text-slate-100 sm:px-5 md:px-8 md:py-7">
-      <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(124,58,237,0.18),transparent_42%),radial-gradient(ellipse_at_90%_35%,rgba(167,139,250,0.10),transparent_38%)]" />
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-slate-100 sm:px-5 md:px-6 md:py-5">
+      <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(168,201,238,0.11),transparent_42%),radial-gradient(ellipse_at_90%_35%,rgba(132,171,211,0.07),transparent_38%)]" />
       <div className="relative z-10 mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-200">Studio chapter</p>
-            <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Admin Chapters</h1>
+            <h1 className="mt-1 text-xl font-semibold sm:text-2xl">Admin Chapters</h1>
             <p className="mt-2 text-sm text-slate-400">Kelola chapter, publikasi, dan halaman komik.</p>
           </div>
           <button type="button" onClick={() => setShowForm(x => !x)} className={buttonClass}>
@@ -363,7 +363,7 @@ export default function AdminChaptersPage() {
         </header>
 
         {showForm && (
-          <form onSubmit={createChapter} className={`${glass} mb-6 rounded-2xl p-4 sm:p-6`}>
+          <form onSubmit={createChapter} className={`${glass} mb-6 rounded-xl p-4 sm:p-6`}>
             <div className="mb-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-sky-200">Chapter baru</p>
               <h2 className="mt-1 text-lg font-semibold">Buat chapter baru</h2>
@@ -434,7 +434,7 @@ export default function AdminChaptersPage() {
           </form>
         )}
 
-        <div className={`${glass} mb-5 rounded-2xl p-3 sm:p-4`}>
+        <div className={`${glass} mb-5 rounded-xl p-3 sm:p-4`}>
           <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,240px)_auto]">
             <input
               value={search}
@@ -455,7 +455,7 @@ export default function AdminChaptersPage() {
 
         {error && <p className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/10 p-3 text-sm text-rose-200"><AlertCircle size={15} className="mr-2 inline" />{error}</p>}
 
-        <section className={`${glass} overflow-hidden rounded-2xl`}>
+        <section className={`${glass} overflow-hidden rounded-xl`}>
           {loading ? (
             <p className="p-8 text-slate-400">Memuat chapter...</p>
           ) : chapters.length === 0 ? (
@@ -464,7 +464,7 @@ export default function AdminChaptersPage() {
             const n = chapterNo(c)
             const published = c.isPublished ?? true
             return (
-              <article key={c.id} className="flex flex-col justify-between gap-4 border-b border-sky-100/[0.07] p-4 last:border-0 sm:flex-row sm:items-center sm:p-5">
+              <article key={c.id} className="flex flex-col justify-between gap-4 border-b border-sky-100/[0.07] p-4 last:border-0 sm:flex-row sm:items-center sm:p-4">
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-sky-200">CH {String(n).padStart(2, '0')}</span>
@@ -486,7 +486,7 @@ export default function AdminChaptersPage() {
 
         {showUpload && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-4">
-            <div className={`${glass} max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#101D2B]/95 p-4 sm:p-6`}>
+            <div className={`${glass} max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-[#101D2B]/95 p-4 sm:p-6`}>
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-xl font-semibold">{selected?.title || `Chapter ${selected ? chapterNo(selected) : ''}`}</h2>

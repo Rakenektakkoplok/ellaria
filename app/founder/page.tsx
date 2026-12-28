@@ -177,9 +177,9 @@ export default function FounderPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-3 pb-24 pt-4 text-white">
         <FounderQuickLinks />
-        <div className="animate-pulse rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <div className="animate-pulse rounded-xl border border-white/10 bg-white/[0.04] p-4">
           <div className="h-5 w-40 rounded bg-white/10" />
           <div className="mt-5 h-24 rounded bg-white/5" />
         </div>
@@ -189,9 +189,9 @@ export default function FounderPage() {
 
   if (!loaded) {
     return (
-      <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
+      <main className="mx-auto min-h-[70vh] max-w-3xl px-3 pb-24 pt-4 text-white">
         <FounderQuickLinks />
-        <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <section className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
           <h1 className="text-lg font-semibold text-white">
             Pengaturan belum dapat dimuat
           </h1>
@@ -210,10 +210,10 @@ export default function FounderPage() {
   }
 
   return (
-    <main className="mx-auto min-h-[70vh] max-w-3xl px-4 pb-28 pt-6 text-white">
+    <main className="mx-auto min-h-[70vh] max-w-3xl px-3 pb-24 pt-4 text-white">
       <Link
         href="/admin/dashboard"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"
+        className="mb-4 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"
       >
         <ArrowLeft size={16} />
         Admin Dashboard
@@ -228,13 +228,13 @@ export default function FounderPage() {
             Founder Control
           </span>
         </div>
-        <h1 className="mt-2 text-2xl font-bold">Reading Maintenance</h1>
+        <h1 className="mt-2 text-xl font-bold">Reading Maintenance</h1>
         <p className="mt-1 text-sm text-white/50">
           Kelola ketersediaan layanan membaca Ellaria.
         </p>
       </header>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">

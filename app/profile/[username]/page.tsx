@@ -220,7 +220,7 @@ export default async function PublicProfilePage({ params }: Props) {
   const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-[88px] text-white md:px-6 md:pt-[96px]">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/search"
@@ -230,14 +230,14 @@ export default async function PublicProfilePage({ params }: Props) {
           Kembali ke Pencarian
         </Link>
 
-        <section className="overflow-hidden rounded-3xl border border-[#A8C9EE]/15 bg-[#22364B]/85 shadow-xl shadow-black/10 backdrop-blur-xl">
+        <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 shadow-md shadow-black/10 backdrop-blur-md">
           <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
             {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
           </div>
 
-          <div className="px-5 pb-7 md:px-8">
+          <div className="px-4 pb-5 md:px-6">
             <div className="-mt-11 md:-mt-14">
-              <div className="relative h-24 w-24 shrink-0 md:h-28 md:w-28">
+              <div className="relative h-20 w-20 shrink-0 md:h-24 md:w-24">
                 {user.avatar ? (
                   <img
                     src={user.avatar}

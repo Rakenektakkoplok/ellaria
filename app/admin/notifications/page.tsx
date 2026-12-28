@@ -61,17 +61,17 @@ export default function NotificationsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 py-6 text-white">
+      <main className="min-h-screen bg-[#192838] px-3 py-4 text-white">
         <p>Memuat notifikasi...</p>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-black px-4 py-6 text-white">
+    <main className="min-h-screen bg-black px-3 py-4 text-white">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold">
+        <div className="mb-4 flex items-center justify-between">
+          <h1 className="text-xl font-bold">
             Notifications
           </h1>
 
@@ -86,7 +86,7 @@ export default function NotificationsPage() {
         </div>
 
         {notifications.length === 0 ? (
-          <div className="rounded-xl border border-white/10 p-6 text-center text-gray-400">
+          <div className="rounded-xl border border-white/10 p-4 text-center text-gray-400">
             Belum ada notifikasi.
           </div>
         ) : (

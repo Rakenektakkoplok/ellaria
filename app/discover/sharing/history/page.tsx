@@ -292,9 +292,9 @@ export default function SharingHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
-        <header className="mb-6">
+        <header className="mb-4">
           <Link
             href="/discover/sharing"
             className="mb-4 inline-flex items-center gap-2 text-xs text-[#A8C9EE]/80"
@@ -308,7 +308,7 @@ export default function SharingHistoryPage() {
               <Gift size={21} />
             </div>
             <div>
-              <h1 className="text-2xl font-bold">
+              <h1 className="text-xl font-bold">
                 Riwayat Sharing
               </h1>
               <p className="mt-1 text-xs text-white/45">
@@ -352,12 +352,12 @@ export default function SharingHistoryPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-36 animate-pulse rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.04]"
+                className="h-36 animate-pulse rounded-xl border border-[#A8C9EE]/15 bg-white/[0.04]"
               />
             ))}
           </div>
         ) : deliveries.length === 0 ? (
-          <div className="rounded-2xl border border-[#A8C9EE]/15 bg-white/[0.035] px-5 py-16 text-center">
+          <div className="rounded-xl border border-[#A8C9EE]/15 bg-white/[0.035] px-5 py-16 text-center">
             <Gift
               size={32}
               className="mx-auto mb-3 text-[#D6E8FA]/60"
@@ -386,7 +386,7 @@ export default function SharingHistoryPage() {
               return (
                 <article
                   key={delivery.id}
-                  className="rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4"
+                  className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4"
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A8C9EE]/[0.09] text-[#D6E8FA]">

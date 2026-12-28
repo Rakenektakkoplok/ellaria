@@ -268,9 +268,9 @@ export default function CreateGiveawayPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-2xl">
-        <header className="mb-6">
+        <header className="mb-4">
           <Link
             href="/discover/sharing"
             className="mb-4 inline-flex items-center gap-2 text-xs text-sky-300/70"
@@ -286,7 +286,7 @@ export default function CreateGiveawayPage() {
             </span>
           </div>
 
-          <h1 className="mt-2 text-2xl font-bold">
+          <h1 className="mt-2 text-xl font-bold">
             Buat Giveaway
           </h1>
 
@@ -297,7 +297,7 @@ export default function CreateGiveawayPage() {
           </p>
         </header>
 
-        <section className="rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+        <section className="rounded-xl border border-white/10 bg-[#22364B]/75 p-3 sm:p-4">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold">
               Pilih item giveaway
@@ -403,7 +403,7 @@ export default function CreateGiveawayPage() {
           )}
         </section>
 
-        <section className="mt-5 rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+        <section className="mt-5 rounded-xl border border-white/10 bg-[#22364B]/75 p-3 sm:p-4">
           <h2 className="mb-3 text-sm font-semibold">
             Pengaturan klaim
           </h2>
@@ -434,7 +434,7 @@ export default function CreateGiveawayPage() {
           </p>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-white/10 bg-[#192638] p-4 sm:p-5">
+        <section className="mt-5 rounded-xl border border-white/10 bg-[#22364B]/75 p-3 sm:p-4">
           <h2 className="mb-3 text-sm font-semibold">
             Deskripsi giveaway
           </h2>

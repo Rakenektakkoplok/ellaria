@@ -52,19 +52,19 @@ export default function FounderSetupPage() {
   const labelClass = 'mb-1.5 block text-sm font-medium text-white/80'
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(167,139,250,0.18),transparent_34%),radial-gradient(circle_at_85%_85%,rgba(124,58,237,0.16),transparent_36%)]" />
-      <section className="glass-card relative z-10 w-full max-w-lg rounded-3xl border border-white/10 p-6 shadow-2xl shadow-sky-950/30 sm:p-8">
-        <header className="mb-7 text-center">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-3 py-8 text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.12),transparent_34%),radial-gradient(circle_at_85%_85%,rgba(132,171,211,0.08),transparent_36%)]" />
+      <section className="glass-card relative z-10 w-full max-w-lg rounded-2xl border border-white/10 p-4 shadow-md shadow-sky-950/20 sm:p-5">
+        <header className="mb-5 text-center">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#D6E8FA]">Initial account setup</p>
-          <h1 className="font-cinzel text-3xl font-bold text-gradient">ELLARIA</h1>
+          <h1 className="text-2xl font-bold text-white">ELLARIA</h1>
           <h2 className="mt-3 text-xl font-semibold">Pendaftaran Founder</h2>
           <p className="mt-2 text-sm leading-6 text-white/50">Buat akun pemilik utama Ellaria. Pendaftaran ini hanya dapat digunakan satu kali.</p>
         </header>
 
         {error && <div role="alert" className="mb-5 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label htmlFor="displayName" className={labelClass}>Nama utama</label>
             <input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={fieldClass} placeholder="Contoh: Rαvyn" minLength={2} maxLength={30} required autoComplete="nickname" />

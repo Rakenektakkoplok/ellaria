@@ -100,12 +100,12 @@ export default function CommunityPage() {
   const hasGlobal = communities.some(item => item.type?.toLowerCase() === 'global')
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-7 text-white sm:px-6">
+    <main className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]">Ellaria Control</p>
-            <h1 className="mt-1 text-2xl font-bold">Community</h1>
+            <h1 className="mt-1 text-xl font-bold">Community</h1>
             <p className="mt-1 text-sm text-white/45">Kelola ruang komunitas dan Global Chat.</p>
           </div>
           <button
@@ -119,10 +119,10 @@ export default function CommunityPage() {
           </button>
         </div>
 
-        <section className="mb-6 rounded-3xl border border-[#A8C9EE]/20 bg-gradient-to-br from-[#A8C9EE]/[0.13] via-white/[0.04] to-transparent p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-6">
+        <section className="mb-4 rounded-xl border border-[#A8C9EE]/20 bg-gradient-to-br from-[#A8C9EE]/[0.13] via-white/[0.04] to-transparent p-4 shadow-md backdrop-blur-md sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-[#D6E8FA]">
+              <div className="rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-[#D6E8FA]">
                 <MessageCircle className="h-6 w-6" />
               </div>
               <div>
@@ -159,13 +159,13 @@ export default function CommunityPage() {
         </div>
 
         {loading ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/45">Memuat komunitas...</p>
+          <p className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/45">Memuat komunitas...</p>
         ) : communities.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-white/45">Belum ada komunitas.</div>
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-white/45">Belum ada komunitas.</div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {communities.map(community => (
-              <article key={community.id} className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xl">
+              <article key={community.id} className="rounded-xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xl">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{community.name}</h3>

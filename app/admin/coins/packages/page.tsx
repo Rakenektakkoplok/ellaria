@@ -146,16 +146,16 @@ export default function AdminCoinPackagesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-6xl">
         <Link href="/admin/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm text-sky-200/70 transition hover:text-sky-100">
           <ArrowLeft className="h-4 w-4" /> Kembali ke Dashboard
         </Link>
 
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/55">Ellaria Finance</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">Kelola Paket Coin</h1>
+            <h1 className="mt-1 text-xl font-bold tracking-tight md:text-2xl">Kelola Paket Coin</h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-300/60">Atur jumlah koin, harga Rupiah, dan ketersediaan paket yang tampil di Coin Center.</p>
           </div>
           <button type="button" onClick={loadPackages} disabled={loading || saving} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-200 transition hover:bg-white/[0.08] disabled:opacity-50">
@@ -166,7 +166,7 @@ export default function AdminCoinPackagesPage() {
         {error && <div className="mb-5 rounded-xl border border-rose-300/15 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</div>}
         {message && <div className="mb-5 rounded-xl border border-emerald-300/15 bg-emerald-400/10 p-4 text-sm text-emerald-200">{message}</div>}
 
-        <section className="mb-7 rounded-2xl border border-sky-200/10 bg-gradient-to-br from-sky-300/[0.08] to-blue-500/[0.03] p-5 shadow-xl shadow-black/10">
+        <section className="mb-5 rounded-xl border border-sky-200/10 bg-gradient-to-br from-sky-300/[0.08] to-blue-500/[0.03] p-4 shadow-md shadow-black/10">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200/10 bg-sky-300/10 text-sky-200"><Coins className="h-5 w-5" /></div>
             <div>
@@ -202,7 +202,7 @@ export default function AdminCoinPackagesPage() {
           </form>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
+        <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
               <h2 className="font-semibold">Daftar Paket</h2>

@@ -366,7 +366,7 @@ export default function SeriesManagementPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white md:pb-12">
+    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/create"
@@ -377,14 +377,14 @@ export default function SeriesManagementPage() {
         </Link>
 
         {error && (
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">
+          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-300/20 bg-red-400/10 p-4 text-sm text-red-100">
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
             {success}
           </div>
@@ -394,9 +394,9 @@ export default function SeriesManagementPage() {
           <>
             <CreatorRevenueSchemePanel />
 
-            <section className="overflow-hidden rounded-3xl border border-white/10 bg-[#101d2b]">
-              <div className="flex flex-col gap-5 p-5 sm:flex-row sm:p-7">
-                <div className="h-44 w-full shrink-0 overflow-hidden rounded-2xl bg-white/5 sm:h-52 sm:w-36">
+            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#192838]/85">
+              <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
+                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-white/5 sm:h-44 sm:w-32">
                   {series.cover ? (
                     <img src={series.cover} alt={series.title} className="h-full w-full object-cover" />
                   ) : (

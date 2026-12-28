@@ -232,7 +232,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 py-8 text-white">
+      <main className="min-h-screen bg-[#192838] px-3 py-5 text-white">
         <div className="mx-auto max-w-3xl text-sm text-gray-400">
           Memuat pengaturan Ellaria...
         </div>
@@ -241,16 +241,16 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 py-6 text-white md:px-8">
+    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">Admin Settings</h1>
+        <div className="mb-4">
+          <h1 className="text-xl font-bold">Admin Settings</h1>
           <p className="mt-1 text-sm text-gray-400">
             Pengaturan utama Ellaria.
           </p>
         </div>
 
-        <section className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <section className="space-y-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-lg font-semibold">Pengaturan Website</h2>
 
           <div>
@@ -295,7 +295,7 @@ export default function AdminSettingsPage() {
         </section>
 
         {isFounder && (
-          <section className="mt-5 space-y-5 rounded-2xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.04] p-5">
+          <section className="mt-4 space-y-4 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.04] p-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold">
