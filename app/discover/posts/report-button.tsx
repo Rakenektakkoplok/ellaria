@@ -95,7 +95,7 @@ export default function ReportButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-title"
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#192638] p-5 text-white shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#382c39] p-5 text-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -132,7 +132,7 @@ export default function ReportButton({
                   id="report-reason"
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#111b29] p-3 text-sm text-white outline-none focus:border-sky-300/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#1b141d] p-3 text-sm text-white outline-none focus:border-rose-300/50"
                 >
                   {reasons.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -155,7 +155,7 @@ export default function ReportButton({
                   maxLength={1000}
                   rows={4}
                   placeholder="Jelaskan masalahnya jika diperlukan..."
-                  className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#111b29] p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-300/50"
+                  className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#1b141d] p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-300/50"
                 />
 
                 <p className="mt-1 text-right text-[10px] text-white/35">
@@ -192,7 +192,7 @@ export default function ReportButton({
                   type="button"
                   onClick={submitReport}
                   disabled={sending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-rose-300 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-40"
                 >
                   <Send size={13} />
                   {sending ? 'Mengirim...' : 'Kirim laporan'}
