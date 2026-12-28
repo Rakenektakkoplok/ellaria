@@ -204,9 +204,9 @@ export default async function AdminDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-3 pb-24 pt-4 sm:px-5 sm:pt-5">
-      <div className="mb-5 flex items-center justify-between">
-        <h1 className="font-ellaria-title text-2xl">Admin Dashboard</h1>
-        <p className="text-sm text-gray-400">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <h1 className="font-[Cambria] text-2xl font-bold text-white">Admin Dashboard</h1>
+        <p className="text-xs text-white/45 sm:text-sm">
           Welcome, {session.user.username}
         </p>
       </div>
