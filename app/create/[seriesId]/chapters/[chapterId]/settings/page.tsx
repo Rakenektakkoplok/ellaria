@@ -145,7 +145,7 @@ export default function ChapterSettingsPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
         <Loader2 size={28} className="animate-spin text-rose-200" />
       </main>
     )
@@ -195,7 +195,7 @@ export default function ChapterSettingsPage() {
                 step="0.1"
                 value={form.chapterNumber}
                 onChange={(e) => change('chapterNumber', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
               />
             </label>
 
@@ -205,7 +205,7 @@ export default function ChapterSettingsPage() {
                 maxLength={200}
                 value={form.title}
                 onChange={(e) => change('title', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
               />
             </label>
 
@@ -245,7 +245,7 @@ export default function ChapterSettingsPage() {
                         waitEnabled: Number(coinPrice) > 0 ? current.waitEnabled : false,
                       }))
                     }}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
               )}
@@ -294,7 +294,7 @@ export default function ChapterSettingsPage() {
                     max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#17131f] px-3 py-2.5 text-sm text-white outline-none focus:border-rose-200/50"
                   />
                 </label>
               )}
