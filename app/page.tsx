@@ -1,5 +1,5 @@
-
 import Link from 'next/link'
+import { BookOpen } from 'lucide-react'
 
 import Announcement from '@/components/home/Announcement'
 import Community from '@/components/home/Community'
@@ -18,57 +18,27 @@ async function getHomeData() {
     // connection limit, and parallel queries here can exhaust it under load.
     const trendingSeries = await prisma.series.findMany({
       where: { published: true, is18Plus: false },
-      orderBy: [
-        { readingCount: 'desc' },
-        { views: 'desc' },
-      ],
+      orderBy: [{ readingCount: 'desc' }, { views: 'desc' }],
       take: 10,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        cover: true,
-        type: true,
-        is18Plus: true,
-      },
+      select: { id: true, title: true, slug: true, cover: true, type: true, is18Plus: true },
     })
 
     const newSeries = await prisma.series.findMany({
       where: { published: true, is18Plus: false },
       orderBy: { createdAt: 'desc' },
       take: 10,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        cover: true,
-        type: true,
-        description: true,
-        is18Plus: true,
-      },
+      select: { id: true, title: true, slug: true, cover: true, type: true, description: true, is18Plus: true },
     })
 
     const latestChapters = await prisma.chapter.findMany({
-      where: {
-        isPublished: true,
-        series: { published: true, is18Plus: false },
-      },
+      where: { isPublished: true, series: { published: true, is18Plus: false } },
       orderBy: { createdAt: 'desc' },
       distinct: ['seriesId'],
       take: 12,
       select: {
         id: true,
         chapterNumber: true,
-        series: {
-          select: {
-            id: true,
-            title: true,
-            slug: true,
-            cover: true,
-            type: true,
-            is18Plus: true,
-          },
-        },
+        series: { select: { id: true, title: true, slug: true, cover: true, type: true, is18Plus: true } },
       },
     })
 
@@ -76,59 +46,33 @@ async function getHomeData() {
       where: { isActive: true },
       orderBy: { name: 'asc' },
       take: 24,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-      },
+      select: { id: true, name: true, slug: true },
     })
 
-    return {
-      trendingSeries,
-      newSeries,
-      latestChapters,
-      genres,
-    }
+    return { trendingSeries, newSeries, latestChapters, genres }
   } catch (error) {
     console.error('HOME DATA ERROR:', error)
-
-    return {
-      trendingSeries: [],
-      newSeries: [],
-      latestChapters: [],
-      genres: [],
-    }
+    return { trendingSeries: [], newSeries: [], latestChapters: [], genres: [] }
   }
 }
 
-function GuideSection() {
+function GuideShortcut() {
   return (
-    <section className="px-3 py-5 sm:px-4">
+    <section className="px-3 py-2 sm:px-4">
       <div className="mx-auto max-w-7xl">
-        <div className="liquid-glass rounded-2xl border border-sky-100/10 bg-sky-100/[0.045] p-4 shadow-sm sm:p-5">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
-            Get started with Ellaria
-          </p>
-
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-white sm:text-lg">
-                Panduan Ellaria
-              </h2>
-              <p className="mt-1 max-w-lg text-[10px] leading-relaxed text-white/55 sm:text-xs">
-                Kenali fitur Ellaria dan pelajari cara membaca,
-                menemukan cerita, serta bergabung dengan komunitas.
-              </p>
-            </div>
-
-            <Link
-              href="/panduan"
-              className="liquid-glass shrink-0 rounded-xl border border-sky-100/15 bg-sky-100/[0.08] px-3 py-2 text-[10px] font-semibold text-sky-100 transition hover:bg-sky-100/[0.14]"
-            >
-              Baca Panduan
-            </Link>
-          </div>
-        </div>
+        <Link
+          href="/panduan"
+          className="group flex items-center gap-3 rounded-xl border border-sky-100/10 bg-sky-100/[0.025] px-3 py-2.5 transition hover:bg-sky-100/[0.06]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-100/15 bg-sky-100/[0.06] text-sky-100">
+            <BookOpen size={17} strokeWidth={1.8} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-semibold text-white/80">Panduan Ellaria</span>
+            <span className="mt-0.5 block text-[9px] text-white/45">Bantuan dan cara menggunakan fitur</span>
+          </span>
+          <span className="text-xs text-sky-100/65 transition group-hover:translate-x-0.5">›</span>
+        </Link>
       </div>
     </section>
   )
@@ -136,49 +80,30 @@ function GuideSection() {
 
 export default async function HomePage() {
   const data = await getHomeData()
-
   const trendingItems = data.trendingSeries.map((item) => ({
-    id: item.id,
-    title: item.title,
-    slug: item.slug,
-    cover: item.cover || null,
-    type: String(item.type),
-    is18Plus: item.is18Plus,
+    id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
+    type: String(item.type), is18Plus: item.is18Plus,
   }))
-
   const newSeriesItems = data.newSeries.map((item) => ({
-    id: item.id,
-    title: item.title,
-    slug: item.slug,
-    cover: item.cover || null,
-    type: String(item.type),
-    description: item.description || null,
-    is18Plus: item.is18Plus,
+    id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
+    type: String(item.type), description: item.description || null, is18Plus: item.is18Plus,
   }))
-
   const latestItems = data.latestChapters.map((chapter) => ({
-    id: chapter.series.id,
-    chapterId: chapter.id,
-    title: chapter.series.title,
-    slug: chapter.series.slug,
-    cover: chapter.series.cover || null,
-    chapter: chapter.chapterNumber,
-    type: String(chapter.series.type),
-    is18Plus: chapter.series.is18Plus,
+    id: chapter.series.id, chapterId: chapter.id, title: chapter.series.title,
+    slug: chapter.series.slug, cover: chapter.series.cover || null,
+    chapter: chapter.chapterNumber, type: String(chapter.series.type), is18Plus: chapter.series.is18Plus,
   }))
 
   return (
     <main className="relative z-[1] min-h-screen text-white">
       <Announcement />
       <HomeShowcase />
-
       <Trending items={trendingItems} />
       <NewSeries items={newSeriesItems} />
       <LatestRelease items={latestItems} />
       <GenreSection genres={data.genres} />
       <Community />
-      <GuideSection />
+      <GuideShortcut />
     </main>
   )
 }
-      
