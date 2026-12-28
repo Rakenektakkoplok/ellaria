@@ -122,6 +122,16 @@ export async function POST(req: Request) {
       )
     }
 
+    const existingBookmark = await prisma.bookmark.findUnique({
+      where: {
+        userId_seriesId: {
+          userId: session.user.id,
+          seriesId,
+        },
+      },
+      select: { id: true },
+    })
+
     const bookmark = await prisma.bookmark.upsert({
       where: {
         userId_seriesId: {
@@ -141,6 +151,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       data: bookmark,
+      created: !existingBookmark,
     })
   } catch (error) {
     console.error('BOOKMARK_POST_ERROR:', error)
@@ -189,7 +200,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.bookmark.deleteMany({
+    const deleted = await prisma.bookmark.deleteMany({
       where: {
         userId: session.user.id,
         seriesId,
@@ -199,6 +210,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json({
       success: true,
       message: 'Bookmark dihapus',
+      deleted: deleted.count,
     })
   } catch (error) {
     console.error('BOOKMARK_DELETE_ERROR:', error)
