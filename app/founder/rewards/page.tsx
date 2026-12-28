@@ -15,8 +15,8 @@ type FormState = {
   rewardCoins: number; rewardExp: number; rewardItem: string; rewardFrame: string; rewardTitle: string; rewardBanner: string; isActive: boolean
 }
 const EMPTY_FORM: FormState = { title: '', description: '', type: 'DAILY', requirement: 1, rewardCoins: 0, rewardExp: 0, rewardItem: '', rewardFrame: '', rewardTitle: '', rewardBanner: '', isActive: true }
-const field = 'w-full rounded-xl border border-white/10 bg-[#17131b]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-rose-300/50'
-const panel = 'rounded-2xl border border-rose-200/10 bg-[#342b38]/75 p-4 shadow-[0_12px_40px_rgba(20,12,20,0.18)]'
+const field = 'w-full rounded-xl border border-white/10 bg-[#241d27]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-rose-300/50'
+const panel = 'rounded-2xl border border-rose-200/10 bg-[#382c39]/75 p-4 shadow-[0_12px_40px_rgba(20,12,20,0.18)]'
 
 export default function FounderRewardsPage() {
   const [missions, setMissions] = useState<Mission[]>([])
@@ -120,7 +120,7 @@ export default function FounderRewardsPage() {
       {message && <p role="status" className="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3 text-sm text-emerald-200">{message}</p>}
 
       <section className={panel + ' mb-5'}>
-        <div className="mb-4 flex items-center gap-2"><Gift className="text-rose-300" size={19} /><div><h2 className="font-semibold">Katalog Item Hadiah</h2><p className="text-xs text-white/45">Buat item yang bisa dipilih sebagai hadiah misi dan Daily Reward.</p></div></div>
+        <div className="mb-4 flex items-center gap-2"><Gift className="text-rose-300" size={19} /><div><h2 className="font-[Cambria,Georgia,serif] font-semibold">Katalog Item Hadiah</h2><p className="text-xs text-white/45">Buat item yang bisa dipilih sebagai hadiah misi dan Daily Reward.</p></div></div>
         <form onSubmit={saveInventoryItem} className="grid gap-3 sm:grid-cols-2">
           <label className="text-xs text-white/50">Nama item<input className={field + ' mt-1'} required minLength={2} maxLength={80} value={itemDraft.name} onChange={e => setItemDraft({ ...itemDraft, name: e.target.value })} placeholder="Contoh: Tiket Bonus" /></label>
           <label className="text-xs text-white/50">Jenis item<input className={field + ' mt-1'} required minLength={2} maxLength={40} value={itemDraft.type} onChange={e => setItemDraft({ ...itemDraft, type: e.target.value })} placeholder="COLLECTIBLE" /></label>
@@ -134,7 +134,7 @@ export default function FounderRewardsPage() {
       </section>
 
       <section className={panel}>
-        <div className="mb-4 flex items-center gap-2"><CalendarDays className="text-rose-300" size={19} /><div><h2 className="font-semibold">Daily Reward</h2><p className="text-xs text-white/45">Hadiah streak untuk tujuh hari.</p></div></div>
+        <div className="mb-4 flex items-center gap-2"><CalendarDays className="text-rose-300" size={19} /><div><h2 className="font-[Cambria,Georgia,serif] font-semibold">Daily Reward</h2><p className="text-xs text-white/45">Hadiah streak untuk tujuh hari.</p></div></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 7 }, (_, index) => {
             const day = index + 1
@@ -168,7 +168,7 @@ export default function FounderRewardsPage() {
       </section>
 
       <section className={panel + ' mt-5'}>
-        <div className="mb-4 flex items-center gap-2"><Gift className="text-rose-300" size={19} /><div><h2 className="font-semibold">{editingId ? 'Edit Misi' : 'Buat Misi Baru'}</h2><p className="text-xs text-white/45">Hadiah otomatis diberikan oleh sistem ketika target tercapai.</p></div></div>
+        <div className="mb-4 flex items-center gap-2"><Gift className="text-rose-300" size={19} /><div><h2 className="font-[Cambria,Georgia,serif] font-semibold">{editingId ? 'Edit Misi' : 'Buat Misi Baru'}</h2><p className="text-xs text-white/45">Hadiah otomatis diberikan oleh sistem ketika target tercapai.</p></div></div>
         <form onSubmit={saveMission} className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><label className="mb-1 block text-xs text-white/50">Nama misi</label><input className={field} required minLength={3} maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Contoh: Baca 3 chapter" /></div>
           <div className="sm:col-span-2"><label className="mb-1 block text-xs text-white/50">Deskripsi</label><textarea className={field} rows={2} maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Jelaskan target misi..." /></div>
@@ -189,7 +189,7 @@ export default function FounderRewardsPage() {
       </section>
 
       <section className={panel + ' mt-5'}>
-        <div className="mb-4 flex items-center gap-2"><ToggleLeft className="text-rose-300" size={19} /><div><h2 className="font-semibold">Daftar Misi</h2><p className="text-xs text-white/45">{missions.length} misi terdaftar · pilih edit untuk mengubah hadiah atau status.</p></div></div>
+        <div className="mb-4 flex items-center gap-2"><ToggleLeft className="text-rose-300" size={19} /><div><h2 className="font-[Cambria,Georgia,serif] font-semibold">Daftar Misi</h2><p className="text-xs text-white/45">{missions.length} misi terdaftar · pilih edit untuk mengubah hadiah atau status.</p></div></div>
         {missions.length === 0 ? <p className="py-6 text-center text-sm text-white/40">Belum ada misi. Buat misi pertama di atas.</p> : <div className="space-y-2">
           {missions.map((mission) => <article key={mission.id} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{mission.title}</h3><span className="rounded-full bg-rose-300/10 px-2 py-0.5 text-[10px] text-rose-200">{mission.type}</span><span className={'rounded-full px-2 py-0.5 text-[10px] ' + (mission.isActive ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/10 text-white/45')}>{mission.isActive ? 'Aktif' : 'Nonaktif'}</span></div><p className="mt-1 text-xs text-white/45">Target {mission.requirement} · {mission.rewardCoins} Coins · {mission.rewardExp} EXP{mission.rewardItem ? ' · Item' : ''}{mission.rewardFrame ? ' · Avatar Frame' : ''}{mission.rewardTitle ? ' · Title' : ''}{mission.rewardBanner ? ' · Profile Banner' : ''}</p></div>
