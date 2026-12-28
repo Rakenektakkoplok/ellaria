@@ -168,7 +168,7 @@ export default function TranslatorDashboard() {
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-36 top-16 h-80 w-80 rounded-full bg-rose-300/[0.07] blur-3xl" />
         <div className="absolute -right-36 top-[32%] h-96 w-96 rounded-full bg-rose-300/[0.06] blur-3xl" />
-        <div className="absolute bottom-[-180px] left-[35%] h-80 w-80 rounded-full bg-slate-300/[0.035] blur-3xl" />
+        <div className="absolute bottom-[-180px] left-[35%] h-80 w-80 rounded-full bg-rose-300/[0.035] blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">
@@ -187,7 +187,7 @@ export default function TranslatorDashboard() {
                 Translator Studio
               </h1>
 
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-200/65">
+              <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">
                 Kelola semua tugas penerjemahan Novel. Simpan draft,
                 kirim hasil kepada Creator, dan pantau proses pemeriksaan.
               </p>
