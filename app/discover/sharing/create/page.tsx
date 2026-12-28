@@ -375,7 +375,7 @@ export default function CreateGiveawayPage() {
                     <div
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         active
-                          ? 'border-rose-300 bg-rose-300 text-slate-950'
+                          ? 'border-rose-300 bg-rose-300 text-[#241d27]'
                           : 'border-white/25'
                       }`}
                     >
@@ -535,7 +535,7 @@ export default function CreateGiveawayPage() {
             items.length === 0 ||
             !selectedItemId
           }
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-4 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-300 px-4 py-3.5 text-sm font-semibold text-[#241d27] transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send size={17} />
           {submitting ? 'Menerbitkan giveaway...' : 'Terbitkan giveaway'}
