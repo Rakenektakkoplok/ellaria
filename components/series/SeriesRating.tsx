@@ -82,6 +82,9 @@ export default function SeriesRating({
       }
 
       setData(result.data)
+      window.dispatchEvent(new CustomEvent('ellaria:rating-change', {
+        detail: { seriesId, average: result.data.average },
+      }))
       setMessage('Rating berhasil disimpan.')
     } catch {
       setMessage('Koneksi bermasalah. Coba lagi.')
