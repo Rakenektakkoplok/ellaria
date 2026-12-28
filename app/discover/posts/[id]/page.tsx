@@ -123,6 +123,7 @@ export default function PostDetailPage() {
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
   const [commentImages, setCommentImages] = useState<Array<{ file: File; preview: string }>>([])
   const commentImageInputRef = useRef<HTMLInputElement>(null)
+  const mentionRequestRef = useRef(0)
 
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -237,13 +238,17 @@ export default function PostDetailPage() {
   }
 
   async function findMentionUsers(value: string) {
+    const requestId = ++mentionRequestRef.current
     const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{1,30})$/)
     if (!match?.[1]) { setMentionUsers([]); return }
     try {
       const response = await fetch(`/api/search?type=user&q=${encodeURIComponent(match[1])}&limit=6`, { cache: 'no-store' })
       const data = await response.json()
+      if (requestId !== mentionRequestRef.current) return
       setMentionUsers(response.ok && data.success ? (data.data?.users || []) : [])
-    } catch { setMentionUsers([]) }
+    } catch {
+      if (requestId === mentionRequestRef.current) setMentionUsers([])
+    }
   }
 
   function chooseMention(user: User) {
