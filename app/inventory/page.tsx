@@ -232,7 +232,7 @@ export default function InventoryPage() {
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {tabs.map(item => (
-            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#d9b8cf]/35 bg-[#d9b8cf]/15 text-[#E2EFFB]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
+            <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold transition ${tab === item.id ? 'border-[#d9b8cf]/35 bg-[#d9b8cf]/15 text-[#f3dce8]' : 'border-white/10 bg-white/[0.035] text-white/55 hover:bg-white/[0.07]'}`}>
               {item.label}
             </button>
           ))}
@@ -304,7 +304,7 @@ export default function InventoryPage() {
             {!data?.bannerEffects.length ? <Empty text="Belum ada efek banner di koleksimu." /> : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {data.bannerEffects.map(item => <article key={item.id} className="rounded-2xl border border-[#d9b8cf]/12 bg-[#382c39]/80 p-4">
-                  <div className={"profile-banner profile-banner--"+item.effect.style+" relative h-20 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#4b3947] to-[#172A3D]"} />
+                  <div className={"profile-banner profile-banner--"+item.effect.style+" relative h-20 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#4b3947] to-[#d9a0bd]"} />
                   <h3 className="mt-3 text-sm font-semibold">{item.effect.name}</h3>
                   {item.effect.description && <p className="mt-1 text-xs text-white/50">{item.effect.description}</p>}
                   <button type="button" onClick={() => void equip('bannerEffects', item.effectId)} disabled={item.isActive || Boolean(saving)} className="mt-3 h-10 w-full rounded-xl border border-[#d9b8cf]/20 bg-[#d9b8cf]/[0.08] text-xs font-semibold text-[#f3e4ee] disabled:opacity-60">{item.isActive ? 'Sedang dipakai' : 'Pakai efek'}</button>
