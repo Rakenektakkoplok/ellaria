@@ -11,6 +11,8 @@ type MangaReaderProps = {
   images?: Array<{ url: string; width?: number | null; height?: number | null }>
   coinPrice?: number
   backHref?: string
+  previousChapterHref?: string | null
+  nextChapterHref?: string | null
 }
 
 type ChapterRequestState = {
@@ -41,6 +43,8 @@ export default function MangaReader({
   images = [],
   coinPrice = 0,
   backHref = '/discover',
+  previousChapterHref = null,
+  nextChapterHref = null,
 }: MangaReaderProps) {
   const [brightness, setBrightness] = useState(100)
   const [viewMode, setViewMode] = useState<'scroll' | 'paged'>(
@@ -1047,6 +1051,16 @@ dispatchSaveRef.current(
           </div>
 
         </div>
+        {(previousChapterHref || nextChapterHref) && (
+          <nav aria-label="Navigasi chapter" onClick={(event) => event.stopPropagation()} className="mx-auto mt-2 flex max-w-4xl gap-2 px-1">
+            {previousChapterHref ? (
+              <Link href={previousChapterHref} className="flex-1 rounded-lg border border-rose-100/15 bg-white/[0.05] px-2 py-2 text-center text-[11px] text-rose-100 transition hover:bg-white/10">Chapter sebelumnya</Link>
+            ) : <span className="flex-1" />}
+            {nextChapterHref ? (
+              <Link href={nextChapterHref} className="flex-1 rounded-lg bg-rose-200 px-2 py-2 text-center text-[11px] font-semibold text-[#241d27] transition hover:bg-rose-100">Chapter berikutnya</Link>
+            ) : <span className="flex-1" />}
+          </nav>
+        )}
       </header>}
 
       {/* CONTROLS */}
