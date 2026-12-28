@@ -146,7 +146,7 @@ export default function ChapterSettingsPage() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
-        <Loader2 size={28} className="animate-spin text-sky-200" />
+        <Loader2 size={28} className="animate-spin text-rose-200" />
       </main>
     )
   }
@@ -156,14 +156,14 @@ export default function ChapterSettingsPage() {
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/create/${seriesId}/chapters/${chapterId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 hover:text-sky-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 hover:text-rose-200"
         >
           <ArrowLeft size={17} />
           Kembali ke Editor Chapter
         </Link>
 
         <section className="rounded-2xl border border-white/10 bg-[#211a2b]/90 p-4 sm:p-5">
-          <p className="text-xs font-semibold tracking-[0.18em] text-sky-200/60">
+          <p className="text-xs font-semibold tracking-[0.18em] text-rose-200/60">
             ELLARIA CREATOR STUDIO
           </p>
           <h1 className="mt-2 text-xl font-bold [font-family:Cambria,serif]">Pengaturan Chapter</h1>
@@ -225,7 +225,7 @@ export default function ChapterSettingsPage() {
                       waitEnabled: isPremium || current.isLocked ? current.waitEnabled : false,
                     }))
                   }}
-                  className="h-5 w-5 accent-sky-300"
+                  className="h-5 w-5 accent-rose-300"
                 />
               </label>
 
@@ -265,7 +265,7 @@ export default function ChapterSettingsPage() {
                       waitEnabled: current.isPremium || isLocked ? current.waitEnabled : false,
                     }))
                   }}
-                  className="h-5 w-5 accent-sky-300"
+                  className="h-5 w-5 accent-rose-300"
                 />
               </label>
 
@@ -276,7 +276,7 @@ export default function ChapterSettingsPage() {
                   checked={form.waitEnabled}
                   disabled={(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0}
                   onChange={(e) => change('waitEnabled', e.target.checked)}
-                  className="h-5 w-5 accent-sky-300 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-5 w-5 accent-rose-300 disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </label>
               {(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0 ? (
@@ -300,14 +300,14 @@ export default function ChapterSettingsPage() {
               )}
             </div>
 
-            <p className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-3 text-xs leading-5 text-white/45">
+            <p className="rounded-xl border border-rose-200/10 bg-rose-200/[0.05] p-3 text-xs leading-5 text-white/45">
               Status publikasi tidak diubah di sini. Gambar, riwayat baca, dan data chapter lainnya tetap dipertahankan.
             </p>
 
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3.5 text-sm font-bold text-[#102033] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3.5 text-sm font-bold text-[#102033] disabled:opacity-50"
             >
               {saving ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
