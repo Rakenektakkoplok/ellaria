@@ -27,6 +27,8 @@ export default function NovelReader({
   const [fontSize, setFontSize] = useState(18)
   const [lineHeight, setLineHeight] = useState(1.8)
   const [fontFamily, setFontFamily] = useState<'times' | 'cambria' | 'lucida'>('times')
+  const [controlsVisible, setControlsVisible] = useState(true)
+  const [readingProgress, setReadingProgress] = useState(0)
 
   const articleRef = useRef<HTMLElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -323,6 +325,40 @@ export default function NovelReader({
     }
   }, [seriesId, chapterId])
 
+  useEffect(() => {
+    const updateProgress = () => {
+      const article = articleRef.current
+      if (!article) return
+      const distance = Math.max(1, article.scrollHeight - window.innerHeight)
+      const offset = Math.max(0, Math.min(distance, window.scrollY - article.offsetTop + window.innerHeight))
+      setReadingProgress(clampProgress((offset / distance) * 100))
+    }
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
+    }
+  }, [content])
+
+  useEffect(() => {
+    if (!controlsVisible) return
+    let timer: ReturnType<typeof setTimeout>
+    const resetTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setControlsVisible(false), 5000)
+    }
+    resetTimer()
+    window.addEventListener('scroll', resetTimer, { passive: true })
+    window.addEventListener('touchstart', resetTimer, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', resetTimer)
+      window.removeEventListener('touchstart', resetTimer)
+    }
+  }, [controlsVisible])
+
   const paragraphs = content
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
@@ -330,7 +366,9 @@ export default function NovelReader({
 
   return (
     <main className="min-h-screen bg-[#241d27] font-times text-white">
-      <header className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 sm:px-4">
+      <div className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-white/10"><div className="h-full bg-rose-200 transition-[width] duration-150" style={{ width: String(readingProgress) + '%' }} /></div>
+      {!controlsVisible && <button type="button" onClick={() => setControlsVisible(true)} className="fixed right-3 top-3 z-[80] rounded-full border border-rose-100/20 bg-[#302331]/95 px-3 py-2 text-xs text-rose-100 shadow-lg">Tampilkan kontrol</button>}
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-rose-100/10 bg-[#302331]/95 px-3 py-2.5 sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
@@ -400,7 +438,7 @@ export default function NovelReader({
             </button>
           </div>
         </div>
-      </header>
+      </header>}
 
       <article
         ref={articleRef}
@@ -428,7 +466,7 @@ export default function NovelReader({
         )}
       </article>
 
-      <div className="mx-auto max-w-[680px] px-5 pb-8 sm:px-8">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="mx-auto max-w-[680px] px-5 pb-8 sm:px-8">
         <div className="rounded-2xl border border-rose-100/10 bg-[#302331]/80 p-4">
           <div className="mb-3 flex items-center justify-between">
             <label
@@ -455,7 +493,7 @@ export default function NovelReader({
             className="w-full accent-rose-200"
           />
         </div>
-      </div>
+      </div>}
     </main>
   )
 }
