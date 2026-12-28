@@ -19,8 +19,8 @@ export default function SeriesViewCount({
     trackedRef.current = true
     let active = true
 
-    fetch(`/api/series/${encodeURIComponent(seriesSlug)}`, {
-      method: 'GET',
+    fetch(`/api/series/${encodeURIComponent(seriesSlug)}/view`, {
+      method: 'POST',
       cache: 'no-store',
       keepalive: true,
     })
