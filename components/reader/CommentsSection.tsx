@@ -351,7 +351,7 @@ export default function CommentsSection({ chapterId, seriesId }: CommentsSection
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">{chapterId ? "Diskusi Chapter" : "Diskusi Coming Soon"}</h2>
+              <h2 className="font-['Cambria'] text-lg font-bold text-white">{chapterId ? "Diskusi Chapter" : "Diskusi Coming Soon"}</h2>
               <p className="text-xs text-white/40">{comments.length} komentar</p>
             </div>
           </div>
