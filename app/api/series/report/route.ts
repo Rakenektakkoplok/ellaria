@@ -63,9 +63,13 @@ export async function POST(req: Request) {
     const reportResult = await prisma.$transaction(async (tx) => {
       const currentSeries = await tx.series.findFirst({
         where: { id: data.seriesId, published: true },
-        select: { id: true },
+        select: { id: true, ownerId: true, creator: { select: { userId: true } } },
       })
       if (!currentSeries) return { missing: true as const }
+      if (
+        currentSeries.ownerId === session.user.id ||
+        currentSeries.creator?.userId === session.user.id
+      ) return { self: true as const }
 
       const existingReport = await tx.report.findFirst({
         where: {
@@ -91,6 +95,12 @@ export async function POST(req: Request) {
 
     if ('missing' in reportResult) {
       return NextResponse.json({ success: false, message: 'Karya tidak ditemukan' }, { status: 404 })
+    }
+    if ('self' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu tidak dapat melaporkan karya milik sendiri.' },
+        { status: 400 }
+      )
     }
     if ('duplicate' in reportResult) {
       return NextResponse.json(
