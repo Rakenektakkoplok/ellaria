@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       const account = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
-      }, { isolationLevel: 'Serializable' })
+      })
       if (!account || account.isBanned) throw new Error('SHOP_ACCESS_REVOKED')
       const transactionUnlimited = account.role === 'FOUNDER' || account.userRoles.some((item) => item.role === 'FOUNDER')
 
@@ -190,7 +190,7 @@ export async function POST(req: Request) {
       }
       await tx.userTitle.create({ data: { userId, titleId: id } })
       return { alreadyOwned: false, balance: wallet.balance, productName: product.name, transactionUnlimited }
-    })
+    }, { isolationLevel: 'Serializable' })
 
     return NextResponse.json({ success: true, data: result, message: result.alreadyOwned ? 'Item sudah ada di inventory.' : 'Pembelian berhasil. Item masuk ke inventory.' }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
