@@ -136,6 +136,9 @@ function handleError(error: unknown, fallback: string) {
   if (error instanceof Error && error.message === 'CHAPTER_IMAGE_NOT_FOUND') {
     return NextResponse.json({ success: false, message: 'Gambar chapter tidak ditemukan.' }, { status: 404 })
   }
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+    return NextResponse.json({ success: false, message: 'Nomor halaman atau file sudah digunakan. Muat ulang lalu coba lagi.' }, { status: 409 })
+  }
   if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
     return NextResponse.json({ success: false, message: 'Data halaman berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
   }
