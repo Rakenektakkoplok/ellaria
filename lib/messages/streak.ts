@@ -195,7 +195,7 @@ export async function updateConversationStreak({
               qualifiedMessageCount: 1,
             },
             update: {
-              qualifiedMessageCount: 1,
+              qualifiedMessageCount: { increment: 1 },
             },
           })
 
