@@ -327,7 +327,7 @@ export async function DELETE(req: Request, { params }: Context) {
         return { left: true, groupId: currentGroup.id }
       }
 
-      if (ownerId !== userId && actor?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_REQUIRED')
+      if (ownerId !== userId && actorParticipant?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_REQUIRED')
       if (!targetUsername) throw new Error('GROUP_TARGET_REQUIRED')
       const target = currentGroup.participants.find((participant) =>
         participant.user.username.toLowerCase() === targetUsername.toLowerCase()
