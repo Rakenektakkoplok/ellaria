@@ -77,14 +77,23 @@ export async function POST(req: Request) {
 
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
-    const body = await req.json()
-    const seriesId = String(body.seriesId || '')
+    let parsedBody: unknown
+    try {
+      parsedBody = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
+    const seriesId = typeof body.seriesId === 'string' ? body.seriesId.trim() : ''
     const rawNumber = body.chapterNumber ?? body.number
     const chapterNumber = Number(rawNumber)
-    const suppliedTitle = String(body.title || '').trim()
+    const suppliedTitle = typeof body.title === 'string' ? body.title.trim() : ''
     const title = suppliedTitle || (chapterNumber === 0 ? 'Prolog' : `Chapter ${chapterNumber}`)
     const rawCoinPrice = Number(body.coinPrice ?? 0)
-    const coinPrice = Number.isFinite(rawCoinPrice) ? Math.max(0, Math.floor(rawCoinPrice)) : 0
+    const coinPrice = rawCoinPrice
 
     if (
       !seriesId ||
@@ -92,7 +101,8 @@ export async function POST(req: Request) {
       rawNumber === null ||
       String(rawNumber).trim() === '' ||
       !Number.isFinite(chapterNumber) ||
-      chapterNumber < 0
+      chapterNumber < 0 ||
+      chapterNumber > 1000000000
     ) {
       return NextResponse.json(
         { success: false, message: 'Series dan nomor chapter (minimal 0) wajib diisi dengan benar' },
@@ -127,7 +137,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
     }
 
-    if (!Number.isSafeInteger(coinPrice) || coinPrice > 2147483647) {
+    if (!Number.isSafeInteger(coinPrice) || coinPrice < 0 || coinPrice > 2147483647) {
       return NextResponse.json({ success: false, message: 'Harga Coin tidak valid.' }, { status: 400 })
     }
 
@@ -185,6 +195,9 @@ export async function POST(req: Request) {
     }
     if (error instanceof Error && error.message === 'SERIES_NOT_FOUND') {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan.' }, { status: 404 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data chapter atau izin pengelola berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
     }
     console.error('ADMIN CHAPTERS POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat chapter' }, { status: 500 })
