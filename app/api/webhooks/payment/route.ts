@@ -62,35 +62,35 @@ export async function POST(req: Request) {
       )
     }
 
-    const payments = await prisma.payment.findMany({
+    const payment = await prisma.payment.findFirst({
       where: {
-        status: {
-          in: ['PENDING', 'PAID'],
-        },
         provider: 'TRIPAY',
+        providerRef: reference,
+        status: { in: ['PENDING', 'PAID'] },
       },
       include: {
         package: true,
       },
     })
 
-    const payment = payments.find((item) => {
-      if (!item.adminNote) return false
-
+    let paymentMetadata: Record<string, unknown> | null = null
+    if (payment?.adminNote) {
       try {
-        const metadata = JSON.parse(item.adminNote)
-
-        return (
-          metadata.merchantRef === merchantRef &&
-          metadata.reference === reference &&
-          metadata.provider === 'TRIPAY'
-        )
+        const parsed = JSON.parse(payment.adminNote)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          paymentMetadata = parsed as Record<string, unknown>
+        }
       } catch {
-        return false
+        paymentMetadata = null
       }
-    })
+    }
 
-    if (!payment) {
+    if (
+      !payment ||
+      paymentMetadata?.merchantRef !== merchantRef ||
+      paymentMetadata?.reference !== reference ||
+      paymentMetadata?.provider !== 'TRIPAY'
+    ) {
       return NextResponse.json(
         { success: false, message: 'Payment tidak ditemukan' },
         { status: 404 }
