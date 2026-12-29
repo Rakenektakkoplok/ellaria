@@ -451,19 +451,26 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Urutan halaman tidak valid.' }, { status: 400 })
     }
 
-    const currentImages = await prisma.chapterImage.findMany({
-      where: { chapterId: routeParams.chapterId },
-      select: { id: true },
-    })
+    const images = await prisma.$transaction(async (tx) => {
+      const allowed = await getAccessInTransaction(
+        tx,
+        session.user.id,
+        routeParams.chapterId
+      )
+      if (!allowed) throw new Error('CHAPTER_IMAGE_ACCESS_REVOKED')
 
-    if (
-      currentImages.length !== parsed.data.imageIds.length ||
-      currentImages.some((image) => !parsed.data.imageIds.includes(image.id))
-    ) {
-      return NextResponse.json({ success: false, message: 'Daftar halaman berubah. Muat ulang editor lalu coba lagi.' }, { status: 409 })
-    }
+      const currentImages = await tx.chapterImage.findMany({
+        where: { chapterId: routeParams.chapterId },
+        select: { id: true },
+      })
 
-    await prisma.$transaction(async (tx) => {
+      if (
+        currentImages.length !== parsed.data.imageIds.length ||
+        currentImages.some((image) => !parsed.data.imageIds.includes(image.id))
+      ) {
+        throw new Error('CHAPTER_IMAGE_LIST_CHANGED')
+      }
+
       // Move every row to a temporary unique range first to avoid the
       // chapterId_pageNumber unique constraint while swapping page numbers.
       for (let index = 0; index < parsed.data.imageIds.length; index++) {
@@ -479,18 +486,55 @@ export async function PATCH(
           data: { pageNumber: index + 1 },
         })
       }
-    })
 
-    const images = await prisma.chapterImage.findMany({
-      where: { chapterId: routeParams.chapterId },
-      orderBy: { pageNumber: 'asc' },
-      select: { id: true, pageNumber: true, storageKey: true, url: true, width: true, height: true },
-    })
+      return tx.chapterImage.findMany({
+        where: { chapterId: routeParams.chapterId },
+        orderBy: { pageNumber: 'asc' },
+        select: {
+          id: true,
+          pageNumber: true,
+          storageKey: true,
+          url: true,
+          width: true,
+          height: true,
+        },
+      })
+    }, { isolationLevel: 'Serializable' })
 
-    return NextResponse.json({ success: true, data: images, message: 'Urutan halaman berhasil disimpan.' })
+    return NextResponse.json({
+      success: true,
+      data: images,
+      message: 'Urutan halaman berhasil disimpan.',
+    })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_LIST_CHANGED') {
+      return NextResponse.json(
+        { success: false, message: 'Daftar halaman berubah. Muat ulang editor lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Urutan halaman sedang diperbarui. Coba lagi.' },
+        { status: 409 }
+      )
+    }
     console.error('CHAPTER_IMAGES_REORDER_ERROR:', error)
-    return NextResponse.json({ success: false, message: 'Gagal menyimpan urutan halaman.' }, { status: 500 })
+    return NextResponse.json(
+      { success: false, message: 'Gagal menyimpan urutan halaman.' },
+      { status: 500 }
+    )
   }
 }
 
