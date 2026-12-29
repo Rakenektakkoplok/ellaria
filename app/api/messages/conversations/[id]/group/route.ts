@@ -252,36 +252,67 @@ export async function DELETE(req: Request, { params }: Context) {
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(routeParams.id, userId)
-    if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
-
     const body: unknown = await req.json().catch(() => ({}))
     const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {}
     const isLeaving = payload.leave === true
     const targetUsername = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
 
-    if (isLeaving) {
-      if (creatorIdOf(group) === userId) return json({ success: false, message: 'Pembuat grup harus menunjuk admin baru sebelum keluar.' }, 403)
-      await prisma.conversationParticipant.deleteMany({ where: { conversationId: group.id, userId } })
-      return json({ success: true, message: 'Kamu telah keluar dari grup.' })
-    }
+    const result = await prisma.$transaction(async (tx) => {
+      const currentGroup = await tx.conversation.findFirst({
+        where: { id: routeParams.id, isGroup: true, participants: { some: { userId } } },
+        include: {
+          participants: {
+            orderBy: { joinedAt: 'asc' },
+            include: { user: { select: { id: true, username: true, displayName: true, avatar: true } } },
+          },
+        },
+      })
+      if (!currentGroup) throw new Error('GROUP_ACCESS_REVOKED')
 
-    if (!isGroupAdmin(group, userId)) return json({ success: false, message: 'Hanya pemilik atau admin grup yang dapat mengeluarkan anggota.' }, 403)
-    if (!targetUsername) return json({ success: false, message: 'Username anggota wajib diisi.' }, 400)
+      const ownerId = currentGroup.createdById || currentGroup.participants[0]?.userId
+      const actor = currentGroup.participants.find((participant) => participant.userId === userId)
+      if (isLeaving) {
+        if (ownerId === userId) throw new Error('GROUP_OWNER_CANNOT_LEAVE')
+        await tx.conversationParticipant.deleteMany({ where: { conversationId: currentGroup.id, userId } })
+        return { left: true, groupId: currentGroup.id }
+      }
 
-    const target = group.participants.find((participant) => participant.user.username.toLowerCase() === targetUsername.toLowerCase())
-    if (!target) return json({ success: false, message: 'Anggota tidak ditemukan di grup ini.' }, 404)
-    if (target.userId === userId) return json({ success: false, message: 'Gunakan opsi keluar dari grup.' }, 400)
-    if (!canManageMember(group, userId, target)) return json({ success: false, message: 'Admin hanya dapat mengeluarkan anggota biasa.' }, 403)
+      if (ownerId !== userId && actor?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_REQUIRED')
+      if (!targetUsername) throw new Error('GROUP_TARGET_REQUIRED')
+      const target = currentGroup.participants.find((participant) =>
+        participant.user.username.toLowerCase() === targetUsername.toLowerCase()
+      )
+      if (!target) throw new Error('GROUP_TARGET_NOT_FOUND')
+      if (target.userId === userId) throw new Error('GROUP_CANNOT_REMOVE_SELF')
+      if (ownerId !== userId && (target.userId === ownerId || target.role === 'ADMIN')) {
+        throw new Error('GROUP_CANNOT_REMOVE_ADMIN')
+      }
 
-    await prisma.conversationParticipant.delete({ where: { id: target.id } })
-    const refreshed = await getGroup(group.id, userId)
+      await tx.conversationParticipant.deleteMany({
+        where: { id: target.id, conversationId: currentGroup.id },
+      })
+      return { left: false, groupId: currentGroup.id }
+    }, { isolationLevel: 'Serializable' })
+
+    if (result.left) return json({ success: true, message: 'Kamu telah keluar dari grup.' })
+    const refreshed = await getGroup(result.groupId, userId)
     return json({
       success: true,
       message: 'Anggota berhasil dikeluarkan.',
       data: refreshed ? { members: membersOf(refreshed), memberCount: refreshed.participants.length } : undefined,
     })
   } catch (error) {
+    const code = error instanceof Error ? error.message : ''
+    if (code === 'GROUP_ACCESS_REVOKED') return json({ success: false, message: 'Keanggotaan grup sudah berubah.' }, 403)
+    if (code === 'GROUP_OWNER_CANNOT_LEAVE') return json({ success: false, message: 'Pembuat grup harus menunjuk pemilik baru sebelum keluar.' }, 403)
+    if (code === 'GROUP_ADMIN_REQUIRED') return json({ success: false, message: 'Hanya pemilik atau admin grup yang dapat mengeluarkan anggota.' }, 403)
+    if (code === 'GROUP_TARGET_REQUIRED') return json({ success: false, message: 'Username anggota wajib diisi.' }, 400)
+    if (code === 'GROUP_TARGET_NOT_FOUND') return json({ success: false, message: 'Anggota tidak ditemukan di grup ini.' }, 404)
+    if (code === 'GROUP_CANNOT_REMOVE_SELF') return json({ success: false, message: 'Gunakan opsi keluar dari grup.' }, 400)
+    if (code === 'GROUP_CANNOT_REMOVE_ADMIN') return json({ success: false, message: 'Admin hanya dapat mengeluarkan anggota biasa.' }, 403)
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return json({ success: false, message: 'Keanggotaan grup berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('REMOVE_GROUP_MEMBER_ERROR:', error)
     return json({ success: false, message: 'Anggota gagal dikeluarkan.' }, 500)
   }
