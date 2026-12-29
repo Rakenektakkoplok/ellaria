@@ -53,11 +53,6 @@ function isGroupAdmin(group: GroupRecord, userId: string) {
     group.participants.some((participant) => participant.userId === userId && participant.role === 'ADMIN')
 }
 
-function canManageMember(group: GroupRecord, actorId: string, target: GroupRecord['participants'][number]) {
-  if (creatorIdOf(group) === actorId) return true
-  return target.userId !== creatorIdOf(group) && target.role !== 'ADMIN'
-}
-
 export async function GET(_req: Request, { params }: Context) {
   const routeParams = await params
 
