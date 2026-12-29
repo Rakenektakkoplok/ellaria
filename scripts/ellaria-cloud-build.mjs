@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { createWriteStream, promises as fs } from 'node:fs';
+import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -10,19 +10,19 @@ const deploymentId = process.env.ELLARIA_DEPLOYMENT_ID || '';
 const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
 
 function fail(message) {
-  console.error(`Ellaria Cloud build: ${message}`);
+  console.error('Ellaria Cloud build: ' + message);
   process.exit(1);
 }
 
 function safeRelative(value, label, allowDot = false) {
   const raw = String(value || '').trim();
   if (allowDot && (raw === '' || raw === '.')) return '.';
-  if (!raw || raw.includes('\\0') || path.isAbsolute(raw) || /^[a-zA-Z]:/.test(raw)) {
-    fail(`${label} must be a relative path inside the repository.`);
+  if (!raw || raw.includes('\0') || path.isAbsolute(raw) || /^[a-zA-Z]:/.test(raw) || /[*?[\]!]/.test(raw)) {
+    fail(label + ' must be a safe relative path inside the repository.');
   }
-  const normalized = path.posix.normalize(raw.replaceAll('\\\\', '/'));
+  const normalized = path.posix.normalize(raw.replaceAll('\\', '/'));
   if (normalized === '..' || normalized.startsWith('../') || normalized.split('/').includes('..')) {
-    fail(`${label} cannot escape the project directory.`);
+    fail(label + ' cannot escape the project directory.');
   }
   return normalized;
 }
@@ -44,18 +44,18 @@ function childEnvironment() {
 
 function run(command, cwd, label) {
   if (!command) return;
-  if (command.length > MAX_COMMAND_LENGTH) fail(`${label} is too long.`);
-  console.log(`\\n--- ${label} ---\\n${command}\\n`);
-  const result = spawnSync('bash', ['-lc', command], {
+  if (command.length > MAX_COMMAND_LENGTH) fail(label + ' is too long.');
+  console.log('\n--- ' + label + ' ---\n' + command + '\n');
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', command], {
     cwd,
     env: childEnvironment(),
     stdio: 'inherit',
     timeout: 20 * 60 * 1000,
     maxBuffer: 10 * 1024 * 1024,
   });
-  if (result.error) fail(`${label} failed: ${result.error.message}`);
-  if (result.signal) fail(`${label} stopped with signal ${result.signal}.`);
-  if (result.status !== 0) fail(`${label} exited with code ${result.status ?? 'unknown'}.`);
+  if (result.error) fail(label + ' failed: ' + result.error.message);
+  if (result.signal) fail(label + ' stopped with signal ' + result.signal + '.');
+  if (result.status !== 0) fail(label + ' exited with code ' + (result.status ?? 'unknown') + '.');
 }
 
 async function collectFiles(directory, relative = '') {
@@ -64,10 +64,10 @@ async function collectFiles(directory, relative = '') {
   for (const entry of entries) {
     const absolute = path.join(directory, entry.name);
     const rel = path.posix.join(relative, entry.name);
-    if (entry.isSymbolicLink()) fail(`Build output contains a symbolic link: ${rel}`);
+    if (entry.isSymbolicLink()) fail('Build output contains a symbolic link: ' + rel);
     if (entry.isDirectory()) files.push(...await collectFiles(absolute, rel));
     else if (entry.isFile()) files.push({ absolute, relative: rel });
-    if (files.length > MAX_FILES) fail(`Build output exceeds the ${MAX_FILES} file limit.`);
+    if (files.length > MAX_FILES) fail('Build output exceeds the ' + MAX_FILES + ' file limit.');
   }
   return files;
 }
@@ -102,9 +102,9 @@ async function main() {
     totalBytes += stat.size;
     if (totalBytes > MAX_OUTPUT_BYTES) fail('Build output exceeds the 500 MiB artifact limit.');
     hash.update(file.relative);
-    hash.update('\\0');
+    hash.update('\0');
     hash.update(await fs.readFile(file.absolute));
-    hash.update('\\0');
+    hash.update('\0');
   }
   const digest = hash.digest('hex');
   const git = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: workspace, encoding: 'utf8' });
@@ -118,7 +118,7 @@ async function main() {
     totalBytes,
     createdAt: new Date().toISOString(),
   };
-  await fs.writeFile(path.join(outputReal, 'ellaria-cloud-manifest.json'), JSON.stringify(manifest, null, 2) + '\\n', {
+  await fs.writeFile(path.join(outputReal, 'ellaria-cloud-manifest.json'), JSON.stringify(manifest, null, 2) + '\n', {
     encoding: 'utf8',
     flag: 'wx',
   });
@@ -126,8 +126,8 @@ async function main() {
   const outputPath = path.relative(workspace, outputReal).split(path.sep).join('/');
   const githubOutput = process.env.GITHUB_OUTPUT;
   if (!githubOutput) fail('GitHub Actions output channel is unavailable.');
-  await fs.appendFile(githubOutput, `artifact_path=${outputPath}\\nartifact_sha256=${digest}\\nsource_commit=${commit}\\n`);
-  console.log(`Build artifact prepared: ${files.length} files, ${totalBytes} bytes, sha256 ${digest}`);
+  await fs.appendFile(githubOutput, 'artifact_path=' + outputPath + '\nartifact_sha256=' + digest + '\nsource_commit=' + commit + '\n');
+  console.log('Build artifact prepared: ' + files.length + ' files, ' + totalBytes + ' bytes, sha256 ' + digest);
 }
 
 main().catch((error) => fail(error instanceof Error ? error.message : 'Unexpected build error.'));

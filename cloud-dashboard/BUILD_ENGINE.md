@@ -31,7 +31,7 @@ The builder currently uploads a temporary GitHub Actions artifact. The control p
 ## Manual test
 
 From the repository's Actions tab, select **Ellaria Cloud Build**, choose a branch/ref, and provide a deployment ID plus build settings. For a static Vite project, typical values are:
-- root: `. ` (or the repository subdirectory)
+- root: `.` (or the repository subdirectory)
 - install: `npm ci`
 - build: `npm run build`
 - output: `dist`

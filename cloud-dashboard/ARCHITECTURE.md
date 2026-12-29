@@ -13,10 +13,10 @@ The control plane must remain separate from the runtime that executes customer a
 3. **Build orchestration** — queued build requests, isolated ephemeral build workers, bounded CPU/memory/time, immutable build artifacts.
 4. **Artifact storage** — object storage for build outputs and logs; enable only after storage access, lifecycle, and cost controls are configured.
 5. **Queue visibility** — workspace-scoped deployment history and event timelines are available through the read-only Deployments API and dashboard. A queued record is not a completed build.
-5. **Runtime adapters** — provider-neutral interface for deploying immutable artifacts and routing hostnames. Never execute untrusted project code inside the control plane.
-6. **Domain service** — ownership verification, DNS instructions, hostname validation, TLS state, project-to-host mapping.
-7. **Observability** — deployment events, build logs with secret redaction, health checks, usage and quota reporting.
-8. **Persistence** — dedicated Ellaria Cloud metadata store. Do not couple Cloud control-plane tables to Ellaria reader/payment data or run migrations against the existing Production database as part of the initial build.
+6. **Runtime adapters** — provider-neutral interface for deploying immutable artifacts and routing hostnames. Never execute untrusted project code inside the control plane.
+7. **Domain service** — ownership verification, DNS instructions, hostname validation, TLS state, project-to-host mapping.
+8. **Observability** — deployment events, build logs with secret redaction, health checks, usage and quota reporting.
+9. **Persistence** — dedicated Ellaria Cloud metadata store. Do not couple Cloud control-plane tables to Ellaria reader/payment data or run migrations against the existing Production database as part of the initial build.
 
 ## Hosting strategy
 
