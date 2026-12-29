@@ -146,7 +146,7 @@ export async function POST(req: Request) {
     }
 
     const issues: string[] = []
-    const records = parsedRows.slice(1).map((values, index) => {
+    const records: Array<Record<string, unknown> | null> = parsedRows.slice(1).map((values, index) => {
       if (values.length !== headers.length) { issues.push(`Baris ${index + 2}: jumlah kolom tidak sesuai.`); return null }
       const raw = Object.fromEntries(headers.map((header, i) => [header, values[i]]))
       let value: Record<string, unknown>
@@ -186,7 +186,7 @@ export async function POST(req: Request) {
         : kind === 'inventoryItems' ? inventorySchema
         : kind === 'titles' ? titleSchema
         : kind === 'frames' ? frameSchema : kind === 'profileBanners' ? profileBannerSchema : styleSchema
-      const checked = schema.safeParse(value as any)
+      const checked = schema.safeParse(value)
       if (!checked.success) { issues.push(`Baris ${index + 2}: ${checked.error.issues[0]?.message || 'Data tidak valid.'}`); return null }
       return checked.data
     })
@@ -195,16 +195,31 @@ export async function POST(req: Request) {
       success: false, message: 'Validasi gagal. Tidak ada data yang disimpan.', errors: issues.slice(0, 30),
     }, { status: 400 })
 
-    const data = records.filter(Boolean) as any[]
-    if (kind === 'dailyRewards' && new Set(data.map(row => row.day)).size !== data.length) {
+    const data = records.filter((row): row is Record<string, unknown> => row !== null)
+    if (
+      kind === 'dailyRewards' &&
+      new Set((data as z.infer<typeof dailySchema>[]).map((row) => row.day)).size !== data.length
+    ) {
       return NextResponse.json({ success: false, message: 'Nomor hari tidak boleh berulang dalam satu file.' }, { status: 400 })
     }
 
     // Verify reward references against their exact model, not a combined list of IDs.
     if (kind === 'missions' || kind === 'dailyRewards') {
+      const missionRows = data as z.infer<typeof missionSchema>[]
+      const dailyRows = data as z.infer<typeof dailySchema>[]
       const refs = kind === 'missions'
-        ? { item: data.map(row => row.rewardItem).filter(Boolean), frame: data.map(row => row.rewardFrame).filter(Boolean), title: data.map(row => row.rewardTitle).filter(Boolean), banner: data.map(row => row.rewardBanner).filter(Boolean) }
-        : { item: data.map(row => row.item).filter(Boolean), frame: data.map(row => row.frame).filter(Boolean), title: data.map(row => row.title).filter(Boolean), banner: data.map(row => row.banner).filter(Boolean) }
+        ? {
+            item: missionRows.map((row) => row.rewardItem).filter((id): id is string => typeof id === 'string'),
+            frame: missionRows.map((row) => row.rewardFrame).filter((id): id is string => typeof id === 'string'),
+            title: missionRows.map((row) => row.rewardTitle).filter((id): id is string => typeof id === 'string'),
+            banner: missionRows.map((row) => row.rewardBanner).filter((id): id is string => typeof id === 'string'),
+          }
+        : {
+            item: dailyRows.map((row) => row.item).filter((id): id is string => typeof id === 'string'),
+            frame: dailyRows.map((row) => row.frame).filter((id): id is string => typeof id === 'string'),
+            title: dailyRows.map((row) => row.title).filter((id): id is string => typeof id === 'string'),
+            banner: dailyRows.map((row) => row.banner).filter((id): id is string => typeof id === 'string'),
+          }
       const [items, frames, titles, banners] = await Promise.all([
         refs.item.length ? prisma.inventoryItem.findMany({ where: { id: { in: refs.item } }, select: { id: true } }) : [],
         refs.frame.length ? prisma.avatarFrame.findMany({ where: { id: { in: refs.frame } }, select: { id: true } }) : [],
@@ -217,7 +232,7 @@ export async function POST(req: Request) {
         [refs.title, new Set(titles.map(item => item.id))],
         [refs.banner, new Set(banners.map(item => item.id))],
       ] as const
-      if (checks.some(([ids, valid]) => ids.some((id: string) => !valid.has(id)))) {
+      if (checks.some(([ids, valid]) => ids.some((id) => !valid.has(id)))) {
         return NextResponse.json({ success: false, message: 'Ada ID hadiah yang tidak ditemukan pada kategori yang benar. Periksa kembali kolom ID.' }, { status: 400 })
       }
     }
@@ -225,49 +240,57 @@ export async function POST(req: Request) {
     const result = await prisma.$transaction(async tx => {
       let imported = 0
       let skipped = 0
-      for (const row of data) {
+      for (const rawRow of data) {
         if (kind === 'dailyRewards') {
+          const row = rawRow as z.infer<typeof dailySchema>
           const existing = await tx.dailyReward.findFirst({ where: { day: row.day }, orderBy: { createdAt: 'asc' } })
           if (existing) await tx.dailyReward.update({ where: { id: existing.id }, data: row })
           else await tx.dailyReward.create({ data: row })
           imported++
         } else if (kind === 'missions') {
+          const row = rawRow as z.infer<typeof missionSchema>
           const duplicate = await tx.mission.findFirst({ where: { title: row.title, type: row.type }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.mission.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'MISSION_CREATED', targetType: 'MISSION', targetId: created.id, details: { title: created.title, type: created.type, source: 'BULK_IMPORT' } } })
           imported++
         } else if (kind === 'inventoryItems') {
+          const row = rawRow as z.infer<typeof inventorySchema>
           const duplicate = await tx.inventoryItem.findFirst({ where: { name: row.name, type: row.type }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.inventoryItem.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'INVENTORY_ITEM_CREATED', targetType: 'INVENTORY_ITEM', targetId: created.id, details: { name: created.name, type: created.type, source: 'BULK_IMPORT' } } })
           imported++
         } else if (kind === 'titles') {
+          const row = rawRow as z.infer<typeof titleSchema>
           const duplicate = await tx.title.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.title.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'TITLE', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
           imported++
         } else if (kind === 'frames') {
+          const row = rawRow as z.infer<typeof frameSchema>
           const duplicate = await tx.avatarFrame.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.avatarFrame.create({ data: { ...row, image: null } })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'AVATAR_FRAME', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
           imported++
         } else if (kind === 'bannerEffects') {
+          const row = rawRow as z.infer<typeof styleSchema>
           const duplicate = await tx.bannerEffect.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.bannerEffect.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'BANNER_EFFECT', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
           imported++
         } else if (kind === 'profileBanners') {
+          const row = rawRow as z.infer<typeof profileBannerSchema>
           const duplicate = await tx.profileBanner.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.profileBanner.create({ data: row })
           await tx.auditLog.create({ data: { userId: session.user.id, action: 'COSMETIC_BULK_IMPORTED', targetType: 'PROFILE_BANNER', targetId: created.id, details: { name: created.name, source: 'BULK_IMPORT' } } })
           imported++
         } else {
+          const row = rawRow as z.infer<typeof styleSchema>
           const duplicate = await tx.chatBubble.findFirst({ where: { name: row.name }, select: { id: true } })
           if (duplicate) { skipped++; continue }
           const created = await tx.chatBubble.create({ data: row })
