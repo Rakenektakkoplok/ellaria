@@ -103,7 +103,10 @@ export async function PATCH(request: Request, { params }: Context) {
           : {
               chapter: {
                 series: {
-                  ownerId: session.user.id,
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
                 },
               },
             }),
