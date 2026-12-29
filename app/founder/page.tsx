@@ -71,6 +71,7 @@ const founderSections = [
     description: 'Kontrol transaksi, voucher, Coins, misi, dan item Shop.',
     links: [
       { href: '/admin/payments', label: 'Pembayaran', detail: 'Tinjau pembayaran pengguna' },
+      { href: '/admin/coins/packages', label: 'Paket Coins', detail: 'Atur nominal dan harga paket Coins' },
       { href: '/admin/vouchers', label: 'Voucher', detail: 'Kelola kode voucher' },
       { href: '/founder/rewards', label: 'Misi & Daily Reward', detail: 'Atur misi dan hadiah' },
       { href: '/founder/cosmetics', label: 'Shop & kosmetik', detail: 'Kelola katalog item kosmetik' },
@@ -81,7 +82,8 @@ const founderSections = [
     description: 'Pantau laporan pengguna dan jejak aktivitas pengelola.',
     links: [
       { href: '/admin/reports', label: 'Pusat laporan', detail: 'Tinjau laporan konten dan akun' },
-      { href: '/admin/dashboard', label: 'Aktivitas & audit', detail: 'Lihat aktivitas terbaru di dashboard' },
+      { href: '/founder/audit', label: 'Audit Log', detail: 'Telusuri riwayat tindakan pengelola' },
+      { href: '/admin/dashboard', label: 'Aktivitas terbaru', detail: 'Pantau aktivitas operasional terbaru' },
     ],
   },
 ]
