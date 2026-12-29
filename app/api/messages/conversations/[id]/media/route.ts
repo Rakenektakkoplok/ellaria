@@ -241,6 +241,12 @@ export async function POST(
     )
 
     const message = await prisma.$transaction(async (tx) => {
+      const currentUser = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!currentUser || currentUser.isBanned) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+
       const [currentConversation, currentParticipant] = await Promise.all([
         tx.conversation.findUnique({
           where: { id: conversationId },
