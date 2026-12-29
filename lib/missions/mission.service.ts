@@ -18,6 +18,16 @@ export class MissionService {
     for (const userMission of pendingMissions) {
       if (userMission.progress < userMission.mission.requirement) continue
 
+      const { requirement, rewardCoins, rewardExp } = userMission.mission
+      if (
+        !Number.isSafeInteger(requirement) || requirement <= 0 ||
+        !Number.isSafeInteger(rewardCoins) || rewardCoins < 0 ||
+        !Number.isSafeInteger(rewardExp) || rewardExp < 0
+      ) {
+        console.error('Skipping mission with invalid reward configuration:', userMission.missionId)
+        continue
+      }
+
       const completedNow = await prisma.$transaction(async (tx) => {
         const updated = await tx.userMission.updateMany({
           where: {
