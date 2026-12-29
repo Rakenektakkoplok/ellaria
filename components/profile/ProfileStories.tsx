@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Eye, Lock, Users, X } from 'lucide-react'
 
 type StoryItem = {
@@ -78,6 +78,25 @@ export default function ProfileStories({
     void openStory(next)
   }
 
+  useEffect(() => {
+    if (activeIndex === null) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        closeStory()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        moveStory(-1)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        moveStory(1)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeIndex, stories.length])
+
   if (!stories.length) {
     if (!isOwner) return null
 
@@ -128,7 +147,8 @@ export default function ProfileStories({
               key={story.id}
               type="button"
               onClick={() => void openStory(index)}
-              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center"
+              aria-label={`Buka Story ${index + 1} dari ${stories.length}`}
+              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6] focus-visible:ring-offset-4 focus-visible:ring-offset-[#382c39]"
             >
               <span className="h-[68px] w-[68px] rounded-full border-2 border-[#e7a9c6] p-1">
                 <span className="block h-full w-full overflow-hidden rounded-full bg-[#302331]">
@@ -170,6 +190,9 @@ export default function ProfileStories({
           onClick={closeStory}
         >
           <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Story dari ${activeStory.user.displayName || activeStory.user.username}`}
             className="relative flex h-[min(88vh,780px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
             onClick={event => event.stopPropagation()}
           >
