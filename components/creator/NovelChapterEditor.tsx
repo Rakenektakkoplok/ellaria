@@ -254,7 +254,7 @@ export default function NovelChapterEditor({
   if (loading) {
     return (
       <main className="flex min-h-[70vh] items-center justify-center bg-[#382c39] text-white">
-        <Loader2 size={26} className="animate-spin text-#d9a0bd" />
+        <Loader2 size={26} className="animate-spin text-[#d9a0bd]" />
       </main>
     )
   }
@@ -264,15 +264,15 @@ export default function NovelChapterEditor({
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-#f3dce8"
+          className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#f3dce8]"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
         </Link>
 
-        <header className="mb-6 overflow-hidden rounded-3xl border border-#f3dce8/10 bg-gradient-to-br from-[#493747]/90 via-[#4b3947]/95 to-[#302331] p-5 shadow-xl sm:p-7">
+        <header className="mb-6 overflow-hidden rounded-3xl border border-[#f3dce8]/10 bg-gradient-to-br from-[#493747]/90 via-[#4b3947]/95 to-[#302331] p-5 shadow-xl sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-#d9a0bd/20 bg-#d9a0bd/10 px-3 py-1 text-xs font-medium text-#f3dce8">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a0bd]/20 bg-[#d9a0bd]/10 px-3 py-1 text-xs font-medium text-[#f3dce8]">
               <BookOpen size={13} />
               Novel Studio
             </span>
@@ -314,19 +314,19 @@ export default function NovelChapterEditor({
           </div>
         )}
 
-        <section className="overflow-hidden rounded-3xl border border-#f3dce8/10 bg-[#4b3947]/70 shadow-xl backdrop-blur-xl">
+        <section className="overflow-hidden rounded-3xl border border-[#f3dce8]/10 bg-[#4b3947]/70 shadow-xl backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/80">
               {preview
-                ? <Eye size={17} className="text-#f3dce8" />
-                : <Pencil size={17} className="text-#f3dce8" />}
+                ? <Eye size={17} className="text-[#f3dce8]" />
+                : <Pencil size={17} className="text-[#f3dce8]" />}
               {preview ? 'Pratinjau cerita' : 'Editor cerita'}
             </div>
 
             <button
               type="button"
               onClick={() => setPreview((value) => !value)}
-              className="inline-flex items-center gap-2 rounded-lg border border-#f3dce8/15 bg-#f3dce8/[0.06] px-3 py-2 text-xs font-medium text-#f3dce8 transition hover:bg-#f3dce8/[0.12]"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#f3dce8]/15 bg-[#f3dce8]/[0.06] px-3 py-2 text-xs font-medium text-[#f3dce8] transition hover:bg-[#f3dce8]/[0.12]"
             >
               {preview ? <Pencil size={14} /> : <Eye size={14} />}
               {preview ? 'Kembali Edit' : 'Pratinjau'}
@@ -336,7 +336,7 @@ export default function NovelChapterEditor({
           {preview ? (
             <article className="min-h-[420px] px-5 py-8 sm:px-10 sm:py-10">
               <div className="mx-auto max-w-2xl">
-                <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-#f3dce8/50">
+                <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-[#f3dce8]/50">
                   ELLARIA
                 </p>
 
@@ -381,7 +381,7 @@ export default function NovelChapterEditor({
                 maxLength={300000}
                 spellCheck
                 placeholder="Mulai tulis cerita Novel di sini..."
-                className="min-h-[420px] w-full resize-y rounded-2xl border border-#f3dce8/10 bg-[#302331] px-4 py-5 font-serif text-base leading-8 text-white/90 outline-none transition placeholder:font-sans placeholder:text-sm placeholder:text-white/25 focus:border-#f3dce8/30 sm:min-h-[560px] sm:px-6"
+                className="min-h-[420px] w-full resize-y rounded-2xl border border-[#f3dce8]/10 bg-[#302331] px-4 py-5 font-serif text-base leading-8 text-white/90 outline-none transition placeholder:font-sans placeholder:text-sm placeholder:text-white/25 focus:border-[#f3dce8]/30 sm:min-h-[560px] sm:px-6"
               />
             </div>
           )}
@@ -402,7 +402,7 @@ export default function NovelChapterEditor({
               type="button"
               onClick={saveContent}
               disabled={saving || !isDirty}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-#f3dce8 px-5 py-3 text-sm font-semibold text-[#302331] transition hover:bg-white disabled:opacity-40"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#f3dce8] px-5 py-3 text-sm font-semibold text-[#302331] transition hover:bg-white disabled:opacity-40"
             >
               {saving
                 ? <Loader2 size={17} className="animate-spin" />
@@ -412,10 +412,10 @@ export default function NovelChapterEditor({
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-#f3dce8/10 bg-gradient-to-br from-[#493747]/85 to-[#302331]/90 shadow-xl backdrop-blur-xl">
+        <section className="mt-6 overflow-hidden rounded-3xl border border-[#f3dce8]/10 bg-gradient-to-br from-[#493747]/85 to-[#302331]/90 shadow-xl backdrop-blur-xl">
           <div className="border-b border-white/[0.08] px-5 py-5">
             <div className="flex items-center gap-2">
-              <Languages size={19} className="text-#f3dce8" />
+              <Languages size={19} className="text-[#f3dce8]" />
               <h2 className="font-['DM_Serif_Display'] font-semibold">Penugasan Translator</h2>
             </div>
             <p className="mt-2 text-xs leading-5 text-white/45">
@@ -438,7 +438,7 @@ export default function NovelChapterEditor({
                     void loadTranslators()
                   }
                 }}
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-#f3dce8/30"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-[#f3dce8]/30"
               >
                 <option value="">
                   {loadingTranslators
@@ -461,7 +461,7 @@ export default function NovelChapterEditor({
                 type="button"
                 onClick={() => void loadTranslators()}
                 disabled={loadingTranslators}
-                className="mt-2 text-xs text-#f3dce8/65 transition hover:text-#f3dce8 disabled:opacity-40"
+                className="mt-2 text-xs text-[#f3dce8]/65 transition hover:text-[#f3dce8] disabled:opacity-40"
               >
                 {loadingTranslators ? 'Memuat...' : 'Muat ulang daftar Translator'}
               </button>
@@ -480,7 +480,7 @@ export default function NovelChapterEditor({
               <select
                 value={sourceLanguage}
                 onChange={(event) => setSourceLanguage(event.target.value)}
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-#f3dce8/30"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-[#f3dce8]/30"
               >
                 <option>Indonesian</option>
                 <option>English</option>
@@ -497,7 +497,7 @@ export default function NovelChapterEditor({
               <select
                 value={targetLanguage}
                 onChange={(event) => setTargetLanguage(event.target.value)}
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-#f3dce8/30"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#302331] px-3 text-sm text-white outline-none focus:border-[#f3dce8]/30"
               >
                 <option>English</option>
                 <option>Indonesian</option>
@@ -531,7 +531,7 @@ export default function NovelChapterEditor({
                   !savedContent.trim() ||
                   isDirty
                 }
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-#f3dce8/20 bg-#f3dce8/15 px-5 py-3 text-sm font-semibold text-#fff7fa transition hover:bg-#f3dce8/20 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#f3dce8]/20 bg-[#f3dce8]/15 px-5 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#f3dce8]/20 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {assigning
                   ? <Loader2 size={17} className="animate-spin" />
