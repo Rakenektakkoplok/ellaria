@@ -61,6 +61,15 @@ export async function GET() {
       )
     }
 
+    // Match the ownership rules used by the Creator workspace:
+    // a series can belong to the account directly or through its linked Creator.
+    const managedSeriesWhere = {
+      OR: [
+        { ownerId: userId },
+        { creator: { is: { userId } } },
+      ],
+    }
+
     const [
       seriesCount,
       chapterCount,
@@ -69,17 +78,17 @@ export async function GET() {
       creatorProfile,
     ] = await Promise.all([
       prisma.series.count({
-        where: { ownerId: userId },
+        where: managedSeriesWhere,
       }),
       prisma.chapter.count({
-        where: { series: { ownerId: userId } },
+        where: { series: managedSeriesWhere },
       }),
       prisma.series.aggregate({
-        where: { ownerId: userId },
+        where: managedSeriesWhere,
         _sum: { views: true },
       }),
       prisma.bookmark.count({
-        where: { series: { ownerId: userId } },
+        where: { series: managedSeriesWhere },
       }),
       prisma.creatorProfile.findUnique({
         where: { userId },
