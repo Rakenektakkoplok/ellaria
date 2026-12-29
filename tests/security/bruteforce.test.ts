@@ -26,9 +26,9 @@ describe('Brute-force protection', () => {
     count.mockReset()
     create.mockReset()
     deleteMany.mockReset()
-    transaction.mockImplementation(async (callback: never) =>
+    transaction.mockImplementation((async (callback: unknown) =>
       (callback as (value: typeof tx) => Promise<unknown>)(tx)
-    )
+    ) as never)
     queryRaw.mockResolvedValue([])
     create.mockResolvedValue({ id: 'attempt-1' })
     deleteMany.mockResolvedValue({ count: 1 })
