@@ -131,7 +131,13 @@ export async function POST(req: Request, { params }: Context) {
         FORBIDDEN: { message: 'Kamu tidak memiliki akses ke Story ini.', status: 403 },
         DUPLICATE: { message: 'Story ini sudah kamu laporkan dan masih ditinjau.', status: 409 },
       } as const
-      const response = responses[reportResult.error]
+      const response = responses[reportResult.error as keyof typeof responses]
+      if (!response) {
+        return NextResponse.json(
+          { success: false, message: 'Gagal memproses laporan Story.' },
+          { status: 500 }
+        )
+      }
       return NextResponse.json(
         { success: false, message: response.message },
         { status: response.status }
