@@ -308,7 +308,7 @@ export async function POST(
       })
 
       return created
-    })
+    }, { isolationLevel: 'Serializable' })
 
     let realtimePublished = true
 
@@ -332,6 +332,16 @@ export async function POST(
       201
     )
   } catch (error) {
+    if (
+      typeof error === 'object' && error !== null &&
+      'code' in error && error.code === 'P2034'
+    ) {
+      return respond(
+        { success: false, message: 'Akses percakapan berubah. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
     if (error instanceof Error && error.message === 'DM_MEDIA_ACCESS_REVOKED') {
       return respond(
         { success: false, message: 'Akses percakapan sudah tidak tersedia.' },
