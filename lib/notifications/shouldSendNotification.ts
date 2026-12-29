@@ -38,6 +38,8 @@ const CATEGORY_BY_TYPE: Record<string, string> = {
   SYSTEM: 'announcements',
 
   TOPUP_COMPLETED: 'shopTransactions',
+  VIP_ACTIVATED: 'shopTransactions',
+  VIP_EXPIRED: 'shopTransactions',
 }
 
 export async function shouldSendNotification(
