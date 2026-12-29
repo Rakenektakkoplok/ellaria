@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#111f2e">
+  <title>Projects — Ellaria Cloud</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/projects.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">E</div><div><b>ELLARIA CLOUD</b><small>Infrastructure control plane</small></div></div>
+    <div class="workspace"><div class="eyebrow">Workspace</div><strong>Personal workspace</strong></div>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-label">Deployments</div>
+      <a class="nav-item" href="/"><span>▦</span>Overview</a>
+      <a class="nav-item active" href="/projects"><span>◫</span>Projects <span class="phase">Stage 2</span></a>
+      <button class="nav-item" type="button" disabled><span>↗</span>Deployments <span class="phase">Stage 4</span></button>
+      <button class="nav-item" type="button" disabled><span>⌘</span>GitHub Integration <span class="phase">Stage 3</span></button>
+      <div class="nav-label">Infrastructure</div>
+      <button class="nav-item" type="button" disabled><span>◎</span>Domains &amp; DNS <span class="phase">Stage 5</span></button>
+      <button class="nav-item" type="button" disabled><span>▤</span>Environment Variables <span class="phase">Stage 4</span></button>
+      <button class="nav-item" type="button" disabled><span>≋</span>Build Logs <span class="phase">Stage 4</span></button>
+      <div class="nav-label">Administration</div>
+      <button class="nav-item" type="button" disabled><span>⚙</span>Settings <span class="phase">Stage 2</span></button>
+    </nav>
+    <div class="sidebar-bottom"><div class="guard"><strong>Production protection</strong><p>Ellaria Production tetap online selama Cloud dikembangkan.</p></div></div>
+  </aside>
+  <div class="main">
+    <header class="topbar"><div><div class="crumb">Workspace / Projects</div><h1>Projects</h1></div><div class="right"><span class="mode">● Development mode</span><a class="btn" href="/">Overview</a></div></header>
+    <main>
+      <section class="hero"><div class="hero-copy"><span class="tag">◫ Project management</span><h2>Build something <span>great.</span></h2><p>Kelola aplikasi yang akan dibangun dan di-host melalui Ellaria Cloud. Project metadata disimpan terpisah dari database Production Ellaria.</p></div><div class="env"><small>Workspace</small><strong>● Personal</strong><em>Private control plane</em></div></section>
+      <div class="notice" id="notice" role="status"></div>
+      <section class="project-layout">
+        <div class="panel">
+          <div class="section-title"><div><h3>Create a project</h3><p>Mulai dengan nama dan slug unik.</p></div></div>
+          <form id="create-form">
+            <label for="project-name">Project name</label>
+            <input id="project-name" name="name" maxlength="80" minlength="2" placeholder="My awesome app" required>
+            <label for="project-slug">Project slug</label>
+            <input id="project-slug" name="slug" maxlength="48" minlength="2" pattern="[a-z0-9]+([a-z0-9-]*[a-z0-9])?" placeholder="my-awesome-app" required>
+            <p class="field-help">Huruf kecil, angka, dan tanda hubung. Slug digunakan sebagai identitas project.</p>
+            <button class="btn primary" id="create-button" type="submit">Create project</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-title"><div><h3>Your projects</h3><p>Project dalam workspace ini.</p></div><button class="btn" id="refresh-projects" type="button">↻ Refresh</button></div>
+          <div id="project-list" class="project-list" aria-live="polite"><div class="empty">Memuat project…</div></div>
+        </div>
+      </section>
+      <footer class="foot"><span>Ellaria Cloud · Project management</span><span>Development environment · No Production changes</span></footer>
+    </main>
+  </div>
+</div>
+<script src="/projects.js" defer></script>
+</body>
+</html>
