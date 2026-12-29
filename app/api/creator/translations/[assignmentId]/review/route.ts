@@ -142,13 +142,37 @@ export async function PATCH(request: Request, { params }: Context) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      // Recheck both assignment status and current series ownership inside
-      // the transaction so revoked Creator access cannot approve stale data.
+      // Recheck the actor's current roles and assignment ownership in the same
+      // transaction; an earlier ADMIN/FOUNDER session must not retain access.
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentRoles = currentActor
+        ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+        : []
+      const currentIsAdmin =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        currentRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const currentCanReview =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        (currentIsAdmin || currentRoles.includes('CREATOR'))
+
+      if (!currentCanReview) {
+        return { count: 0, reason: 'ACCESS' as const }
+      }
+
       const currentAssignment = await tx.translationAssignment.findFirst({
         where: {
           id: assignment.id,
           status: 'SUBMITTED',
-          ...(isAdmin
+          ...(currentIsAdmin
             ? {}
             : {
                 chapter: {
@@ -165,7 +189,7 @@ export async function PATCH(request: Request, { params }: Context) {
       })
 
       if (!currentAssignment) {
-        return { count: 0 }
+        return { count: 0, reason: 'CONFLICT' as const }
       }
 
       const changed = await tx.translationAssignment.updateMany({
@@ -195,16 +219,21 @@ export async function PATCH(request: Request, { params }: Context) {
         })
       }
 
-      return changed
+      return { count: changed.count, reason: 'OK' as const }
     }, { isolationLevel: 'Serializable' })
 
     if (updated.count === 0) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Status tugas sudah berubah. Muat ulang halaman.',
+          message: updated.reason === 'ACCESS'
+            ? 'Akses Creator sudah tidak tersedia.'
+            : 'Status tugas sudah berubah atau akses tidak lagi tersedia. Muat ulang halaman.',
         },
-        { status: 409 }
+        {
+          status: updated.reason === 'ACCESS' ? 403 : 409,
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        }
       )
     }
 
