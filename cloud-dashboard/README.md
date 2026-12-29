@@ -47,3 +47,16 @@ Additional server-side bindings required before the endpoint can read or create 
 - `CLOUD_WORKSPACE_ID`: set to `workspace_personal` after migration `0001_cloud_control_plane.sql` seeds the initial Personal workspace.
 
 Until both bindings and the dedicated database exist, the endpoint returns HTTP 503. This is intentional: it does not silently fall back to Ellaria's Neon Production database. The D1 migration is documented in `DATA_MODEL.md` and has not been executed.
+
+## GitHub webhook foundation
+
+The Pages Function `POST /api/github/webhook` verifies the raw request body against GitHub's `X-Hub-Signature-256` HMAC-SHA256 header before parsing it. It requires a UUID delivery ID, limits payload size, records delivery IDs in a dedicated ledger, and treats duplicate deliveries idempotently. Installation create/update and delete events synchronize installation references for the configured workspace. It does not store GitHub access tokens or private keys and does not start builds or deployments.
+
+Required server-only bindings:
+- `GITHUB_WEBHOOK_SECRET`: webhook secret configured in the GitHub App settings.
+- `CLOUD_DB`: dedicated Ellaria Cloud D1 binding.
+- `CLOUD_WORKSPACE_ID`: `workspace_personal` after migration 0001.
+
+Apply migration `0002_github_webhook_deliveries.sql` after migration 0001. Configure the GitHub App webhook URL as `https://<Cloud-dashboard-host>/api/github/webhook`, content type JSON, and subscribe to Installation events.
+
+A GitHub App installation flow, repository picker, push-to-deployment queue, and installation token exchange are not enabled yet. Never place an App private key or installation token in browser code or the repository.
