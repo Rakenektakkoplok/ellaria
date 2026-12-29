@@ -8,7 +8,7 @@ import {
   Boxes,
   CheckCircle2,
   ChevronRight,
-  CircleHelp,
+  HelpCircle,
   Clock3,
   Cloud,
   Code2,
@@ -17,8 +17,8 @@ import {
   GitBranch,
   Globe2,
   HardDrive,
-  Layers3,
-  LockKeyhole,
+  Layers,
+  Lock,
   Menu,
   RefreshCw,
   Rocket,
@@ -51,12 +51,12 @@ type Overview = {
 }
 
 const navigation = [
-  { label: 'Overview', icon: Layers3, active: true, phase: 'Aktif' },
+  { label: 'Overview', icon: Layers, active: true, phase: 'Aktif' },
   { label: 'Projects', icon: Boxes, phase: 'Tahap 3' },
   { label: 'Deployments', icon: Rocket, phase: 'Tahap 4' },
   { label: 'GitHub Integration', icon: GitBranch, phase: 'Tahap 3' },
   { label: 'Domains & DNS', icon: Globe2, phase: 'Tahap 5' },
-  { label: 'Environment Variables', icon: LockKeyhole, phase: 'Tahap 4' },
+  { label: 'Environment Variables', icon: Lock, phase: 'Tahap 4' },
   { label: 'Build Logs', icon: Code2, phase: 'Tahap 4' },
   { label: 'Runtime Logs', icon: Activity, phase: 'Tahap 5' },
   { label: 'Analytics', icon: Activity, phase: 'Tahap 6' },
@@ -243,7 +243,7 @@ export default function CloudOverviewPage() {
                   'Deployment engine belum diaktifkan',
                 ].map((label) => <div key={label} className="flex items-start gap-2.5 text-xs text-slate-300"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-300" /><span>{label}</span></div>)}
               </div>
-              <div className="mt-5 rounded-xl border border-sky-100/10 bg-sky-100/[0.04] p-3"><div className="flex items-center gap-2 text-[11px] font-semibold text-sky-100"><CircleHelp size={14} /> Safe by default</div><p className="mt-1 text-[10px] leading-4 text-slate-400">Dashboard ini hanya membaca status layanan. Tombol deploy, rollback, dan perubahan DNS belum tersedia pada tahap ini.</p></div>
+              <div className="mt-5 rounded-xl border border-sky-100/10 bg-sky-100/[0.04] p-3"><div className="flex items-center gap-2 text-[11px] font-semibold text-sky-100"><HelpCircle size={14} /> Safe by default</div><p className="mt-1 text-[10px] leading-4 text-slate-400">Dashboard ini hanya membaca status layanan. Tombol deploy, rollback, dan perubahan DNS belum tersedia pada tahap ini.</p></div>
             </div>
           </section>
 
