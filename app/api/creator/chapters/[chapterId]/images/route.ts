@@ -201,6 +201,8 @@ export async function GET(
     return NextResponse.json({
       success: true,
       data: images,
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CHAPTER_IMAGES_GET_ERROR:', error)
