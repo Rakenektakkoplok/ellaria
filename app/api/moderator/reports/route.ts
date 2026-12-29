@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Role } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -112,6 +112,20 @@ async function getAuthorizedModerator() {
   return {
     user,
     response: null,
+  }
+}
+
+async function assertModeratorInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(user ? [user.role] : []),
+    ...(user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!user || user.isBanned || !ALLOWED_ROLES.some((role) => roles.has(role))) {
+    throw new Error('MODERATOR_ACCESS_REVOKED')
   }
 }
 
@@ -465,6 +479,7 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
           select: { id: true, targetId: true, targetType: true, reason: true, status: true },
@@ -648,6 +663,7 @@ export async function PATCH(req: Request) {
 
       const result = await prisma.$transaction(
         async (tx) => {
+          await assertModeratorInTransaction(tx, currentUser.id)
           const report =
             await tx.commentReport.findUnique({
               where: {
@@ -810,6 +826,7 @@ export async function PATCH(req: Request) {
 
     const result = await prisma.$transaction(
       async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         if (reportType === 'REPORT') {
           const existingReport =
             await tx.report.findUnique({
@@ -964,6 +981,9 @@ export async function PATCH(req: Request) {
       report: result.report,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'MODERATOR_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Izin moderasi sudah tidak tersedia.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'REPORT_ALREADY_FINALIZED') {
       return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
     }
