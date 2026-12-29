@@ -29,7 +29,7 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   const forwardedFor = req.headers.get('x-forwarded-for')
-  const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
+  const clientIp = (req.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
   const attemptIdentifier = `register:${clientIp}`
 
   try {
