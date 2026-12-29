@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
     const attemptIdentifier = `founder-setup:${clientIp}`
 
-    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan setup. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
@@ -35,7 +35,6 @@ export async function POST(req: Request) {
 
     const data = parsed.data
     if (data.secret !== setupSecret) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json({ success: false, message: 'Secret setup tidak valid.' }, { status: 401 })
     }
 
