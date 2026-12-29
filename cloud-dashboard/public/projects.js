@@ -99,7 +99,7 @@ async function openRepositoryDialog(projectId){
  else{showNotice('Browser ini belum mendukung dialog repository.',true);return;}
  try{await loadInstallations();}catch(error){dialogHelp.textContent=error instanceof Error?error.message:'Gagal memuat installation.';}
 }
-installationSelect.addEventListener('change',loadRepositoriesButton.onclick=()=>loadRepositories());
+installationSelect.addEventListener('change',loadRepositories);
 loadRepositoriesButton.addEventListener('click',loadRepositories);
 repositorySelect.addEventListener('change',()=>{connectRepositoryButton.disabled=!repositorySelect.value;});
 connectRepositoryButton.addEventListener('click',async()=>{
