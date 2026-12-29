@@ -53,10 +53,12 @@ async function getMessageAccess(messageId: string, userId: string) {
 
   const conversation = await prisma.conversation.findUnique({
     where: { id: message.conversationId },
-    select: { isGroup: true },
+    select: { isGroup: true, requestStatus: true },
   })
 
   if (!conversation) return null
+
+  if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') return null
 
   if (!conversation.isGroup) {
     const others = await prisma.conversationParticipant.findMany({
