@@ -56,6 +56,7 @@ export class VIPService {
           expiresAt,
           autoRenew: false,
         },
+        include: { plan: true },
       })
 
       await tx.notification.create({
