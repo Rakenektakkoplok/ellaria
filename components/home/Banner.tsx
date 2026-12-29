@@ -106,10 +106,10 @@ export default function Banner() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241d27]/25 via-transparent to-[#241d27]/10" />
           {canNavigate && (
             <>
-              <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white backdrop-blur-md transition hover:bg-slate-950/70">
+              <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1b1720]/45 text-white backdrop-blur-md transition hover:bg-[#1b1720]/70">
                 <ChevronLeft size={18} />
               </button>
-              <button type="button" onClick={next} aria-label="Banner berikutnya" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/45 text-white backdrop-blur-md transition hover:bg-slate-950/70">
+              <button type="button" onClick={next} aria-label="Banner berikutnya" className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1b1720]/45 text-white backdrop-blur-md transition hover:bg-[#1b1720]/70">
                 <ChevronRight size={18} />
               </button>
               <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
