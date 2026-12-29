@@ -362,7 +362,7 @@ export default function CreatePage() {
           </p>
           <Link
             href="/login"
-            className="mt-6 block rounded-xl bg-pink-200 px-4 py-3 font-semibold text-[#241d27]"
+            className="mt-6 block rounded-xl bg-pink-200 px-4 py-3 font-semibold text-[#172536]"
           >
             Masuk
           </Link>
@@ -503,7 +503,7 @@ export default function CreatePage() {
                 setSuccess('')
                 setShowForm(true)
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-pink-200 px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-pink-100"
+              className="inline-flex items-center gap-2 rounded-xl bg-pink-200 px-4 py-3 text-sm font-semibold text-[#172536] transition hover:bg-pink-100"
             >
               <Plus size={18} />
               Komik Baru
@@ -715,7 +715,7 @@ export default function CreatePage() {
                   <button
                     type="button"
                     onClick={() => setShowForm(true)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-pink-200 px-4 py-2.5 text-sm font-semibold text-[#241d27]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-pink-200 px-4 py-2.5 text-sm font-semibold text-[#172536]"
                   >
                     <Plus size={16} />
                     Buat Komik
@@ -1061,7 +1061,7 @@ export default function CreatePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-pink-200 px-5 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-pink-100 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-pink-200 px-5 py-3 text-sm font-semibold text-[#172536] transition hover:bg-pink-100 disabled:opacity-50"
                 >
                   {saving ? (
                     <>
