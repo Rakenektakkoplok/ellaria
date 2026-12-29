@@ -12,16 +12,25 @@ export async function GET(req: Request) {
       )
     }
 
-    const expiryDate = new Date()
-    expiryDate.setDate(expiryDate.getDate() - 7) // 7 days expiry
+    const now = new Date()
+    const legacyExpiryDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
 
+    // Prefer each payment's actual provider expiry (manual payments are 24 hours).
+    // Keep a seven-day fallback only for older rows without an expiry timestamp.
     const expiredPayments = await prisma.payment.updateMany({
       where: {
         status: 'PENDING',
-        createdAt: { lte: expiryDate },
+        OR: [
+          { expiresAt: { lte: now } },
+          {
+            expiresAt: null,
+            createdAt: { lte: legacyExpiryDate },
+          },
+        ],
       },
       data: {
         status: 'EXPIRED',
+        reviewedAt: now,
       },
     })
 
