@@ -13,6 +13,15 @@ type CloudflareList<T> = {
   errors?: Array<{ code?: number; message?: string }>
 }
 
+type ServiceStatus = 'connected' | 'not_configured' | 'error'
+
+type ServiceResult = {
+  status: ServiceStatus
+  count: number | null
+  items: unknown[]
+  error?: string
+}
+
 async function cloudflareRequest<T>(path: string, token: string): Promise<CloudflareList<T>> {
   const response = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
     headers: {
@@ -27,10 +36,43 @@ async function cloudflareRequest<T>(path: string, token: string): Promise<Cloudf
   if (!response.ok || !payload.success) {
     const message = payload.errors?.map((item) => item.message).filter(Boolean).join('; ')
       || `Cloudflare API returned HTTP ${response.status}`
-    throw new Error(message)
+    const error = new Error(message) as Error & { code?: number }
+    error.code = payload.errors?.[0]?.code
+    throw error
   }
 
   return payload
+}
+
+function toService<T>(
+  result: PromiseSettledResult<CloudflareList<T>>,
+  getItems: (value: T) => unknown[],
+): ServiceResult {
+  if (result.status === 'rejected') {
+    const error = result.reason as Error & { code?: number }
+    if (error.code === 10042) {
+      return { status: 'not_configured', count: null, items: [] }
+    }
+
+    return {
+      status: 'error',
+      count: null,
+      items: [],
+      error: error instanceof Error ? error.message : 'Cloudflare API request failed',
+    }
+  }
+
+  if (result.value.result === undefined) {
+    return {
+      status: 'error',
+      count: null,
+      items: [],
+      error: 'Cloudflare API returned an incomplete response',
+    }
+  }
+
+  const items = getItems(result.value.result)
+  return { status: 'connected', count: items.length, items }
 }
 
 export async function GET() {
@@ -102,18 +144,10 @@ export async function GET() {
     cloudflareRequest<Array<{ id: string; name: string; origin?: { host?: string } }>>(`${base}/hyperdrive/configs`, token),
   ])
 
-  const toService = <T,>(result: PromiseSettledResult<CloudflareList<T>>, getItems: (value: T) => unknown[]) => {
-    if (result.status === 'rejected') {
-      return { status: 'error', count: null, items: [], error: result.reason instanceof Error ? result.reason.message : 'Request failed' }
-    }
-    const items = getItems(result.value.result as T)
-    return { status: 'connected', count: items.length, items }
-  }
-
-  const workerService = toService(workers, (value) => value as unknown[])
-  const pagesService = toService(pages, (value) => value as unknown[])
-  const r2Service = toService(r2, (value) => (value as { buckets?: unknown[] })?.buckets ?? [])
-  const hyperdriveService = toService(hyperdrive, (value) => value as unknown[])
+  const workerService = toService(workers, (value) => value)
+  const pagesService = toService(pages, (value) => value)
+  const r2Service = toService(r2, (value) => value.buckets ?? [])
+  const hyperdriveService = toService(hyperdrive, (value) => value)
 
   return NextResponse.json({
     success: true,
