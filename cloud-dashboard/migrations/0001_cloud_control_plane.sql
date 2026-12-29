@@ -154,3 +154,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
 
 CREATE INDEX IF NOT EXISTS audit_events_workspace_timeline
   ON audit_events(workspace_id, created_at DESC);
+
+-- Stable first workspace ID for the initial private Ellaria Cloud account.
+-- Configure CLOUD_WORKSPACE_ID=workspace_personal after this migration is applied.
+INSERT OR IGNORE INTO workspaces (id, name, slug)
+VALUES ('workspace_personal', 'Personal workspace', 'personal');
