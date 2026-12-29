@@ -5,16 +5,16 @@
 
 @layer base {
   :root {
-    --background: #211923;
+    --background: #172536;
     --foreground: #fff7fa;
-    --primary: #e7a9c6;
+    --primary: #B8CDE2;
     --primary-dark: #d27d98;
 
     --glass-bg: rgba(75, 48, 66, 0.55);
     --glass-border: rgba(232, 169, 186, 0.16);
     --glass-highlight: rgba(255, 224, 232, 0.12);
     --dark-400: #302432;
-    --dark-500: #211923;
+    --dark-500: #172536;
   }
 
   * {
@@ -22,14 +22,14 @@
   }
 
   html {
-    background: #211923;
+    background: #172536;
     color-scheme: dark;
   }
 
   body {
     position: relative;
     min-height: 100vh;
-    background: #211923;
+    background: #172536;
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,7 +41,7 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #211923;
+    background: #172536;
   }
 
   ::-webkit-scrollbar-thumb {
@@ -139,7 +139,7 @@
 
   .btn-primary {
     background: linear-gradient(135deg, #f3c4d0, #d77f98);
-    color: #211923;
+    color: #172536;
     font-weight: 600;
     padding: 0.625rem 1.5rem;
     border-radius: 0.75rem;
@@ -189,7 +189,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(to right, #f7dce4, #d77f98, #e7a9c6);
+    background: linear-gradient(to right, #f7dce4, #d77f98, #B8CDE2);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
