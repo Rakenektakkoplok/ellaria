@@ -326,22 +326,22 @@ export default function SeriesManagementPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
-        <Loader2 className="animate-spin text-rose-200" size={28} />
+      <main className="flex min-h-screen items-center justify-center bg-[#1e3448] text-white">
+        <Loader2 className="animate-spin text-sky-200" size={28} />
       </main>
     )
   }
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#302331] p-7 text-center">
-          <BookOpen className="mx-auto mb-4 text-rose-200" size={34} />
+      <main className="flex min-h-screen items-center justify-center bg-[#1e3448] px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1e3448] p-7 text-center">
+          <BookOpen className="mx-auto mb-4 text-sky-200" size={34} />
           <h1 className="text-xl font-bold">Create Studio</h1>
           <p className="mt-2 text-sm text-white/55">
             Masuk ke akun Ellaria untuk melanjutkan.
           </p>
-          <Link href="/login" className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]">
+          <Link href="/login" className="mt-6 block rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#172b3d]">
             Masuk
           </Link>
         </div>
@@ -351,13 +351,13 @@ export default function SeriesManagementPage() {
 
   if (!canCreate) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] px-4 text-white">
-        <div className="rounded-2xl border border-white/10 bg-[#302331] p-7 text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#1e3448] px-4 text-white">
+        <div className="rounded-2xl border border-white/10 bg-[#1e3448] p-7 text-center">
           <h1 className="text-xl font-bold">Akses Ditolak</h1>
           <p className="mt-2 text-sm text-white/55">
             Halaman ini hanya tersedia untuk Creator, Admin, atau Founder.
           </p>
-          <Link href="/create" className="mt-5 inline-block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]">
+          <Link href="/create" className="mt-5 inline-block rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#172b3d]">
             Kembali
           </Link>
         </div>
@@ -366,11 +366,11 @@ export default function SeriesManagementPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#172b3d] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/create"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-rose-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-sky-200"
         >
           <ArrowLeft size={17} />
           Kembali ke Create Studio
@@ -394,9 +394,9 @@ export default function SeriesManagementPage() {
           <>
             <CreatorRevenueSchemePanel />
 
-            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#382c39]/90">
+            <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#20384d]/90">
               <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
-                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#493b49] sm:h-44 sm:w-32">
+                <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl bg-[#2a465e] sm:h-44 sm:w-32">
                   {series.cover ? (
                     <img src={series.cover} alt={series.title} className="h-full w-full object-cover" />
                   ) : (
@@ -408,7 +408,7 @@ export default function SeriesManagementPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-rose-200/20 bg-rose-200/10 px-3 py-1 text-xs font-medium text-rose-200">
+                    <span className="rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1 text-xs font-medium text-sky-200">
                       {series.type}
                     </span>
                     <span className={`rounded-full px-3 py-1 text-xs font-medium ${
@@ -441,7 +441,7 @@ export default function SeriesManagementPage() {
                       type="button"
                       onClick={toggleSeriesPublish}
                       disabled={publishing}
-                      className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl bg-sky-200 px-4 py-3 text-sm font-semibold text-[#172b3d] transition hover:bg-sky-100 disabled:opacity-50"
                     >
                       {publishing ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -455,7 +455,7 @@ export default function SeriesManagementPage() {
 
                     <Link
                       href={`/create/${seriesId}/settings`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-200/15"
+                      className="inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-semibold text-sky-200 transition hover:bg-sky-200/15"
                     >
                       <Settings2 size={17} />
                       Pengaturan Series
@@ -495,7 +495,7 @@ export default function SeriesManagementPage() {
               </div>
             </section>
 
-            <section className="mt-6 rounded-2xl border border-white/10 bg-[#382c39]/55 p-3 sm:p-4">
+            <section className="mt-6 rounded-2xl border border-white/10 bg-[#20384d]/55 p-3 sm:p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-cambria text-xl font-bold">Daftar Chapter</h2>
@@ -516,7 +516,7 @@ export default function SeriesManagementPage() {
                   <button
                     type="button"
                     onClick={() => setShowForm(true)}
-                    className="mt-5 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27]"
+                    className="mt-5 rounded-xl bg-sky-200 px-4 py-3 text-sm font-semibold text-[#172b3d]"
                   >
                     Tambah Chapter
                   </button>
@@ -526,10 +526,10 @@ export default function SeriesManagementPage() {
                   {chapters.map((chapter) => (
                     <article
                       key={chapter.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#382c39]/85 p-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#20384d]/85 p-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
                           <FileText size={20} />
                         </div>
                         <div className="min-w-0">
@@ -572,7 +572,7 @@ export default function SeriesManagementPage() {
                         </button>
                         <Link
                           href={`/create/${seriesId}/chapters/${chapter.id}`}
-                          className="inline-flex items-center gap-2 rounded-xl border border-rose-200/20 bg-rose-200/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-200/20"
+                          className="inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-200/20"
                         >
                           <Pencil size={14} />
                           Edit Chapter
@@ -598,7 +598,7 @@ export default function SeriesManagementPage() {
 
         {showForm && (
           <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/70 p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:items-center sm:p-4 sm:pb-4">
-            <div className="max-h-[calc(90dvh-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#302331] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-[90dvh] sm:rounded-3xl sm:p-7">
+            <div className="max-h-[calc(90dvh-env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#1e3448] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-[90dvh] sm:rounded-3xl sm:p-7">
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold">Chapter Baru</h2>
@@ -626,7 +626,7 @@ export default function SeriesManagementPage() {
                       value={form.chapterNumber}
                       onChange={(e) => setForm({ ...form, chapterNumber: e.target.value })}
                       placeholder="1"
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-3 text-white outline-none focus:border-sky-200/50"
                     />
                   </label>
                   <label className="text-sm text-white/65">
@@ -634,7 +634,7 @@ export default function SeriesManagementPage() {
                     <select
                       value={form.contentType}
                       onChange={(e) => setForm({ ...form, contentType: e.target.value })}
-                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                      className="mt-2 w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-3 text-white outline-none focus:border-sky-200/50"
                     >
                       <option value="IMAGE">Image Comic</option>
                       <option value="NOVEL">Novel</option>
@@ -648,7 +648,7 @@ export default function SeriesManagementPage() {
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     placeholder="Opsional"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-3 text-white outline-none focus:border-sky-200/50"
                   />
                 </label>
 
@@ -659,7 +659,7 @@ export default function SeriesManagementPage() {
                     min="0"
                     value={form.coinPrice}
                     onChange={(e) => setForm({ ...form, coinPrice: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none focus:border-rose-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-3 text-white outline-none focus:border-sky-200/50"
                   />
                 </label>
 
@@ -677,7 +677,7 @@ export default function SeriesManagementPage() {
                         isPremium: e.target.checked,
                         waitEnabled: e.target.checked || current.isLocked ? current.waitEnabled : false,
                       }))}
-                      className="h-4 w-4 accent-rose-200"
+                      className="h-4 w-4 accent-sky-200"
                     />
                   </label>
 
@@ -694,7 +694,7 @@ export default function SeriesManagementPage() {
                         isLocked: e.target.checked,
                         waitEnabled: current.isPremium || e.target.checked ? current.waitEnabled : false,
                       }))}
-                      className="h-4 w-4 accent-rose-200"
+                      className="h-4 w-4 accent-sky-200"
                     />
                   </label>
 
@@ -708,7 +708,7 @@ export default function SeriesManagementPage() {
                       checked={form.waitEnabled}
                       disabled={(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0}
                       onChange={(e) => setForm({ ...form, waitEnabled: e.target.checked })}
-                      className="h-4 w-4 accent-rose-200 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="h-4 w-4 accent-sky-200 disabled:cursor-not-allowed disabled:opacity-40"
                     />
                   </label>
 
@@ -726,7 +726,7 @@ export default function SeriesManagementPage() {
                         min="0"
                         value={form.waitSeconds}
                         onChange={(e) => setForm({ ...form, waitSeconds: e.target.value })}
-                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-3 text-white outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-3 text-white outline-none"
                       />
                     </label>
                   )}
@@ -735,7 +735,7 @@ export default function SeriesManagementPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#172b3d] transition hover:bg-sky-100 disabled:opacity-50"
                 >
                   {saving && <Loader2 size={17} className="animate-spin" />}
                   {saving ? 'Menyimpan...' : 'Buat Chapter'}
