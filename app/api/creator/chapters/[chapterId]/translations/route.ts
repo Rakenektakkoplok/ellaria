@@ -77,9 +77,17 @@ export async function POST(
       )
     }
 
-    const parsed = assignmentSchema.safeParse(
-      await request.json()
-    )
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const parsed = assignmentSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
