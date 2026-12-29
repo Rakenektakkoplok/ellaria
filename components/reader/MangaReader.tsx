@@ -68,7 +68,7 @@ function ReaderPageImage({
         aria-label={`${alt} — gambar tidak dapat dimuat`}
         data-reader-page-index={pageIndex}
         style={ratio ? { aspectRatio: ratio } : undefined}
-        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-sky-100/10 bg-[#1b2a3d] px-4 text-center text-xs text-sky-100/55"
+        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-pink-100/10 bg-[#382b37] px-4 text-center text-xs text-pink-100/55"
       >
         <span>Halaman ini gagal dimuat.</span>
         <button
@@ -77,7 +77,7 @@ function ReaderPageImage({
             setFailed(false)
             setRetryKey((value) => value + 1)
           }}
-          className="rounded-lg border border-sky-100/20 px-3 py-2 text-sky-100 transition hover:bg-sky-100/10"
+          className="rounded-lg border border-pink-100/20 px-3 py-2 text-pink-100 transition hover:bg-pink-100/10"
         >
           Coba muat ulang gambar
         </button>
@@ -1070,7 +1070,7 @@ dispatchSaveRef.current(
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#101c2b] text-white/55">
+      <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
         Memuat chapter...
       </div>
     )
@@ -1078,19 +1078,19 @@ dispatchSaveRef.current(
 
   return (
     <main
-      className="min-h-screen bg-[#101c2b] font-times text-white selection:bg-sky-200/30"
+      className="min-h-screen bg-[#302331] font-times text-white selection:bg-pink-200/30"
       onClick={() => setControlsVisible((visible) => !visible)}
     >
 
       {/* READER HEADER */}
 
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#101c2b]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-pink-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
             href={backHref}
             aria-label="Kembali ke detail karya"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-pink-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </Link>
@@ -1114,7 +1114,7 @@ dispatchSaveRef.current(
               onClick={handleSelectScrollMode}
               className={`rounded-lg px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs ${
                 viewMode === 'scroll'
-                  ? 'bg-sky-200 text-black'
+                  ? 'bg-pink-200 text-black'
                   : 'bg-white/[0.06]'
               }`}
             >
@@ -1126,7 +1126,7 @@ dispatchSaveRef.current(
               onClick={handleSelectPagedMode}
               className={`rounded-lg px-3 py-2 text-xs ${
                 viewMode === 'paged'
-                  ? 'bg-sky-200 text-black'
+                  ? 'bg-pink-200 text-black'
                   : 'bg-white/[0.06]'
               }`}
             >
@@ -1139,10 +1139,10 @@ dispatchSaveRef.current(
         {(previousChapterHref || nextChapterHref) && (
           <nav aria-label="Navigasi chapter" onClick={(event) => event.stopPropagation()} className="mx-auto mt-2 flex max-w-4xl gap-2 px-1">
             {previousChapterHref ? (
-              <Link href={previousChapterHref} className="flex-1 rounded-lg border border-sky-100/15 bg-white/[0.05] px-2 py-2 text-center text-[11px] text-sky-100 transition hover:bg-white/10">Chapter sebelumnya</Link>
+              <Link href={previousChapterHref} className="flex-1 rounded-lg border border-pink-100/15 bg-white/[0.05] px-2 py-2 text-center text-[11px] text-pink-100 transition hover:bg-white/10">Chapter sebelumnya</Link>
             ) : <span className="flex-1" />}
             {nextChapterHref ? (
-              <Link href={nextChapterHref} className="flex-1 rounded-lg bg-sky-200 px-2 py-2 text-center text-[11px] font-semibold text-[#0d1928] transition hover:bg-sky-100">Chapter berikutnya</Link>
+              <Link href={nextChapterHref} className="flex-1 rounded-lg bg-pink-200 px-2 py-2 text-center text-[11px] font-semibold text-[#241d27] transition hover:bg-pink-100">Chapter berikutnya</Link>
             ) : <span className="flex-1" />}
           </nav>
         )}
@@ -1150,7 +1150,7 @@ dispatchSaveRef.current(
 
       {/* CONTROLS */}
 
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-sky-100/[0.07] bg-[#101c2b]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-pink-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
@@ -1165,7 +1165,7 @@ dispatchSaveRef.current(
             onChange={event =>
               setBrightness(Number(event.target.value))
             }
-            className="min-w-0 flex-1 max-w-32 accent-sky-200"
+            className="min-w-0 flex-1 max-w-32 accent-pink-200"
           />
 
           <span className="text-xs text-white/45">
@@ -1233,7 +1233,7 @@ dispatchSaveRef.current(
       {/* PAGE NAVIGATION */}
 
       {controlsVisible && viewMode === 'paged' && images.length > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-sky-100/10 bg-[#101c2b]/95 px-3 py-2.5">
+        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-pink-100/10 bg-[#302331]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
@@ -1255,7 +1255,7 @@ dispatchSaveRef.current(
               disabled={
                 currentPage >= images.length - 1
               }
-              className="rounded-lg bg-sky-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
+              className="rounded-lg bg-pink-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
             >
               Berikutnya
             </button>
@@ -1267,7 +1267,7 @@ dispatchSaveRef.current(
       {/* COIN INFO */}
 
       {controlsVisible && coinPrice > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="border-t border-sky-100/10 bg-[#101c2b] px-4 py-5 text-center text-xs text-white/45">
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-pink-100/10 bg-[#302331] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
