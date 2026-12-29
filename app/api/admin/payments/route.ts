@@ -252,6 +252,20 @@ export async function PATCH(request: NextRequest) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentAdmin = await tx.user.findUnique({
+        where: { id: admin.id },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      const currentRoles = currentAdmin
+        ? [currentAdmin.role, ...currentAdmin.userRoles.map((item) => item.role)]
+        : []
+      const stillAuthorized = Boolean(
+        currentAdmin &&
+        !currentAdmin.isBanned &&
+        currentRoles.some((role) => role === Role.ADMIN || role === Role.FOUNDER)
+      )
+      if (!stillAuthorized) throw new Error('ADMIN_ACCESS_REVOKED')
+
       const newStatus =
         action === 'APPROVE'
           ? PaymentStatus.PAID
@@ -372,6 +386,13 @@ export async function PATCH(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Izin Admin sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+
     if (error instanceof Error && error.message === 'PAYMENT_EXPIRED') {
       return NextResponse.json(
         { success: false, message: 'Masa pembayaran sudah berakhir.' },
