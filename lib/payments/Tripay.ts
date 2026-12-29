@@ -148,18 +148,16 @@ export class TripayProvider implements PaymentProvider {
   }
 
   validateCallback(
-    payload: unknown,
+    rawBody: string,
     signature: string
   ): boolean {
     if (!signature || !this.privateKey) {
       return false
     }
 
-    const rawPayload = JSON.stringify(payload)
-
     const expectedSignature = crypto
       .createHmac('sha256', this.privateKey)
-      .update(rawPayload)
+      .update(rawBody)
       .digest('hex')
 
     if (
