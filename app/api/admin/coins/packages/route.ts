@@ -203,13 +203,14 @@ export async function PATCH(request: Request) {
         },
       })
       return item
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return NextResponse.json({ success: true, message: 'Paket koin berhasil diperbarui.', data: updated })
   } catch (error) {
     if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
     if (error instanceof Error && error.message === 'COIN_PACKAGE_NOT_FOUND') return NextResponse.json({ success: false, message: 'Paket tidak ditemukan.' }, { status: 404 })
     if (error instanceof Error && error.message === 'COIN_PACKAGE_HAS_PENDING_PAYMENTS') return NextResponse.json({ success: false, message: 'Harga atau jumlah koin tidak bisa diubah selama masih ada pembayaran yang menunggu.' }, { status: 409 })
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') return NextResponse.json({ success: false, message: 'Paket atau pembayaran sedang berubah. Muat ulang lalu coba lagi.' }, { status: 409 })
     console.error('ADMIN COIN PACKAGES PATCH ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui paket koin.' }, { status: 500 })
   }
