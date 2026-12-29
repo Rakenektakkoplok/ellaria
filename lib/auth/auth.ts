@@ -28,7 +28,7 @@ export const authOptions: NextAuthOptions = {
         const clientIp = request.headers?.['x-real-ip'] || (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : '') || 'unknown'
         const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
-        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier)
+        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp)
         if (!canAttempt) {
           throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
         }
