@@ -95,6 +95,9 @@ async function getChapter(
         select: {
           id: true,
           ownerId: true,
+          creator: {
+            select: { userId: true },
+          },
         },
       },
     },
@@ -240,7 +243,7 @@ export async function PUT(
     }
 
     if (data.isPremium) {
-      const ownerId = chapter.series.ownerId
+      const ownerId = chapter.series.creator?.userId ?? chapter.series.ownerId
 
       if (!ownerId) {
         return NextResponse.json(
