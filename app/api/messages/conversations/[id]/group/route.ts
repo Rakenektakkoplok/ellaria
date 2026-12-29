@@ -233,7 +233,7 @@ export async function POST(req: Request, { params }: Context) {
       if (!currentGroup) throw new Error('GROUP_ACCESS_REVOKED')
       const ownerId = currentGroup.createdById || currentGroup.participants[0]?.userId
       const actor = currentGroup.participants.find((participant) => participant.userId === userId)
-      if (ownerId !== userId && actor?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_ACCESS_REVOKED')
+      if (ownerId !== userId && actorParticipant?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_ACCESS_REVOKED')
 
       const currentIds = new Set(currentGroup.participants.map((participant) => participant.userId))
       const users = await tx.user.findMany({
@@ -320,7 +320,7 @@ export async function DELETE(req: Request, { params }: Context) {
       if (!currentGroup) throw new Error('GROUP_ACCESS_REVOKED')
 
       const ownerId = currentGroup.createdById || currentGroup.participants[0]?.userId
-      const actor = currentGroup.participants.find((participant) => participant.userId === userId)
+      const actorParticipant = currentGroup.participants.find((participant) => participant.userId === userId)
       if (isLeaving) {
         if (ownerId === userId) throw new Error('GROUP_OWNER_CANNOT_LEAVE')
         await tx.conversationParticipant.deleteMany({ where: { conversationId: currentGroup.id, userId } })
