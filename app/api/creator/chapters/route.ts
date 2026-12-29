@@ -276,89 +276,153 @@ export async function POST(req: Request) {
 
     const validated = chapterSchema.parse(body)
 
-    const series = await prisma.series.findUnique({
-      where: { id: validated.seriesId },
-      include: {
-        creator: {
-          select: { userId: true },
+    const creation = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-      },
-    })
+      })
+      const actorRoles = actor
+        ? [actor.role, ...actor.userRoles.map((item) => item.role)]
+        : []
+      const canManageAll =
+        !!actor &&
+        !actor.isBanned &&
+        actorRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canCreateNow =
+        !!actor &&
+        !actor.isBanned &&
+        (canManageAll || actorRoles.includes('CREATOR'))
 
-    if (!series) {
-      return NextResponse.json(
-        { success: false, message: 'Series tidak ditemukan' },
-        { status: 404 }
-      )
-    }
+      if (!canCreateNow) {
+        return { ok: false as const, reason: 'ACCESS' as const }
+      }
 
-    const canManageAnySeries = roles.some((role) =>
-      ['ADMIN', 'FOUNDER'].includes(role)
-    )
-
-    if (
-      series.ownerId !== session.user.id &&
-      series.creator?.userId !== session.user.id &&
-      !canManageAnySeries
-    ) {
-      return NextResponse.json(
-        { success: false, message: 'Forbidden - bukan pemilik series' },
-        { status: 403 }
-      )
-    }
-
-    const duplicateChapter = await prisma.chapter.findFirst({
-      where: {
-        seriesId: validated.seriesId,
-        chapterNumber: validated.chapterNumber,
-      },
-      select: { id: true },
-    })
-
-    if (duplicateChapter) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: 'CHAPTER_NUMBER_ALREADY_EXISTS',
-          message: 'Nomor chapter tersebut sudah digunakan dalam series ini.',
+      const series = await tx.series.findFirst({
+        where: {
+          id: validated.seriesId,
+          ...(canManageAll
+            ? {}
+            : {
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
+              }),
         },
-        { status: 409 }
-      )
-    }
+        include: { creator: { select: { userId: true } } },
+      })
 
-    if (validated.isPremium) {
-      const hasScheme = await hasValidRevenueScheme(
-        series.creator?.userId ?? null
-      )
+      if (!series) {
+        return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
 
-      if (!hasScheme) {
+      const duplicateChapter = await tx.chapter.findFirst({
+        where: {
+          seriesId: series.id,
+          chapterNumber: validated.chapterNumber,
+        },
+        select: { id: true },
+      })
+
+      if (duplicateChapter) {
+        return { ok: false as const, reason: 'DUPLICATE' as const }
+      }
+
+      if (validated.isPremium) {
+        const creatorUserId = series.creator?.userId ?? series.ownerId
+        if (!creatorUserId) {
+          return { ok: false as const, reason: 'REVENUE' as const }
+        }
+
+        const [profile, setting] = await Promise.all([
+          tx.creatorProfile.findUnique({
+            where: { userId: creatorUserId },
+            select: { revenueSchemeKey: true },
+          }),
+          tx.siteSetting.findUnique({
+            where: { key: 'creator_revenue_policy' },
+            select: { value: true },
+          }),
+        ])
+
+        const parsedPolicy = setting?.value
+          ? revenuePolicySchema.safeParse(setting.value)
+          : null
+        const policy = parsedPolicy?.success ? parsedPolicy.data : null
+        const hasScheme = Boolean(
+          profile?.revenueSchemeKey &&
+          policy &&
+          policy.minCreatorSharePercent <= policy.maxCreatorSharePercent &&
+          policy.schemes.some((scheme) =>
+            scheme.key === profile.revenueSchemeKey &&
+            scheme.active &&
+            scheme.creatorSharePercent >= policy.minCreatorSharePercent &&
+            scheme.creatorSharePercent <= policy.maxCreatorSharePercent
+          )
+        )
+
+        if (!hasScheme) {
+          return { ok: false as const, reason: 'REVENUE' as const }
+        }
+      }
+
+      const chapter = await tx.chapter.create({
+        data: {
+          seriesId: series.id,
+          chapterNumber: validated.chapterNumber,
+          title: validated.title,
+          contentType: validated.contentType,
+          wordCount: validated.wordCount,
+          coinPrice: validated.coinPrice,
+          isPremium: validated.isPremium,
+          isLocked: validated.isLocked,
+          waitEnabled: validated.waitEnabled,
+          waitSeconds: validated.waitSeconds,
+          isPublished: false,
+        },
+      })
+
+      return { ok: true as const, chapter }
+    }, { isolationLevel: 'Serializable' })
+
+    if (!creation.ok) {
+      if (creation.reason === 'ACCESS') {
+        return NextResponse.json(
+          { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (creation.reason === 'DUPLICATE') {
         return NextResponse.json(
           {
             success: false,
-            code: 'CREATOR_REVENUE_SCHEME_REQUIRED',
-            message:
-              'Pilih skema bagi hasil yang aktif sebelum membuat chapter Premium.',
+            code: 'CHAPTER_NUMBER_ALREADY_EXISTS',
+            message: 'Nomor chapter tersebut sudah digunakan dalam series ini.',
           },
           { status: 409 }
         )
       }
+      if (creation.reason === 'REVENUE') {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CREATOR_REVENUE_SCHEME_REQUIRED',
+            message: 'Pilih skema bagi hasil yang aktif sebelum membuat chapter Premium.',
+          },
+          { status: 409 }
+        )
+      }
+      return NextResponse.json(
+        { success: false, message: 'Series tidak ditemukan atau akses ditolak.' },
+        { status: 404 }
+      )
     }
 
-    const chapter = await prisma.chapter.create({
-      data: {
-        seriesId: validated.seriesId,
-        chapterNumber: validated.chapterNumber,
-        title: validated.title,
-        contentType: validated.contentType,
-        wordCount: validated.wordCount,
-        coinPrice: validated.coinPrice,
-        isPremium: validated.isPremium,
-        isLocked: validated.isLocked,
-        waitEnabled: validated.waitEnabled,
-        waitSeconds: validated.waitSeconds,
-        isPublished: false,
-      },
-    })
+    const chapter = creation.chapter
 
     return NextResponse.json({
       success: true,
@@ -373,6 +437,18 @@ export async function POST(req: Request) {
     }
 
     console.error('CREATOR_CHAPTERS_POST_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Data chapter sedang berubah. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
 
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
