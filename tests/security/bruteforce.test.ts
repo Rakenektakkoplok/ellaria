@@ -1,0 +1,62 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { prisma } from '@/lib/db/prisma'
+import { BruteForceProtection } from '@/lib/security/bruteforce'
+
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    $transaction: vi.fn(),
+  },
+}))
+
+const transaction = vi.mocked(prisma.$transaction)
+const queryRaw = vi.fn()
+const count = vi.fn()
+const create = vi.fn()
+
+const tx = {
+  $queryRaw: queryRaw,
+  loginAttempt: { count, create },
+}
+
+describe('Brute-force protection', () => {
+  beforeEach(() => {
+    transaction.mockReset()
+    queryRaw.mockReset()
+    count.mockReset()
+    create.mockReset()
+    transaction.mockImplementation(async (callback: never) =>
+      (callback as (value: typeof tx) => Promise<unknown>)(tx)
+    )
+    queryRaw.mockResolvedValue([])
+    create.mockResolvedValue({ id: 'attempt-1' })
+  })
+
+  it('serializes attempts and records an allowed attempt', async () => {
+    count.mockResolvedValue(4)
+
+    await expect(BruteForceProtection.consumeAttempt('user@example.com:127.0.0.1')).resolves.toBe(true)
+
+    expect(transaction).toHaveBeenCalledTimes(1)
+    expect(queryRaw).toHaveBeenCalledTimes(1)
+    expect(count).toHaveBeenCalledTimes(1)
+    expect(create).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks once the rolling window reaches the limit', async () => {
+    count.mockResolvedValue(5)
+
+    await expect(BruteForceProtection.consumeAttempt('user@example.com:127.0.0.1')).resolves.toBe(false)
+
+    expect(queryRaw).toHaveBeenCalledTimes(1)
+    expect(count).toHaveBeenCalledTimes(1)
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('does not create an attempt if the database transaction fails', async () => {
+    transaction.mockRejectedValueOnce(new Error('database unavailable'))
+
+    await expect(BruteForceProtection.consumeAttempt('user@example.com:127.0.0.1')).rejects.toThrow('database unavailable')
+
+    expect(create).not.toHaveBeenCalled()
+  })
+})
