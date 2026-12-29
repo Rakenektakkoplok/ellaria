@@ -80,6 +80,7 @@ export default function ProfileStories({
 
   useEffect(() => {
     if (activeIndex === null) return
+    const currentIndex = activeIndex
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -90,7 +91,7 @@ export default function ProfileStories({
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
 
       event.preventDefault()
-      const target = activeIndex + (event.key === 'ArrowRight' ? 1 : -1)
+      const target = currentIndex + (event.key === 'ArrowRight' ? 1 : -1)
       const nextStory = stories[target]
 
       if (!nextStory) {
