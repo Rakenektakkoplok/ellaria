@@ -188,12 +188,17 @@ export async function PUT(
 
       const existing = await tx.series.findUnique({
         where: { id },
-        include: { owner: { select: { role: true, userRoles: { select: { role: true } } } } },
+        include: {
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
       })
       if (!existing) throw new Error('SERIES_NOT_FOUND')
       const ownerRoles = new Set<Role>([
         ...(existing.owner ? [existing.owner.role] : []),
         ...(existing.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(existing.creator?.user ? [existing.creator.user.role] : []),
+        ...(existing.creator?.user?.userRoles.map((item) => item.role) ?? []),
       ])
       if (ownerRoles.has(Role.FOUNDER) && !actorIsFounder) throw new Error('FOUNDER_SERIES_PROTECTED')
 
@@ -290,25 +295,18 @@ export async function DELETE(
         where: { id },
         include: {
           chapters: { include: { images: { select: { storageKey: true } } } },
-          owner: {
-            select: {
-              role: true,
-              userRoles: { select: { role: true } },
-            },
-          },
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
         },
       })
 
       if (!series) throw new Error('SERIES_NOT_FOUND')
 
-      const ownerRoles = new Set<Role>(
-        series.owner
-          ? [
-              series.owner.role,
-              ...series.owner.userRoles.map((item) => item.role),
-            ]
-          : []
-      )
+      const ownerRoles = new Set<Role>([
+        ...(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : []),
+        ...(series.creator?.user ? [series.creator.user.role] : []),
+        ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
       const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
       const actorIsFounder = actorRoles.has(Role.FOUNDER)
 
