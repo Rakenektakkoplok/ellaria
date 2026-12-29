@@ -180,6 +180,52 @@ export async function updateConversationStreak({
     try {
       return await prisma.$transaction(
         async (tx) => {
+          const currentMessage = await tx.directMessage.findFirst({
+            where: {
+              id: messageId,
+              conversationId,
+              senderId,
+              isDeleted: false,
+              messageType: 'TEXT',
+            },
+            select: { content: true, createdAt: true },
+          })
+          if (!currentMessage || !isQualifyingContent(currentMessage.content)) {
+            return { qualified: false, reason: 'message_no_longer_qualifies' }
+          }
+
+          const currentConversation = await tx.conversation.findUnique({
+            where: { id: conversationId },
+            select: { isGroup: true, requestStatus: true },
+          })
+          if (!currentConversation || currentConversation.isGroup || currentConversation.requestStatus !== 'ACCEPTED') {
+            return { qualified: false, reason: 'conversation_access_revoked' }
+          }
+
+          const currentParticipants = await tx.conversationParticipant.findMany({
+            where: { conversationId },
+            select: { userId: true },
+            take: 3,
+          })
+          if (
+            currentParticipants.length !== 2 ||
+            !currentParticipants.some((item) => item.userId === senderId) ||
+            !currentParticipants.some((item) => item.userId === other.userId)
+          ) {
+            return { qualified: false, reason: 'conversation_membership_changed' }
+          }
+
+          const currentBlock = await tx.userBlock.findFirst({
+            where: {
+              OR: [
+                { blockerId: senderId, blockedId: other.userId },
+                { blockerId: other.userId, blockedId: senderId },
+              ],
+            },
+            select: { id: true },
+          })
+          if (currentBlock) return { qualified: false, reason: 'conversation_blocked' }
+
           await tx.conversationStreakDay.upsert({
             where: {
               conversationId_userId_localDate: {
