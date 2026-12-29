@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const attemptIdentifier = `register:${clientIp}`
 
   try {
-    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier))) {
       return NextResponse.json(
         { success: false, message: 'Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam 15 menit.' },
         { status: 429 }
@@ -44,7 +44,6 @@ export async function POST(req: Request) {
     try {
       body = await req.json()
     } catch {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Format permintaan tidak valid.' },
         { status: 400 }
@@ -54,7 +53,6 @@ export async function POST(req: Request) {
     const parsed = registerSchema.safeParse(body)
 
     if (!parsed.success) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         {
           success: false,
@@ -73,7 +71,6 @@ export async function POST(req: Request) {
     })
 
     if (existingEmail) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Email sudah digunakan' },
         { status: 409 }
@@ -91,7 +88,6 @@ export async function POST(req: Request) {
     })
 
     if (existingUsername) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Username sudah digunakan. Coba username lain.' },
         { status: 409 }
@@ -146,7 +142,6 @@ export async function POST(req: Request) {
       'code' in error &&
       error.code === 'P2002'
     ) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json(
         { success: false, message: 'Email atau username sudah digunakan. Coba data lain.' },
         { status: 409 }
