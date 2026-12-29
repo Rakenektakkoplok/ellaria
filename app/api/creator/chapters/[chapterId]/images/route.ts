@@ -279,7 +279,7 @@ export async function POST(
     const isNewScopedKey =
       Boolean(scopedRemainder) &&
       !scopedRemainder.includes('/') &&
-      !scopedRemainder.includes('\\\\') &&
+      !scopedRemainder.includes('\\') &&
       !scopedRemainder.includes('..') &&
       !Array.from(scopedRemainder).some((character) => character.charCodeAt(0) < 32)
 
