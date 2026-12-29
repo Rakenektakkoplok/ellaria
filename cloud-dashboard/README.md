@@ -44,6 +44,6 @@ Both handlers independently verify the Cloudflare Access JWT signature, issuer, 
 
 Additional server-side bindings required before the endpoint can read or create projects:
 - `CLOUD_DB`: D1 database binding pointing only to the dedicated Ellaria Cloud control-plane database.
-- `CLOUD_WORKSPACE_ID`: ID of the pre-created initial workspace in that database.
+- `CLOUD_WORKSPACE_ID`: set to `workspace_personal` after migration `0001_cloud_control_plane.sql` seeds the initial Personal workspace.
 
 Until both bindings and the dedicated database exist, the endpoint returns HTTP 503. This is intentional: it does not silently fall back to Ellaria's Neon Production database. The D1 migration is documented in `DATA_MODEL.md` and has not been executed.
