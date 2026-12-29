@@ -239,7 +239,7 @@ export const onRequestGet = async (context: { request: Request; env: Env }): Pro
     const token = await installationToken(env, installation.installation_id)
     const repositoryId = new URL(request.url).searchParams.get('repository_id')
     if (repositoryId) {
-      if (!/^\\d{1,20}$/.test(repositoryId)) return json({ success: false, error: 'INVALID_REPOSITORY_ID' }, 400)
+      if (!/^\d{1,20}$/.test(repositoryId)) return json({ success: false, error: 'INVALID_REPOSITORY_ID' }, 400)
       const available = await listRepositories(token)
       const repository = available.repositories.find((item) => String(item.id) === repositoryId)
       if (!repository) return json({ success: false, error: 'REPOSITORY_NOT_AVAILABLE' }, 404)
@@ -324,7 +324,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
     ).run()
     if (!saved.success) throw new Error('REPOSITORY_SAVE_FAILED')
     await env.CLOUD_DB!.prepare(
-      `UPDATE projects SET repository_full_name = ?, repository_id = ?,
+      `UPDATE projects SET repository_full_name = ?, repository_id = ?, production_branch = ?,
        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
        WHERE id = ? AND workspace_id = ?`,
     ).bind(repository.full_name, String(repository.id), requestedBranch, projectId, env.CLOUD_WORKSPACE_ID).run()
