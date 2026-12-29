@@ -5,6 +5,12 @@ import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 
 export const dynamic = 'force-dynamic'
 
@@ -64,7 +70,7 @@ export async function GET(
     })
 
     if (!post) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Postingan tidak ditemukan',
@@ -92,7 +98,7 @@ export async function GET(
         })
 
         if (block) {
-          return NextResponse.json(
+          return privateJson(
             {
               success: false,
               message: 'Postingan tidak tersedia',
@@ -103,7 +109,7 @@ export async function GET(
       }
 
       if (post.visibility === 'PRIVATE') {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Postingan tidak tersedia',
@@ -114,7 +120,7 @@ export async function GET(
 
       if (post.visibility === 'FOLLOWERS') {
         if (!userId) {
-          return NextResponse.json(
+          return privateJson(
             {
               success: false,
               message: 'Postingan tidak tersedia',
@@ -134,7 +140,7 @@ export async function GET(
         })
 
         if (!follow) {
-          return NextResponse.json(
+          return privateJson(
             {
               success: false,
               message: 'Postingan tidak tersedia',
@@ -145,7 +151,7 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       post: {
         ...post,
@@ -163,7 +169,7 @@ export async function GET(
   } catch (error) {
     console.error('GET POST DETAIL ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengambil postingan',
@@ -184,7 +190,7 @@ export async function PATCH(
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Silakan login terlebih dahulu',
@@ -194,7 +200,7 @@ export async function PATCH(
     }
 
     if (!(await isActivePostUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengubah postingan.' },
         { status: 403 }
       )
@@ -204,7 +210,7 @@ export async function PATCH(
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Format perubahan postingan tidak valid' },
         { status: 400 }
       )
@@ -212,7 +218,7 @@ export async function PATCH(
     const data = updatePostSchema.parse(body)
 
     if (data.content === undefined) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Tidak ada perubahan yang dikirim',
@@ -231,7 +237,7 @@ export async function PATCH(
     })
 
     if (!post) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Postingan tidak ditemukan',
@@ -241,7 +247,7 @@ export async function PATCH(
     }
 
     if (post.userId !== session.user.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Kamu hanya bisa mengedit postingan sendiri',
@@ -253,7 +259,7 @@ export async function PATCH(
     const content = data.content?.trim() || null
 
     if (!content && post.mediaUrls.length === 0) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Postingan harus memiliki tulisan atau gambar',
@@ -278,7 +284,7 @@ export async function PATCH(
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Postingan berhasil diperbarui',
       post: {
@@ -290,7 +296,7 @@ export async function PATCH(
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Isi postingan tidak valid',
@@ -301,7 +307,7 @@ export async function PATCH(
 
     console.error('UPDATE POST ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengedit postingan',
