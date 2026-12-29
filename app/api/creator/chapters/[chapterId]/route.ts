@@ -51,19 +51,16 @@ export async function DELETE(_req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Kamu tidak memiliki akses ke chapter ini.' }, { status: 403 })
     }
 
-    const [earningsCount, entitlementCount] = await Promise.all([
-      prisma.creatorEarning.count({ where: { chapterId } }),
-      prisma.chapterEntitlement.count({ where: { chapterId } }),
-    ])
-    if (earningsCount > 0 || entitlementCount > 0) {
-      return NextResponse.json({
-        success: false,
-        code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
-        message: 'Chapter memiliki riwayat pendapatan atau pembukaan Premium. Jadikan Draft agar riwayat pembaca dan transaksi tetap aman.',
-      }, { status: 409 })
-    }
-
     await prisma.$transaction(async (tx) => {
+      const [earningsCount, entitlementCount] = await Promise.all([
+        tx.creatorEarning.count({ where: { chapterId } }),
+        tx.chapterEntitlement.count({ where: { chapterId } }),
+      ])
+
+      if (earningsCount > 0 || entitlementCount > 0) {
+        throw new Error('CHAPTER_HAS_FINANCIAL_HISTORY')
+      }
+
       await tx.auditLog.create({
         data: {
           userId,
@@ -80,7 +77,7 @@ export async function DELETE(_req: Request, { params }: Context) {
         },
       })
       await tx.chapter.delete({ where: { id: chapterId } })
-    })
+    }, { isolationLevel: 'Serializable' })
 
     const keys = chapter.images.map((image) => image.storageKey).filter(Boolean)
     let warning: string | null = null
@@ -98,6 +95,26 @@ export async function DELETE(_req: Request, { params }: Context) {
 
     return NextResponse.json({ success: true, message: 'Chapter berhasil dihapus.', warning })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CHAPTER_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
+        message: 'Chapter memiliki riwayat pendapatan atau pembukaan Premium. Jadikan Draft agar riwayat pembaca dan transaksi tetap aman.',
+      }, { status: 409 })
+    }
+
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json({
+        success: false,
+        message: 'Chapter sedang diproses oleh transaksi lain. Coba kembali.',
+      }, { status: 409 })
+    }
+
     console.error('CREATOR_CHAPTER_DELETE_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }
