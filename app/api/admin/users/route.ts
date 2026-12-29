@@ -50,7 +50,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
       user &&
       active &&
       !user.isBanned &&
-      (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
+      (isFounder || roles.has(Role.ADMIN))
     ),
     isFounder,
     isAdmin: roles.has(Role.ADMIN),
@@ -234,8 +234,38 @@ export async function PATCH(req: Request) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.session!.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set<Role>([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      const actorIsFounder = Boolean(actor && !actor.isBanned && actorRoles.has(Role.FOUNDER))
+      const actorIsAdmin = Boolean(actor && !actor.isBanned && actorRoles.has(Role.ADMIN))
+      if (!actorIsFounder && !actorIsAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
+
+      const currentTarget = await tx.user.findUnique({
+        where: { id: userId },
+        select: { id: true, role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      if (!currentTarget) throw new Error('USER_NOT_FOUND')
+      const currentTargetRoles = new Set<Role>([
+        currentTarget.role,
+        ...currentTarget.userRoles.map((item) => item.role),
+      ])
+      const currentTargetIsPrivileged = privilegedRoles.some((role) => currentTargetRoles.has(role))
+      if (currentTargetIsPrivileged && !actorIsFounder) throw new Error('PRIVILEGED_USER_PROTECTED')
+      if (requestedRole && privilegedRoles.includes(requestedRole) && !actorIsFounder) {
+        throw new Error('FOUNDER_ROLE_REQUIRED')
+      }
+      if (banValue === true && currentTargetRoles.has(Role.FOUNDER)) {
+        throw new Error('FOUNDER_BAN_PROTECTED')
+      }
+
       if (requestedRole) {
-        const alreadyHasRole = targetRoles.has(requestedRole)
+        const alreadyHasRole = currentTargetRoles.has(requestedRole)
 
         if (roleAction === 'ADD' && !alreadyHasRole) {
           await tx.userRole.create({ data: { userId, role: requestedRole } })
@@ -268,8 +298,8 @@ export async function PATCH(req: Request) {
               details: {
                 role: requestedRole,
                 roleAction,
-                previousRoles: Array.from(targetRoles),
-                requestedByRole: auth.isFounder ? 'FOUNDER' : 'ADMIN',
+                previousRoles: Array.from(currentTargetRoles),
+                requestedByRole: actorIsFounder ? 'FOUNDER' : 'ADMIN',
               },
             },
           })
@@ -321,7 +351,7 @@ export async function PATCH(req: Request) {
 
       if (Object.keys(updateData).length) {
         await tx.user.update({ where: { id: userId }, data: updateData })
-        if (banValue !== undefined && banValue !== target.isBanned) {
+        if (banValue !== undefined && banValue !== currentTarget.isBanned) {
           await tx.auditLog.create({
             data: {
               userId: auth.session!.user.id,
@@ -373,6 +403,21 @@ export async function PATCH(req: Request) {
       data: result,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'USER_NOT_FOUND') {
+      return privateJson({ success: false, message: 'User tidak ditemukan.' }, { status: 404 })
+    }
+    if (error instanceof Error && error.message === 'PRIVILEGED_USER_PROTECTED') {
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengelola akun dengan role istimewa.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_ROLE_REQUIRED') {
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengatur Admin, Moderator, atau Founder.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_BAN_PROTECTED') {
+      return privateJson({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'ADMIN_COIN_BALANCE_INSUFFICIENT') {
       return privateJson({ success: false, message: 'Saldo Coin tidak mencukupi untuk pengurangan ini.' }, { status: 409 })
     }
