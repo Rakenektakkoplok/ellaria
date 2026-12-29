@@ -238,6 +238,16 @@ export async function POST(req: Request) {
     }
 
     const result = await prisma.$transaction(async tx => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) throw new Error('FOUNDER_ACCESS_REVOKED')
+
       let imported = 0
       let skipped = 0
       for (const rawRow of data) {
@@ -306,6 +316,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, message: 'Import selesai.', ...result })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin Founder sudah tidak tersedia. Tidak ada perubahan batch yang disimpan.' }, { status: 403 })
+    }
     console.error('FOUNDER_BULK_IMPORT_ERROR:', error)
     return NextResponse.json({
       success: false,
