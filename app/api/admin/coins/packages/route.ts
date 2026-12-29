@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Role } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -28,6 +28,20 @@ async function requireAdmin() {
   if (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER)) return null
 
   return user
+}
+
+async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const actor = await tx.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
+    throw new Error('ADMIN_ACCESS_REVOKED')
+  }
 }
 
 function parsePackage(body: Record<string, unknown>) {
@@ -108,6 +122,7 @@ export async function POST(request: Request) {
     }
 
     const created = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
       const item = await tx.coinPackage.create({ data: parsed.value })
       await tx.auditLog.create({
         data: {
@@ -123,6 +138,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, message: 'Paket koin berhasil dibuat.', data: created }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
     console.error('ADMIN COIN PACKAGES POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat paket koin.' }, { status: 500 })
   }
@@ -151,36 +167,28 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, message: 'ID paket tidak valid.' }, { status: 400 })
     }
 
-    const existing = await prisma.coinPackage.findUnique({ where: { id } })
-    if (!existing) {
-      return NextResponse.json({ success: false, message: 'Paket tidak ditemukan.' }, { status: 404 })
-    }
-
     const parsed = parsePackage(body)
     if ('error' in parsed) {
       return NextResponse.json({ success: false, message: parsed.error }, { status: 400 })
     }
-
     if (typeof body.isActive !== 'boolean') {
       return NextResponse.json({ success: false, message: 'Status paket tidak valid.' }, { status: 400 })
     }
 
-    const priceOrCoinsChanged =
-      parsed.value.price !== existing.price || parsed.value.coins !== existing.coins
-
-    if (priceOrCoinsChanged) {
-      const pendingPayments = await prisma.payment.count({
-        where: { packageId: id, status: 'PENDING' },
-      })
-      if (pendingPayments > 0) {
-        return NextResponse.json({
-          success: false,
-          message: 'Harga atau jumlah koin tidak bisa diubah selama masih ada pembayaran yang menunggu. Nonaktifkan paket atau tunggu pembayaran selesai.',
-        }, { status: 409 })
-      }
-    }
-
     const updated = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
+      const existing = await tx.coinPackage.findUnique({ where: { id } })
+      if (!existing) throw new Error('COIN_PACKAGE_NOT_FOUND')
+
+      const priceOrCoinsChanged =
+        parsed.value.price !== existing.price || parsed.value.coins !== existing.coins
+      if (priceOrCoinsChanged) {
+        const pendingPayments = await tx.payment.count({
+          where: { packageId: id, status: 'PENDING' },
+        })
+        if (pendingPayments > 0) throw new Error('COIN_PACKAGE_HAS_PENDING_PAYMENTS')
+      }
+
       const item = await tx.coinPackage.update({
         where: { id },
         data: { ...parsed.value, isActive: body.isActive as boolean },
@@ -191,12 +199,7 @@ export async function PATCH(request: Request) {
           action: 'COIN_PACKAGE_UPDATED',
           targetId: item.id,
           targetType: 'COIN_PACKAGE',
-          details: {
-            name: item.name,
-            coins: item.coins,
-            price: item.price,
-            isActive: item.isActive,
-          },
+          details: { name: item.name, coins: item.coins, price: item.price, isActive: item.isActive },
         },
       })
       return item
@@ -204,6 +207,9 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ success: true, message: 'Paket koin berhasil diperbarui.', data: updated })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    if (error instanceof Error && error.message === 'COIN_PACKAGE_NOT_FOUND') return NextResponse.json({ success: false, message: 'Paket tidak ditemukan.' }, { status: 404 })
+    if (error instanceof Error && error.message === 'COIN_PACKAGE_HAS_PENDING_PAYMENTS') return NextResponse.json({ success: false, message: 'Harga atau jumlah koin tidak bisa diubah selama masih ada pembayaran yang menunggu.' }, { status: 409 })
     console.error('ADMIN COIN PACKAGES PATCH ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui paket koin.' }, { status: 500 })
   }
