@@ -114,14 +114,18 @@ export async function POST(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    let body: any
+    let body: unknown
     try {
       body = await req.json()
     } catch {
       return fail('Format permintaan tidak valid.')
     }
-    if (body?.kind === 'inventoryItem') {
-      const parsed = inventoryItemSchema.safeParse(body.data)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return fail('Format permintaan tidak valid.')
+    }
+    const input = body as Record<string, unknown>
+    if (input.kind === 'inventoryItem') {
+      const parsed = inventoryItemSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
@@ -144,8 +148,8 @@ export async function POST(req: Request) {
       })
       return NextResponse.json({ success: true, message: 'Item hadiah berhasil dibuat.', data: item }, { status: 201 })
     }
-    if (body?.kind === 'mission') {
-      const parsed = missionSchema.safeParse(body.data)
+    if (input.kind === 'mission') {
+      const parsed = missionSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data misi tidak valid.')
 
       const data = parsed.data
@@ -192,8 +196,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Misi berhasil dibuat.', data: mission }, { status: 201 })
     }
 
-    if (body?.kind === 'dailyReward') {
-      const parsed = dailyRewardSchema.safeParse(body.data)
+    if (input.kind === 'dailyReward') {
+      const parsed = dailyRewardSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data hadiah harian tidak valid.')
 
       const data = parsed.data
@@ -257,15 +261,19 @@ export async function PATCH(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    let body: any
+    let body: unknown
     try {
       body = await req.json()
     } catch {
       return fail('Format permintaan tidak valid.')
     }
-    if (body?.kind === 'inventoryItem') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = inventoryItemSchema.safeParse(body.data)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return fail('Format permintaan tidak valid.')
+    }
+    const input = body as Record<string, unknown>
+    if (input.kind === 'inventoryItem') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = inventoryItemSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data perubahan item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
@@ -282,9 +290,9 @@ export async function PATCH(req: Request) {
       })
       return NextResponse.json({ success: true, message: 'Item hadiah berhasil diperbarui.', data: item })
     }
-    if (body?.kind === 'mission') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = missionSchema.safeParse(body.data)
+    if (input.kind === 'mission') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = missionSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data perubahan misi tidak valid.')
 
       const data = parsed.data
@@ -332,9 +340,9 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: true, message: 'Misi berhasil diperbarui.', data: mission })
     }
 
-    if (body?.kind === 'dailyReward') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = dailyRewardSchema.safeParse(body.data)
+    if (input.kind === 'dailyReward') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = dailyRewardSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data hadiah harian tidak valid.')
 
       const data = parsed.data
