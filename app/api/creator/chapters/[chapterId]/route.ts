@@ -38,7 +38,13 @@ export async function DELETE(_req: Request, { params }: Context) {
     const chapter = await prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
-        series: { select: { id: true, title: true, ownerId: true, creator: { select: { userId: true } } } },
+        series: {
+          select: {
+            id: true, title: true, ownerId: true,
+            owner: { select: { role: true, userRoles: { select: { role: true } } } },
+            creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+          },
+        },
         images: { select: { storageKey: true } },
       },
     })
@@ -96,12 +102,8 @@ export async function DELETE(_req: Request, { params }: Context) {
           id: true,
           series: {
             select: {
-              owner: {
-                select: {
-                  role: true,
-                  userRoles: { select: { role: true } },
-                },
-              },
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
             },
           },
         },
@@ -111,14 +113,13 @@ export async function DELETE(_req: Request, { params }: Context) {
         throw new Error('CHAPTER_ACCESS_REVOKED')
       }
 
-      const currentOwnerRoles = new Set<Role>(
-        currentChapter.series.owner
-          ? [
-              currentChapter.series.owner.role,
-              ...currentChapter.series.owner.userRoles.map((item) => item.role),
-            ]
-          : []
-      )
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentChapter.series.owner
+          ? [currentChapter.series.owner.role, ...currentChapter.series.owner.userRoles.map((item) => item.role)]
+          : []),
+        ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+        ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
       if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
         throw new Error('CHAPTER_OWNER_PROTECTED')
       }
