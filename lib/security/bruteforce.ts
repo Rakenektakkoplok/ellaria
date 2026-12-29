@@ -34,20 +34,24 @@ export class BruteForceProtection {
     })
   }
 
+  /**
+   * Keeps legacy callers safe while they are migrated to consumeAttempt.
+   * Failed attempts go through the same atomic reservation path.
+   * Successful authentication clears attempts while holding the same lock,
+   * preventing a concurrent failed attempt from being erased accidentally.
+   */
   static async recordAttempt(identifier: string, success: boolean): Promise<void> {
-    if (success) {
-      // Clear old attempts on success
-      await prisma.loginAttempt.deleteMany({
+    if (!success) {
+      await this.consumeAttempt(identifier)
+      return
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))`
+      await tx.loginAttempt.deleteMany({
         where: { identifier },
       })
-    } else {
-      await prisma.loginAttempt.create({
-        data: {
-          identifier,
-          ipAddress: identifier,
-        },
-      })
-    }
+    })
   }
 
   static async getRemainingAttempts(identifier: string): Promise<number> {
