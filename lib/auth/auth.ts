@@ -28,7 +28,7 @@ export const authOptions: NextAuthOptions = {
         const clientIp = (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0] : '') || request.headers?.['x-real-ip'] || 'unknown'
         const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
-        const canAttempt = await BruteForceProtection.checkAttempts(attemptIdentifier)
+        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier)
         if (!canAttempt) {
           throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
         }
@@ -45,7 +45,6 @@ export const authOptions: NextAuthOptions = {
         })
 
         if (!user) {
-          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
           throw new Error('Email atau password salah')
         }
         if (user.isBanned) throw new Error('Akun Anda telah diblokir')
@@ -57,7 +56,6 @@ export const authOptions: NextAuthOptions = {
         )
 
         if (!validPassword) {
-          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
           throw new Error('Email atau password salah')
         }
 
