@@ -4,18 +4,34 @@ export class BruteForceProtection {
   private static readonly MAX_ATTEMPTS = 5
   private static readonly WINDOW_MS = 15 * 60 * 1000 // 15 minutes
 
-  static async checkAttempts(identifier: string): Promise<boolean> {
-    const now = new Date()
-    const windowStart = new Date(now.getTime() - this.WINDOW_MS)
+  /**
+   * Atomically reserves one attempt for an identifier.
+   * The transaction-scoped advisory lock serializes concurrent requests
+   * for the same identifier across serverless instances.
+   */
+  static async consumeAttempt(identifier: string): Promise<boolean> {
+    return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))`
 
-    const attempts = await prisma.loginAttempt.count({
-      where: {
-        identifier,
-        lastAttempt: { gte: windowStart },
-      },
+      const windowStart = new Date(Date.now() - this.WINDOW_MS)
+      const attempts = await tx.loginAttempt.count({
+        where: {
+          identifier,
+          lastAttempt: { gte: windowStart },
+        },
+      })
+
+      if (attempts >= this.MAX_ATTEMPTS) return false
+
+      await tx.loginAttempt.create({
+        data: {
+          identifier,
+          ipAddress: identifier,
+        },
+      })
+
+      return true
     })
-
-    return attempts < this.MAX_ATTEMPTS
   }
 
   static async recordAttempt(identifier: string, success: boolean): Promise<void> {
