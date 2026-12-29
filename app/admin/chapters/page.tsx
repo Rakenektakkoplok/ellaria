@@ -298,8 +298,8 @@ export default function AdminChaptersPage() {
               height: dimensions.height || null,
             }),
           })
-          let sj: any = null
-          try { sj = await save.json() } catch { sj = null }
+          let sj: { success?: boolean; message?: string } | null = null
+          try { sj = await save.json() as { success?: boolean; message?: string } } catch { sj = null }
           if (!save.ok || !sj?.success) {
             try {
               await fetch(`/api/admin/chapters/${selectedId}/images`, {
