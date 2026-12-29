@@ -271,6 +271,13 @@ export async function PUT(request: Request, { params }: Context) {
           id: true,
           status: true,
           assignedById: true,
+          chapter: {
+            select: {
+              id: true,
+              chapterNumber: true,
+              series: { select: { title: true } },
+            },
+          },
         },
       })
 
@@ -325,6 +332,7 @@ export async function PUT(request: Request, { params }: Context) {
         reason: 'OK' as const,
         result,
         assignedById: currentAssignment.assignedById,
+        chapter: currentAssignment.chapter,
       }
     }, { isolationLevel: 'Serializable' })
 
@@ -363,10 +371,10 @@ export async function PUT(request: Request, { params }: Context) {
               userId: notificationRecipientId,
               type: 'TRANSLATION_SUBMITTED',
               title: 'Terjemahan Menunggu Pemeriksaan',
-              message: `${assignment.chapter.series.title} — Chapter ${assignment.chapter.chapterNumber} sudah dikirim oleh Translator.`,
+              message: `${updateResult.chapter.series.title} — Chapter ${updateResult.chapter.chapterNumber} sudah dikirim oleh Translator.`,
               data: {
                 assignmentId: assignment.id,
-                chapterId: assignment.chapter.id,
+                chapterId: updateResult.chapter.id,
               },
             },
           })
