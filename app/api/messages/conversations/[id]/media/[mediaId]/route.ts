@@ -61,88 +61,97 @@ export async function GET(
       )
     }
 
-    const participant =
-      await prisma.conversationParticipant.findFirst({
-        where: {
-          conversationId,
-          userId,
-        },
-        select: { id: true },
-      })
+    const access = await prisma.$transaction(
+      async (tx) => {
+        const currentUser = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
 
-    if (!participant) {
+        if (!currentUser || currentUser.isBanned) {
+          return { allowed: false as const, status: 403, message: 'Akun Anda dibatasi.' }
+        }
+
+        const conversation = await tx.conversation.findUnique({
+          where: { id: conversationId },
+          select: { isGroup: true, requestStatus: true },
+        })
+
+        if (!conversation) {
+          return { allowed: false as const, status: 404, message: 'Percakapan tidak ditemukan' }
+        }
+
+        if (conversation.requestStatus !== 'ACCEPTED') {
+          return { allowed: false as const, status: 403, message: 'Media hanya dapat dibuka setelah permintaan pesan diterima.' }
+        }
+
+        const participant = await tx.conversationParticipant.findFirst({
+          where: { conversationId, userId },
+          select: { id: true },
+        })
+
+        if (!participant) {
+          return { allowed: false as const, status: 403, message: 'Akses percakapan ditolak' }
+        }
+
+        if (!conversation.isGroup) {
+          const other = await tx.conversationParticipant.findFirst({
+            where: { conversationId, userId: { not: userId } },
+            select: { userId: true },
+          })
+
+          if (!other) {
+            return { allowed: false as const, status: 403, message: 'Percakapan tidak valid' }
+          }
+
+          const blocked = await tx.userBlock.findFirst({
+            where: {
+              OR: [
+                { blockerId: userId, blockedId: other.userId },
+                { blockerId: other.userId, blockedId: userId },
+              ],
+            },
+            select: { id: true },
+          })
+
+          if (blocked) {
+            return { allowed: false as const, status: 403, message: 'Akses media tidak diizinkan' }
+          }
+        }
+
+        const media = await tx.directMessageMedia.findFirst({
+          where: {
+            id: mediaId,
+            message: { conversationId, isDeleted: false },
+          },
+          select: {
+            id: true,
+            type: true,
+            url: true,
+            thumbnailUrl: true,
+            width: true,
+            height: true,
+            duration: true,
+          },
+        })
+
+        if (!media || !media.url.startsWith(`dm/${conversationId}/`)) {
+          return { allowed: false as const, status: 404, message: 'Media tidak ditemukan' }
+        }
+
+        return { allowed: true as const, media }
+      },
+      { isolationLevel: 'Serializable' }
+    )
+
+    if (!access.allowed) {
       return respond(
-        { success: false, message: 'Akses percakapan ditolak' },
-        403
+        { success: false, message: access.message },
+        access.status
       )
     }
 
-    const conversation = await prisma.conversation.findUnique({
-      where: { id: conversationId },
-      select: { isGroup: true, requestStatus: true },
-    })
-
-    if (!conversation) {
-      return respond({ success: false, message: 'Percakapan tidak ditemukan' }, 404)
-    }
-
-    if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') {
-      return respond({ success: false, message: 'Media hanya dapat dibuka setelah permintaan pesan diterima.' }, 403)
-    }
-
-    if (!conversation.isGroup) {
-      const other = await prisma.conversationParticipant.findFirst({
-        where: {
-          conversationId,
-          userId: { not: userId },
-        },
-        select: { userId: true },
-      })
-
-      if (!other) {
-        return respond({ success: false, message: 'Percakapan tidak valid' }, 403)
-      }
-
-      const blocked = await prisma.userBlock.findFirst({
-        where: {
-          OR: [
-            { blockerId: userId, blockedId: other.userId },
-            { blockerId: other.userId, blockedId: userId },
-          ],
-        },
-        select: { id: true },
-      })
-
-      if (blocked) {
-        return respond({ success: false, message: 'Akses media tidak diizinkan' }, 403)
-      }
-    }
-
-    const media = await prisma.directMessageMedia.findFirst({
-      where: {
-        id: mediaId,
-        message: {
-          conversationId,
-          isDeleted: false,
-        },
-      },
-      select: {
-        id: true,
-        type: true,
-        url: true,
-        thumbnailUrl: true,
-        width: true,
-        height: true,
-        duration: true,
-      },
-    })
-
-    if (!media || !media.url.startsWith(`dm/${conversationId}/`)) {
-      return respond(
-        { success: false, message: 'Media tidak ditemukan' },
-        404
-      )
-    }
+    const media = access.media
 
     const signedUrl = await getDirectMessageSignedUrl(
       media.url,
@@ -163,6 +172,16 @@ export async function GET(
       },
     })
   } catch (error) {
+    if (
+      typeof error === 'object' && error !== null &&
+      'code' in error && error.code === 'P2034'
+    ) {
+      return respond(
+        { success: false, message: 'Akses percakapan berubah. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
     console.error('GET_DM_MEDIA_URL_ERROR:', error)
 
     return respond(
