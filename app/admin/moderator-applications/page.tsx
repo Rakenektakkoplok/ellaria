@@ -180,7 +180,7 @@ export default function ModeratorApplicationsPage() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => router.push('/admin/dashboard')}
-          className="mb-5 text-sm text-[#B8CDE2] hover:text-[#f3e4ee]"
+          className="mb-5 text-sm text-[#B8CDE2] hover:text-[#B8CDE2]"
         >
           ← Kembali ke Dashboard
         </button>
@@ -232,7 +232,7 @@ export default function ModeratorApplicationsPage() {
             </div>
 
             {notice && (
-              <div className="mb-4 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 p-3 text-sm text-[#f3e4ee]">
+              <div className="mb-4 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 p-3 text-sm text-[#B8CDE2]">
                 {notice}
               </div>
             )}
