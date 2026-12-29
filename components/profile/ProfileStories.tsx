@@ -122,7 +122,7 @@ export default function ProfileStories({
     if (!isOwner) return null
 
     return (
-      <section className="mt-7 rounded-2xl border border-[#e7a9c6]/10 bg-[#382c39]/65 p-4">
+      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white">Story</h2>
@@ -130,7 +130,7 @@ export default function ProfileStories({
           </div>
           <a
             href="/discover/stories/create"
-            className="rounded-xl bg-[#e7a9c6] px-3 py-2 text-xs font-semibold text-[#241d27]"
+            className="rounded-xl bg-[#B8CDE2] px-3 py-2 text-xs font-semibold text-[#241d27]"
           >
             Buat Story
           </a>
@@ -143,7 +143,7 @@ export default function ProfileStories({
 
   return (
     <>
-      <section className="mt-7 rounded-2xl border border-[#e7a9c6]/10 bg-[#382c39]/65 p-4 backdrop-blur-xl">
+      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4 backdrop-blur-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white">Story</h2>
@@ -155,7 +155,7 @@ export default function ProfileStories({
           {isOwner && (
             <a
               href="/settings/story-privacy"
-              className="text-xs text-[#e7a9c6] hover:text-white"
+              className="text-xs text-[#B8CDE2] hover:text-white"
             >
               Atur privasi
             </a>
@@ -169,9 +169,9 @@ export default function ProfileStories({
               type="button"
               onClick={() => void openStory(index)}
               aria-label={`Buka Story ${index + 1} dari ${stories.length}`}
-              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6] focus-visible:ring-offset-4 focus-visible:ring-offset-[#382c39]"
+              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2] focus-visible:ring-offset-4 focus-visible:ring-offset-[#1B2A3D]"
             >
-              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#e7a9c6] p-1">
+              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#B8CDE2] p-1">
                 <span className="block h-full w-full overflow-hidden rounded-full bg-[#302331]">
                   {story.mediaType === 'VIDEO' ? (
                     <video
