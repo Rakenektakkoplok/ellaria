@@ -79,7 +79,16 @@ async function getChapter(
   return prisma.chapter.findFirst({
     where: {
       id: chapterId,
-      ...(admin ? {} : { series: { ownerId: userId } }),
+      ...(admin
+        ? {}
+        : {
+            series: {
+              OR: [
+                { ownerId: userId },
+                { creator: { is: { userId } } },
+              ],
+            },
+          }),
     },
     include: {
       series: {
