@@ -83,14 +83,18 @@ export default function ProfileStories({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        closeStory()
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault()
-        moveStory(-1)
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault()
-        moveStory(1)
+        setActiveIndex(null)
+        return
       }
+
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+
+      event.preventDefault()
+      setActiveIndex(current => {
+        if (current === null) return current
+        const target = current + (event.key === 'ArrowRight' ? 1 : -1)
+        return target < 0 || target >= stories.length ? null : target
+      })
     }
 
     window.addEventListener('keydown', handleKeyDown)
