@@ -31,23 +31,28 @@ export class VIPService {
     }
 
     const now = new Date()
-    const expiresAt = addDays(now, plan.days)
+    const existing = await prisma.userVIP.findUnique({ where: { userId } })
+    const isCurrentlyActive = Boolean(existing && existing.expiresAt > now)
+    const startedAt = isCurrentlyActive ? existing!.startedAt : now
+    const expiresAt = addDays(
+      isCurrentlyActive ? existing!.expiresAt : now,
+      plan.days
+    )
 
     return await prisma.$transaction(async (tx) => {
-      // UserVIP.userId is unique, so renew/reactivate the existing row
-      // instead of inserting a second row for users with expired VIP history.
+      // userId is unique: extend an active VIP or reactivate its existing row.
       const vip = await tx.userVIP.upsert({
         where: { userId },
         create: {
           userId,
           planId,
-          startedAt: now,
+          startedAt,
           expiresAt,
           autoRenew: false,
         },
         update: {
           planId,
-          startedAt: now,
+          startedAt,
           expiresAt,
           autoRenew: false,
         },
