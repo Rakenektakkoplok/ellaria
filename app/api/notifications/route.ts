@@ -397,6 +397,19 @@ export async function POST(req: Request) {
       201
     )
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2034'
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          message: 'Permintaan notifikasi sedang diproses. Periksa kembali sebelum mencoba lagi.',
+        },
+        409
+      )
+    }
+
     console.error('CREATE NOTIFICATION ERROR:', error)
 
     return jsonResponse(
