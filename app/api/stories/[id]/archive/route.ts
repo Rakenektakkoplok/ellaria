@@ -154,15 +154,23 @@ export async function PATCH(
       )
     }
 
-    const result = await prisma.story.updateMany({
-      where: {
-        id: routeParams.id,
-        userId,
-        isArchived: false,
-        expiresAt: { gt: new Date() },
-      },
-      data: { isArchived: true },
-    })
+    const result = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!actor || actor.isBanned) throw new Error('STORY_ARCHIVE_ACCESS_REVOKED')
+
+      return tx.story.updateMany({
+        where: {
+          id: routeParams.id,
+          userId,
+          isArchived: false,
+          expiresAt: { gt: new Date() },
+        },
+        data: { isArchived: true },
+      })
+    }, { isolationLevel: 'Serializable' })
 
     if (result.count === 0) {
       return privateJson(
@@ -177,6 +185,12 @@ export async function PATCH(
       message: 'Story berhasil diarsipkan.',
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
+    if (error instanceof Error && error.message === 'STORY_ARCHIVE_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akun tidak dapat mengelola Story.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Story berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('ARCHIVE ACTIVE STORY ERROR:', error)
     return privateJson(
       { success: false, message: 'Gagal mengarsipkan Story.' },
@@ -225,13 +239,21 @@ export async function DELETE(
       )
     }
 
-    const result = await prisma.story.deleteMany({
-      where: {
-        id: storyId,
-        userId,
-        isArchived: true,
-      },
-    })
+    const result = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!actor || actor.isBanned) throw new Error('STORY_ARCHIVE_ACCESS_REVOKED')
+
+      return tx.story.deleteMany({
+        where: {
+          id: storyId,
+          userId,
+          isArchived: true,
+        },
+      })
+    }, { isolationLevel: 'Serializable' })
 
     if (result.count === 0) {
       return privateJson(
@@ -249,6 +271,12 @@ export async function DELETE(
       message: 'Story berhasil dihapus secara permanen',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'STORY_ARCHIVE_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akun tidak dapat mengelola arsip Story.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Arsip Story berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('DELETE ARCHIVED STORY ERROR:', error)
 
     return privateJson(
