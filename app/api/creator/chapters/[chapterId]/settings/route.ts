@@ -223,25 +223,6 @@ export async function PUT(
 
     const data = parsed.data
 
-    const duplicate = await prisma.chapter.findFirst({
-      where: {
-        seriesId: chapter.seriesId,
-        chapterNumber: data.chapterNumber,
-        id: { not: chapter.id },
-      },
-      select: { id: true },
-    })
-
-    if (duplicate) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Nomor chapter sudah digunakan.',
-        },
-        { status: 409 }
-      )
-    }
-
     if (data.isPremium) {
       const ownerId = chapter.series.creator?.userId ?? chapter.series.ownerId
 
@@ -309,29 +290,112 @@ export async function PUT(
       }
     }
 
-    const updated = await prisma.chapter.update({
-      where: { id: chapter.id },
-      data: {
-        chapterNumber: data.chapterNumber,
-        title: data.title,
-        coinPrice: data.coinPrice,
-        isPremium: data.isPremium,
-        isLocked: data.isLocked,
-        waitEnabled: data.waitEnabled,
-        waitSeconds: data.waitSeconds,
-      },
-      select: {
-        id: true,
-        chapterNumber: true,
-        title: true,
-        coinPrice: true,
-        isPremium: true,
-        isLocked: true,
-        waitEnabled: true,
-        waitSeconds: true,
-        isPublished: true,
-      },
-    })
+    const updateResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const actorRoles = actor
+        ? [actor.role, ...actor.userRoles.map((item) => item.role)]
+        : []
+      const canManageAllNow =
+        !!actor &&
+        !actor.isBanned &&
+        actorRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canManageNow =
+        !!actor &&
+        !actor.isBanned &&
+        (canManageAllNow || actorRoles.includes('CREATOR'))
+
+      if (!canManageNow) {
+        return { ok: false as const, reason: 'ACCESS' as const }
+      }
+
+      const currentChapter = await tx.chapter.findFirst({
+        where: {
+          id: chapter.id,
+          ...(canManageAllNow
+            ? {}
+            : {
+                series: {
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
+                },
+              }),
+        },
+        select: { id: true, seriesId: true },
+      })
+
+      if (!currentChapter) {
+        return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+
+      const duplicate = await tx.chapter.findFirst({
+        where: {
+          seriesId: currentChapter.seriesId,
+          chapterNumber: data.chapterNumber,
+          id: { not: currentChapter.id },
+        },
+        select: { id: true },
+      })
+
+      if (duplicate) {
+        return { ok: false as const, reason: 'DUPLICATE' as const }
+      }
+
+      const updated = await tx.chapter.update({
+        where: { id: currentChapter.id },
+        data: {
+          chapterNumber: data.chapterNumber,
+          title: data.title,
+          coinPrice: data.coinPrice,
+          isPremium: data.isPremium,
+          isLocked: data.isLocked,
+          waitEnabled: data.waitEnabled,
+          waitSeconds: data.waitSeconds,
+        },
+        select: {
+          id: true,
+          chapterNumber: true,
+          title: true,
+          coinPrice: true,
+          isPremium: true,
+          isLocked: true,
+          waitEnabled: true,
+          waitSeconds: true,
+          isPublished: true,
+        },
+      })
+
+      return { ok: true as const, data: updated }
+    }, { isolationLevel: 'Serializable' })
+
+    if (!updateResult.ok) {
+      if (updateResult.reason === 'ACCESS') {
+        return NextResponse.json(
+          { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'DUPLICATE') {
+        return NextResponse.json(
+          { success: false, message: 'Nomor chapter sudah digunakan.' },
+          { status: 409 }
+        )
+      }
+      return NextResponse.json(
+        { success: false, message: 'Chapter tidak ditemukan atau akses ditolak.' },
+        { status: 404 }
+      )
+    }
+
+    const updated = updateResult.data
 
     return NextResponse.json({
       success: true,
@@ -340,6 +404,18 @@ export async function PUT(
     })
   } catch (error) {
     console.error('CHAPTER_SETTINGS_UPDATE_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Chapter sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
 
     return NextResponse.json(
       {
