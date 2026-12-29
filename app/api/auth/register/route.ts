@@ -120,8 +120,6 @@ export async function POST(req: Request) {
       return newUser
     })
 
-    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
-
     return NextResponse.json(
       {
         success: true,
