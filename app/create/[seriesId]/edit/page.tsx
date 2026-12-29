@@ -177,24 +177,24 @@ export default function EditSeriesPage() {
 
   if (sessionStatus === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#172b3d] text-white">
-        <Loader2 size={28} className="animate-spin text-sky-200" />
+      <main className="flex min-h-screen items-center justify-center bg-[#382c39] text-white">
+        <Loader2 size={28} className="animate-spin text-#e7a9c6" />
       </main>
     )
   }
 
   if (sessionStatus === 'unauthenticated' || !canManage) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#172b3d] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#172b3d] p-7 text-center">
-          <AlertCircle size={30} className="mx-auto mb-3 text-sky-200" />
+      <main className="flex min-h-screen items-center justify-center bg-[#382c39] px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#382c39] p-7 text-center">
+          <AlertCircle size={30} className="mx-auto mb-3 text-#e7a9c6" />
           <h1 className="font-['Cambria'] text-xl font-bold">Akses tidak tersedia</h1>
           <p className="mt-2 text-sm text-white/50">
             Masuk dengan akun Creator, Admin, atau Founder untuk mengedit series.
           </p>
           <Link
             href="/login"
-            className="mt-5 inline-flex rounded-xl bg-sky-200 px-4 py-3 text-sm font-semibold text-[#172b3d]"
+            className="mt-5 inline-flex rounded-xl bg-#e7a9c6 px-4 py-3 text-sm font-semibold text-[#382c39]"
           >
             Masuk
           </Link>
@@ -204,23 +204,23 @@ export default function EditSeriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#172b3d] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#382c39] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-sky-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-#e7a9c6"
         >
           <ArrowLeft size={17} />
           Kembali ke Pengelolaan Series
         </Link>
 
-        <section className="rounded-2xl border border-white/10 bg-[#172b3d]/85 p-4 shadow-md shadow-black/10 sm:p-5">
+        <section className="rounded-2xl border border-white/10 bg-[#382c39]/85 p-4 shadow-md shadow-black/10 sm:p-5">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sky-200/15 bg-sky-200/10 text-sky-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-#e7a9c6/15 bg-#e7a9c6/10 text-#e7a9c6">
               <Pencil size={22} />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200/60">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-#e7a9c6/60">
                 ELLARIA CREATOR STUDIO
               </p>
               <h1 className="mt-1 font-['Cambria'] text-xl font-bold">Edit Informasi Series</h1>
@@ -249,7 +249,7 @@ export default function EditSeriesPage() {
                 maxLength={160}
                 value={form.title}
                 onChange={(event) => updateField('title', event.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none transition focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none transition focus:border-#e7a9c6/50"
               />
             </label>
 
@@ -261,7 +261,7 @@ export default function EditSeriesPage() {
                 onChange={(event) =>
                   updateField('alternativeTitle', event.target.value)
                 }
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
               />
             </label>
 
@@ -274,7 +274,7 @@ export default function EditSeriesPage() {
                 onChange={(event) =>
                   updateField('description', event.target.value)
                 }
-                className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
               />
               <span className="mt-1 block text-right text-[11px] text-white/30">
                 {form.description.length}/10000
@@ -288,7 +288,7 @@ export default function EditSeriesPage() {
                   maxLength={120}
                   value={form.author}
                   onChange={(event) => updateField('author', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
                 />
               </label>
 
@@ -298,7 +298,7 @@ export default function EditSeriesPage() {
                   maxLength={120}
                   value={form.artist}
                   onChange={(event) => updateField('artist', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
                 />
               </label>
             </div>
@@ -309,7 +309,7 @@ export default function EditSeriesPage() {
                 <select
                   value={form.type}
                   onChange={(event) => updateField('type', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
                 >
                   <option value="MANHWA">Manhwa</option>
                   <option value="MANGA">Manga</option>
@@ -324,7 +324,7 @@ export default function EditSeriesPage() {
                 <select
                   value={form.status}
                   onChange={(event) => updateField('status', event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-3 py-2.5 text-white outline-none focus:border-sky-200/50"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-3 py-2.5 text-white outline-none focus:border-#e7a9c6/50"
                 >
                   <option value="ONGOING">Ongoing</option>
                   <option value="COMPLETED">Completed</option>
@@ -333,18 +333,18 @@ export default function EditSeriesPage() {
               </label>
             </div>
 
-            <div className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-4 text-xs leading-5 text-white/45">
+            <div className="rounded-xl border border-#e7a9c6/10 bg-#e7a9c6/[0.05] p-4 text-xs leading-5 text-white/45">
               Perubahan ini memperbarui informasi series. Slug/alamat series dan status publikasi tidak diubah dari formulir ini.
             </div>
 
             <div>
               <label className="block text-sm text-white/65">Genre Series</label>
-              <input value={genreSearch} onChange={event => setGenreSearch(event.target.value)} placeholder="Cari genre..." className="mt-2 w-full rounded-xl border border-white/10 bg-[#172b3d] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50" />
-              <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#172b3d] p-2">
+              <input value={genreSearch} onChange={event => setGenreSearch(event.target.value)} placeholder="Cari genre..." className="mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-#e7a9c6/50" />
+              <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-white/10 bg-[#382c39] p-2">
                 <div className="flex flex-wrap gap-2">
                   {genres.filter(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map(genre => {
                     const selected = selectedGenres.includes(genre.id)
-                    return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/60'}`}>{genre.name}</button>
+                    return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-#e7a9c6/40 bg-#e7a9c6/15 text-#f3dce8' : 'border-white/10 bg-white/[0.03] text-white/60'}`}>{genre.name}</button>
                   })}
                   {genres.length === 0 && <p className="px-2 py-3 text-xs text-white/40">Genre belum tersedia.</p>}
                   {genres.length > 0 && !genres.some(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
@@ -356,7 +356,7 @@ export default function EditSeriesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3.5 text-sm font-bold text-[#172b3d] transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-#e7a9c6 px-5 py-3.5 text-sm font-bold text-[#382c39] transition hover:bg-#f3dce8 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 size={17} className="animate-spin" />
