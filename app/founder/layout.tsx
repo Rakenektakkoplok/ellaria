@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth'
+import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -7,7 +8,7 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 export default async function FounderLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: ReactNode
 }) {
   const session = await getServerSession(authOptions)
 
