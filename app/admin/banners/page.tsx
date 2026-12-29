@@ -234,7 +234,7 @@ export default function AdminBannersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#101b2b] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-7xl">
 
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -253,7 +253,7 @@ export default function AdminBannersPage() {
               if (showForm) resetForm()
               setShowForm(current => !current)
             }}
-            className="rounded-xl border border-rose-200/20 bg-rose-200/10 px-5 py-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-200/15"
+            className="rounded-xl border border-sky-200/20 bg-sky-200/10 px-5 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15"
           >
             {showForm
               ? 'Tutup Form'
@@ -294,17 +294,17 @@ export default function AdminBannersPage() {
               />
               <p className="-mt-3 text-right text-xs text-white/40">{form.description.length}/280</p>
 
-              <div className="rounded-lg border border-white/10 bg-[#241d27]/70 p-3">
-                <label className="mb-2 block text-sm font-medium text-rose-100">Gambar banner</label>
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-rose-200 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-200/10 file:px-3 file:py-2 file:text-rose-100" />
-                <p className="mt-2 text-xs text-rose-300">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>
-                {uploading && <p className="mt-2 text-xs text-rose-200">Mengunggah gambar...</p>}
+              <div className="rounded-lg border border-white/10 bg-[#101b2b]/70 p-3">
+                <label className="mb-2 block text-sm font-medium text-sky-100">Gambar banner</label>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-sky-200 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-200/10 file:px-3 file:py-2 file:text-sky-100" />
+                <p className="mt-2 text-xs text-sky-300">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>
+                {uploading && <p className="mt-2 text-xs text-sky-200">Mengunggah gambar...</p>}
                 {imagePreview && <img src={imagePreview} alt="Pratinjau banner" className="mt-3 aspect-video max-h-56 w-full rounded-lg object-cover" />}
                 {form.image && !imagePreview && <p className="mt-2 break-all text-xs text-emerald-300">Gambar berhasil diunggah.</p>}
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-rose-100">Tujuan tombol “Baca Sekarang”</label>
+                <label className="mb-2 block text-sm font-medium text-sky-100">Tujuan tombol “Baca Sekarang”</label>
                 <select
                   value={form.link}
                   onChange={event => setForm(current => ({ ...current, link: event.target.value }))}
@@ -344,7 +344,7 @@ export default function AdminBannersPage() {
             <button
               type="submit"
               disabled={saving || uploading || !form.image}
-              className="mt-5 rounded-xl bg-rose-200 px-6 py-3 text-sm font-semibold text-[#241d27] disabled:opacity-50"
+              className="mt-5 rounded-xl bg-sky-200 px-6 py-3 text-sm font-semibold text-[#101b2b] disabled:opacity-50"
             >
               {saving
                 ? 'Menyimpan...'
@@ -388,7 +388,7 @@ export default function AdminBannersPage() {
                     {banner.title || 'Tanpa judul'}
                   </h3>
 
-                  {banner.description && <p className="mt-2 line-clamp-2 text-sm text-rose-200">{banner.description}</p>}
+                  {banner.description && <p className="mt-2 line-clamp-2 text-sm text-sky-200">{banner.description}</p>}
                   <p className="mt-1 text-xs text-white/35">Tujuan: {banner.link || 'Belum diatur'}</p>
                   <p className="mt-1 text-xs text-white/35">
                     Order: {banner.order}
@@ -411,7 +411,7 @@ export default function AdminBannersPage() {
                     <button
                       type="button"
                       onClick={() => updateBannerStatus(banner.id, !banner.isActive)}
-                      className="rounded-lg border border-rose-200/20 bg-rose-200/10 px-3 py-2 text-xs font-semibold text-rose-100 transition hover:bg-rose-200/15"
+                      className="rounded-lg border border-sky-200/20 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-100 transition hover:bg-sky-200/15"
                     >
                       {banner.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                     </button>
