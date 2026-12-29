@@ -216,6 +216,12 @@ export async function POST() {
     const today = getLocalClaimDate(timezone)
 
     const result = await prisma.$transaction(async (tx) => {
+      const account = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { isBanned: true },
+      })
+      if (!account || account.isBanned) throw new Error('DAILY_REWARD_ACCESS_REVOKED')
+
       const existingClaim = await tx.userDailyReward.findUnique({
         where: {
           userId_claimDate: {
@@ -352,6 +358,9 @@ export async function POST() {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'DAILY_REWARD_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akun tidak dapat mengklaim Daily Reward.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'ALREADY_CLAIMED') {
       return privateJson(
         { success: false, message: 'Kamu sudah mengklaim reward hari ini' },
