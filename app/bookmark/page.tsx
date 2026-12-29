@@ -332,7 +332,7 @@ export default function BookmarkPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {items.map((item) => {
               const isRemoving = removingSeriesId === item.seriesId
               const isAnyRemoving = removingSeriesId !== null
@@ -340,77 +340,63 @@ export default function BookmarkPage() {
               return (
                 <article
                   key={item.bookmarkId}
-                  className="group flex flex-col justify-between overflow-hidden rounded-xl border border-white/[0.08] bg-[#160f18] p-3.5 transition duration-200 hover:border-[#e7a9c6]/35 hover:bg-[#1b1720]"
+                  className="group min-w-0 overflow-hidden rounded-2xl border border-[#f3dce8]/10 bg-[#302331]/70 transition duration-200 hover:border-[#e7a9c6]/35 hover:bg-[#392a38]"
                 >
-                  <div className="flex gap-3.5">
-                    <Link
-                      href={`/series/${item.slug}`}
-                      className="relative h-28 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#211d27]"
-                    >
-                      <img
-                        src={item.cover || '/images/placeholder-cover.jpg'}
-                        alt={item.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    </Link>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                  <Link
+                    href={`/series/${item.slug}`}
+                    className="relative block aspect-[3/4] overflow-hidden bg-[#211923]"
+                  >
+                    <img
+                      src={item.cover || '/images/placeholder-cover.jpg'}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#160f18]/95 via-[#160f18]/10 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <div className="mb-2 flex flex-wrap gap-1.5">
                         {item.type && (
-                          <span className="rounded-md border border-[#e7a9c6]/25 bg-[#e7a9c6]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#e7a9c6]">
+                          <span className="rounded-md border border-white/15 bg-black/35 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-white/85 backdrop-blur-sm">
                             {item.type.replace('_', ' ')}
                           </span>
                         )}
-
                         {item.status && (
-                          <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-white/60">
+                          <span className="rounded-md bg-[#e7a9c6]/85 px-2 py-1 text-[9px] font-semibold text-[#211923]">
                             {item.status}
                           </span>
                         )}
                       </div>
-
-                      <Link
-                        href={`/series/${item.slug}`}
-                        className="mt-1.5 block"
-                      >
-                        <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-[#e7a9c6] sm:text-base">
-                          {item.title}
-                        </h2>
-                      </Link>
-
+                      <h2 className="line-clamp-2 font-[Cambria,Georgia,serif] text-sm font-bold leading-snug text-white sm:text-base">
+                        {item.title}
+                      </h2>
                       {item.author && (
-                        <p className="mt-1 truncate text-xs text-white/45">
+                        <p className="mt-1 truncate text-[10px] text-white/60">
                           {item.author}
                         </p>
                       )}
                     </div>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+                  </Link>
+                  <div className="flex items-center gap-2 p-2.5">
                     <Link
                       href={`/series/${item.slug}`}
-                      className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/80 transition hover:border-[#e7a9c6]/35 hover:bg-[#e7a9c6]/10 hover:text-white"
+                      className="inline-flex h-9 min-w-0 flex-1 items-center justify-center rounded-xl bg-[#e7a9c6] px-2 text-xs font-semibold text-[#211923] transition hover:bg-[#f0bfd5]"
                     >
-                      Lihat Karya
+                      Buka karya
                     </Link>
-
                     <button
                       type="button"
                       onClick={() => handleRemove(item.seriesId, item.title)}
                       disabled={isAnyRemoving}
+                      aria-label={`Hapus ${item.title} dari bookmark`}
                       aria-busy={isRemoving}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-red-400/25 bg-red-500/10 px-3 text-xs font-medium text-red-200 transition hover:border-red-400/45 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.045] text-white/65 transition hover:border-red-300/30 hover:bg-red-400/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isRemoving ? (
-                        <Loader2
-                          className="h-3.5 w-3.5 animate-spin text-red-300"
-                          aria-hidden="true"
-                        />
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                       ) : (
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       )}
-                      <span>{isRemoving ? 'Menghapus...' : 'Hapus'}</span>
                     </button>
                   </div>
                 </article>
