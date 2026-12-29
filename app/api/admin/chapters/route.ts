@@ -180,7 +180,7 @@ export async function POST(req: Request) {
         },
       })
       return created
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return NextResponse.json(
       { success: true, message: 'Chapter berhasil dibuat', data: chapter },
