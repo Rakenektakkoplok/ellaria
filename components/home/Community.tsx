@@ -13,7 +13,7 @@ export default function Community() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xs font-semibold text-white/75">Community</h2>
-          <Link href="/community" className="text-[10px] font-medium text-rose-200/75 transition hover:text-rose-100">
+          <Link href="/community" className="text-[10px] font-medium text-sky-200/75 transition hover:text-slate-100">
             Buka halaman
           </Link>
         </div>
@@ -22,9 +22,9 @@ export default function Community() {
             <Link
               key={href}
               href={href}
-              className="group flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border border-rose-100/10 bg-rose-100/[0.035] px-2 py-3 text-center transition hover:border-rose-100/20 hover:bg-rose-100/[0.07]"
+              className="group flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-100/10 bg-slate-100/[0.035] px-2 py-3 text-center transition hover:border-slate-100/20 hover:bg-slate-100/[0.07]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.07] text-rose-100 transition group-hover:bg-rose-100/[0.12]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-100/15 bg-slate-100/[0.07] text-slate-100 transition group-hover:bg-slate-100/[0.12]">
                 <Icon size={17} strokeWidth={1.8} />
               </span>
               <span className="text-[10px] font-semibold text-white/75">{title}</span>
