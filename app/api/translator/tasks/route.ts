@@ -16,39 +16,31 @@ export async function GET() {
       )
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: {
-        role: true,
-        userRoles: {
-          select: { role: true },
+    const taskResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-      },
-    })
+      })
 
-    if (!user || !(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
-        { success: false, message: 'Akun tidak tersedia.' },
-        { status: 403 }
+      if (!actor || actor.isBanned) {
+        return { tasks: null, reason: 'ACCESS' as const }
+      }
+
+      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)]
+      const canManageAll = roles.some((role) =>
+        ['ADMIN', 'FOUNDER'].includes(role)
       )
-    }
+      const canTranslate = canManageAll || roles.includes('TRANSLATOR')
 
-    const roles = [
-      user.role,
-      ...user.userRoles.map((item) => item.role),
-    ]
+      if (!canTranslate) {
+        return { tasks: null, reason: 'ACCESS' as const }
+      }
 
-    if (!roles.some((role) => ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role))) {
-      return NextResponse.json(
-        { success: false, message: 'Akses Translator diperlukan.' },
-        { status: 403 }
-      )
-    }
-
-    const canManageAll = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
-
-    const tasks =
-      await prisma.translationAssignment.findMany({
+      const tasks = await tx.translationAssignment.findMany({
         where: canManageAll ? {} : { translatorId: session.user.id },
         select: {
           id: true,
@@ -74,11 +66,20 @@ export async function GET() {
           },
         },
         take: 100,
-        orderBy: {
-          updatedAt: 'desc',
-        },
+        orderBy: { updatedAt: 'desc' },
       })
 
+      return { tasks, reason: 'OK' as const }
+    }, { isolationLevel: 'Serializable' })
+
+    if (taskResult.reason === 'ACCESS') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Translator diperlukan atau akun tidak tersedia.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const tasks = taskResult.tasks ?? []
     return NextResponse.json({
       success: true,
       data: tasks,
@@ -90,12 +91,24 @@ export async function GET() {
   } catch (error) {
     console.error('TRANSLATOR_TASKS_ERROR:', error)
 
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Daftar tugas sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     return NextResponse.json(
       {
         success: false,
         message: 'Gagal memuat daftar tugas.',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
