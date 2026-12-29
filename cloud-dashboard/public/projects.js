@@ -139,7 +139,7 @@ connectRepositoryButton.addEventListener('click',async()=>{
   dialog.close();showNotice('Repository '+data.repository.full_name+' berhasil dihubungkan. Build belum dijalankan.');
   await loadProjects();
  }catch(error){dialogHelp.textContent=error instanceof Error?error.message:'Gagal menghubungkan repository.';}
- finally{connectRepositoryButton.disabled=!repositorySelect.value;connectRepositoryButton.textContent='Connect repository';}
+ finally{connectRepositoryButton.disabled=!repositorySelect.value||!branchSelect.value;connectRepositoryButton.textContent='Connect repository';}
 });
 form.addEventListener('submit',async(event)=>{
  event.preventDefault();clearNotice();
