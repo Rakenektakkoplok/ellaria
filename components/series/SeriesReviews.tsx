@@ -394,20 +394,20 @@ export default function SeriesReviews({ seriesId }: Props) {
   const canModerate = currentRoles.some(role => ['ADMIN', 'FOUNDER', 'MODERATOR'].includes(role))
 
   return (
-    <section className="mt-7 rounded-2xl border border-[#e7a9c6]/15 bg-[#382c39]/70 p-4 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
+    <section className="mt-7 rounded-2xl border border-[#B8CDE2]/15 bg-[#1B2A3D]/70 p-4 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[#fff7fa]">
+          <h2 className="text-base font-bold text-[#E5EDF4]">
             Ulasan Pembaca
           </h2>
-          <p className="mt-1 text-[11px] text-[#c9aab8]">
+          <p className="mt-1 text-[11px] text-[#9FB8D4]">
             Bagikan pendapatmu tentang series ini.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#e7a9c6]/15 bg-[#493b49]/70 px-3 py-2 text-center">
-          <p className="text-lg font-bold text-[#fff0f5]">{reviews.length}</p>
-          <p className="text-[9px] text-[#c9aab8]">Ulasan</p>
+        <div className="rounded-xl border border-[#B8CDE2]/15 bg-[#1B2A3D]/70 px-3 py-2 text-center">
+          <p className="text-lg font-bold text-[#E5EDF4]">{reviews.length}</p>
+          <p className="text-[9px] text-[#9FB8D4]">Ulasan</p>
         </div>
       </div>
 
@@ -419,20 +419,20 @@ export default function SeriesReviews({ seriesId }: Props) {
             maxLength={2000}
             rows={3}
             placeholder="Tulis ulasanmu tentang cerita ini..."
-            className="w-full resize-y rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/80 px-4 py-3 text-sm text-[#fff7fa] outline-none transition placeholder:text-[#c9aab8] focus:border-[#e8a9ba]/50 focus:ring-2 focus:ring-[#e8a9ba]/10"
+            className="w-full resize-y rounded-xl border border-[#B8CDE2]/15 bg-[#172536]/80 px-4 py-3 text-sm text-[#E5EDF4] outline-none transition placeholder:text-[#9FB8D4] focus:border-[#DCE7F2]/50 focus:ring-2 focus:ring-[#DCE7F2]/10"
           />
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[10px] text-[#c9aab8]">
+            <span className="text-[10px] text-[#9FB8D4]">
               {content.length}/2000
             </span>
 
-            <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#e0cbd5]">
+            <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#B8CDE2]">
               <input
                 type="checkbox"
                 checked={isSpoiler}
                 onChange={event => setIsSpoiler(event.target.checked)}
-                className="accent-[#e8a9ba]"
+                className="accent-[#DCE7F2]"
               />
               Tandai sebagai spoiler
             </label>
@@ -442,7 +442,7 @@ export default function SeriesReviews({ seriesId }: Props) {
             <button
               type="submit"
               disabled={!content.trim() || sending}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#f3c4d0]/20 bg-[#e8a9ba] px-4 py-2.5 text-xs font-bold text-[#241d27] transition hover:bg-[#ffe0e8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2] px-4 py-2.5 text-xs font-bold text-[#172536] transition hover:bg-[#DCE7F2] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
               Kirim Ulasan
@@ -450,9 +450,9 @@ export default function SeriesReviews({ seriesId }: Props) {
           </div>
         </form>
       ) : (
-        <div className="mb-5 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/60 p-4 text-xs text-[#e0cbd5]">
+        <div className="mb-5 rounded-xl border border-[#B8CDE2]/15 bg-[#172536]/60 p-4 text-xs text-[#B8CDE2]">
           Silakan{' '}
-          <a href="/login" className="font-semibold text-[#f3c4d0] hover:underline">
+          <a href="/login" className="font-semibold text-[#DCE7F2] hover:underline">
             login
           </a>{' '}
           untuk menulis ulasan dan ikut berdiskusi.
@@ -464,7 +464,7 @@ export default function SeriesReviews({ seriesId }: Props) {
           role="status"
           className={`mb-4 flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
             noticeType === 'success'
-              ? 'border-[#e7a9c6]/20 bg-[#493b49]/60 text-[#f3c4d0]'
+              ? 'border-[#B8CDE2]/20 bg-[#1B2A3D]/60 text-[#DCE7F2]'
               : 'border-red-300/20 bg-red-400/10 text-red-200'
           }`}
         >
@@ -479,17 +479,17 @@ export default function SeriesReviews({ seriesId }: Props) {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#c9aab8]">
+        <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#9FB8D4]">
           <Loader2 size={15} className="animate-spin" />
           Memuat ulasan...
         </div>
       ) : reviews.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#e7a9c6]/20 bg-[#302331]/40 px-4 py-9 text-center">
-          <MessageCircle className="mx-auto h-7 w-7 text-[#c9aab8]" />
-          <p className="mt-3 text-sm font-semibold text-[#fff0f5]">
+        <div className="rounded-xl border border-dashed border-[#B8CDE2]/20 bg-[#172536]/40 px-4 py-9 text-center">
+          <MessageCircle className="mx-auto h-7 w-7 text-[#9FB8D4]" />
+          <p className="mt-3 text-sm font-semibold text-[#E5EDF4]">
             Belum ada ulasan
           </p>
-          <p className="mt-1 text-xs text-[#c9aab8]">
+          <p className="mt-1 text-xs text-[#9FB8D4]">
             Jadilah pembaca pertama yang memberikan ulasan.
           </p>
         </div>
@@ -507,10 +507,10 @@ export default function SeriesReviews({ seriesId }: Props) {
             return (
               <article
                 key={review.id}
-                className="rounded-xl border border-[#e7a9c6]/10 bg-[#493b49]/55 p-4"
+                className="rounded-xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/55 p-4"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e7a9c6]/20 bg-[#493b49] text-xs font-bold text-[#fff0f5]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#B8CDE2]/20 bg-[#1B2A3D] text-xs font-bold text-[#E5EDF4]">
                     {review.user.avatar ? (
                       <img src={review.user.avatar} alt="" className="h-full w-full object-cover" />
                     ) : (
@@ -520,43 +520,43 @@ export default function SeriesReviews({ seriesId }: Props) {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-xs font-semibold text-[#fff7fa]">
+                      <span className="text-xs font-semibold text-[#E5EDF4]">
                         {nameOf(review.user)}
                       </span>
-                      <span className="text-[10px] text-[#c9aab8]">
+                      <span className="text-[10px] text-[#9FB8D4]">
                         @{review.user.username}
                       </span>
                       {review.user.role && review.user.role !== 'USER' && (
-                        <span className="rounded-full border border-[#e8a9ba]/20 bg-[#e8a9ba]/10 px-2 py-0.5 text-[9px] text-[#f3c4d0]">
+                        <span className="rounded-full border border-[#DCE7F2]/20 bg-[#DCE7F2]/10 px-2 py-0.5 text-[9px] text-[#DCE7F2]">
                           {review.user.role}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-1 text-[10px] text-[#c9aab8]">
+                    <p className="mt-1 text-[10px] text-[#9FB8D4]">
                       {dateOf(review.createdAt)}
                     </p>
 
                     {isEditingThis ? (
-                      <form onSubmit={saveEdit} className="mt-3 rounded-xl border border-[#e7a9c6]/20 bg-[#302331]/70 p-3">
+                      <form onSubmit={saveEdit} className="mt-3 rounded-xl border border-[#B8CDE2]/20 bg-[#172536]/70 p-3">
                         <textarea
                           value={editContent}
                           onChange={event => setEditContent(event.target.value)}
                           maxLength={2000}
                           rows={4}
                           autoFocus
-                          className="w-full resize-y rounded-lg border border-[#e7a9c6]/15 bg-[#382c39] px-3 py-3 text-xs leading-6 text-[#fff7fa] outline-none placeholder:text-[#c9aab8] focus:border-[#e8a9ba]/50"
+                          className="w-full resize-y rounded-lg border border-[#B8CDE2]/15 bg-[#1B2A3D] px-3 py-3 text-xs leading-6 text-[#E5EDF4] outline-none placeholder:text-[#9FB8D4] focus:border-[#DCE7F2]/50"
                         />
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[10px] text-[#c9aab8]">
+                          <span className="text-[10px] text-[#9FB8D4]">
                             {editContent.length}/2000
                           </span>
-                          <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#e0cbd5]">
+                          <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#B8CDE2]">
                             <input
                               type="checkbox"
                               checked={editSpoiler}
                               onChange={event => setEditSpoiler(event.target.checked)}
-                              className="accent-[#e8a9ba]"
+                              className="accent-[#DCE7F2]"
                             />
                             Tandai sebagai spoiler
                           </label>
@@ -566,14 +566,14 @@ export default function SeriesReviews({ seriesId }: Props) {
                             type="button"
                             onClick={cancelEdit}
                             disabled={savingEdit}
-                            className="rounded-lg border border-[#e7a9c6]/15 px-3 py-2 text-xs text-[#e0cbd5] disabled:opacity-50"
+                            className="rounded-lg border border-[#B8CDE2]/15 px-3 py-2 text-xs text-[#B8CDE2] disabled:opacity-50"
                           >
                             Batal
                           </button>
                           <button
                             type="submit"
                             disabled={!editContent.trim() || savingEdit}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#e8a9ba] px-3 py-2 text-xs font-bold text-[#241d27] disabled:opacity-40"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#DCE7F2] px-3 py-2 text-xs font-bold text-[#172536] disabled:opacity-40"
                           >
                             {savingEdit ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
                             Simpan
@@ -584,7 +584,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                       <button
                         type="button"
                         onClick={() => toggleSpoiler(review.id)}
-                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#302331]/80 px-3 py-4 text-xs text-[#e0cbd5] transition hover:bg-[#493b49]"
+                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#B8CDE2]/20 bg-[#172536]/80 px-3 py-4 text-xs text-[#B8CDE2] transition hover:bg-[#1B2A3D]"
                       >
                         <Eye size={14} />
                         Ulasan mengandung spoiler. Tampilkan?
@@ -595,13 +595,13 @@ export default function SeriesReviews({ seriesId }: Props) {
                           <button
                             type="button"
                             onClick={() => toggleSpoiler(review.id)}
-                            className="mb-2 inline-flex items-center gap-1.5 text-[10px] text-[#c9aab8] hover:text-[#fff0f5]"
+                            className="mb-2 inline-flex items-center gap-1.5 text-[10px] text-[#9FB8D4] hover:text-[#E5EDF4]"
                           >
                             <EyeOff size={12} />
                             Sembunyikan spoiler
                           </button>
                         )}
-                        <p className="whitespace-pre-wrap break-words text-xs leading-6 text-[#e0cbd5]">
+                        <p className="whitespace-pre-wrap break-words text-xs leading-6 text-[#B8CDE2]">
                           {review.content}
                         </p>
                       </div>
@@ -613,7 +613,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                         disabled={liking === review.id}
                         onClick={() => toggleLike(review.id)}
                         className={`inline-flex items-center gap-1.5 text-xs transition disabled:opacity-50 ${
-                          liked ? 'text-[#e5b9c4]' : 'text-[#c9aab8] hover:text-[#e5b9c4]'
+                          liked ? 'text-[#B8CDE2]' : 'text-[#9FB8D4] hover:text-[#B8CDE2]'
                         }`}
                       >
                         {liking === review.id ? (
@@ -628,7 +628,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                         <button
                           type="button"
                           onClick={() => setReplyingTo(replyingTo === review.id ? null : review.id)}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#c9aab8] transition hover:text-[#fff0f5]"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#9FB8D4] transition hover:text-[#E5EDF4]"
                         >
                           <CornerDownRight size={14} />
                           Balas
@@ -639,7 +639,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                         <button
                           type="button"
                           onClick={() => startEdit(review)}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#c9aab8] transition hover:text-[#fff0f5]"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#9FB8D4] transition hover:text-[#E5EDF4]"
                         >
                           <Pencil size={13} />
                           Edit
@@ -654,7 +654,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                             setReportReason(REPORT_REASONS[0])
                             setCustomReason('')
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#c9aab8] transition hover:text-[#fff0f5]"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#9FB8D4] transition hover:text-[#E5EDF4]"
                         >
                           <Flag size={13} />
                           Laporkan
@@ -666,7 +666,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                           type="button"
                           disabled={deleting === review.id}
                           onClick={() => deleteReview(review.id)}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#c9aab8] transition hover:text-red-300 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#9FB8D4] transition hover:text-red-300 disabled:opacity-50"
                         >
                           {deleting === review.id ? (
                             <Loader2 size={13} className="animate-spin" />
@@ -693,12 +693,12 @@ export default function SeriesReviews({ seriesId }: Props) {
                           }))}
                           maxLength={2000}
                           placeholder="Tulis balasan..."
-                          className="min-w-0 flex-1 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/80 px-3 py-2.5 text-xs text-[#fff7fa] outline-none placeholder:text-[#c9aab8] focus:border-[#e8a9ba]/50"
+                          className="min-w-0 flex-1 rounded-xl border border-[#B8CDE2]/15 bg-[#172536]/80 px-3 py-2.5 text-xs text-[#E5EDF4] outline-none placeholder:text-[#9FB8D4] focus:border-[#DCE7F2]/50"
                         />
                         <button
                           type="submit"
                           disabled={!(replyContent[review.id] || '').trim() || sending}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#e8a9ba] px-4 py-2.5 text-xs font-bold text-[#241d27] hover:bg-[#ffe0e8] disabled:opacity-40"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#DCE7F2] px-4 py-2.5 text-xs font-bold text-[#172536] hover:bg-[#DCE7F2] disabled:opacity-40"
                         >
                           {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                           Balas
@@ -707,15 +707,15 @@ export default function SeriesReviews({ seriesId }: Props) {
                     )}
 
                     {isReportingThis && (
-                      <form onSubmit={submitReport} className="mt-4 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/70 p-3">
+                      <form onSubmit={submitReport} className="mt-4 rounded-xl border border-[#B8CDE2]/15 bg-[#172536]/70 p-3">
                         <div className="mb-3 flex items-center justify-between">
-                          <p className="text-xs font-semibold text-[#fff0f5]">
+                          <p className="text-xs font-semibold text-[#E5EDF4]">
                             Laporkan ulasan
                           </p>
                           <button
                             type="button"
                             onClick={() => setReportingId(null)}
-                            className="text-[#c9aab8] hover:text-white"
+                            className="text-[#9FB8D4] hover:text-white"
                             aria-label="Tutup laporan"
                           >
                             <X size={14} />
@@ -726,7 +726,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                           value={reportReason}
                           onChange={event => setReportReason(event.target.value)}
                           disabled={reporting}
-                          className="w-full rounded-lg border border-[#e7a9c6]/15 bg-[#382c39] px-3 py-2.5 text-xs text-[#fff0f5] outline-none"
+                          className="w-full rounded-lg border border-[#B8CDE2]/15 bg-[#1B2A3D] px-3 py-2.5 text-xs text-[#E5EDF4] outline-none"
                         >
                           {REPORT_REASONS.map(reason => (
                             <option key={reason} value={reason}>{reason}</option>
@@ -740,7 +740,7 @@ export default function SeriesReviews({ seriesId }: Props) {
                             maxLength={500}
                             rows={3}
                             placeholder="Jelaskan alasan laporan..."
-                            className="mt-2 w-full rounded-lg border border-[#e7a9c6]/15 bg-[#382c39] px-3 py-2.5 text-xs text-[#fff7fa] outline-none placeholder:text-[#c9aab8]"
+                            className="mt-2 w-full rounded-lg border border-[#B8CDE2]/15 bg-[#1B2A3D] px-3 py-2.5 text-xs text-[#E5EDF4] outline-none placeholder:text-[#9FB8D4]"
                           />
                         )}
 
@@ -749,14 +749,14 @@ export default function SeriesReviews({ seriesId }: Props) {
                             type="button"
                             onClick={() => setReportingId(null)}
                             disabled={reporting}
-                            className="rounded-lg border border-[#e7a9c6]/15 px-3 py-2 text-xs text-[#e0cbd5]"
+                            className="rounded-lg border border-[#B8CDE2]/15 px-3 py-2 text-xs text-[#B8CDE2]"
                           >
                             Batal
                           </button>
                           <button
                             type="submit"
                             disabled={reporting || (reportReason === 'Lainnya' && customReason.trim().length < 3)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#e8a9ba] px-3 py-2 text-xs font-bold text-[#241d27] disabled:opacity-40"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#DCE7F2] px-3 py-2 text-xs font-bold text-[#172536] disabled:opacity-40"
                           >
                             {reporting && <Loader2 size={12} className="animate-spin" />}
                             Kirim Laporan
@@ -766,10 +766,10 @@ export default function SeriesReviews({ seriesId }: Props) {
                     )}
 
                     {review.replies?.length > 0 && (
-                      <div className="mt-4 space-y-3 border-l border-[#e7a9c6]/20 pl-3">
+                      <div className="mt-4 space-y-3 border-l border-[#B8CDE2]/20 pl-3">
                         {review.replies.map(reply => (
                           <div key={reply.id} className="flex items-start gap-2.5">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e7a9c6]/15 bg-[#493b49] text-[10px] font-bold text-[#fff0f5]">
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#B8CDE2]/15 bg-[#1B2A3D] text-[10px] font-bold text-[#E5EDF4]">
                               {reply.user.avatar ? (
                                 <img src={reply.user.avatar} alt="" className="h-full w-full object-cover" />
                               ) : (
@@ -779,17 +779,17 @@ export default function SeriesReviews({ seriesId }: Props) {
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span className="text-[11px] font-semibold text-[#fff0f5]">
+                                <span className="text-[11px] font-semibold text-[#E5EDF4]">
                                   {nameOf(reply.user)}
                                 </span>
-                                <span className="text-[10px] text-[#c9aab8]">
+                                <span className="text-[10px] text-[#9FB8D4]">
                                   @{reply.user.username}
                                 </span>
-                                <span className="text-[10px] text-[#c9aab8]">
+                                <span className="text-[10px] text-[#9FB8D4]">
                                   {dateOf(reply.createdAt)}
                                 </span>
                               </div>
-                              <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[#e0cbd5]">
+                              <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-[#B8CDE2]">
                                 {reply.content}
                               </p>
                             </div>
