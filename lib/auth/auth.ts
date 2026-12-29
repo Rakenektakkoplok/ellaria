@@ -25,7 +25,7 @@ export const authOptions: NextAuthOptions = {
 
         const normalizedEmail = credentials.email.toLowerCase().trim()
         const forwardedFor = request.headers?.['x-forwarded-for']
-        const clientIp = (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0] : '') || request.headers?.['x-real-ip'] || 'unknown'
+        const clientIp = request.headers?.['x-real-ip'] || (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : '') || 'unknown'
         const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
         const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier)
