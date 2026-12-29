@@ -1,5 +1,6 @@
 
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
@@ -78,33 +79,39 @@ export async function POST(req: Request) {
       }
     }
 
-    const existing = await prisma.report.findFirst({
-      where: {
-        userId: session.user.id,
-        targetId: data.targetId,
-        targetType: data.targetType,
-        status: 'PENDING',
-      },
-      select: { id: true },
+    const report = await prisma.$transaction(async (tx) => {
+      const existing = await tx.report.findFirst({
+        where: {
+          userId: session.user.id,
+          targetId: data.targetId,
+          targetType: data.targetType,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      })
+
+      if (existing) return null
+
+      return tx.report.create({
+        data: {
+          userId: session.user.id,
+          targetId: data.targetId,
+          targetType: data.targetType,
+          reason: data.reason,
+          details: data.details?.trim() || null,
+          status: 'PENDING',
+        },
+      })
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     })
 
-    if (existing) {
+    if (!report) {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah melaporkan konten ini' },
         { status: 409 }
       )
     }
-
-    const report = await prisma.report.create({
-      data: {
-        userId: session.user.id,
-        targetId: data.targetId,
-        targetType: data.targetType,
-        reason: data.reason,
-        details: data.details?.trim() || null,
-        status: 'PENDING',
-      },
-    })
 
     return NextResponse.json(
       {
@@ -115,6 +122,12 @@ export async function POST(req: Request) {
       { status: 201 }
     )
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return NextResponse.json(
+        { success: false, message: 'Laporan sedang diproses. Periksa kembali sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: 'Data laporan tidak valid' },
