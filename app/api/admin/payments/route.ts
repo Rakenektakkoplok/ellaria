@@ -219,6 +219,13 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (action === 'APPROVE') {
+      if (payment.expiresAt && payment.expiresAt.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { success: false, message: 'Masa pembayaran sudah berakhir.' },
+          { status: 409 }
+        )
+      }
+
       if (!payment.proofImage) {
         return NextResponse.json(
           {
@@ -255,6 +262,9 @@ export async function PATCH(request: NextRequest) {
           id: paymentId,
           status: PaymentStatus.PENDING,
           provider: 'manual',
+          ...(action === 'APPROVE'
+            ? { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }
+            : {}),
         },
         data: {
           status: newStatus,
@@ -264,6 +274,15 @@ export async function PATCH(request: NextRequest) {
       })
 
       if (updated.count !== 1) {
+        const latestPayment = await tx.payment.findUnique({
+          where: { id: paymentId },
+          select: { status: true, expiresAt: true },
+        })
+        if (latestPayment?.status === PaymentStatus.PENDING &&
+          latestPayment.expiresAt &&
+          latestPayment.expiresAt.getTime() <= Date.now()) {
+          throw new Error('PAYMENT_EXPIRED')
+        }
         throw new Error('PAYMENT_ALREADY_PROCESSED')
       }
 
@@ -353,6 +372,13 @@ export async function PATCH(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'PAYMENT_EXPIRED') {
+      return NextResponse.json(
+        { success: false, message: 'Masa pembayaran sudah berakhir.' },
+        { status: 409 }
+      )
+    }
+
     if (
       error instanceof Error &&
       error.message === 'PAYMENT_ALREADY_PROCESSED'
