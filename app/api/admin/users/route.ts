@@ -278,8 +278,8 @@ export async function PATCH(req: Request) {
 
           await tx.userRole.deleteMany({ where: { userId, role: requestedRole } })
 
-          if (target.role === requestedRole) {
-            const remainingRole = Array.from(targetRoles).find((role) => role !== requestedRole) || Role.USER
+          if (currentTarget.role === requestedRole) {
+            const remainingRole = Array.from(currentTargetRoles).find((role) => role !== requestedRole) || Role.USER
             await tx.user.update({ where: { id: userId }, data: { role: remainingRole } })
           }
         }
@@ -393,7 +393,7 @@ export async function PATCH(req: Request) {
           updatedAt: true,
         },
       })
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     const result = { ...updated, roles: normalizeRoles(updated.role, updated.userRoles) }
 
