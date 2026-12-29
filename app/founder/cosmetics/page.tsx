@@ -45,7 +45,7 @@ export default function FounderCosmeticsPage() {
 
   async function uploadFrameImage(file: File) {
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 3 * 1024 * 1024) {
-      setError('Pilih JPG, PNG, WebP, atau GIF maksimal 5 MB.')
+      setError('Pilih JPG, PNG, WebP, atau GIF maksimal 3 MB.')
       return
     }
     setUploadingImage(true); setError(''); setNotice('')
