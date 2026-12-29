@@ -66,7 +66,7 @@ export default function StreakPrompt({
       className={`mx-auto mb-4 flex max-w-md items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed ${
         streak.isActive
           ? 'border-orange-300/15 bg-orange-300/[0.07] text-orange-100/85'
-          : 'border-rose-200/10 bg-rose-200/[0.045] text-rose-100/75'
+          : 'border-sky-200/10 bg-sky-200/[0.045] text-sky-100/75'
       }`}
     >
       <Flame size={14} className="shrink-0 text-orange-300" />
