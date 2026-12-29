@@ -233,7 +233,9 @@ export async function POST(req: Request) {
         data: {
           userId,
           type: 'PURCHASE',
-          amount: -cost,
+          // Founder access is unlimited and must not create a negative
+          // ledger entry for Coins that were never deducted.
+          amount: currentIsUnlimited ? 0 : -cost,
           balance: wallet.balance,
           description: `${currentIsUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
           referenceId: chapter.id,
@@ -343,7 +345,7 @@ export async function POST(req: Request) {
       message: 'Chapter berhasil dibuka',
       unlocked: true,
       alreadyUnlocked: false,
-      cost,
+      cost: result.isUnlimited ? 0 : cost,
       balance: result.balance,
       isUnlimited: result.isUnlimited,
       creatorCoins: result.creatorCoins,
