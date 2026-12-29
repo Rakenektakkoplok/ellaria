@@ -238,6 +238,74 @@ export async function POST(req: Request, { params }: Context) {
     )
 
     const message = await prisma.$transaction(async (tx) => {
+      const currentSender = await tx.user.findUnique({
+        where: { id: senderId },
+        select: { isBanned: true },
+      })
+      if (!currentSender || currentSender.isBanned) {
+        throw new Error('STORY_REPLY_SENDER_UNAVAILABLE')
+      }
+
+      const currentStory = await tx.story.findUnique({
+        where: { id: storyId },
+        select: {
+          id: true,
+          userId: true,
+          visibility: true,
+          isArchived: true,
+          expiresAt: true,
+          user: { select: { isBanned: true } },
+        },
+      })
+      if (
+        !currentStory ||
+        currentStory.isArchived ||
+        currentStory.expiresAt <= new Date() ||
+        currentStory.user.isBanned ||
+        currentStory.userId !== story.userId
+      ) {
+        throw new Error('STORY_REPLY_STORY_UNAVAILABLE')
+      }
+
+      if (currentStory.visibility === 'PRIVATE') {
+        throw new Error('STORY_REPLY_STORY_UNAVAILABLE')
+      }
+      if (currentStory.visibility === 'FOLLOWERS') {
+        const currentFollow = await tx.follow.findUnique({
+          where: {
+            followerId_followingId: {
+              followerId: senderId,
+              followingId: currentStory.userId,
+            },
+          },
+          select: { id: true },
+        })
+        if (!currentFollow) throw new Error('STORY_REPLY_STORY_UNAVAILABLE')
+      }
+
+      const currentBlock = await tx.userBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: senderId, blockedId: currentStory.userId },
+            { blockerId: currentStory.userId, blockedId: senderId },
+          ],
+        },
+        select: { id: true },
+      })
+      if (currentBlock) throw new Error('STORY_REPLY_BLOCKED')
+
+      const currentConversationParticipants = await tx.conversationParticipant.findMany({
+        where: { conversationId: conversation.id },
+        select: { userId: true },
+      })
+      if (
+        currentConversationParticipants.length !== 2 ||
+        !currentConversationParticipants.some((item) => item.userId === senderId) ||
+        !currentConversationParticipants.some((item) => item.userId === currentStory.userId)
+      ) {
+        throw new Error('STORY_REPLY_CONVERSATION_UNAVAILABLE')
+      }
+
       const currentConversation = await tx.conversation.findUnique({
         where: { id: conversation.id },
         select: {
@@ -305,7 +373,7 @@ export async function POST(req: Request, { params }: Context) {
       })
 
       return created
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     let streak: Record<string, unknown> = {
       qualified: false,
@@ -354,6 +422,23 @@ export async function POST(req: Request, { params }: Context) {
       201
     )
   } catch (error) {
+    if (
+      error instanceof Error &&
+      ['STORY_REPLY_SENDER_UNAVAILABLE', 'STORY_REPLY_STORY_UNAVAILABLE', 'STORY_REPLY_BLOCKED', 'STORY_REPLY_CONVERSATION_UNAVAILABLE'].includes(error.message)
+    ) {
+      return response(
+        { success: false, message: 'Story, akun, atau izin percakapan sudah tidak tersedia. Muat ulang lalu coba lagi.' },
+        403
+      )
+    }
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return response(
+        { success: false, message: 'Percakapan atau izin akses berubah bersamaan. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
     if (error instanceof Error && error.message === 'STORY_REPLY_REQUEST_PENDING') {
       return response(
         {
