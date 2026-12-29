@@ -90,6 +90,12 @@ async function getAccess(messageId: string, userId: string) {
 
 async function updateMessageWithAccess(messageId: string, userId: string, data: { content: string; isEdited: boolean } | { content: ''; isDeleted: true }) {
   return prisma.$transaction(async (tx) => {
+    const actor = await tx.user.findUnique({
+      where: { id: userId },
+      select: { isBanned: true },
+    })
+    if (!actor || actor.isBanned) throw new Error('MESSAGE_ACCESS_REVOKED')
+
     const message = await tx.directMessage.findUnique({
       where: { id: messageId },
       select: { id: true, senderId: true, conversationId: true, isDeleted: true },
