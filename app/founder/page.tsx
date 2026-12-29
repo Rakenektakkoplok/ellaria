@@ -73,6 +73,7 @@ const founderSections = [
     links: [
       { href: '/admin/payments', label: 'Pembayaran', detail: 'Tinjau pembayaran pengguna' },
       { href: '/admin/coins/packages', label: 'Paket Coins', detail: 'Atur nominal dan harga paket Coins' },
+      { href: '/admin/coins/transactions', label: 'Riwayat Coins', detail: 'Telusuri seluruh transaksi dan perubahan saldo' },
       { href: '/admin/vouchers', label: 'Voucher', detail: 'Kelola kode voucher' },
       { href: '/founder/rewards', label: 'Misi & Daily Reward', detail: 'Atur misi dan hadiah' },
       { href: '/founder/cosmetics', label: 'Shop & kosmetik', detail: 'Kelola katalog item kosmetik' },
