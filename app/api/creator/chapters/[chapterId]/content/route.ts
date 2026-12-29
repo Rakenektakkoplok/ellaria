@@ -265,6 +265,7 @@ export async function PUT(
         ? [actor.role, ...actor.userRoles.map((item) => item.role)]
         : []
       const isAdmin = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const isFounder = roles.includes('FOUNDER')
       const canEdit = !!actor && !actor.isBanned &&
         roles.some((role) => ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role))
 
@@ -287,11 +288,24 @@ export async function PUT(
         select: {
           id: true,
           contentType: true,
-          series: { select: { type: true } },
+          series: {
+            select: {
+              type: true,
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+            },
+          },
         },
       })
 
       if (!currentChapter) throw new Error('NOVEL_CONTENT_ACCESS_REVOKED')
+      const ownerRoles = [
+        ...(currentChapter.series.owner ? [currentChapter.series.owner.role] : []),
+        ...(currentChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+        ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes('FOUNDER') && !isFounder) throw new Error('NOVEL_CONTENT_FOUNDER_PROTECTED')
 
       const stillNovel =
         String(currentChapter.contentType || currentChapter.series.type).toUpperCase() === 'NOVEL'
@@ -318,6 +332,12 @@ export async function PUT(
     if (error instanceof Error && error.message === 'NOVEL_CONTENT_ACCESS_REVOKED') {
       return privateJson(
         { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'NOVEL_CONTENT_FOUNDER_PROTECTED') {
+      return privateJson(
+        { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
         { status: 403 }
       )
     }
