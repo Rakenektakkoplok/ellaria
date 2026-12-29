@@ -87,7 +87,7 @@ function statusClass(status: string) {
   if (status === 'PENDING') return 'border-amber-400/20 bg-amber-400/10 text-amber-200'
   if (status === 'RESOLVED') return 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
   if (status === 'REJECTED') return 'border-red-400/20 bg-red-400/10 text-red-200'
-  return 'border-rose-400/20 bg-rose-400/10 text-rose-200'
+  return 'border-sky-400/20 bg-sky-400/10 text-sky-200'
 }
 
 export default function ModeratorReportsPage() {
@@ -226,23 +226,23 @@ export default function ModeratorReportsPage() {
   }, [reports, search])
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
+    <main className="min-h-screen bg-[#172536] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/moderator"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/65 transition hover:border-rose-200/25 hover:bg-white/[0.07] hover:text-white"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/65 transition hover:border-sky-200/25 hover:bg-white/[0.07] hover:text-white"
         >
           Kembali ke Moderator Panel
         </Link>
 
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8CDE2]">
               Ellaria Control
             </p>
 
             <h1 className="mt-1 flex items-center gap-2 font-[Cambria,Georgia,serif] text-xl font-bold sm:text-2xl">
-              <ShieldCheck className="h-7 w-7 text-[#f3dce8]" />
+              <ShieldCheck className="h-7 w-7 text-[#DCE7F2]" />
               Pusat Laporan
             </h1>
 
@@ -262,10 +262,10 @@ export default function ModeratorReportsPage() {
           </button>
         </div>
 
-        <section className="mb-4 rounded-xl border border-[#e7a9c6]/15 bg-[#e7a9c6]/[0.045] p-3 sm:p-4">
+        <section className="mb-4 rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.045] p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-              <AlertTriangle className="h-4 w-4 text-[#e7a9c6]" />
+              <AlertTriangle className="h-4 w-4 text-[#B8CDE2]" />
               {visibleReports.length} laporan ditampilkan
             </div>
 
@@ -282,7 +282,7 @@ export default function ModeratorReportsPage() {
                 onClick={() => { setReports([]); setPage(1); setHasMore(false); setStatus(filter.value) }}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   status === filter.value
-                    ? 'border-[#e7a9c6]/35 bg-[#e7a9c6]/15 text-[#f3dce8]'
+                    ? 'border-[#B8CDE2]/35 bg-[#B8CDE2]/15 text-[#DCE7F2]'
                     : 'border-white/10 bg-black/10 text-white/50 hover:bg-white/[0.07] hover:text-white/80'
                 }`}
               >
@@ -298,7 +298,7 @@ export default function ModeratorReportsPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari alasan, pelapor, konten, atau ID..."
-              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#e7a9c6]/50"
+              className="w-full rounded-xl border border-white/10 bg-black/20 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#B8CDE2]/50"
             />
           </div>
         </section>
@@ -380,7 +380,7 @@ export default function ModeratorReportsPage() {
               return (
                 <article
                   key={reportKey}
-                  className="rounded-xl border border-[#e7a9c6]/15 bg-[#e7a9c6]/[0.035] p-4 sm:p-5"
+                  className="rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.035] p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +438,7 @@ export default function ModeratorReportsPage() {
                   </div>
 
                   <div className="mt-4 rounded-xl border border-white/[0.07] bg-black/20 p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#e7a9c6]/65">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B8CDE2]/65">
                       Alasan laporan
                     </p>
 
@@ -578,7 +578,7 @@ export default function ModeratorReportsPage() {
                         type="button"
                         disabled={Boolean(processingAction) || report.status === 'REVIEWED'}
                         onClick={() => handleAction(report, 'REVIEWED')}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/25 bg-rose-400/10 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         {isReviewingThis ? 'Memproses...' : 'Tandai Ditinjau'}
