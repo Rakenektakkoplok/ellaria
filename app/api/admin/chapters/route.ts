@@ -62,6 +62,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
     const seriesId = String(body.seriesId || '')
     const rawNumber = body.chapterNumber ?? body.number
@@ -85,13 +87,47 @@ export async function POST(req: Request) {
       )
     }
 
-    const series = await prisma.series.findUnique({ where: { id: seriesId } })
+    const series = await prisma.series.findUnique({
+      where: { id: seriesId },
+      include: { owner: { select: { role: true, userRoles: { select: { role: true } } } } },
+    })
     if (!series) {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan' }, { status: 404 })
     }
 
-    const chapter = await prisma.chapter.create({
-      data: { seriesId, chapterNumber, title, coinPrice },
+    const actor = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+    })
+    const actorRoles = new Set<Role>([
+      ...(actor ? [actor.role] : []),
+      ...(actor?.userRoles.map((item) => item.role) ?? []),
+    ])
+    if (!actor || actor.isBanned || (!actorRoles.has(Role.ADMIN) && !actorRoles.has(Role.FOUNDER))) {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    const ownerRoles = new Set<Role>([
+      ...(series.owner ? [series.owner.role] : []),
+      ...(series.owner?.userRoles.map((item) => item.role) ?? []),
+    ])
+    if (ownerRoles.has(Role.FOUNDER) && !actorRoles.has(Role.FOUNDER)) {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
+    }
+
+    const chapter = await prisma.$transaction(async (tx) => {
+      const created = await tx.chapter.create({
+        data: { seriesId, chapterNumber, title, coinPrice },
+      })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'CHAPTER_CREATED',
+          targetId: created.id,
+          targetType: 'CHAPTER',
+          details: { seriesId, seriesTitle: series.title, chapterNumber, title, coinPrice },
+        },
+      })
+      return created
     })
 
     return NextResponse.json(
