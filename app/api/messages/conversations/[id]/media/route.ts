@@ -332,6 +332,13 @@ export async function POST(
       201
     )
   } catch (error) {
+    if (error instanceof Error && error.message === 'DM_MEDIA_ACCESS_REVOKED') {
+      return respond(
+        { success: false, message: 'Akses percakapan sudah tidak tersedia.' },
+        403
+      )
+    }
+
     console.error('SEND_DM_MEDIA_ERROR:', error)
 
     return respond(
