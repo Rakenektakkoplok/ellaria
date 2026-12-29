@@ -69,6 +69,7 @@ export async function POST(req: Request) {
       if (kind === 'item') {
         const product = await tx.inventoryItem.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userInventory.findFirst({ where: { userId, itemId: id }, select: { id: true } })
         if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
       if (kind === 'banner') {
         const product = await tx.profileBanner.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userProfileBanner.findUnique({ where: { userId_bannerId: { userId, bannerId: id } } })
         if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -103,6 +105,7 @@ export async function POST(req: Request) {
       if (kind === 'bannerEffect') {
         const product = await tx.bannerEffect.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userBannerEffect.findUnique({ where: { userId_effectId: { userId, effectId: id } } })
         if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -120,6 +123,7 @@ export async function POST(req: Request) {
       if (kind === 'chatBubble') {
         const product = await tx.chatBubble.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userChatBubble.findUnique({ where: { userId_bubbleId: { userId, bubbleId: id } } })
         if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -137,6 +141,7 @@ export async function POST(req: Request) {
       if (kind === 'frame') {
         const product = await tx.avatarFrame.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userAvatarFrame.findUnique({ where: { userId_frameId: { userId, frameId: id } } })
         if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -155,6 +160,7 @@ export async function POST(req: Request) {
 
       const product = await tx.title.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
       if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
       const existing = await tx.userTitle.findUnique({ where: { userId_titleId: { userId, titleId: id } } })
       if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
       await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
@@ -175,6 +181,7 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof Error && error.message === 'INSUFFICIENT_COINS') return NextResponse.json({ success: false, message: 'Coins tidak cukup.' }, { status: 409 })
     if (error instanceof Error && error.message === 'PRODUCT_NOT_AVAILABLE') return NextResponse.json({ success: false, message: 'Produk tidak tersedia.' }, { status: 404 })
+    if (error instanceof Error && error.message === 'INVALID_PRODUCT_PRICE') return NextResponse.json({ success: false, message: 'Harga produk tidak valid. Hubungi admin.' }, { status: 409 })
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return NextResponse.json({ success: false, message: 'Produk sudah dimiliki.' }, { status: 409 })
     console.error('SHOP_COSMETICS_POST:', error)
     return NextResponse.json({ success: false, message: 'Pembelian gagal diproses.' }, { status: 500 })
