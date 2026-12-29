@@ -33,36 +33,108 @@ function toLocalDateTime(value: string | null): string {
 }
 
 
-function FounderQuickLinks() {
-  const links = [
-    { href: '/founder/rewards', label: 'Misi & Daily Reward' },
-    { href: '/founder/bulk-import', label: 'Bulk Import Center' },
-    { href: '/founder/cosmetics', label: 'Shop & Kosmetik' },
-    { href: '/founder/role-applications', label: 'Pengajuan Creator & Translator' },
-    { href: '/admin/moderator-applications', label: 'Pengajuan Moderator' },
-    { href: '/admin/series', label: 'Kelola & Hapus Karya' },
-    { href: '/admin/chapters', label: 'Kelola Chapter' },
-    { href: '/admin/announcements', label: 'Edit Pengumuman' },
-    { href: '/admin/reports', label: 'Pusat Laporan' },
-    { href: '/moderator', label: 'Moderator Panel' },
-  ]
+const founderSections = [
+  {
+    title: 'Kontrol utama',
+    description: 'Ringkasan operasional dan akses ke seluruh area pengelolaan.',
+    links: [
+      { href: '/admin/dashboard', label: 'Dashboard Admin', detail: 'Statistik, aktivitas terbaru, dan status sistem' },
+      { href: '/admin/settings', label: 'Pengaturan sistem', detail: 'Konfigurasi pengelolaan Ellaria' },
+      { href: '/founder', label: 'Maintenance pembacaan', detail: 'Atur status dan pesan maintenance' },
+    ],
+  },
+  {
+    title: 'Pengguna & komunitas',
+    description: 'Kelola akun, peran, permohonan, dan aktivitas komunitas.',
+    links: [
+      { href: '/admin/users', label: 'Manajemen pengguna', detail: 'Akun, status, dan pengelolaan pengguna' },
+      { href: '/founder/role-applications', label: 'Pengajuan Creator & Translator', detail: 'Tinjau permohonan role kreator dan penerjemah' },
+      { href: '/admin/moderator-applications', label: 'Pengajuan Moderator', detail: 'Tinjau calon moderator' },
+      { href: '/moderator', label: 'Moderator Panel', detail: 'Penanganan laporan dan moderasi' },
+      { href: '/admin/community', label: 'Manajemen komunitas', detail: 'Kontrol konten komunitas' },
+    ],
+  },
+  {
+    title: 'Konten & publikasi',
+    description: 'Kelola karya, chapter, tampilan, dan komunikasi resmi.',
+    links: [
+      { href: '/admin/series', label: 'Manajemen karya', detail: 'Kelola dan hapus karya' },
+      { href: '/admin/chapters', label: 'Manajemen chapter', detail: 'Kelola publikasi chapter' },
+      { href: '/admin/banners', label: 'Banner', detail: 'Kelola banner yang ditampilkan' },
+      { href: '/admin/announcements', label: 'Pengumuman', detail: 'Buat dan edit pengumuman' },
+      { href: '/admin/notifications', label: 'Notifikasi', detail: 'Kelola notifikasi sistem' },
+      { href: '/founder/bulk-import', label: 'Bulk Import Center', detail: 'Impor data konten secara massal' },
+    ],
+  },
+  {
+    title: 'Keuangan & reward',
+    description: 'Kontrol transaksi, voucher, Coins, misi, dan item Shop.',
+    links: [
+      { href: '/admin/payments', label: 'Pembayaran', detail: 'Tinjau pembayaran pengguna' },
+      { href: '/admin/vouchers', label: 'Voucher', detail: 'Kelola kode voucher' },
+      { href: '/founder/rewards', label: 'Misi & Daily Reward', detail: 'Atur misi dan hadiah' },
+      { href: '/founder/cosmetics', label: 'Shop & kosmetik', detail: 'Kelola katalog item kosmetik' },
+    ],
+  },
+  {
+    title: 'Keamanan & laporan',
+    description: 'Pantau laporan pengguna dan jejak aktivitas pengelola.',
+    links: [
+      { href: '/admin/reports', label: 'Pusat laporan', detail: 'Tinjau laporan konten dan akun' },
+      { href: '/admin/dashboard', label: 'Aktivitas & audit', detail: 'Lihat aktivitas terbaru di dashboard' },
+    ],
+  },
+]
 
+function FounderQuickLinks() {
   return (
-    <nav aria-label="Founder quick navigation" className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="flex min-h-12 items-center justify-between rounded-xl border border-pink-300/15 bg-rose-400/[0.06] px-4 py-3 text-sm font-medium text-pink-100 transition hover:border-pink-200/30 hover:bg-pink-300/[0.11]"
+    <section aria-label="Founder control center" className="mb-7 space-y-4">
+      <header>
+        <div className="flex items-center gap-2 text-[#B8CDE2]">
+          <ShieldCheck size={18} />
+          <span className="text-xs font-semibold uppercase tracking-[0.16em]">
+            Founder Control Center
+          </span>
+        </div>
+        <h1 className="mt-2 text-xl font-semibold text-white">Pusat Kendali Ellaria</h1>
+        <p className="mt-1 text-sm text-white/50">
+          Satu tempat untuk membuka seluruh panel pengelolaan yang tersedia.
+        </p>
+      </header>
+
+      {founderSections.map((section) => (
+        <section
+          key={section.title}
+          className="rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:p-4"
         >
-          {link.label}
-          <span aria-hidden="true" className="text-pink-200/60">→</span>
-        </Link>
+          <h2 className="text-sm font-semibold text-white">{section.title}</h2>
+          <p className="mt-1 text-xs text-white/45">{section.description}</p>
+          <nav className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {section.links.map((link) => (
+              <Link
+                key={link.href + link.label}
+                href={link.href}
+                className="group flex min-h-16 items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#172638]/55 px-3 py-3 transition hover:border-[#9FB8D4]/35 hover:bg-[#243A52]/65"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-[#E5EDF4]">
+                    {link.label}
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-white/40">
+                    {link.detail}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-[#9FB8D4] transition group-hover:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+            ))}
+          </nav>
+        </section>
       ))}
-    </nav>
+    </section>
   )
 }
-
 export default function FounderPage() {
   const [data, setData] = useState<MaintenanceData>(DEFAULT_DATA)
   const [estimatedEnd, setEstimatedEnd] = useState('')
