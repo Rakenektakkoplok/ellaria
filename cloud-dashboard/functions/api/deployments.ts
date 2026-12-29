@@ -36,7 +36,7 @@ function decode(value: string): Uint8Array {
 }
 function decodeJson<T>(value: string): T { return JSON.parse(new TextDecoder().decode(decode(value))) as T }
 async function authorize(request: Request, env: Env): Promise<boolean> {
-  const team = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\\/\\//, '').replace(/\\/$/, '')
+  const team = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')
   const audience = env.CF_ACCESS_AUD?.trim()
   const allowed = env.CLOUD_DASHBOARD_ALLOWED_EMAIL?.trim().toLowerCase()
   const token = request.headers.get('cf-access-jwt-assertion')
