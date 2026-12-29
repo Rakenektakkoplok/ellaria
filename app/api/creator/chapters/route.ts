@@ -222,6 +222,8 @@ export async function GET(req: Request) {
     return NextResponse.json({
       success: true,
       data: chapters,
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CREATOR_CHAPTERS_GET_ERROR:', error)
