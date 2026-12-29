@@ -424,6 +424,9 @@ export async function PATCH(req: Request) {
     if (error instanceof Error && error.message === 'FOUNDER_ROLE_PROTECTED') {
       return privateJson({ success: false, message: 'Role Founder tidak dapat dicabut langsung' }, { status: 403 })
     }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Data akun berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('ADMIN USERS PATCH ERROR:', error)
     return privateJson({ success: false, message: 'Gagal memperbarui user' }, { status: 500 })
   }
