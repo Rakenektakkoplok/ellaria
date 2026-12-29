@@ -96,7 +96,7 @@ export async function POST(req: Request) {
         select: { id: true },
       })
 
-      if (existing) return null
+      if (existing) return { duplicate: true as const }
 
       const created = await tx.report.create({
         data: {
@@ -120,8 +120,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const report = reportResult.report
-    if (!report) {
+    if ('duplicate' in reportResult) {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah melaporkan konten ini' },
         { status: 409 }
@@ -132,7 +131,7 @@ export async function POST(req: Request) {
       {
         success: true,
         message: 'Laporan berhasil dikirim',
-        reportId: report.id,
+        reportId: reportResult.report.id,
       },
       { status: 201 }
     )
