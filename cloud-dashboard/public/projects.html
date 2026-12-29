@@ -51,6 +51,16 @@
           <div id="project-list" class="project-list" aria-live="polite"><div class="empty">Memuat project…</div></div>
         </div>
       </section>
+      <dialog class="repo-dialog" id="repo-dialog" aria-labelledby="repo-title">
+        <form method="dialog" class="dialog-close"><button class="btn" aria-label="Close">Close</button></form>
+        <div class="dialog-heading"><span class="tag">GitHub integration</span><h3 id="repo-title">Connect a repository</h3><p>Repository akan ditautkan ke project. Belum ada build atau deployment yang dijalankan.</p></div>
+        <label for="installation-select">GitHub installation</label>
+        <select id="installation-select"><option value="">Loading installations…</option></select>
+        <label for="repository-select">Repository</label>
+        <select id="repository-select" disabled><option value="">Pilih installation terlebih dahulu</option></select>
+        <div class="dialog-actions"><button class="btn" id="load-repositories" type="button">Load repositories</button><button class="btn primary" id="connect-repository" type="button" disabled>Connect repository</button></div>
+        <p class="field-help" id="repo-dialog-help" aria-live="polite"></p>
+      </dialog>
       <footer class="foot"><span>Ellaria Cloud · Project management</span><span>Development environment · No Production changes</span></footer>
     </main>
   </div>
