@@ -8,6 +8,12 @@ import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
 
+const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
+
+function privateJson(body: Record<string, unknown>, init?: { status?: number }) {
+  return NextResponse.json(body, { ...init, headers: privateHeaders })
+}
+
 const querySchema = z.object({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   status: z.enum(['ALL', 'PENDING', 'AVAILABLE', 'REVERSED']).default('ALL'),
@@ -18,7 +24,7 @@ export async function GET(req: Request) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan masuk terlebih dahulu.' },
         { status: 401 }
       )
@@ -35,7 +41,7 @@ export async function GET(req: Request) {
 
     const active = await isActiveUser(session.user.id)
     if (!user || user.isBanned || !active) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak tersedia.' },
         { status: 403 }
       )
@@ -51,7 +57,7 @@ export async function GET(req: Request) {
       !roles.has('ADMIN') &&
       !roles.has('FOUNDER')
     ) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akses Creator diperlukan.' },
         { status: 403 }
       )
@@ -64,7 +70,7 @@ export async function GET(req: Request) {
     })
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Filter tidak valid.' },
         { status: 400 }
       )
@@ -79,7 +85,7 @@ export async function GET(req: Request) {
     })
 
     if (!creatorProfile) {
-      return NextResponse.json({
+      return privateJson({
         success: true,
         data: [],
         pagination: {
@@ -130,7 +136,7 @@ export async function GET(req: Request) {
       prisma.creatorEarning.count({ where }),
     ])
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: items.map(item => ({
         id: item.id,
@@ -153,7 +159,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('GET /api/creator/earnings error:', error)
 
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal memuat riwayat pendapatan.' },
       { status: 500 }
     )
