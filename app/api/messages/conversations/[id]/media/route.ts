@@ -232,6 +232,40 @@ export async function POST(
     )
 
     const message = await prisma.$transaction(async (tx) => {
+      const [currentConversation, currentParticipant] = await Promise.all([
+        tx.conversation.findUnique({
+          where: { id: conversationId },
+          select: { requestStatus: true, isGroup: true },
+        }),
+        tx.conversationParticipant.findFirst({
+          where: { conversationId, userId },
+          select: { id: true },
+        }),
+      ])
+
+      if (!currentConversation || currentConversation.requestStatus !== 'ACCEPTED' || !currentParticipant) {
+        throw new Error('DM_MEDIA_ACCESS_REVOKED')
+      }
+
+      if (!currentConversation.isGroup) {
+        const currentOther = await tx.conversationParticipant.findFirst({
+          where: { conversationId, userId: { not: userId } },
+          select: { userId: true },
+        })
+        if (!currentOther) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+
+        const currentBlock = await tx.userBlock.findFirst({
+          where: {
+            OR: [
+              { blockerId: userId, blockedId: currentOther.userId },
+              { blockerId: currentOther.userId, blockedId: userId },
+            ],
+          },
+          select: { id: true },
+        })
+        if (currentBlock) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+      }
+
       const created = await tx.directMessage.create({
         data: {
           conversationId,
