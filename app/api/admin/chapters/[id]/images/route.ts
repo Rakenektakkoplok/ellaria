@@ -40,7 +40,7 @@ async function getAdminId() {
   return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? user.id : null
 }
 
-async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string) {
+async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string, chapterId: string) {
   const user = await tx.user.findUnique({
     where: { id: userId },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -51,6 +51,19 @@ async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: st
   ])
   if (!user || user.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
     throw new Error('ADMIN_ACCESS_REVOKED')
+  }
+
+  const chapter = await tx.chapter.findUnique({
+    where: { id: chapterId },
+    select: { id: true, series: { select: { owner: { select: { role: true, userRoles: { select: { role: true } } } } } } },
+  })
+  if (!chapter) throw new Error('CHAPTER_NOT_FOUND')
+  const ownerRoles = new Set<Role>([
+    ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+    ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (ownerRoles.has(Role.FOUNDER) && !roles.has(Role.FOUNDER)) {
+    throw new Error('FOUNDER_CONTENT_PROTECTED')
   }
 }
 
@@ -99,6 +112,9 @@ function handleError(error: unknown, fallback: string) {
   }
   if (error instanceof Error && error.message === 'CHAPTER_NOT_FOUND') {
     return NextResponse.json({ success: false, message: 'Chapter tidak ditemukan.' }, { status: 404 })
+  }
+  if (error instanceof Error && error.message === 'FOUNDER_CONTENT_PROTECTED') {
+    return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
   }
   if (error instanceof Error && error.message === 'CHAPTER_IS_NOVEL') {
     return NextResponse.json({ success: false, message: 'Chapter novel menggunakan konten teks, bukan halaman gambar.' }, { status: 400 })
@@ -155,7 +171,7 @@ export async function POST(req: Request, context: ImageRouteContext) {
     const storage = getStorageProvider()
     const url = await storage.getUrl(validated.storageKey)
     const saved = await prisma.$transaction(async (tx) => {
-      await assertAdminInTransaction(tx, userId)
+      await assertAdminInTransaction(tx, userId, id)
       const chapter = await tx.chapter.findUnique({
         where: { id },
         select: { id: true, contentType: true },
@@ -204,7 +220,7 @@ export async function PATCH(req: Request, context: ImageRouteContext) {
     const body = reorderImagesSchema.parse(await req.json())
 
     const images = await prisma.$transaction(async (tx) => {
-      await assertAdminInTransaction(tx, userId)
+      await assertAdminInTransaction(tx, userId, id)
       const chapter = await tx.chapter.findUnique({ where: { id }, select: { id: true } })
       if (!chapter) throw new Error('CHAPTER_NOT_FOUND')
       const current = await tx.chapterImage.findMany({
@@ -255,7 +271,7 @@ export async function DELETE(req: Request, context: ImageRouteContext) {
     if (body.storageKey) {
       if (!isOwnedChapterStorageKey(body.storageKey, userId, id)) throw new Error('CHAPTER_IMAGE_STORAGE_KEY_INVALID')
       const canDelete = await prisma.$transaction(async (tx) => {
-        await assertAdminInTransaction(tx, userId)
+        await assertAdminInTransaction(tx, userId, id)
         const chapter = await tx.chapter.findUnique({ where: { id }, select: { id: true } })
         if (!chapter) throw new Error('CHAPTER_NOT_FOUND')
         const referenced = await tx.chapterImage.findFirst({ where: { storageKey: body.storageKey }, select: { id: true } })
@@ -267,7 +283,7 @@ export async function DELETE(req: Request, context: ImageRouteContext) {
     }
 
     const deleted = await prisma.$transaction(async (tx) => {
-      await assertAdminInTransaction(tx, userId)
+      await assertAdminInTransaction(tx, userId, id)
       const image = await tx.chapterImage.findFirst({
         where: {
           chapterId: id,
