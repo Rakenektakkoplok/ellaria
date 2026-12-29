@@ -100,11 +100,11 @@ export default function CommunityPage() {
   const hasGlobal = communities.some(item => item.type?.toLowerCase() === 'global')
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white sm:px-5">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto max-w-5xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9C8D8]">Ellaria Control</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8CDE2]">Ellaria Control</p>
             <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-bold">Community</h1>
             <p className="mt-1 text-sm text-white/45">Kelola ruang komunitas dan Global Chat.</p>
           </div>
@@ -119,10 +119,10 @@ export default function CommunityPage() {
           </button>
         </div>
 
-        <section className="mb-4 rounded-xl border border-[#D9C8D8]/20 bg-gradient-to-br from-[#D9C8D8]/[0.13] via-white/[0.04] to-transparent p-4 shadow-md backdrop-blur-md sm:p-5">
+        <section className="mb-4 rounded-xl border border-[#B8CDE2]/20 bg-gradient-to-br from-[#B8CDE2]/[0.13] via-white/[0.04] to-transparent p-4 shadow-md backdrop-blur-md sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/10 p-3 text-[#F0E8F0]">
+              <div className="rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 p-3 text-[#DCE7F2]">
                 <MessageCircle className="h-6 w-6" />
               </div>
               <div>
@@ -139,7 +139,7 @@ export default function CommunityPage() {
               type="button"
               onClick={setupGlobalChat}
               disabled={creatingGlobal || hasGlobal}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D9C8D8] px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-[#F0E8F0] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#B8CDE2] px-4 py-3 text-sm font-semibold text-[#1B2A3D] transition hover:bg-[#DCE7F2] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {creatingGlobal ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               {hasGlobal ? 'Global Chat sudah ada' : creatingGlobal ? 'Menyiapkan...' : 'Buat Global Chat'}
@@ -169,9 +169,9 @@ export default function CommunityPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold">{community.name}</h3>
-                    <p className="mt-1 text-[10px] uppercase tracking-wider text-[#F0E8F0]">{community.type}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-wider text-[#DCE7F2]">{community.type}</p>
                   </div>
-                  <MessageCircle className="h-5 w-5 text-[#D9C8D8]" />
+                  <MessageCircle className="h-5 w-5 text-[#B8CDE2]" />
                 </div>
                 <p className="mt-3 min-h-10 text-sm leading-5 text-white/45">{community.description || 'Belum ada deskripsi.'}</p>
                 <div className="mt-4 flex items-center gap-4 text-xs text-white/35">
@@ -181,7 +181,7 @@ export default function CommunityPage() {
                 <button
                   type="button"
                   onClick={() => joinCommunity(community.id)}
-                  className="mt-4 w-full rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/10 px-4 py-2.5 text-sm font-medium text-[#F0E8F0] transition hover:bg-[#D9C8D8]/20"
+                  className="mt-4 w-full rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-4 py-2.5 text-sm font-medium text-[#DCE7F2] transition hover:bg-[#B8CDE2]/20"
                 >
                   Gabung
                 </button>
