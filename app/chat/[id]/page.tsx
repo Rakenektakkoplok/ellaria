@@ -95,6 +95,34 @@ type Conversation = {
   } | null
 }
 
+type AblyEvent = {
+  data?: Record<string, unknown>
+}
+
+type AblyPresenceMember = {
+  clientId?: string | null
+}
+
+type AblyChannel = {
+  subscribe: (event: string, listener: (event: AblyEvent) => void) => void
+  unsubscribe: () => void
+  presence: {
+    get: () => Promise<AblyPresenceMember[]>
+    subscribe: (event: string, listener: () => void) => void
+    enter: () => Promise<unknown>
+    leave: () => Promise<unknown>
+  }
+}
+
+type AblyRealtimeClient = {
+  channels: {
+    get: (name: string) => AblyChannel
+  }
+  close: () => void
+}
+
+type AblyTokenCallback = (error: Error | null, tokenRequest: unknown | null) => void
+
 const mediaLimits: Record<string, number> = {
   'image/jpeg': 10 * 1024 * 1024,
   'image/png': 10 * 1024 * 1024,
@@ -283,7 +311,7 @@ export default function DirectMessagePage() {
     if (!found) {
       const requestResponse = await fetch('/api/messages/requests', { cache: 'no-store' })
       const requestResult = await requestResponse.json()
-      const request = (requestResult.data || []).find((item: any) => item.id === conversationId)
+      const request = (requestResult.data || []).find((item: { id?: string; requester?: ChatUser }) => item.id === conversationId)
       if (request?.requester) {
         found = {
           id: request.id,
@@ -388,8 +416,8 @@ export default function DirectMessagePage() {
     if (!conversationId || !ownId || status !== 'authenticated') return
 
     let cancelled = false
-    let channel: any = null
-    let realtime: any = null
+    let channel: AblyChannel | null = null
+    let realtime: AblyRealtimeClient | null = null
     let presenceRefreshVersion = 0
 
     async function connect() {
@@ -399,7 +427,7 @@ export default function DirectMessagePage() {
 
         realtime = sdk.createClient({
           clientId: ownId,
-          authCallback: async (_tokenParams: any, callback: any) => {
+          authCallback: async (_tokenParams: unknown, callback: AblyTokenCallback) => {
             try {
               const response = await fetch('/api/realtime/token', {
                 method: 'POST',
@@ -424,7 +452,7 @@ export default function DirectMessagePage() {
               )
             }
           },
-        })
+        }) as AblyRealtimeClient
 
         if (cancelled) {
           realtime.close()
@@ -435,7 +463,7 @@ export default function DirectMessagePage() {
           `private-conversation:${conversationId}`
         )
 
-        channel.subscribe('message:new', (event: any) => {
+        channel.subscribe('message:new', (event: AblyEvent) => {
           const incoming = event.data?.message as Message | undefined
           if (!incoming?.id) return
 
@@ -453,7 +481,7 @@ export default function DirectMessagePage() {
           setStreakRefreshKey((key) => key + 1)
         })
 
-        channel.subscribe('message:updated', (event: any) => {
+        channel.subscribe('message:updated', (event: AblyEvent) => {
           const payload = event.data
           const updated = payload?.message as Message | undefined
           if (!updated?.id) return
@@ -476,8 +504,10 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:reaction', (event: any) => {
-          const { action, reaction } = event.data || {}
+        channel.subscribe('message:reaction', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const action = payload.action
+          const reaction = payload.reaction as Reaction | undefined
           if (!reaction?.messageId) return
 
           setMessages((current) =>
@@ -508,21 +538,23 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:read', (event: any) => {
-          const payload = event.data || {}
+        channel.subscribe('message:read', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const userId = typeof payload.userId === 'string' ? payload.userId : ''
+          const readAt = typeof payload.readAt === 'string' ? payload.readAt : ''
 
-          if (payload.userId === ownId || !payload.readAt) return
+          if (!userId || userId === ownId || !readAt) return
 
-          const nextReadAt = new Date(payload.readAt)
+          const nextReadAt = new Date(readAt)
 
           if (Number.isNaN(nextReadAt.getTime())) return
 
           setGroupReadAt((current) => {
-            const previous = current[payload.userId]
+            const previous = current[userId]
             if (previous && new Date(previous).getTime() >= nextReadAt.getTime()) {
               return current
             }
-            return { ...current, [payload.userId]: nextReadAt.toISOString() }
+            return { ...current, [userId]: nextReadAt.toISOString() }
           })
 
           setOtherReadAt((current) => {
@@ -536,16 +568,18 @@ export default function DirectMessagePage() {
           })
         })
 
-        channel.subscribe('typing:update', (event: any) => {
-          const payload = event.data
-          if (!payload?.userId || payload.userId === ownId) return
+        channel.subscribe('typing:update', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const userId = typeof payload.userId === 'string' ? payload.userId : ''
+          const isTyping = payload.isTyping === true
+          if (!userId || userId === ownId) return
 
-          setTyping(Boolean(payload.isTyping))
+          setTyping(isTyping)
           setTypingUsers((current) => {
-            if (!payload.isTyping) {
-              if (!(payload.userId in current)) return current
+            if (!isTyping) {
+              if (!(userId in current)) return current
               const next = { ...current }
-              delete next[payload.userId]
+              delete next[userId]
               return next
             }
 
@@ -556,15 +590,16 @@ export default function DirectMessagePage() {
                   ? payload.username.trim()
                   : 'Anggota'
 
-            return { ...current, [payload.userId]: displayName }
+            return { ...current, [userId]: displayName }
           })
         })
 
-        channel.subscribe('streak:updated', (event: any) => {
-          if (event.data?.streak) {
+        channel.subscribe('streak:updated', (event: AblyEvent) => {
+          const streak = event.data?.streak
+          if (streak && typeof streak === 'object' && !Array.isArray(streak)) {
             setConversation((current) =>
               current
-                ? { ...current, streak: event.data.streak }
+                ? { ...current, streak: streak as Conversation['streak'] }
                 : current
             )
           }
@@ -586,8 +621,8 @@ export default function DirectMessagePage() {
             }
 
             const activeIds = members
-              .map((member: any) => String(member.clientId || ''))
-              .filter((id: string) => id && id !== ownId)
+              .map((member) => member.clientId || '')
+              .filter((id): id is string => Boolean(id) && id !== ownId)
             setOnline(activeIds.length > 0)
             setOnlineMemberIds(activeIds)
           } catch (cause) {
