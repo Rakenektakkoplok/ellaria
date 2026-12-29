@@ -30,21 +30,26 @@ export class VIPService {
       throw new Error('VIP plan tidak ditemukan')
     }
 
-    return await prisma.$transaction(async (tx) => {
-      await tx.userVIP.updateMany({
-        where: {
-          userId,
-          expiresAt: { gt: new Date() },
-        },
-        data: { expiresAt: new Date() },
-      })
+    const now = new Date()
+    const expiresAt = addDays(now, plan.days)
 
-      const vip = await tx.userVIP.create({
-        data: {
+    return await prisma.$transaction(async (tx) => {
+      // UserVIP.userId is unique, so renew/reactivate the existing row
+      // instead of inserting a second row for users with expired VIP history.
+      const vip = await tx.userVIP.upsert({
+        where: { userId },
+        create: {
           userId,
           planId,
-          startedAt: new Date(),
-          expiresAt: addDays(new Date(), plan.days),
+          startedAt: now,
+          expiresAt,
+          autoRenew: false,
+        },
+        update: {
+          planId,
+          startedAt: now,
+          expiresAt,
+          autoRenew: false,
         },
       })
 
@@ -54,6 +59,12 @@ export class VIPService {
           type: 'VIP_ACTIVATED',
           title: 'VIP Diaktifkan',
           message: `Anda telah mendapatkan VIP ${plan.name}`,
+          data: {
+            vipId: vip.id,
+            planId: plan.id,
+            expiresAt: expiresAt.toISOString(),
+            ...(grantedBy ? { grantedBy } : {}),
+          },
         },
       })
 
