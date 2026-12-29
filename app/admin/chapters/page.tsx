@@ -52,6 +52,9 @@ export default function AdminChaptersPage() {
   const [showUpload, setShowUpload] = useState(false)
   const [search, setSearch] = useState('')
   const [seriesFilter, setSeriesFilter] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalChapters, setTotalChapters] = useState(0)
   const [selectedId, setSelectedId] = useState('')
   const [images, setImages] = useState<UploadedImage[]>([])
   const [pending, setPending] = useState<PendingFile[]>([])
@@ -85,10 +88,14 @@ export default function AdminChaptersPage() {
       const p = new URLSearchParams()
       if (seriesFilter) p.set('seriesId', seriesFilter)
       if (search.trim()) p.set('search', search.trim())
+      p.set('page', String(currentPage))
+      p.set('limit', '50')
       const r = await fetch(`/api/admin/chapters?${p}`, { cache: 'no-store' })
       const j = await r.json()
       if (!r.ok || !j.success) throw new Error(j.message || 'Gagal mengambil chapter')
       setChapters(j.data || [])
+      setTotalPages(j.pagination?.totalPages || 1)
+      setTotalChapters(j.pagination?.total || 0)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Gagal mengambil chapter')
     } finally {
@@ -101,7 +108,7 @@ export default function AdminChaptersPage() {
     const timer = window.setTimeout(() => loadSeries(seriesSearch), 300)
     return () => window.clearTimeout(timer)
   }, [seriesSearch])
-  useEffect(() => { loadChapters() }, [seriesFilter])
+  useEffect(() => { loadChapters() }, [seriesFilter, currentPage])
 
   async function createChapter(e: FormEvent) {
     e.preventDefault()
@@ -129,7 +136,8 @@ export default function AdminChaptersPage() {
       setForm({ seriesId: '', number: '', title: '', slug: '', coinPrice: '0' })
       setSeriesSearch('')
       setShowForm(false)
-      await loadChapters()
+      if (currentPage !== 1) setCurrentPage(1)
+      else await loadChapters()
       if (id) openUpload(id)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Gagal membuat chapter')
@@ -162,7 +170,11 @@ export default function AdminChaptersPage() {
       const r = await fetch(`/api/admin/chapters/${c.id}`, { method: 'DELETE' })
       const j = await r.json()
       if (!r.ok || !j.success) throw new Error(j.message || 'Gagal menghapus chapter')
-      setChapters(old => old.filter(x => x.id !== c.id))
+      if (chapters.length === 1 && currentPage > 1) setCurrentPage(page => page - 1)
+      else {
+        setChapters(old => old.filter(x => x.id !== c.id))
+        setTotalChapters(total => Math.max(0, total - 1))
+      }
       if (selectedId === c.id) closeUpload()
       if (j.warning) setError(j.warning)
     } catch (e) {
@@ -439,7 +451,7 @@ export default function AdminChaptersPage() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && loadChapters()}
+              onKeyDown={e => e.key === 'Enter' && (currentPage === 1 ? loadChapters() : setCurrentPage(1))}
               placeholder="Cari chapter..."
               className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none placeholder:text-rose-300/50 focus:border-rose-400/60"
             />
@@ -447,7 +459,7 @@ export default function AdminChaptersPage() {
               <option value="">Semua series</option>
               {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
-            <button type="button" onClick={loadChapters} className={`${buttonClass} w-full sm:w-auto`}>
+            <button type="button" onClick={() => currentPage === 1 ? loadChapters() : setCurrentPage(1)} className={`${buttonClass} w-full sm:w-auto`}>
               <RefreshCw size={15} className="mr-2 inline" />Cari
             </button>
           </div>
@@ -483,6 +495,16 @@ export default function AdminChaptersPage() {
             )
           })}
         </section>
+
+        {!loading && totalChapters > 0 && (
+          <div className={`${glass} mt-4 flex flex-col items-center justify-between gap-3 rounded-xl p-3 sm:flex-row`}>
+            <p className="text-xs text-white/50">Menampilkan {chapters.length} dari {totalChapters} chapter · Halaman {currentPage}/{totalPages}</p>
+            <div className="flex items-center gap-2">
+              <button type="button" disabled={currentPage <= 1} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} className="rounded-lg border border-white/10 px-3 py-2 text-sm disabled:opacity-30">Sebelumnya</button>
+              <button type="button" disabled={currentPage >= totalPages} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} className="rounded-lg border border-white/10 px-3 py-2 text-sm disabled:opacity-30">Berikutnya</button>
+            </div>
+          </div>
+        )}
 
         {showUpload && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-4">
