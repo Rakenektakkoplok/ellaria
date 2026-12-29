@@ -455,7 +455,7 @@ export default function AdminChaptersPage() {
               placeholder="Cari chapter..."
               className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none placeholder:text-rose-300/50 focus:border-rose-400/60"
             />
-            <select value={seriesFilter} onChange={e => setSeriesFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none focus:border-rose-400/60">
+            <select value={seriesFilter} onChange={e => { setSeriesFilter(e.target.value); setCurrentPage(1) }} className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none focus:border-rose-400/60">
               <option value="">Semua series</option>
               {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
