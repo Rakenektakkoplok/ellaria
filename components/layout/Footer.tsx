@@ -9,6 +9,8 @@ const TIKTOK_URL = 'https://www.tiktok.com/@itsravynnn'
 
 export default function Footer() {
   const pathname = usePathname()
+  if (pathname.startsWith('/cloud')) return null
+
   const isConversationRoom =
     (pathname.startsWith('/chat/') && pathname !== '/chat/') ||
     pathname === '/community/chat'
