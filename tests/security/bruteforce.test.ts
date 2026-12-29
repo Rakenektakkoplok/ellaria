@@ -37,12 +37,14 @@ describe('Brute-force protection', () => {
   it('serializes attempts and records an allowed attempt', async () => {
     count.mockResolvedValue(4)
 
-    await expect(BruteForceProtection.consumeAttempt('user@example.com:127.0.0.1')).resolves.toBe(true)
+    await expect(BruteForceProtection.consumeAttempt('user@example.com:127.0.0.1', '127.0.0.1')).resolves.toBe(true)
 
     expect(transaction).toHaveBeenCalledTimes(1)
     expect(queryRaw).toHaveBeenCalledTimes(1)
     expect(count).toHaveBeenCalledTimes(1)
-    expect(create).toHaveBeenCalledTimes(1)
+    expect(create).toHaveBeenCalledWith({
+      data: { identifier: 'user@example.com:127.0.0.1', ipAddress: '127.0.0.1' },
+    })
   })
 
   it('blocks once the rolling window reaches the limit', async () => {
