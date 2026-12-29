@@ -459,11 +459,12 @@ export default function DirectMessagePage() {
           return
         }
 
-        channel = realtime.channels.get(
+        const activeChannel = realtime.channels.get(
           `private-conversation:${conversationId}`
         )
+        channel = activeChannel
 
-        channel.subscribe('message:new', (event: AblyEvent) => {
+        activeChannel.subscribe('message:new', (event: AblyEvent) => {
           const incoming = event.data?.message as Message | undefined
           if (!incoming?.id) return
 
@@ -481,9 +482,9 @@ export default function DirectMessagePage() {
           setStreakRefreshKey((key) => key + 1)
         })
 
-        channel.subscribe('message:updated', (event: AblyEvent) => {
-          const payload = event.data
-          const updated = payload?.message as Message | undefined
+        activeChannel.subscribe('message:updated', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const updated = payload.message as Message | undefined
           if (!updated?.id) return
 
           setMessages((current) =>
@@ -504,7 +505,7 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:reaction', (event: AblyEvent) => {
+        activeChannel.subscribe('message:reaction', (event: AblyEvent) => {
           const payload = event.data ?? {}
           const action = payload.action
           const reaction = payload.reaction as Reaction | undefined
@@ -538,7 +539,7 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:read', (event: AblyEvent) => {
+        activeChannel.subscribe('message:read', (event: AblyEvent) => {
           const payload = event.data ?? {}
           const userId = typeof payload.userId === 'string' ? payload.userId : ''
           const readAt = typeof payload.readAt === 'string' ? payload.readAt : ''
@@ -568,7 +569,7 @@ export default function DirectMessagePage() {
           })
         })
 
-        channel.subscribe('typing:update', (event: AblyEvent) => {
+        activeChannel.subscribe('typing:update', (event: AblyEvent) => {
           const payload = event.data ?? {}
           const userId = typeof payload.userId === 'string' ? payload.userId : ''
           const isTyping = payload.isTyping === true
@@ -594,7 +595,7 @@ export default function DirectMessagePage() {
           })
         })
 
-        channel.subscribe('streak:updated', (event: AblyEvent) => {
+        activeChannel.subscribe('streak:updated', (event: AblyEvent) => {
           const streak = event.data?.streak
           if (streak && typeof streak === 'object' && !Array.isArray(streak)) {
             setConversation((current) =>
@@ -611,7 +612,7 @@ export default function DirectMessagePage() {
           const requestVersion = ++presenceRefreshVersion
 
           try {
-            const members = await channel.presence.get()
+            const members = await activeChannel.presence.get()
 
             if (
               cancelled ||
@@ -630,15 +631,15 @@ export default function DirectMessagePage() {
           }
         }
 
-        channel.presence.subscribe('enter', () => {
+        activeChannel.presence.subscribe('enter', () => {
           void refreshPresence()
         })
 
-        channel.presence.subscribe('leave', () => {
+        activeChannel.presence.subscribe('leave', () => {
           void refreshPresence()
         })
 
-        await channel.presence.enter()
+        await activeChannel.presence.enter()
         await refreshPresence()
       } catch (cause) {
         console.error('DM_REALTIME_CONNECTION_ERROR:', cause)
