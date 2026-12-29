@@ -284,7 +284,7 @@ export async function PATCH(req: Request) {
           }
         }
 
-        if (roleAction === 'ADD' && !alreadyHasRole && target.role === Role.USER) {
+        if (roleAction === 'ADD' && !alreadyHasRole && currentTarget.role === Role.USER) {
           await tx.user.update({ where: { id: userId }, data: { role: requestedRole } })
         }
 
@@ -358,7 +358,7 @@ export async function PATCH(req: Request) {
               action: banValue ? 'ADMIN_BAN_USER' : 'ADMIN_UNBAN_USER',
               targetId: userId,
               targetType: 'USER',
-              details: { previousIsBanned: target.isBanned, newIsBanned: banValue },
+              details: { previousIsBanned: currentTarget.isBanned, newIsBanned: banValue },
             },
           })
         }
