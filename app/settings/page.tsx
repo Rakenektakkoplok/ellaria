@@ -61,9 +61,9 @@ export default function SettingsPage() {
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#101b2b] text-white">
         <div className="flex items-center gap-3 text-sm text-white/50">
-          <Loader2 className="h-5 w-5 animate-spin text-[#D9C8D8]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#9FB8D4]" />
           Memuat pengaturan...
         </div>
       </main>
@@ -71,18 +71,18 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white">
+    <main className="min-h-screen bg-[#101b2b] px-3 pb-24 pt-4 text-white">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/profile"
-          className="liquid-glass mb-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#D9C8D8]/40 hover:text-[#F0E8F0]"
+          className="liquid-glass mb-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#9FB8D4]/40 hover:text-[#E5EDF4]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Profil
         </Link>
 
         <header className="mb-5">
-          <div className="liquid-glass mb-4 flex h-10 w-10 items-center justify-center rounded-2xl text-[#E8DDE8]">
+          <div className="liquid-glass mb-4 flex h-10 w-10 items-center justify-center rounded-2xl text-[#DCE9F7]">
             <Settings className="h-6 w-6" />
           </div>
 
@@ -98,7 +98,7 @@ export default function SettingsPage() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D0B9CC]/65">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A9C3DC]/65">
               Akun dan Preferensi
             </h2>
             <span className="text-xs text-white/40">
@@ -114,13 +114,13 @@ export default function SettingsPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center gap-4 p-3 transition hover:bg-[#D9C8D8]/[0.07] sm:p-4 ${
+                  className={`group flex items-center gap-4 p-3 transition hover:bg-[#9FB8D4]/[0.07] sm:p-4 ${
                     index !== SETTINGS_ITEMS.length - 1
                       ? 'border-b border-white/[0.09]'
                       : ''
                   }`}
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.09] text-[#E8DDE8] transition group-hover:border-[#D9C8D8]/40 group-hover:bg-[#D9C8D8]/[0.16]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#9FB8D4]/20 bg-[#9FB8D4]/[0.09] text-[#DCE9F7] transition group-hover:border-[#9FB8D4]/40 group-hover:bg-[#9FB8D4]/[0.16]">
                     <Icon className="h-5 w-5" />
                   </div>
 
@@ -133,7 +133,7 @@ export default function SettingsPage() {
                     </p>
                   </div>
 
-                  <ChevronRight className="h-5 w-5 shrink-0 text-[#D0B9CC]/50 transition group-hover:translate-x-0.5 group-hover:text-[#E8DDE8]" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#A9C3DC]/50 transition group-hover:translate-x-0.5 group-hover:text-[#DCE9F7]" />
                 </Link>
               )
             })}
@@ -142,7 +142,7 @@ export default function SettingsPage() {
 
         <div className="liquid-glass mt-6 rounded-2xl p-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#E8DDE8]" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#DCE9F7]" />
             <div>
               <h3 className="text-sm font-medium text-white/85">
                 Pengaturan akun
