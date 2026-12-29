@@ -153,6 +153,8 @@ export async function GET(
         ...data,
         seriesId: series.id,
       },
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CHAPTER_SETTINGS_GET_ERROR:', error)
@@ -401,6 +403,8 @@ export async function PUT(
       success: true,
       message: 'Pengaturan chapter berhasil disimpan.',
       data: updated,
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CHAPTER_SETTINGS_UPDATE_ERROR:', error)
