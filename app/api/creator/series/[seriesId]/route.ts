@@ -338,6 +338,75 @@ export async function DELETE(
 
     const storageKeys = series.chapters.flatMap((chapter) => chapter.images.map((image) => image.storageKey)).filter(Boolean)
     await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentRoles = new Set<Role>(
+        currentActor
+          ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+          : []
+      )
+      const canManageAllNow =
+        !currentActor?.isBanned &&
+        (currentRoles.has(Role.ADMIN) || currentRoles.has(Role.FOUNDER))
+      const canManageNow =
+        !currentActor?.isBanned &&
+        (canManageAllNow || currentRoles.has(Role.CREATOR))
+
+      if (!canManageNow) {
+        throw new Error('SERIES_ACCESS_REVOKED')
+      }
+
+      const currentSeries = await tx.series.findFirst({
+        where: {
+          id: series.id,
+          ...(canManageAllNow
+            ? {}
+            : {
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
+              }),
+        },
+        select: {
+          id: true,
+          owner: {
+            select: {
+              role: true,
+              userRoles: { select: { role: true } },
+            },
+          },
+        },
+      })
+
+      if (!currentSeries) {
+        throw new Error('SERIES_ACCESS_REVOKED')
+      }
+
+      const currentOwnerRoles = new Set<Role>(
+        currentSeries.owner
+          ? [currentSeries.owner.role, ...currentSeries.owner.userRoles.map((item) => item.role)]
+          : []
+      )
+      if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
+        throw new Error('SERIES_OWNER_PROTECTED')
+      }
+
+      const [currentEarningsCount, currentEntitlementCount] = await Promise.all([
+        tx.creatorEarning.count({ where: { seriesId: series.id } }),
+        tx.chapterEntitlement.count({ where: { chapter: { seriesId: series.id } } }),
+      ])
+
+      if (currentEarningsCount > 0 || currentEntitlementCount > 0) {
+        throw new Error('SERIES_HAS_FINANCIAL_HISTORY')
+      }
+
       await tx.auditLog.create({
         data: {
           userId: session.user.id,
@@ -354,7 +423,7 @@ export async function DELETE(
         },
       })
       await tx.series.delete({ where: { id: series.id } })
-    })
+    }, { isolationLevel: 'Serializable' })
 
     let warning: string | null = null
     if (storageKeys.length) {
@@ -372,6 +441,37 @@ export async function DELETE(
     return NextResponse.json({ success: true, message: 'Series dan seluruh chapter berhasil dihapus.', warning })
   } catch (error) {
     console.error('CREATOR_SERIES_DELETE_ERROR:', error)
+
+    const errorCode =
+      typeof error === 'object' && error !== null && 'message' in error
+        ? String(error.message)
+        : ''
+
+    if (errorCode === 'SERIES_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'SERIES_HAS_FINANCIAL_HISTORY',
+        message: 'Series memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Jadikan Draft agar riwayat transaksi dan akses pembaca tetap aman.',
+      }, { status: 409 })
+    }
+
+    if (errorCode === 'SERIES_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Creator sudah tidak tersedia.' }, { status: 403 })
+    }
+
+    if (errorCode === 'SERIES_OWNER_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dihapus oleh Founder.' }, { status: 403 })
+    }
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json({ success: false, message: 'Series sedang diperbarui. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
+
     return NextResponse.json({ success: false, message: 'Gagal menghapus series.' }, { status: 500 })
   }
 }
