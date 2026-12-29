@@ -16,92 +16,95 @@ export async function GET() {
       )
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: {
-        role: true,
-        userRoles: { select: { role: true } },
-      },
-    })
+    const inboxResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
 
-    if (!user || !(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
-        { success: false, message: 'Akun tidak tersedia.' },
-        { status: 403 }
+      if (!actor || actor.isBanned) {
+        return { assignments: null, reason: 'ACCESS' as const }
+      }
+
+      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)]
+      const isAdmin = roles.some((role) =>
+        ['ADMIN', 'FOUNDER'].includes(role)
       )
-    }
+      const canManage = isAdmin || roles.includes('CREATOR')
 
-    const roles = [user.role, ...user.userRoles.map((item) => item.role)]
+      if (!canManage) {
+        return { assignments: null, reason: 'ACCESS' as const }
+      }
 
-    const canManage = roles.some((role) =>
-      ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
-    )
-
-    if (!canManage) {
-      return NextResponse.json(
-        { success: false, message: 'Akses Creator diperlukan.' },
-        { status: 403 }
-      )
-    }
-
-    const isAdmin = roles.some((role) =>
-      ['ADMIN', 'FOUNDER'].includes(role)
-    )
-
-    const assignments = await prisma.translationAssignment.findMany({
-      where: isAdmin
-        ? {}
-        : {
-            chapter: {
+      const assignments = await tx.translationAssignment.findMany({
+        where: isAdmin
+          ? {}
+          : {
+              chapter: {
+                series: {
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
+                },
+              },
+            },
+        select: {
+          id: true,
+          sourceLanguage: true,
+          targetLanguage: true,
+          status: true,
+          reviewNote: true,
+          assignedAt: true,
+          updatedAt: true,
+          submittedAt: true,
+          chapter: {
+            select: {
+              id: true,
+              chapterNumber: true,
+              title: true,
               series: {
-                OR: [
-                  { ownerId: session.user.id },
-                  { creator: { is: { userId: session.user.id } } },
-                ],
+                select: {
+                  id: true,
+                  title: true,
+                  slug: true,
+                  cover: true,
+                  ownerId: true,
+                },
               },
             },
           },
-      select: {
-        id: true,
-        sourceLanguage: true,
-        targetLanguage: true,
-        status: true,
-        reviewNote: true,
-        assignedAt: true,
-        updatedAt: true,
-        submittedAt: true,
-        chapter: {
-          select: {
-            id: true,
-            chapterNumber: true,
-            title: true,
-            series: {
-              select: {
-                id: true,
-                title: true,
-                slug: true,
-                cover: true,
-                ownerId: true,
-              },
+          translator: {
+            select: {
+              id: true,
+              username: true,
+              displayName: true,
+              avatar: true,
             },
           },
         },
-        translator: {
-          select: {
-            id: true,
-            username: true,
-            displayName: true,
-            avatar: true,
-          },
-        },
-      },
-      orderBy: [
-        { submittedAt: 'desc' },
-        { updatedAt: 'desc' },
-      ],
-      take: 100,
-    })
+        orderBy: [
+          { submittedAt: 'desc' },
+          { updatedAt: 'desc' },
+        ],
+        take: 100,
+      })
 
+      return { assignments, reason: 'OK' as const }
+    }, { isolationLevel: 'Serializable' })
+
+    if (inboxResult.reason === 'ACCESS') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Creator diperlukan atau akun tidak tersedia.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
+    const assignments = inboxResult.assignments ?? []
     return NextResponse.json({
       success: true,
       data: assignments,
@@ -113,12 +116,24 @@ export async function GET() {
   } catch (error) {
     console.error('CREATOR_TRANSLATIONS_INBOX_ERROR:', error)
 
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Akses daftar terjemahan sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     return NextResponse.json(
       {
         success: false,
         message: 'Gagal memuat daftar terjemahan.',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
