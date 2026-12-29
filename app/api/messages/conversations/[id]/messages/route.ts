@@ -1,5 +1,6 @@
 
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -418,6 +419,8 @@ export async function POST(req: Request, { params }: Context) {
       })
 
       return created
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     })
 
     let streak: Record<string, unknown> = {
@@ -470,6 +473,12 @@ export async function POST(req: Request, { params }: Context) {
       201
     )
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return jsonResponse(
+        { success: false, message: 'Percakapan berubah bersamaan. Muat ulang lalu coba kirim lagi.' },
+        409
+      )
+    }
     if (error instanceof Error && error.message === 'DM_REQUEST_ALREADY_SENT') {
       return jsonResponse({ success: false, message: 'Pesan pembuka sudah terkirim. Tunggu sampai penerima menerima permintaan pesan.' }, 403)
     }
