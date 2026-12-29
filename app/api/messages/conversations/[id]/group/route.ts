@@ -164,7 +164,7 @@ export async function POST(req: Request, { params }: Context) {
       .map((value) => value.trim().replace(/^@/, '').toLowerCase()).filter(Boolean)))
     if (!usernames.length || usernames.length > 20) return json({ success: false, message: 'Masukkan 1 sampai 20 username.' }, 400)
 
-    const result = await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const currentGroup = await tx.conversation.findFirst({
         where: {
           id: group.id,
