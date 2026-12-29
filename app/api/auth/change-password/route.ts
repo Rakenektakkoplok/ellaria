@@ -43,8 +43,8 @@ export async function POST(request: Request) {
     }
 
     const forwardedFor = request.headers.get('x-forwarded-for')
-    const clientIp = (forwardedFor?.split(',')[0] || request.headers.get('x-real-ip') || 'unknown').trim()
-    const attemptIdentifier = `${userId}:change-password:${clientIp}`
+    const clientIp = (request.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
+    const attemptIdentifier = `${userId}:change-password`
     if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
