@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
@@ -30,6 +31,19 @@ async function requireFounder() {
   }
 
   return { ok: true as const, userId: session.user.id }
+}
+
+async function assertFounderInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const actor = await tx.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+  })
+  const allowed = Boolean(
+    actor &&
+    !actor.isBanned &&
+    (actor.role === 'FOUNDER' || actor.userRoles.some((item) => item.role === 'FOUNDER'))
+  )
+  if (!allowed) throw new Error('FOUNDER_ACCESS_REVOKED')
 }
 
 const missionSchema = z.object({
@@ -106,6 +120,7 @@ export async function POST(req: Request) {
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.inventoryItem.create({ data: {
           name: data.name,
           description: data.description || null,
@@ -141,6 +156,7 @@ export async function POST(req: Request) {
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.mission.create({
           data: {
             title: data.title,
@@ -187,6 +203,7 @@ export async function POST(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const matchingRewards = await tx.dailyReward.findMany({
           where: { day: data.day },
           select: { id: true },
@@ -218,6 +235,7 @@ export async function POST(req: Request) {
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
       return fail('Hari tersebut memiliki konfigurasi hadiah ganda. Periksa data hadiah harian terlebih dahulu.', 409)
     }
@@ -241,6 +259,7 @@ export async function PATCH(req: Request) {
       if (!id.success || !parsed.success) return fail('Data perubahan item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const updated = await tx.inventoryItem.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null, type: data.type,
           itemId: data.itemId || null, value: data.value || null, price: data.price, isAvailable: data.isAvailable, isTransferable: data.isTransferable,
@@ -271,6 +290,7 @@ export async function PATCH(req: Request) {
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const saved = await tx.mission.update({
           where: { id: id.data },
           data: {
@@ -319,6 +339,7 @@ export async function PATCH(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const duplicateDay = await tx.dailyReward.findFirst({
           where: {
             day: data.day,
