@@ -563,7 +563,7 @@ export default function PostDetailPage() {
           <Avatar user={comment.user} size="small" />
 
           <div className="min-w-0 flex-1">
-            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.035] p-3">
+            <div className="rounded-xl border border-white/[0.07] bg-[#211923]/35 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/profile/${comment.user.username}`}
@@ -784,14 +784,14 @@ export default function PostDetailPage() {
           </div>
         )}
 
-        <article className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#4b3042]/95 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
-          <div className="flex items-center gap-3 p-4">
+        <article className="overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/95 shadow-[0_8px_28px_rgba(0,0,0,0.14)]">
+          <div className="flex items-center gap-3 border-b border-white/[0.06] bg-[#211923]/25 px-4 py-4 sm:px-5">
             <Avatar user={post.user} />
 
             <div className="min-w-0 flex-1">
               <Link
                 href={`/profile/${post.user.username}`}
-                className="block truncate text-sm font-semibold transition hover:text-[#f3dce8]"
+                className="block truncate font-[Cambria] text-base font-semibold transition hover:text-[#f3dce8]"
               >
                 {post.user.displayName || post.user.username}
               </Link>
@@ -879,7 +879,7 @@ export default function PostDetailPage() {
             </div>
           ) : (
             post.content && (
-              <p className="whitespace-pre-wrap break-words px-4 pb-4 text-sm leading-7 text-white/85">
+              <p className="whitespace-pre-wrap break-words px-4 pb-5 font-[Times_New_Roman,serif] text-[15px] leading-7 text-white/85 sm:px-5">
                 {post.content}
               </p>
             )
@@ -887,7 +887,7 @@ export default function PostDetailPage() {
 
           {post.mediaUrls.length > 0 && (
             <div
-              className={`grid gap-1 ${
+              className={`grid gap-1.5 bg-[#211923]/35 ${
                 post.mediaUrls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
               }`}
             >
@@ -907,7 +907,7 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-5 border-t border-white/[0.07] px-4 py-4">
+          <div className="flex flex-wrap items-center gap-5 border-t border-white/[0.07] bg-[#211923]/20 px-4 py-4 sm:px-5">
             <button
               type="button"
               onClick={togglePostLike}
@@ -961,14 +961,14 @@ export default function PostDetailPage() {
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold">Komentar</h2>
+              <h2 className="font-[Cambria] text-lg font-semibold text-[#f6d9e7]">Komentar</h2>
               <p className="mt-1 text-xs text-white/40">
                 {post._count.comments} komentar dan balasan
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.09] bg-[#4b3042]/95 p-3 sm:p-4">
+          <div className="rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/85 p-3 sm:p-4">
             {replyTo && (
               <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.055] px-3 py-2 text-xs text-[#f3dce8]">
                 <span className="truncate">
