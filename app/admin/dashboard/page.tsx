@@ -260,6 +260,7 @@ export default async function AdminDashboard() {
                 <Link href="/founder/role-applications" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengajuan Creator & Translator</Link>
                 <Link href="/founder/rewards" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Misi & Daily Reward</Link>
                 <Link href="/founder/cosmetics" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Shop & Kosmetik</Link>
+                <Link href="/founder/audit" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Audit Log Founder</Link>
                 <Link href="/founder" className="rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-medium text-rose-100 transition hover:bg-rose-200/[0.12]">Reading Maintenance</Link>
               </div>
             </section>}
