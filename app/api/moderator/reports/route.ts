@@ -810,26 +810,31 @@ export async function PATCH(req: Request) {
             })
 
           if (!existingReport) {
-            return {
-              notFound: true as const,
-            }
+            return { notFound: true as const }
           }
 
-          const updatedReport =
-            await tx.report.update({
-              where: {
-                id,
-              },
-              data: {
-                status,
-                resolvedBy: isFinalStatus
-                  ? currentUser.id
-                  : null,
-                resolvedAt: isFinalStatus
-                  ? now
-                  : null,
-              },
-            })
+          if (existingReport.status === 'RESOLVED' || existingReport.status === 'REJECTED') {
+            return { conflict: true as const }
+          }
+          if (existingReport.status === status) {
+            return { conflict: true as const }
+          }
+          if (existingReport.status === 'PENDING' && status === 'REVIEWED' || existingReport.status === 'REVIEWED' && (status === 'RESOLVED' || status === 'REJECTED') || existingReport.status === 'PENDING' && (status === 'RESOLVED' || status === 'REJECTED')) {
+            // Allowed forward-only transition.
+          } else {
+            return { conflict: true as const }
+          }
+
+          const changed = await tx.report.updateMany({
+            where: { id, status: existingReport.status },
+            data: {
+              status,
+              resolvedBy: isFinalStatus ? currentUser.id : null,
+              resolvedAt: isFinalStatus ? now : null,
+            },
+          })
+          if (changed.count !== 1) return { conflict: true as const }
+          const updatedReport = await tx.report.findUniqueOrThrow({ where: { id } })
 
           await tx.auditLog.create({
             data: {
@@ -880,15 +885,22 @@ export async function PATCH(req: Request) {
           }
         }
 
-        const updatedCommentReport =
-          await tx.commentReport.update({
-            where: {
-              id,
-            },
-            data: {
-              status,
-            },
-          })
+        if (existingCommentReport.status === 'RESOLVED' || existingCommentReport.status === 'REJECTED' || existingCommentReport.status === status) {
+          return { conflict: true as const }
+        }
+        const allowedTransition =
+          existingCommentReport.status === 'PENDING' &&
+            (status === 'REVIEWED' || status === 'RESOLVED' || status === 'REJECTED') ||
+          existingCommentReport.status === 'REVIEWED' &&
+            (status === 'RESOLVED' || status === 'REJECTED')
+        if (!allowedTransition) return { conflict: true as const }
+
+        const changed = await tx.commentReport.updateMany({
+          where: { id, status: existingCommentReport.status },
+          data: { status },
+        })
+        if (changed.count !== 1) return { conflict: true as const }
+        const updatedCommentReport = await tx.commentReport.findUniqueOrThrow({ where: { id } })
 
         await tx.auditLog.create({
           data: {
@@ -924,13 +936,10 @@ export async function PATCH(req: Request) {
     )
 
     if (result.notFound) {
-      return privateJson(
-        {
-          success: false,
-          message: 'Laporan tidak ditemukan',
-        },
-        { status: 404 }
-      )
+      return privateJson({ success: false, message: 'Laporan tidak ditemukan' }, { status: 404 })
+    }
+    if ('conflict' in result) {
+      return privateJson({ success: false, message: 'Status laporan sudah berubah atau sudah final. Muat ulang daftar laporan.' }, { status: 409 })
     }
 
     return privateJson({
