@@ -211,7 +211,7 @@ export async function POST(req: Request) {
           },
         })
         return saved
-      })
+      }, { isolationLevel: 'Serializable' })
 
       return NextResponse.json({ success: true, message: 'Hadiah harian berhasil disimpan.', data: reward })
     }
@@ -220,6 +220,9 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
       return fail('Hari tersebut memiliki konfigurasi hadiah ganda. Periksa data hadiah harian terlebih dahulu.', 409)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return fail('Konfigurasi hadiah berubah bersamaan. Muat ulang lalu coba lagi.', 409)
     }
     console.error('FOUNDER_REWARDS_POST_ERROR:', error)
     return fail('Gagal menyimpan pengaturan hadiah.', 500)
@@ -341,7 +344,7 @@ export async function PATCH(req: Request) {
           },
         })
         return saved
-      })
+      }, { isolationLevel: 'Serializable' })
 
       return NextResponse.json({ success: true, message: 'Hadiah harian berhasil diperbarui.', data: reward })
     }
@@ -350,6 +353,9 @@ export async function PATCH(req: Request) {
   } catch (error) {
     if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
       return fail('Hari tersebut sudah memiliki konfigurasi hadiah. Pilih hari lain atau perbarui konfigurasi yang sudah ada.', 409)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return fail('Konfigurasi hadiah berubah bersamaan. Muat ulang lalu coba lagi.', 409)
     }
     console.error('FOUNDER_REWARDS_PATCH_ERROR:', error)
     return fail('Gagal memperbarui pengaturan hadiah.', 500)
