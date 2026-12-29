@@ -99,13 +99,13 @@ export default function SeriesRating({
   const displayedRating = hovered || data.myRating || 0
 
   return (
-    <section className="rounded-xl border border-[#d9a0bd]/10 bg-[#382c39]/55 p-2.5">
+    <section className="rounded-xl border border-[#9FB8D4]/10 bg-[#1B2A3D]/55 p-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-cambria text-sm tracking-wide text-[#fff0f5]">
+          <h2 className="font-cambria text-sm tracking-wide text-[#E5EDF4]">
             Rating Pembaca
           </h2>
-          <p className="mt-0.5 font-lucida-bright text-[10px] text-[#c9aab8]">
+          <p className="mt-0.5 font-lucida-bright text-[10px] text-[#9FB8D4]">
             Bagikan penilaianmu untuk series ini.
           </p>
         </div>
@@ -116,16 +116,16 @@ export default function SeriesRating({
             <span className="text-sm font-bold text-[#f2dfad]">
               {data.average.toFixed(1)}
             </span>
-            <span className="text-[10px] text-[#c9aab8]">/ 5</span>
+            <span className="text-[10px] text-[#9FB8D4]">/ 5</span>
           </div>
-          <p className="text-[10px] text-[#c9aab8]">
+          <p className="text-[10px] text-[#9FB8D4]">
             {data.total} penilai
           </p>
         </div>
       </div>
 
-      <div className="mt-2.5 rounded-lg border border-[#d9a0bd]/10 bg-[#493b49]/45 p-2">
-        <p className="mb-1.5 text-[10px] font-medium text-[#e0cbd5]">
+      <div className="mt-2.5 rounded-lg border border-[#9FB8D4]/10 bg-[#1B2A3D]/45 p-2">
+        <p className="mb-1.5 text-[10px] font-medium text-[#B8CDE2]">
           {data.myRating
             ? 'Ubah rating kamu'
             : 'Berikan rating kamu'}
@@ -153,7 +153,7 @@ export default function SeriesRating({
                   className={
                     active
                       ? 'fill-[#e6ca8b] text-[#e6ca8b]'
-                      : 'text-[#c9aab8]'
+                      : 'text-[#9FB8D4]'
                   }
                 />
               </button>
@@ -161,7 +161,7 @@ export default function SeriesRating({
           })}
         </div>
 
-        <p className="mt-1 text-[9px] text-[#c9aab8]">
+        <p className="mt-1 text-[9px] text-[#9FB8D4]">
           {loading
             ? 'Memuat rating...'
             : saving
@@ -175,7 +175,7 @@ export default function SeriesRating({
       {message && (
         <p
           aria-live="polite"
-          className="mt-3 text-[11px] text-[#f3c4d0]"
+          className="mt-3 text-[11px] text-[#DCE7F2]"
         >
           {message}
         </p>
