@@ -117,7 +117,15 @@ export async function PUT(
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format perubahan series tidak valid.' },
+        { status: 400 }
+      )
+    }
     const validated = updateSchema.parse(body)
 
     const { genres, ...seriesFields } = validated
