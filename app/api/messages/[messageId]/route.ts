@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
+import { deleteDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
 export const dynamic = 'force-dynamic'
 
@@ -288,6 +289,23 @@ export async function DELETE(_req: Request, { params }: Context) {
     const deleted = await updateMessageWithAccess(routeParams.messageId, userId, {
       content: '',
       isDeleted: true,
+    })
+
+    // The message is already inaccessible after the soft-delete. Remove its
+    // private objects as a best-effort cleanup so deleted attachments do not
+    // consume remote storage indefinitely.
+    const mediaKeys = Array.isArray(deleted.media)
+      ? deleted.media
+          .map((media) => media.url)
+          .filter((key): key is string => typeof key === 'string' && key.startsWith('dm/'))
+      : []
+    const cleanupResults = await Promise.allSettled(
+      mediaKeys.map((key) => deleteDirectMessageUpload(key))
+    )
+    cleanupResults.forEach((result) => {
+      if (result.status === 'rejected') {
+        console.error('DELETE_DIRECT_MESSAGE_MEDIA_CLEANUP_ERROR:', result.reason)
+      }
     })
 
     await publishUpdate(
