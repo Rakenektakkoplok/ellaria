@@ -210,7 +210,17 @@ export async function PUT(
       )
     }
 
-    const parsed = schema.safeParse(await req.json())
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format pengaturan chapter tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const parsed = schema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
