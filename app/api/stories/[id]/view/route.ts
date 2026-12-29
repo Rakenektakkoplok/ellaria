@@ -1,9 +1,8 @@
-
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
+import { Prisma } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
-import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,130 +10,107 @@ type Context = {
   params: Promise<{ id: string }>
 }
 
-async function canViewStory(storyId: string, viewerId: string) {
-  const story = await prisma.story.findUnique({
-    where: { id: storyId },
-    select: {
-      id: true,
-      userId: true,
-      visibility: true,
-      expiresAt: true,
-      isArchived: true,
-      user: {
-        select: { isBanned: true },
-      },
-    },
+function privateJson(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { 'Cache-Control': 'private, no-store, max-age=0' },
   })
+}
 
-  if (
-    !story ||
-    story.isArchived ||
-    story.expiresAt <= new Date() ||
-    story.user.isBanned
-  ) {
-    return false
-  }
-
-  if (story.userId === viewerId) return true
-
-  const block = await prisma.userBlock.findFirst({
-    where: {
-      OR: [
-        { blockerId: viewerId, blockedId: story.userId },
-        { blockerId: story.userId, blockedId: viewerId },
-      ],
-    },
-    select: { id: true },
-  })
-
-  if (block) return false
-  if (story.visibility === 'PRIVATE') return false
-  if (story.visibility === 'PUBLIC') return true
-
-  const follow = await prisma.follow.findUnique({
-    where: {
-      followerId_followingId: {
-        followerId: viewerId,
-        followingId: story.userId,
-      },
-    },
-    select: { id: true },
-  })
-
-  return Boolean(follow)
+function isTransactionConflict(error: unknown) {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034'
 }
 
 export async function POST(_request: Request, { params }: Context) {
-  const routeParams = await params
+  const { id: storyId } = await params
 
   try {
     const session = await getServerSession(authOptions)
     const viewerId = session?.user?.id
 
     if (!viewerId) {
-      return NextResponse.json(
-        { success: false, message: 'Silakan login terlebih dahulu.' },
-        { status: 401, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
-      )
+      return privateJson({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     }
 
-    if (!(await isActiveUser(viewerId))) {
-      return NextResponse.json(
-        { success: false, message: 'Akun tidak dapat melihat atau mencatat tayangan Story.' },
-        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
-      )
-    }
-
-    const allowed = await canViewStory(routeParams.id, viewerId)
-
-    if (allowed) {
-      const ownerStory = await prisma.story.findUnique({
-        where: { id: routeParams.id },
-        select: { userId: true },
+    const result = await prisma.$transaction(async (tx) => {
+      const viewer = await tx.user.findUnique({
+        where: { id: viewerId },
+        select: { isBanned: true },
       })
-      if (ownerStory?.userId === viewerId) {
-        const viewCount = await prisma.storyView.count({ where: { storyId: routeParams.id } })
-        return NextResponse.json({ success: true, viewed: true, viewCount }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
-      }
-    }
+      if (!viewer || viewer.isBanned) return { forbidden: true as const }
 
-    if (!allowed) {
-      return NextResponse.json(
-        { success: false, message: 'Story tidak tersedia.' },
-        { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
-      )
-    }
-
-    await prisma.storyView.upsert({
-      where: {
-        storyId_userId: {
-          storyId: routeParams.id,
-          userId: viewerId,
+      const story = await tx.story.findUnique({
+        where: { id: storyId },
+        select: {
+          id: true,
+          userId: true,
+          visibility: true,
+          expiresAt: true,
+          isArchived: true,
+          user: { select: { isBanned: true } },
         },
-      },
-      create: {
-        storyId: routeParams.id,
-        userId: viewerId,
-      },
-      update: {},
-    })
+      })
 
-    const viewCount = await prisma.storyView.count({
-      where: { storyId: routeParams.id },
-    })
+      if (!story || story.isArchived || story.expiresAt <= new Date() || story.user.isBanned) {
+        return { unavailable: true as const }
+      }
 
-    return NextResponse.json({
+      if (story.userId !== viewerId) {
+        const block = await tx.userBlock.findFirst({
+          where: {
+            OR: [
+              { blockerId: viewerId, blockedId: story.userId },
+              { blockerId: story.userId, blockedId: viewerId },
+            ],
+          },
+          select: { id: true },
+        })
+        if (block || story.visibility === 'PRIVATE') return { unavailable: true as const }
+
+        if (story.visibility === 'FOLLOWERS') {
+          const follow = await tx.follow.findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: viewerId,
+                followingId: story.userId,
+              },
+            },
+            select: { id: true },
+          })
+          if (!follow) return { unavailable: true as const }
+        }
+      }
+
+      if (story.userId !== viewerId) {
+        await tx.storyView.upsert({
+          where: { storyId_userId: { storyId, userId: viewerId } },
+          create: { storyId, userId: viewerId },
+          update: {},
+        })
+      }
+
+      const viewCount = await tx.storyView.count({ where: { storyId } })
+      return { viewed: true as const, viewCount, isOwner: story.userId === viewerId }
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+
+    if ('forbidden' in result) {
+      return privateJson({ success: false, message: 'Akun tidak dapat melihat atau mencatat tayangan Story.' }, 403)
+    }
+    if ('unavailable' in result) {
+      return privateJson({ success: false, message: 'Story tidak tersedia.' }, 404)
+    }
+
+    return privateJson({
       success: true,
       viewed: true,
-      viewCount,
-    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+      viewCount: result.viewCount,
+      isOwner: result.isOwner,
+    })
   } catch (error) {
+    if (isTransactionConflict(error)) {
+      return privateJson({ success: false, message: 'Story atau izin akses berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('STORY VIEW ERROR:', error)
-
-    return NextResponse.json(
-      { success: false, message: 'Gagal mencatat tayangan Story.' },
-      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
-    )
+    return privateJson({ success: false, message: 'Gagal mencatat tayangan Story.' }, 500)
   }
 }
-    
