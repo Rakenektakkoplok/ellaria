@@ -372,6 +372,7 @@ export async function PATCH(req: Request) {
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
       return fail('Hari tersebut sudah memiliki konfigurasi hadiah. Pilih hari lain atau perbarui konfigurasi yang sudah ada.', 409)
     }
