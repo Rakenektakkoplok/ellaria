@@ -56,67 +56,48 @@ export async function POST(req: Request, { params }: Context) {
     }
     const data = reportSchema.parse(body)
 
-    const story = await prisma.story.findFirst({
-      where: {
-        id: storyId,
-        isArchived: false,
-        expiresAt: { gt: new Date() },
-        user: { isBanned: false },
-      },
-      select: { id: true, userId: true, visibility: true },
-    })
-
-    if (!story) {
-      return NextResponse.json(
-        { success: false, message: 'Story tidak ditemukan atau sudah tidak tersedia.' },
-        { status: 404 }
-      )
-    }
-
-    if (story.userId === userId) {
-      return NextResponse.json(
-        { success: false, message: 'Kamu tidak dapat melaporkan Story sendiri.' },
-        { status: 400 }
-      )
-    }
-
-    const blocked = await prisma.userBlock.findFirst({
-      where: {
-        OR: [
-          { blockerId: userId, blockedId: story.userId },
-          { blockerId: story.userId, blockedId: userId },
-        ],
-      },
-      select: { id: true },
-    })
-
-    if (blocked || story.visibility === 'PRIVATE') {
-      return NextResponse.json(
-        { success: false, message: 'Story tidak tersedia.' },
-        { status: 404 }
-      )
-    }
-
-    if (story.visibility === 'FOLLOWERS') {
-      const follows = await prisma.follow.findUnique({
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const story = await tx.story.findFirst({
         where: {
-          followerId_followingId: {
-            followerId: userId,
-            followingId: story.userId,
-          },
+          id: storyId,
+          isArchived: false,
+          expiresAt: { gt: new Date() },
+          user: { isBanned: false },
+        },
+        select: { id: true, userId: true, visibility: true },
+      })
+
+      if (!story) return { error: 'NOT_FOUND' as const }
+      if (story.userId === userId) return { error: 'SELF' as const }
+
+      const blocked = await tx.userBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: userId, blockedId: story.userId },
+            { blockerId: story.userId, blockedId: userId },
+          ],
         },
         select: { id: true },
       })
 
-      if (!follows) {
-        return NextResponse.json(
-          { success: false, message: 'Kamu tidak memiliki akses ke Story ini.' },
-          { status: 403 }
-        )
+      if (blocked || story.visibility === 'PRIVATE') {
+        return { error: 'NOT_AVAILABLE' as const }
       }
-    }
 
-    const report = await prisma.$transaction(async (tx) => {
+      if (story.visibility === 'FOLLOWERS') {
+        const follows = await tx.follow.findUnique({
+          where: {
+            followerId_followingId: {
+              followerId: userId,
+              followingId: story.userId,
+            },
+          },
+          select: { id: true },
+        })
+
+        if (!follows) return { error: 'FORBIDDEN' as const }
+      }
+
       const existing = await tx.report.findFirst({
         where: {
           userId,
@@ -126,8 +107,9 @@ export async function POST(req: Request, { params }: Context) {
         },
         select: { id: true },
       })
-      if (existing) return null
-      return tx.report.create({
+      if (existing) return { error: 'DUPLICATE' as const }
+
+      const created = await tx.report.create({
         data: {
           userId,
           targetId: story.id,
@@ -137,7 +119,26 @@ export async function POST(req: Request, { params }: Context) {
         },
         select: { id: true },
       })
+
+      return { report: created }
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+
+    if ('error' in reportResult) {
+      const responses = {
+        NOT_FOUND: { message: 'Story tidak ditemukan atau sudah tidak tersedia.', status: 404 },
+        SELF: { message: 'Kamu tidak dapat melaporkan Story sendiri.', status: 400 },
+        NOT_AVAILABLE: { message: 'Story tidak tersedia.', status: 404 },
+        FORBIDDEN: { message: 'Kamu tidak memiliki akses ke Story ini.', status: 403 },
+        DUPLICATE: { message: 'Story ini sudah kamu laporkan dan masih ditinjau.', status: 409 },
+      } as const
+      const response = responses[reportResult.error]
+      return NextResponse.json(
+        { success: false, message: response.message },
+        { status: response.status }
+      )
+    }
+
+    const report = reportResult.report
 
     if (!report) {
       return NextResponse.json(
