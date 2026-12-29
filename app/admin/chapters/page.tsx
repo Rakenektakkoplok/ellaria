@@ -259,12 +259,6 @@ export default function AdminChaptersPage() {
       for (const item of queue) {
         setPending(old => old.map(x => x.id === item.id ? { ...x, status: 'uploading' } : x))
         try {
-          const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Gagal membaca file'))
-            reader.onerror = () => reject(new Error('Gagal membaca file'))
-            reader.readAsDataURL(item.file)
-          })
           const dimensions = await new Promise<{ width: number; height: number }>(resolve => {
             const img = new Image()
             const url = URL.createObjectURL(item.file)
@@ -272,16 +266,16 @@ export default function AdminChaptersPage() {
             img.onerror = () => { resolve({ width: 0, height: 0 }); URL.revokeObjectURL(url) }
             img.src = url
           })
+          const uploadForm = new FormData()
+          uploadForm.append('file', item.file, item.file.name)
+          uploadForm.append('fileName', item.file.name)
+          uploadForm.append('mimeType', item.file.type)
+          uploadForm.append('folder', 'chapters')
+          uploadForm.append('chapterId', selectedId)
+
           const up = await fetch('/api/upload', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              file: dataUrl,
-              fileName: item.file.name,
-              mimeType: item.file.type,
-              folder: 'chapters',
-              chapterId: selectedId,
-            }),
+            body: uploadForm,
           })
           let uj: { success?: boolean; message?: string; data?: { storageKey?: string } } | null = null
           try {
