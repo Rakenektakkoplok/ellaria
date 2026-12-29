@@ -85,29 +85,74 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
-    if (!(await hasTranslatorAccess(session.user.id))) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Akses Translator diperlukan atau akun tidak tersedia.',
+    const accessResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-        { status: 403 }
+      })
+
+      if (!actor || actor.isBanned) {
+        return { assignment: null, reason: 'ACCESS' as const }
+      }
+
+      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)]
+      const canManageAll = roles.some((role) =>
+        ['ADMIN', 'FOUNDER'].includes(role)
+      )
+      const canTranslate = roles.some((role) =>
+        ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
+      )
+
+      if (!canTranslate) {
+        return { assignment: null, reason: 'ACCESS' as const }
+      }
+
+      const assignment = await tx.translationAssignment.findFirst({
+        where: {
+          id: routeParams.assignmentId,
+          ...(canManageAll ? {} : { translatorId: session.user.id }),
+        },
+        select: {
+          id: true,
+          sourceLanguage: true,
+          targetLanguage: true,
+          sourceSnapshot: true,
+          translatedContent: true,
+          status: true,
+          reviewNote: true,
+          submittedAt: true,
+          assignedById: true,
+          chapter: {
+            select: {
+              id: true,
+              chapterNumber: true,
+              title: true,
+              series: {
+                select: {
+                  title: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      })
+
+      return { assignment, reason: assignment ? 'OK' as const : 'NOT_FOUND' as const }
+    }, { isolationLevel: 'Serializable' })
+
+    if (accessResult.reason === 'ACCESS') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Translator diperlukan atau akun tidak tersedia.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const userRoles = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true, userRoles: { select: { role: true } } },
-    })
-    const canManageAll = [userRoles?.role, ...(userRoles?.userRoles.map(item => item.role) ?? [])]
-      .some(role => role === 'ADMIN' || role === 'FOUNDER')
-
-    const assignment = await getAssignment(
-      routeParams.assignmentId,
-      session.user.id,
-      canManageAll
-    )
-
+    const assignment = accessResult.assignment
     if (!assignment) {
       return NextResponse.json(
         { success: false, message: 'Tugas tidak ditemukan.' },
