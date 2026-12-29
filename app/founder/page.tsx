@@ -53,10 +53,10 @@ function FounderQuickLinks() {
         <Link
           key={link.href}
           href={link.href}
-          className="flex min-h-12 items-center justify-between rounded-xl border border-sky-300/15 bg-rose-400/[0.06] px-4 py-3 text-sm font-medium text-sky-100 transition hover:border-sky-200/30 hover:bg-sky-300/[0.11]"
+          className="flex min-h-12 items-center justify-between rounded-xl border border-pink-300/15 bg-rose-400/[0.06] px-4 py-3 text-sm font-medium text-pink-100 transition hover:border-pink-200/30 hover:bg-pink-300/[0.11]"
         >
           {link.label}
-          <span aria-hidden="true" className="text-sky-200/60">→</span>
+          <span aria-hidden="true" className="text-pink-200/60">→</span>
         </Link>
       ))}
     </nav>
