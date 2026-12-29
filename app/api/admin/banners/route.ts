@@ -69,6 +69,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
 
     const title = String(body.title || '').trim()
@@ -88,7 +90,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Pilih series yang sudah dipublikasikan sebagai tujuan banner.' }, { status: 400 })
     }
 
-    const banner = await prisma.banner.create({
+    const banner = await prisma.$transaction(async (tx) => {
+    const banner = await tx.banner.create({
       data: {
         title: title || null,
         description: description || null,
@@ -97,6 +100,17 @@ export async function POST(req: Request) {
         order: Number.isFinite(order) ? order : 0,
         isActive: true,
       },
+    })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'BANNER_CREATED',
+          targetId: banner.id,
+          targetType: 'BANNER',
+          details: { title: banner.title, link: banner.link, order: banner.order },
+        },
+      })
+      return banner
     })
 
     return NextResponse.json({ success: true, data: banner })
@@ -113,6 +127,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
     const id = String(body.id || '').trim()
     if (!id) {
@@ -158,7 +174,24 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak ada perubahan yang dikirim.' }, { status: 400 })
     }
 
-    const banner = await prisma.banner.update({ where: { id }, data })
+    const banner = await prisma.$transaction(async (tx) => {
+      const previous = await tx.banner.findUnique({ where: { id } })
+      if (!previous) throw new Error('BANNER_NOT_FOUND')
+      const updated = await tx.banner.update({ where: { id }, data })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'BANNER_UPDATED',
+          targetId: updated.id,
+          targetType: 'BANNER',
+          details: {
+            previous: { title: previous.title, link: previous.link, isActive: previous.isActive, order: previous.order },
+            current: { title: updated.title, link: updated.link, isActive: updated.isActive, order: updated.order },
+          },
+        },
+      })
+      return updated
+    })
     return NextResponse.json({ success: true, data: banner })
   } catch (error) {
     console.error(error)
@@ -172,12 +205,27 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const id = new URL(req.url).searchParams.get('id')?.trim()
     if (!id) {
       return NextResponse.json({ success: false, message: 'ID banner wajib diisi' }, { status: 400 })
     }
 
-    await prisma.banner.delete({ where: { id } })
+    await prisma.$transaction(async (tx) => {
+      const previous = await tx.banner.findUnique({ where: { id } })
+      if (!previous) throw new Error('BANNER_NOT_FOUND')
+      await tx.banner.delete({ where: { id } })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'BANNER_DELETED',
+          targetId: id,
+          targetType: 'BANNER',
+          details: { title: previous.title, link: previous.link, image: previous.image },
+        },
+      })
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error(error)
