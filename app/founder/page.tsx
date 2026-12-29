@@ -59,6 +59,7 @@ const founderSections = [
     description: 'Kelola karya, chapter, tampilan, dan komunikasi resmi.',
     links: [
       { href: '/admin/series', label: 'Manajemen karya', detail: 'Kelola dan hapus karya' },
+      { href: '/admin/genres', label: 'Manajemen genre', detail: 'Tambah, edit, dan atur genre karya' },
       { href: '/admin/chapters', label: 'Manajemen chapter', detail: 'Kelola publikasi chapter' },
       { href: '/admin/banners', label: 'Banner', detail: 'Kelola banner yang ditampilkan' },
       { href: '/admin/announcements', label: 'Pengumuman', detail: 'Buat dan edit pengumuman' },
