@@ -195,7 +195,7 @@ export async function GET(req: Request) {
         success: false,
         message: 'Gagal mengambil Stories',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
