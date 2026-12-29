@@ -116,27 +116,6 @@ export default function ChapterEditorPage() {
     void loadData()
   }, [loadData])
 
-  function readFile(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-
-      reader.onload = () => {
-        if (typeof reader.result !== 'string') {
-          reject(new Error('Gagal membaca gambar.'))
-          return
-        }
-
-        resolve(reader.result)
-      }
-
-      reader.onerror = () => {
-        reject(new Error('Gagal membaca gambar.'))
-      }
-
-      reader.readAsDataURL(file)
-    })
-  }
-
   function getDimensions(
     file: File
   ): Promise<{ width: number; height: number }> {
@@ -212,23 +191,17 @@ export default function ChapterEditorPage() {
 
     try {
       for (const file of selected) {
-        const [base64, dimensions] = await Promise.all([
-          readFile(file),
-          getDimensions(file),
-        ])
+        const dimensions = await getDimensions(file)
+        const formData = new FormData()
+        formData.append('file', file, file.name)
+        formData.append('fileName', file.name)
+        formData.append('mimeType', file.type)
+        formData.append('folder', 'chapters')
+        formData.append('chapterId', chapterId)
 
         const uploadResponse = await fetch('/api/upload', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            file: base64,
-            fileName: file.name,
-            mimeType: file.type,
-            folder: 'chapters',
-            chapterId,
-          }),
+          body: formData,
         })
 
         let uploadResult: unknown
