@@ -65,6 +65,15 @@ export async function POST(req: Request) {
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail('Pilih gaya kosmetik.')
     const created = await prisma.$transaction(async (tx) => {
+  const actor = await tx.user.findUnique({
+    where: { id: auth.userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const actorRoles = new Set([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) throw new Error('FOUNDER_ACCESS_REVOKED')
 const created = data.kind === 'chatBubble'
       ? await tx.chatBubble.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'bannerEffect'
@@ -94,6 +103,7 @@ const created = data.kind === 'chatBubble'
 })
     return NextResponse.json({ success: true, data: created, message: 'Kosmetik berhasil dibuat.' }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_POST:', error)
     return fail('Gagal membuat kosmetik.', 500)
   }
@@ -111,6 +121,15 @@ export async function PATCH(req: Request) {
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail(data.kind === 'chatBubble' ? 'Pilih gaya chat bubble.' : 'Pilih gaya efek banner.')
     const updated = await prisma.$transaction(async (tx) => {
+  const actor = await tx.user.findUnique({
+    where: { id: auth.userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const actorRoles = new Set([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) throw new Error('FOUNDER_ACCESS_REVOKED')
 const updated = data.kind === 'chatBubble'
       ? await tx.chatBubble.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'bannerEffect'
@@ -140,6 +159,7 @@ const updated = data.kind === 'chatBubble'
 })
     return NextResponse.json({ success: true, data: updated, message: 'Kosmetik berhasil diperbarui.' })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_PATCH:', error)
     return fail('Gagal memperbarui kosmetik.', 500)
   }
@@ -195,6 +215,7 @@ const updated = kind === 'chatBubble'
       message: 'Kosmetik diarsipkan dari Shop. Item yang sudah dimiliki pengguna tetap tersimpan.',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_DELETE:', error)
     return fail('Gagal mengarsipkan kosmetik.', 500)
   }
