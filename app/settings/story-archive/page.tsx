@@ -236,9 +236,9 @@ export default function StoryArchivePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#101b2b] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#211923] text-white">
         <div className="flex items-center gap-3 text-sm text-white/60">
-          <Loader2 className="h-5 w-5 animate-spin text-[#9fb8d4]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#e7a9c6]" />
           Memuat arsip Story...
         </div>
       </main>
@@ -246,12 +246,12 @@ export default function StoryArchivePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101b2b] px-3 pb-24 pt-4 text-[#e5eef8] sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-[#f3e4ee] sm:px-5">
       <div className="mx-auto max-w-5xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <Link
             href="/settings"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#9fb8d4]/15 bg-[#18283b]/80 px-3 py-2.5 text-xs text-[#dce9f7] transition hover:bg-[#263a50]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/80 px-3 py-2.5 text-xs text-[#f3dce8] transition hover:bg-[#4b3947]"
           >
             <ArrowLeft size={15} />
             Pengaturan
@@ -261,28 +261,28 @@ export default function StoryArchivePage() {
             type="button"
             onClick={() => void loadArchive()}
             disabled={loading || isBusy}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#9fb8d4]/15 bg-[#18283b]/80 px-3 py-2.5 text-xs text-[#dce9f7] transition hover:bg-[#263a50] disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/80 px-3 py-2.5 text-xs text-[#f3dce8] transition hover:bg-[#4b3947] disabled:opacity-40"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             Muat ulang
           </button>
         </div>
 
-        <header className="relative mb-6 overflow-hidden rounded-xl border border-[#9fb8d4]/15 bg-gradient-to-br from-[#263a50]/85 via-[#18283b]/90 to-[#17263a] p-4 shadow-md shadow-black/10 sm:p-5">
-          <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#9fb8d4]/10 blur-3xl" />
+        <header className="relative mb-6 overflow-hidden rounded-xl border border-[#e7a9c6]/15 bg-gradient-to-br from-[#4b3947]/85 via-[#302331]/90 to-[#382c39] p-4 shadow-md shadow-black/10 sm:p-5">
+          <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#e7a9c6]/10 blur-3xl" />
 
           <div className="relative flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#9fb8d4]/20 bg-[#9fb8d4]/10 text-[#dce9f7]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 text-[#f3dce8]">
               <Archive size={23} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9fb8d4]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
                 Your memories
               </p>
               <h1 className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold tracking-tight">
                 Arsip Story
               </h1>
-              <p className="mt-2 max-w-xl text-xs leading-6 text-[#9fb8d4]/75">
+              <p className="mt-2 max-w-xl text-xs leading-6 text-[#e7a9c6]/75">
                 Simpan kenangan Story yang sudah melewati masa tayang 24 jam.
                 Arsip ini hanya bisa dilihat oleh pemilik akun.
               </p>
@@ -290,7 +290,7 @@ export default function StoryArchivePage() {
           </div>
 
           <div className="relative mt-5 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#9fb8d4]/20 bg-[#9fb8d4]/10 px-3 py-1.5 text-[10px] font-medium text-[#e5eef8]">
+            <span className="rounded-full border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-3 py-1.5 text-[10px] font-medium text-[#f3e4ee]">
               {totalStories} Story tersimpan
             </span>
             <span className={`rounded-full px-3 py-1.5 text-[10px] font-medium ${
@@ -303,7 +303,7 @@ export default function StoryArchivePage() {
           </div>
         </header>
 
-        <section className="mb-5 rounded-xl border border-[#9fb8d4]/15 bg-[#18283b]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-5">
+        <section className="mb-5 rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/75 p-4 shadow-lg shadow-black/10 backdrop-blur-xl sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-white/90">Penyimpanan arsip otomatis</h2>
@@ -320,17 +320,17 @@ export default function StoryArchivePage() {
               aria-label="Aktifkan arsip Story otomatis"
               disabled={savingSetting || loading || isBusy}
               onClick={() => void updateArchiveSetting(!enabled)}
-              className={`relative mt-1 h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-50 ${enabled ? 'border-[#9fb8d4]/60 bg-[#9fb8d4]/35' : 'border-white/15 bg-[#0c1726]'}`}
+              className={`relative mt-1 h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-50 ${enabled ? 'border-[#e7a9c6]/60 bg-[#e7a9c6]/35' : 'border-white/15 bg-[#1b141d]'}`}
             >
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#e5eef8] shadow transition-all ${enabled ? 'left-[25px]' : 'left-0.5'}`} />
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#f3e4ee] shadow transition-all ${enabled ? 'left-[25px]' : 'left-0.5'}`} />
             </button>
           </div>
-          {savingSetting && <p className="mt-3 text-[10px] text-[#9fb8d4]">Menyimpan pengaturan...</p>}
+          {savingSetting && <p className="mt-3 text-[10px] text-[#e7a9c6]">Menyimpan pengaturan...</p>}
         </section>
 
         <div className="mb-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-[#9fb8d4]/10 bg-[#18283b]/75 p-4 backdrop-blur-xl">
-            <div className="flex items-center gap-2 text-[#9fb8d4]">
+          <div className="rounded-xl border border-[#e7a9c6]/10 bg-[#302331]/75 p-4 backdrop-blur-xl">
+            <div className="flex items-center gap-2 text-[#e7a9c6]">
               <Archive size={16} />
               <span className="text-[10px]">Total Story</span>
             </div>
@@ -338,8 +338,8 @@ export default function StoryArchivePage() {
             <p className="mt-1 text-[10px] text-white/40">Koleksi arsipmu</p>
           </div>
 
-          <div className="rounded-xl border border-[#9fb8d4]/10 bg-[#18283b]/75 p-4 backdrop-blur-xl">
-            <div className="flex items-center gap-2 text-[#9fb8d4]">
+          <div className="rounded-xl border border-[#e7a9c6]/10 bg-[#302331]/75 p-4 backdrop-blur-xl">
+            <div className="flex items-center gap-2 text-[#e7a9c6]">
               <ShieldCheck size={16} />
               <span className="text-[10px]">Privasi</span>
             </div>
@@ -349,8 +349,8 @@ export default function StoryArchivePage() {
         </div>
 
         {notice && (
-          <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#9fb8d4]/20 bg-[#9fb8d4]/[0.07] p-4 text-xs text-[#e5eef8]">
-            <CheckCircle2 size={17} className="shrink-0 text-[#9fb8d4]" />
+          <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.07] p-4 text-xs text-[#f3e4ee]">
+            <CheckCircle2 size={17} className="shrink-0 text-[#e7a9c6]" />
             {notice}
           </div>
         )}
@@ -372,7 +372,7 @@ export default function StoryArchivePage() {
         )}
 
         {!enabled && (
-          <section className="mb-5 rounded-xl border border-amber-200/15 bg-[#18283b]/80 p-5">
+          <section className="mb-5 rounded-xl border border-amber-200/15 bg-[#302331]/80 p-5">
             <h2 className="text-sm font-semibold text-amber-100">
               Arsip Story sedang nonaktif
             </h2>
@@ -381,7 +381,7 @@ export default function StoryArchivePage() {
             </p>
             <Link
               href="/settings/profile"
-              className="mt-4 inline-flex text-xs font-semibold text-[#9fb8d4] hover:text-white"
+              className="mt-4 inline-flex text-xs font-semibold text-[#e7a9c6] hover:text-white"
             >
               Buka pengaturan profil
             </Link>
@@ -389,8 +389,8 @@ export default function StoryArchivePage() {
         )}
 
         {!error && stories.length === 0 && (
-          <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-[#9fb8d4]/20 bg-[#18283b]/45 px-5 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl border border-[#9fb8d4]/15 bg-[#9fb8d4]/[0.07] text-[#9fb8d4]">
+          <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-[#e7a9c6]/20 bg-[#302331]/45 px-5 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-xl border border-[#e7a9c6]/15 bg-[#e7a9c6]/[0.07] text-[#e7a9c6]">
               <Archive size={27} />
             </div>
             <h2 className="text-base font-semibold">Belum ada Story di arsip</h2>
@@ -399,7 +399,7 @@ export default function StoryArchivePage() {
             </p>
             <Link
               href="/discover/stories/create"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#9fb8d4] px-4 py-2.5 text-xs font-semibold text-[#101b2b] transition hover:bg-[#dce9f7]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] transition hover:bg-[#f3dce8]"
             >
               <Plus size={15} />
               Buat Story
@@ -425,9 +425,9 @@ export default function StoryArchivePage() {
                 return (
                   <article
                     key={story.id}
-                    className="overflow-hidden rounded-xl border border-[#9fb8d4]/10 bg-[#18283b]/80 shadow-lg shadow-black/10 backdrop-blur-xl"
+                    className="overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#302331]/80 shadow-lg shadow-black/10 backdrop-blur-xl"
                   >
-                    <div className="relative aspect-[3/4] overflow-hidden bg-[#0c1726]">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-[#1b141d]">
                       {story.mediaType === 'VIDEO' ? (
                         <video
                           src={story.mediaUrl}
@@ -445,7 +445,7 @@ export default function StoryArchivePage() {
                         />
                       )}
 
-                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#0c1726]/85 px-2 py-1 text-[9px] text-white/85 backdrop-blur">
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#1b141d]/85 px-2 py-1 text-[9px] text-white/85 backdrop-blur">
                         {story.mediaType === 'VIDEO' ? <Video size={11} /> : <ImageIcon size={11} />}
                         {story.mediaType === 'VIDEO' ? 'Video' : 'Foto'}
                       </span>
@@ -467,8 +467,8 @@ export default function StoryArchivePage() {
                         </span>
                       </div>
 
-                      <div className="border-t border-[#9fb8d4]/10 pt-2">
-                        <p className="text-[10px] text-[#9fb8d4]">
+                      <div className="border-t border-[#e7a9c6]/10 pt-2">
+                        <p className="text-[10px] text-[#e7a9c6]">
                           {visibilityLabel(story.visibility)}
                         </p>
                         <p className="mt-1 inline-flex items-start gap-1 text-[9px] leading-4 text-white/40">
@@ -481,7 +481,7 @@ export default function StoryArchivePage() {
                         type="button"
                         onClick={() => void republishStory(story)}
                         disabled={isBusy}
-                        className="flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#9fb8d4]/20 bg-[#9fb8d4]/[0.08] px-2 py-2 text-[10px] font-semibold text-[#dce9f7] transition hover:bg-[#9fb8d4]/15 disabled:opacity-40"
+                        className="flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-2 py-2 text-[10px] font-semibold text-[#f3dce8] transition hover:bg-[#e7a9c6]/15 disabled:opacity-40"
                       >
                         {isPublishing
                           ? <Loader2 size={13} className="animate-spin" />
@@ -507,7 +507,7 @@ export default function StoryArchivePage() {
             </div>
             {hasMore && (
               <div className="mt-5 flex justify-center">
-                <button type="button" onClick={() => void loadMoreStories()} disabled={loadingMore || isBusy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#9fb8d4]/20 bg-[#9fb8d4]/[0.08] px-5 py-3 text-xs font-semibold text-[#dce9f7] transition hover:bg-[#9fb8d4]/15 disabled:opacity-40">
+                <button type="button" onClick={() => void loadMoreStories()} disabled={loadingMore || isBusy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-5 py-3 text-xs font-semibold text-[#f3dce8] transition hover:bg-[#e7a9c6]/15 disabled:opacity-40">
                   {loadingMore ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {loadingMore ? 'Memuat...' : 'Muat Story lainnya'}
                 </button>
