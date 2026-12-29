@@ -101,75 +101,114 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params
 
   try {
-    if (!(await authorized())) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 }
-      )
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     }
 
     const validated = updateSchema.parse(await req.json())
+    const actor = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+    })
+    const actorRoles = new Set<Role>([
+      ...(actor ? [actor.role] : []),
+      ...(actor?.userRoles.map((item) => item.role) ?? []),
+    ])
+    if (!actor || actor.isBanned || (!actorRoles.has(Role.ADMIN) && !actorRoles.has(Role.FOUNDER))) {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    const actorIsFounder = actorRoles.has(Role.FOUNDER)
 
     const existingChapter = await prisma.chapter.findUnique({
       where: { id },
       include: {
         series: {
           include: {
-            creator: {
-              select: { userId: true },
-            },
+            creator: { select: { userId: true } },
+            owner: { select: { role: true, userRoles: { select: { role: true } } } },
           },
         },
       },
     })
-
     if (!existingChapter) {
-      return NextResponse.json(
-        { success: false, message: 'Chapter tidak ditemukan' },
-        { status: 404 }
-      )
+      return NextResponse.json({ success: false, message: 'Chapter tidak ditemukan.' }, { status: 404 })
+    }
+
+    const ownerRoles = new Set<Role>([
+      ...(existingChapter.series.owner ? [existingChapter.series.owner.role] : []),
+      ...(existingChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+    ])
+    if (ownerRoles.has(Role.FOUNDER) && !actorIsFounder) {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
     }
 
     const willBePremium = validated.isPremium ?? existingChapter.isPremium
     const willBePublished = validated.isPublished ?? existingChapter.isPublished
-
     if (willBePremium && willBePublished) {
-      const validScheme = await hasValidRevenueScheme(
-        existingChapter.series.creator?.userId ?? null
-      )
-
+      const validScheme = await hasValidRevenueScheme(existingChapter.series.creator?.userId ?? null)
       if (!validScheme) {
-        return NextResponse.json(
-          {
-            success: false,
-            code: 'CREATOR_REVENUE_SCHEME_REQUIRED',
-            message: 'Chapter Premium tidak dapat diterbitkan sebelum kreator memilih skema pendapatan yang aktif.',
-          },
-          { status: 409 }
-        )
+        return NextResponse.json({
+          success: false,
+          code: 'CREATOR_REVENUE_SCHEME_REQUIRED',
+          message: 'Chapter Premium tidak dapat diterbitkan sebelum kreator memilih skema pendapatan yang aktif.',
+        }, { status: 409 })
       }
     }
 
-    const chapter = await prisma.chapter.update({
-      where: { id },
-      data: validated,
-    })
+    const chapter = await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const currentRoles = new Set<Role>([
+        ...(currentActor ? [currentActor.role] : []),
+        ...(currentActor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      const stillFounder = Boolean(currentActor && !currentActor.isBanned && currentRoles.has(Role.FOUNDER))
+      const stillAdmin = Boolean(currentActor && !currentActor.isBanned && currentRoles.has(Role.ADMIN))
+      if (!stillFounder && !stillAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
+      if (ownerRoles.has(Role.FOUNDER) && !stillFounder) throw new Error('FOUNDER_CONTENT_PROTECTED')
+
+      const updated = await tx.chapter.update({ where: { id }, data: validated })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'CHAPTER_UPDATED',
+          targetId: id,
+          targetType: 'CHAPTER',
+          details: {
+            seriesId: existingChapter.seriesId,
+            previous: {
+              chapterNumber: existingChapter.chapterNumber,
+              title: existingChapter.title,
+              isPremium: existingChapter.isPremium,
+              isLocked: existingChapter.isLocked,
+              isPublished: existingChapter.isPublished,
+            },
+            changes: validated,
+          },
+        },
+      })
+      return updated
+    }, { isolationLevel: 'Serializable' })
 
     return NextResponse.json({ success: true, data: chapter })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { success: false, message: 'Input tidak valid' },
-        { status: 400 }
-      )
+      return NextResponse.json({ success: false, message: 'Input tidak valid.' }, { status: 400 })
     }
-
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_CONTENT_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data chapter berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('ADMIN CHAPTER UPDATE ERROR:', error)
-
-    return NextResponse.json(
-      { success: false, message: 'Gagal memperbarui chapter' },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, message: 'Gagal memperbarui chapter.' }, { status: 500 })
   }
 }
 
