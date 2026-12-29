@@ -62,18 +62,18 @@ export default function MissionsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white">
+    <main className="min-h-screen bg-[#101b2b] px-3 py-5 text-white">
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/coins" className="text-sm text-white/55 transition hover:text-white">← Kembali ke Coin Center</Link>
-          <button type="button" onClick={() => void loadMissions(true)} disabled={refreshing || loading} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-rose-100 transition hover:bg-white/[0.08] disabled:opacity-50">
+          <button type="button" onClick={() => void loadMissions(true)} disabled={refreshing || loading} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[#DCE9F7] transition hover:bg-white/[0.08] disabled:opacity-50">
             {refreshing ? 'Memperbarui...' : 'Perbarui Misi'}
           </button>
         </div>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-[#D9C8D8]/15 bg-[#342b38]/75">
-          <div className="border-b border-white/[0.06] bg-gradient-to-br from-[#D9C8D8]/15 via-[#493b49] to-[#241d27] px-4 py-6 sm:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E8DDE8]/80">ELLARIA REWARDS</p>
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#9FB8D4]/15 bg-[#172638]/75">
+          <div className="border-b border-white/[0.06] bg-gradient-to-br from-[#9FB8D4]/15 via-[#263e52] to-[#101b2b] px-4 py-6 sm:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#DCE9F7]/80">ELLARIA REWARDS</p>
             <h1 className="mt-3 font-[Cambria,Georgia,serif] text-2xl font-bold tracking-tight">Misi Ellaria</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
               Selesaikan aktivitas di Ellaria untuk mendapatkan Coin, EXP, dan hadiah koleksi seperti item, avatar frame, title, atau banner. Progres tersimpan otomatis selama kamu menggunakan akun yang sama.
@@ -83,7 +83,7 @@ export default function MissionsPage() {
                 <p className="text-xs text-white/45">Misi tersedia</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold">{missions.length}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/10 p-3">
-                <p className="text-xs text-white/45">Selesai</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold text-[#E8DDE8]">{completedCount}</p>
+                <p className="text-xs text-white/45">Selesai</p><p className="mt-1 font-[Cambria,Georgia,serif] text-2xl font-bold text-[#DCE9F7]">{completedCount}</p>
               </div>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function MissionsPage() {
           <div className="p-3 sm:p-3">
             <div className="flex gap-2 overflow-x-auto pb-2">
               {tabs.map((item) => (
-                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${tab === item.id ? 'border-[#D9C8D8]/30 bg-[#D9C8D8]/10 text-rose-100' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
+                <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition ${tab === item.id ? 'border-[#9FB8D4]/30 bg-[#9FB8D4]/10 text-[#DCE9F7]' : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white'}`}>
                   {item.label}
                 </button>
               ))}
@@ -123,7 +123,7 @@ export default function MissionsPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h2 className="font-semibold">{mission.title}</h2>
-                            <span className="rounded-full border border-rose-300/15 bg-rose-300/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#F0E8F0]/75">
+                            <span className="rounded-full border border-[#9FB8D4]/15 bg-[#9FB8D4]/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#E5EDF4]/75">
                               {mission.type === 'DAILY' ? 'Harian' : mission.type === 'WEEKLY' ? 'Mingguan' : mission.type}
                             </span>
                           </div>
@@ -139,7 +139,7 @@ export default function MissionsPage() {
                           <span className="tabular-nums text-white/70">{Math.min(progress, requirement)} / {requirement}</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                          <div className="h-full rounded-full bg-gradient-to-r from-[#D0B9CC] to-[#E8DDE8] transition-all" style={{ width: `${percent}%` }} />
+                          <div className="h-full rounded-full bg-gradient-to-r from-[#9FB8D4] to-[#DCE9F7] transition-all" style={{ width: `${percent}%` }} />
                         </div>
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
@@ -152,7 +152,7 @@ export default function MissionsPage() {
                           {mission.rewardBanner && <span>Banner: {mission.rewardDetails?.banner || 'Profile Banner'}</span>}
                           {mission.rewardCoins <= 0 && mission.rewardExp <= 0 && !mission.rewardItem && !mission.rewardFrame && !mission.rewardTitle && !mission.rewardBanner && <span>Reward khusus</span>}
                         </div>
-                        <span className="text-[11px] text-[#F0E8F0]/50">{completed ? 'Hadiah sudah diberikan' : 'Hadiah otomatis saat selesai'}</span>
+                        <span className="text-[11px] text-[#E5EDF4]/50">{completed ? 'Hadiah sudah diberikan' : 'Hadiah otomatis saat selesai'}</span>
                       </div>
                     </article>
                   )
