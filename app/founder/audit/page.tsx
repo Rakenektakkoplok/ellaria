@@ -28,6 +28,7 @@ export default function FounderAuditPage() {
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 30, total: 0, pages: 0 })
   const [action, setAction] = useState('')
+  const [draftAction, setDraftAction] = useState('')
   const [userId, setUserId] = useState('')
   const [draftUserId, setDraftUserId] = useState('')
   const [loading, setLoading] = useState(true)
@@ -73,13 +74,13 @@ export default function FounderAuditPage() {
       <section className="mb-4 grid grid-cols-1 gap-2 rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="block">
           <span className="mb-1 block text-xs text-white/45">Filter aksi</span>
-          <input value={action} onChange={(event) => setAction(event.target.value)} placeholder="Contoh: USER_BANNED" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#9FB8D4]/50" />
+          <input value={draftAction} onChange={(event) => setDraftAction(event.target.value)} placeholder="Contoh: USER_BANNED" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#9FB8D4]/50" />
         </label>
         <label className="block">
           <span className="mb-1 block text-xs text-white/45">Filter User ID pelaku</span>
           <input value={draftUserId} onChange={(event) => setDraftUserId(event.target.value)} placeholder="ID pengguna" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#9FB8D4]/50" />
         </label>
-        <button type="button" onClick={() => setUserId(draftUserId.trim())} disabled={loading} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#9FB8D4] px-4 py-2.5 text-sm font-semibold text-[#101b2b] disabled:opacity-50">
+        <button type="button" onClick={() => { setAction(draftAction.trim()); setUserId(draftUserId.trim()) }} disabled={loading} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#9FB8D4] px-4 py-2.5 text-sm font-semibold text-[#101b2b] disabled:opacity-50">
           <Search size={16} /> Terapkan
         </button>
       </section>
