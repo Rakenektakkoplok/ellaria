@@ -6,22 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#111f2e">
   <title>Ellaria Cloud — Infrastructure</title>
-  <style>
-    :root{color-scheme:dark;--bg:#111f2e;--panel:#192c40;--panel2:#20364d;--line:rgba(194,220,247,.11);--text:#f3f7fc;--muted:#94a8bd;--blue:#b8d9f8;--green:#9be0c0;--amber:#f2d49a}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,rgba(91,145,196,.16),transparent 40%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    button{font:inherit}.shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:258px;background:rgba(20,37,55,.96);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:20}
-    .brand{height:72px;padding:0 21px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.brand-icon{width:38px;height:38px;border-radius:12px;background:#c3def8;color:#14273a;display:grid;place-items:center;font-size:19px;font-weight:800}.brand b{display:block;font-size:13px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-    .workspace{margin:20px 14px 12px;padding:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:13px}.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.17em;color:#71869c}.workspace strong{display:block;margin-top:5px;font-size:12px}.nav{padding:8px 11px;overflow:auto;flex:1}.nav-label{padding:12px 10px 7px;color:#6f8499;text-transform:uppercase;letter-spacing:.16em;font-size:9px;font-weight:700}.nav-item{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px;color:#93a8bd;font-size:11px;text-align:left;border:1px solid transparent;background:transparent}.nav-item.active{color:#d9edff;background:rgba(159,202,241,.09);border-color:rgba(184,217,248,.13)}.nav-item .phase{margin-left:auto;font-size:9px;color:#62768a}.nav-item svg{width:15px;height:15px;flex:none}.sidebar-bottom{padding:15px;border-top:1px solid var(--line)}.guard{border:1px solid rgba(184,217,248,.13);background:rgba(184,217,248,.045);border-radius:12px;padding:12px}.guard strong{font-size:11px}.guard p{color:#8398ad;font-size:10px;margin:5px 0 0}
-    .main{margin-left:258px;min-height:100vh}.topbar{height:72px;position:sticky;top:0;z-index:10;background:rgba(17,31,46,.87);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,3vw,42px)}.crumb{font-size:10px;color:#71869b}.topbar h1{font-size:15px;margin:2px 0 0}.right{display:flex;align-items:center;gap:9px}.mode{border:1px solid rgba(155,224,192,.16);background:rgba(155,224,192,.06);color:#a8e7c9;padding:6px 11px;border-radius:30px;font-size:10px}.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(184,217,248,.17);background:rgba(184,217,248,.07);color:#d9edff;border-radius:10px;padding:8px 12px;font-size:11px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}
-    main{max-width:1440px;margin:auto;padding:28px clamp(18px,3vw,42px)}.hero{border:1px solid var(--line);border-radius:22px;padding:27px;background:linear-gradient(115deg,rgba(63,103,143,.38),rgba(29,49,70,.72) 55%,rgba(21,37,54,.9));display:flex;align-items:end;justify-content:space-between;gap:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:rgba(144,198,244,.09);filter:blur(55px);right:-60px;top:-140px}.hero-copy{position:relative;z-index:1;max-width:670px}.tag{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(184,217,248,.17);border-radius:30px;padding:5px 10px;color:#c7e3ff;font-size:9px;text-transform:uppercase;letter-spacing:.15em}.hero h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em;margin:15px 0 7px}.hero h2 span{color:#b9daf8}.hero p{font-size:12px;color:#b0c0d0;line-height:1.8;margin:0;max-width:620px}.env{position:relative;z-index:1;border:1px solid var(--line);border-radius:13px;background:rgba(12,27,42,.35);padding:12px 15px;min-width:174px}.env small{display:block;color:#71869b;font-size:9px;text-transform:uppercase;letter-spacing:.15em}.env strong{display:block;margin-top:5px;font-size:12px}.env em{display:block;color:#8296aa;font-size:9px;font-style:normal;margin-top:3px}
-    .notice{display:none;margin-top:18px;padding:13px 15px;border:1px solid rgba(242,212,154,.2);background:rgba(242,212,154,.06);border-radius:13px;color:#f4dcae;font-size:11px}.notice.show{display:block}.notice.error{border-color:rgba(255,150,150,.2);background:rgba(255,150,150,.06);color:#ffc1c1}.section-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 13px;gap:10px}.section-head h3{font-size:13px;margin:0}.section-head p{font-size:10px;color:#758ba1;margin:3px 0 0}.checked{font-size:9px;color:#71869b}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(33,56,79,.9),rgba(24,42,61,.96));padding:16px;min-width:0}.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.icon{height:38px;width:38px;border:1px solid var(--line);background:rgba(184,217,248,.06);border-radius:11px;display:grid;place-items:center;color:#c4e2ff}.icon svg{width:18px;height:18px}.status{font-size:9px;padding:4px 8px;border-radius:30px;border:1px solid var(--line);white-space:nowrap}.status.connected{color:var(--green);border-color:rgba(155,224,192,.18);background:rgba(155,224,192,.06)}.status.error{color:#ffc1c1;border-color:rgba(255,150,150,.18)}.status.not_configured{color:var(--amber);border-color:rgba(242,212,154,.18)}.card h4{font-size:12px;margin:14px 0 3px}.card p{font-size:10px;color:#8ca1b6;margin:0;min-height:30px}.count{border-top:1px solid var(--line);margin-top:13px;padding-top:10px;display:flex;justify-content:space-between;align-items:center;color:#71869b;font-size:9px;text-transform:uppercase;letter-spacing:.1em}.count strong{font-size:19px;color:#f1f6fb;letter-spacing:0}
-    .lower{display:grid;grid-template-columns:1.25fr .75fr;gap:13px;margin-top:17px}.panel{border:1px solid var(--line);border-radius:16px;background:rgba(26,45,65,.86);padding:18px}.panel h3{font-size:12px;margin:0}.panel-sub{font-size:10px;color:#758ba1;margin-top:4px}.resource{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px;color:#bdcad7}.resource:last-child{border:0;padding-bottom:0}.resource .num{margin-left:auto;font-size:13px;font-weight:700;color:#f3f7fc}.safe-list{margin-top:14px;display:grid;gap:11px}.safe-list div{display:flex;align-items:start;gap:9px;font-size:10px;color:#c2ced9}.tick{color:#9be0c0}.tip{margin-top:16px;border:1px solid rgba(184,217,248,.11);background:rgba(184,217,248,.04);border-radius:11px;padding:11px;color:#8fa4b9;font-size:10px;line-height:1.7}.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:9px;color:#647b91;display:flex;justify-content:space-between;gap:10px}
-    .loading{opacity:.6}.mobile-menu{display:none}.empty{color:#aebdcb;font-size:11px}.hide{display:none!important}
-    @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:760px){.sidebar{display:none}.main{margin:0}.mobile-menu{display:inline-flex}.topbar{height:62px;padding:0 15px}main{padding:19px 14px}.hero{padding:20px;display:block}.env{margin-top:18px;display:inline-block;min-width:170px}.lower{grid-template-columns:1fr}.grid{gap:9px}.card{padding:13px}.card p{min-height:38px}.foot{flex-direction:column}.mode{display:none}}
-    @media(max-width:390px){.grid{grid-template-columns:1fr}.card p{min-height:0}.right .btn span{display:none}}
-  </style>
+  <link rel="stylesheet" href="/app.css">
 </head>
 <body>
 <div class="shell">
@@ -70,48 +55,6 @@
     </main>
   </div>
 </div>
-<script>
-const serviceMeta = [
-  {key:'workers',name:'Workers',detail:'Serverless runtime dan edge functions.',icon:'◈'},
-  {key:'pages',name:'Pages',detail:'Static sites dan dashboard hosting.',icon:'◎'},
-  {key:'r2',name:'R2 Storage',detail:'Object storage untuk media dan asset.',icon:'▱'},
-  {key:'hyperdrive',name:'Hyperdrive',detail:'Koneksi database ke PostgreSQL Neon.',icon:'▧'}
-];
-const labels = {connected:'Connected',not_configured:'Not configured',error:'Needs attention'};
-function safeText(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(data){
-  const cards=serviceMeta.map(meta=>{
-    const service=data.services?.[meta.key] || {status:'not_configured',count:null};
-    const status=['connected','error','not_configured'].includes(service.status)?service.status:'error';
-    return '<article class="card"><div class="card-top"><span class="icon">'+meta.icon+'</span><span class="status '+status+'">'+labels[status]+'</span></div><h4>'+meta.name+'</h4><p>'+meta.detail+'</p><div class="count">Resources <strong>'+(service.count ?? '—')+'</strong></div>'+(service.error?'<p style="margin-top:8px;color:#ffc1c1">'+safeText(service.error)+'</p>':'')+'</article>';
-  }).join('');
-  document.getElementById('services').innerHTML=cards;
-  const totals=data.totals||{};
-  document.getElementById('resources').innerHTML=[
-    ['Workers',totals.workers],['Pages projects',totals.pages],['R2 buckets',totals.buckets],['Hyperdrive configs',totals.hyperdrive]
-  ].map(([name,count])=>'<div class="resource"><span>'+name+'</span><span class="num">'+(count??'—')+'</span></div>').join('');
-  document.getElementById('checked').textContent=data.checkedAt?'Checked '+new Date(data.checkedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Belum diperiksa';
-  const notice=document.getElementById('notice');
-  if(!data.configured){notice.className='notice show';notice.textContent='Cloudflare API belum dikonfigurasi. Tambahkan binding rahasia pada Cloudflare Pages: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD, dan CLOUD_DASHBOARD_ALLOWED_EMAIL.';}
-  else if(Object.values(data.services||{}).some(s=>s.status==='error')){notice.className='notice show';notice.textContent='Sebagian resource tidak dapat dibaca. Periksa izin API token dan status layanan yang ditampilkan.';}
-  else {notice.className='notice';notice.textContent='';}
-}
-async function load(){
-  const button=document.getElementById('refresh');button.disabled=true;button.innerHTML='↻ <span>Checking…</span>';
-  const notice=document.getElementById('notice');
-  try{
-    const response=await fetch('/api/overview',{headers:{Accept:'application/json'},cache:'no-store'});
-    if(response.status===401||response.status===403){throw new Error('Akses ditolak. Pastikan Cloudflare Access aktif dan email akun diizinkan.');}
-    const data=await response.json();
-    if(!response.ok||!data.success)throw new Error(data.error||'Gagal membaca status infrastruktur.');
-    render(data);
-  }catch(error){
-    notice.className='notice show error';notice.textContent=error instanceof Error?error.message:'Terjadi kesalahan.';
-    document.getElementById('services').innerHTML='<div class="empty">Status layanan belum dapat dimuat.</div>';
-  }finally{button.disabled=false;button.innerHTML='↻ <span>Refresh</span>';}
-}
-document.getElementById('refresh').addEventListener('click',load);
-load();
-</script>
+<script src="/app.js" defer></script>
 </body>
 </html>
