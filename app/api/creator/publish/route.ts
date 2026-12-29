@@ -184,6 +184,7 @@ export async function PUT(req: Request) {
     if (validated.seriesId) {
       const series = await prisma.series.findUnique({
         where: { id: validated.seriesId },
+        include: { creator: { select: { userId: true } } },
       })
 
       if (!series) {
@@ -193,7 +194,13 @@ export async function PUT(req: Request) {
         )
       }
 
-      if (series.ownerId !== session.user.id && !canManageAll) {
+      const creatorUserId = series.creator?.userId ?? series.ownerId
+
+      if (
+        series.ownerId !== session.user.id &&
+        series.creator?.userId !== session.user.id &&
+        !canManageAll
+      ) {
         return NextResponse.json(
           { success: false, message: 'Forbidden' },
           { status: 403 }
@@ -210,7 +217,7 @@ export async function PUT(req: Request) {
 
         if (
           premiumChapters > 0 &&
-          !(await hasValidRevenueScheme(series.ownerId ?? ''))
+          !(await hasValidRevenueScheme(creatorUserId ?? ''))
         ) {
           return NextResponse.json(
             {
@@ -228,10 +235,10 @@ export async function PUT(req: Request) {
         data: { published: validated.published },
       })
 
-      if (validated.published && !series.published && series.ownerId) {
+      if (validated.published && !series.published && creatorUserId) {
         try {
           await notifyFollowers(
-            series.ownerId,
+            creatorUserId,
             'NEW_SERIES',
             'Series Baru',
             `Series baru telah dipublikasikan: ${series.title}`,
@@ -246,7 +253,12 @@ export async function PUT(req: Request) {
     if (validated.chapterId) {
       const chapter = await prisma.chapter.findUnique({
         where: { id: validated.chapterId },
-        include: { series: true, images: { select: { id: true } } },
+        include: {
+          series: {
+            include: { creator: { select: { userId: true } } },
+          },
+          images: { select: { id: true } },
+        },
       })
 
       if (!chapter) {
@@ -256,7 +268,14 @@ export async function PUT(req: Request) {
         )
       }
 
-      if (chapter.series.ownerId !== session.user.id && !canManageAll) {
+      const chapterCreatorUserId =
+        chapter.series.creator?.userId ?? chapter.series.ownerId
+
+      if (
+        chapter.series.ownerId !== session.user.id &&
+        chapter.series.creator?.userId !== session.user.id &&
+        !canManageAll
+      ) {
         return NextResponse.json(
           { success: false, message: 'Forbidden' },
           { status: 403 }
@@ -286,7 +305,7 @@ export async function PUT(req: Request) {
       if (
         validated.published &&
         chapter.isPremium &&
-        !(await hasValidRevenueScheme(chapter.series.ownerId ?? ''))
+        !(await hasValidRevenueScheme(chapterCreatorUserId ?? ''))
       ) {
         return NextResponse.json(
           {
@@ -303,10 +322,10 @@ export async function PUT(req: Request) {
         data: { isPublished: validated.published },
       })
 
-      if (validated.published && !chapter.isPublished && chapter.series.ownerId) {
+      if (validated.published && !chapter.isPublished && chapterCreatorUserId) {
         try {
           await notifyFollowers(
-            chapter.series.ownerId,
+            chapterCreatorUserId,
             'NEW_CHAPTER',
             'Chapter Baru',
             `Chapter baru ${chapter.chapterNumber} dari ${chapter.series.title} telah dipublikasikan`,
