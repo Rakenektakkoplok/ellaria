@@ -99,48 +99,94 @@ export async function PATCH(req: Request, { params }: Context) {
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(routeParams.id, userId)
-    if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
-    if (creatorIdOf(group) !== userId) return json({ success: false, message: 'Hanya pembuat grup yang dapat mengubah nama.' }, 403)
-
     const body: unknown = await req.json().catch(() => null)
     const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {}
     const action = typeof payload.action === 'string' ? payload.action : 'rename'
+    const username = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
+    const name = typeof payload.name === 'string' ? payload.name.trim() : ''
 
-    if (action === 'promoteAdmin' || action === 'demoteAdmin' || action === 'transferOwnership') {
-      if (creatorIdOf(group) !== userId) return json({ success: false, message: 'Hanya pemilik grup yang dapat mengatur admin atau kepemilikan.' }, 403)
-      const username = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
-      const target = group.participants.find((participant) => participant.user.username.toLowerCase() === username.toLowerCase())
-      if (!target) return json({ success: false, message: 'Anggota tidak ditemukan di grup ini.' }, 404)
-      if (target.userId === userId) return json({ success: false, message: 'Pilih anggota lain.' }, 400)
+    const result = await prisma.$transaction(async (tx) => {
+      const currentGroup = await tx.conversation.findFirst({
+        where: { id: routeParams.id, isGroup: true, participants: { some: { userId } } },
+        include: {
+          participants: {
+            orderBy: { joinedAt: 'asc' },
+            include: { user: { select: { id: true, username: true, displayName: true, avatar: true } } },
+          },
+        },
+      })
+      if (!currentGroup) throw new Error('GROUP_ACCESS_REVOKED')
 
-      if (action === 'promoteAdmin' || action === 'demoteAdmin') {
-        if (action === 'promoteAdmin' && target.role === 'ADMIN') return json({ success: false, message: 'Anggota tersebut sudah menjadi admin.' }, 409)
-        if (action === 'demoteAdmin' && target.role !== 'ADMIN') return json({ success: false, message: 'Anggota tersebut bukan admin.' }, 409)
-        await prisma.conversationParticipant.update({ where: { id: target.id }, data: { role: action === 'promoteAdmin' ? 'ADMIN' : 'MEMBER' } })
-        return json({ success: true, message: action === 'promoteAdmin' ? 'Admin grup berhasil ditambahkan.' : 'Hak admin berhasil dicabut.' })
+      const ownerId = currentGroup.createdById || currentGroup.participants[0]?.userId
+      if (ownerId !== userId) throw new Error('GROUP_OWNER_REQUIRED')
+
+      if (action === 'promoteAdmin' || action === 'demoteAdmin' || action === 'transferOwnership') {
+        if (!username) throw new Error('GROUP_TARGET_REQUIRED')
+        const target = currentGroup.participants.find((participant) =>
+          participant.user.username.toLowerCase() === username.toLowerCase()
+        )
+        if (!target) throw new Error('GROUP_TARGET_NOT_FOUND')
+        if (target.userId === userId) throw new Error('GROUP_CANNOT_TARGET_SELF')
+
+        if (action === 'promoteAdmin' || action === 'demoteAdmin') {
+          if (action === 'promoteAdmin' && target.role === 'ADMIN') throw new Error('GROUP_ALREADY_ADMIN')
+          if (action === 'demoteAdmin' && target.role !== 'ADMIN') throw new Error('GROUP_NOT_ADMIN')
+          await tx.conversationParticipant.updateMany({
+            where: { id: target.id, conversationId: currentGroup.id },
+            data: { role: action === 'promoteAdmin' ? 'ADMIN' : 'MEMBER' },
+          })
+          return { action, targetUsername: target.user.username }
+        }
+
+        const ownerParticipant = currentGroup.participants.find((participant) => participant.userId === userId)
+        if (!ownerParticipant) throw new Error('GROUP_ACCESS_REVOKED')
+        await tx.conversationParticipant.update({
+          where: { id: ownerParticipant.id },
+          data: { role: 'ADMIN' },
+        })
+        await tx.conversation.update({
+          where: { id: currentGroup.id },
+          data: { createdById: target.userId },
+        })
+        return { action, targetUsername: target.user.username }
       }
 
-      await prisma.$transaction([
-        prisma.conversationParticipant.update({ where: { id: group.participants.find((participant) => participant.userId === userId)!.id }, data: { role: 'ADMIN' } }),
-        prisma.conversation.update({ where: { id: group.id }, data: { createdById: target.userId } }),
-      ])
-      return json({ success: true, message: 'Kepemilikan grup berhasil dipindahkan. Kamu sekarang menjadi admin.' })
+      if (!name || name.length > 60) throw new Error('GROUP_NAME_INVALID')
+      await tx.conversation.update({
+        where: { id: currentGroup.id },
+        data: { groupName: name },
+      })
+      return { action: 'rename', name }
+    }, { isolationLevel: 'Serializable' })
+
+    if (result.action === 'rename') {
+      return json({
+        success: true,
+        message: 'Nama grup berhasil diperbarui.',
+        data: { id: routeParams.id, groupName: result.name },
+      })
     }
-
-    if (creatorIdOf(group) !== userId) return json({ success: false, message: 'Hanya pemilik grup yang dapat mengubah nama.' }, 403)
-    const name = typeof payload.name === 'string' ? payload.name.trim() : ''
-    if (!name || name.length > 60) return json({ success: false, message: 'Nama grup wajib diisi dan maksimal 60 karakter.' }, 400)
-
-    const updated = await prisma.conversation.update({
-      where: { id: group.id },
-      data: { groupName: name },
-      select: { id: true, groupName: true },
-    })
-    return json({ success: true, message: 'Nama grup berhasil diperbarui.', data: updated })
+    const message = result.action === 'promoteAdmin'
+      ? 'Admin grup berhasil ditambahkan.'
+      : result.action === 'demoteAdmin'
+        ? 'Hak admin berhasil dicabut.'
+        : 'Kepemilikan grup berhasil dipindahkan. Kamu sekarang menjadi admin.'
+    return json({ success: true, message })
   } catch (error) {
-    console.error('RENAME_GROUP_ERROR:', error)
-    return json({ success: false, message: 'Nama grup gagal diperbarui.' }, 500)
+    const code = error instanceof Error ? error.message : ''
+    if (code === 'GROUP_ACCESS_REVOKED') return json({ success: false, message: 'Keanggotaan grup sudah berubah.' }, 403)
+    if (code === 'GROUP_OWNER_REQUIRED') return json({ success: false, message: 'Hanya pemilik grup yang dapat mengubah pengaturan ini.' }, 403)
+    if (code === 'GROUP_TARGET_REQUIRED') return json({ success: false, message: 'Username anggota wajib diisi.' }, 400)
+    if (code === 'GROUP_TARGET_NOT_FOUND') return json({ success: false, message: 'Anggota tidak ditemukan di grup ini.' }, 404)
+    if (code === 'GROUP_CANNOT_TARGET_SELF') return json({ success: false, message: 'Pilih anggota lain.' }, 400)
+    if (code === 'GROUP_ALREADY_ADMIN') return json({ success: false, message: 'Anggota tersebut sudah menjadi admin.' }, 409)
+    if (code === 'GROUP_NOT_ADMIN') return json({ success: false, message: 'Anggota tersebut bukan admin.' }, 409)
+    if (code === 'GROUP_NAME_INVALID') return json({ success: false, message: 'Nama grup wajib diisi dan maksimal 60 karakter.' }, 400)
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return json({ success: false, message: 'Pengaturan grup berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
+    console.error('UPDATE_GROUP_ERROR:', error)
+    return json({ success: false, message: 'Pengaturan grup gagal diperbarui.' }, 500)
   }
 }
 
