@@ -107,7 +107,7 @@ export default function DailyRewardPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 py-5 text-white">
+    <main className="min-h-screen bg-[#172536] px-3 py-5 text-white">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/profile"
@@ -116,17 +116,17 @@ export default function DailyRewardPage() {
           <span aria-hidden="true">←</span>
           Kembali ke Profil
         </Link>
-        <Link href="/missions" className="mt-3 inline-flex text-sm font-semibold text-[#f3dce8] transition hover:text-[#f3dce8]">
+        <Link href="/missions" className="mt-3 inline-flex text-sm font-semibold text-[#DCE7F2] transition hover:text-[#DCE7F2]">
           Lihat Misi Ellaria →
         </Link>
 
-        <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-[#e7a9c6]/10 bg-[#382c39]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#e7a9c6]/20 via-[#4b3947] to-[#211923] px-4 py-6 text-center">
-            <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#e7a9c6]/10 blur-3xl" />
-            <div className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-[#e7a9c6]/10 blur-3xl" />
+        <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#B8CDE2]/20 via-[#4b3947] to-[#172536] px-4 py-6 text-center">
+            <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#B8CDE2]/10 blur-3xl" />
+            <div className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-[#B8CDE2]/10 blur-3xl" />
 
             <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#f3dce8]">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#DCE7F2]">
                 ELLARIA REWARDS
               </p>
 
@@ -144,7 +144,7 @@ export default function DailyRewardPage() {
           <div className="p-4 sm:p-4">
             {loading ? (
               <div className="py-16 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#e7a9c6]/20 border-t-[#e7a9c6]" />
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#B8CDE2]/20 border-t-[#B8CDE2]" />
                 <p className="mt-4 text-sm text-white/50">
                   Memuat hadiah...
                 </p>
@@ -167,7 +167,7 @@ export default function DailyRewardPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                     <p className="text-xs text-white/45">Current Streak</p>
-                    <p className="mt-2 font-[Cambria,Georgia,serif] text-2xl font-bold text-[#f3dce8]">
+                    <p className="mt-2 font-[Cambria,Georgia,serif] text-2xl font-bold text-[#DCE7F2]">
                       {data.streak} Hari
                     </p>
                   </div>
@@ -201,9 +201,9 @@ export default function DailyRewardPage() {
                           key={day}
                           className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-3 ${
                             active
-                              ? 'border-[#e7a9c6]/50 bg-[#e7a9c6]/[0.13]'
+                              ? 'border-[#B8CDE2]/50 bg-[#B8CDE2]/[0.13]'
                               : completed
-                                ? 'border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.06]'
+                                ? 'border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.06]'
                                 : 'border-white/10 bg-white/[0.02]'
                           }`}
                         >
@@ -211,7 +211,7 @@ export default function DailyRewardPage() {
                             DAY
                           </span>
                           <span className={`mt-1 text-sm font-bold ${
-                            active ? 'text-[#f3dce8]' : 'text-white/75'
+                            active ? 'text-[#DCE7F2]' : 'text-white/75'
                           }`}>
                             {day}
                           </span>
@@ -224,8 +224,8 @@ export default function DailyRewardPage() {
                   </div>
                 </div>
 
-                <div className="mt-7 rounded-2xl border border-[#e7a9c6]/20 bg-gradient-to-br from-[#e7a9c6]/[0.10] to-transparent p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#f3dce8]">
+                <div className="mt-7 rounded-2xl border border-[#B8CDE2]/20 bg-gradient-to-br from-[#B8CDE2]/[0.10] to-transparent p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#DCE7F2]">
                     {data.claimed ? 'Hadiah sudah diklaim' : 'Hadiah tersedia'}
                   </p>
 
@@ -261,7 +261,7 @@ export default function DailyRewardPage() {
                       data.claimed ||
                       !data.reward
                     }
-                    className="mt-6 w-full rounded-xl bg-[#e7a9c6] px-5 py-3 font-semibold text-[#211923] transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40"
+                    className="mt-6 w-full rounded-xl bg-[#B8CDE2] px-5 py-3 font-semibold text-[#172536] transition hover:bg-[#DCE7F2] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40"
                   >
                     {claiming
                       ? 'Memproses...'
