@@ -28,7 +28,7 @@ export async function GET() {
       const globalRoom = await prisma.$transaction(async (tx) => {
         // Serialize first-time creation so simultaneous visitors cannot
         // create duplicate official Global Chat rooms.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ellaria-global-community'))`
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ellaria-global-community')) IS NULL AS locked`
 
         const existingRoom = await tx.community.findFirst({
           where: { type: 'global', isActive: true },
@@ -107,7 +107,10 @@ export async function GET() {
       currentUserRole: members[0]?.role ?? null,
     }))
 
-    return NextResponse.json({ success: true, communities: communitiesWithMembership })
+    return NextResponse.json(
+      { success: true, communities: communitiesWithMembership },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
   } catch (error) {
     console.error('GET COMMUNITY ERROR:', error)
     return NextResponse.json(
