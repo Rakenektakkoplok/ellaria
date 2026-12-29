@@ -38,18 +38,31 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const seriesId = searchParams.get('seriesId') || ''
     const search = searchParams.get('search')?.trim() || ''
+    const requestedPage = Number(searchParams.get('page') || 1)
+    const requestedLimit = Number(searchParams.get('limit') || 50)
+    const page = Number.isSafeInteger(requestedPage) ? Math.min(1000000, Math.max(1, requestedPage)) : 1
+    const limit = Number.isSafeInteger(requestedLimit) ? Math.min(100, Math.max(1, requestedLimit)) : 50
     const where: Prisma.ChapterWhereInput = {}
 
     if (seriesId) where.seriesId = seriesId
     if (search) where.OR = [{ title: { contains: search, mode: 'insensitive' } }]
 
-    const chapters = await prisma.chapter.findMany({
-      where,
-      orderBy: { chapterNumber: 'asc' },
-      include: { series: { select: { id: true, title: true, slug: true } } },
-    })
+    const [chapters, total] = await prisma.$transaction([
+      prisma.chapter.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: [{ seriesId: 'asc' }, { chapterNumber: 'asc' }, { createdAt: 'desc' }],
+        include: { series: { select: { id: true, title: true, slug: true } } },
+      }),
+      prisma.chapter.count({ where }),
+    ])
 
-    return NextResponse.json({ success: true, data: chapters })
+    return NextResponse.json({
+      success: true,
+      data: chapters,
+      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('ADMIN CHAPTERS GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil chapter' }, { status: 500 })
