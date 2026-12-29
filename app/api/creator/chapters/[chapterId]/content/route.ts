@@ -12,6 +12,12 @@ type Context = {
   }>
 }
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 const contentSchema = z.object({
   content: z.string().max(
     300000,
@@ -95,7 +101,7 @@ export async function GET(
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
@@ -104,7 +110,7 @@ export async function GET(
     const access = await getAccess(session.user.id)
 
     if (!access?.allowed) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akses ditolak.' },
         { status: 403 }
       )
@@ -117,7 +123,7 @@ export async function GET(
     )
 
     if (!chapter) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Chapter tidak ditemukan atau akses ditolak.',
@@ -131,7 +137,7 @@ export async function GET(
       'NOVEL'
 
     if (!isNovel) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Chapter ini bukan chapter Novel.',
@@ -140,7 +146,7 @@ export async function GET(
       )
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: {
         id: chapter.id,
@@ -151,7 +157,7 @@ export async function GET(
   } catch (error) {
     console.error('NOVEL_CONTENT_GET_ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal memuat isi Novel.',
@@ -171,7 +177,7 @@ export async function PUT(
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
@@ -180,7 +186,7 @@ export async function PUT(
     const access = await getAccess(session.user.id)
 
     if (!access?.allowed) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akses ditolak.' },
         { status: 403 }
       )
@@ -193,7 +199,7 @@ export async function PUT(
     )
 
     if (!chapter) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Chapter tidak ditemukan atau akses ditolak.',
@@ -207,7 +213,7 @@ export async function PUT(
       'NOVEL'
 
     if (!isNovel) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Chapter ini bukan chapter Novel.',
@@ -220,7 +226,7 @@ export async function PUT(
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Format permintaan tidak valid.' },
         { status: 400 }
       )
@@ -229,7 +235,7 @@ export async function PUT(
     const parsed = contentSchema.safeParse(body)
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message:
@@ -260,7 +266,7 @@ export async function PUT(
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Isi Novel berhasil disimpan.',
       data: updated,
@@ -268,7 +274,7 @@ export async function PUT(
   } catch (error) {
     console.error('NOVEL_CONTENT_UPDATE_ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal menyimpan isi Novel.',
