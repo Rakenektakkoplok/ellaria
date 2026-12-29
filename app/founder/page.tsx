@@ -53,10 +53,10 @@ function FounderQuickLinks() {
         <Link
           key={link.href}
           href={link.href}
-          className="flex min-h-12 items-center justify-between rounded-xl border border-rose-300/15 bg-rose-400/[0.06] px-4 py-3 text-sm font-medium text-rose-100 transition hover:border-rose-200/30 hover:bg-rose-300/[0.11]"
+          className="flex min-h-12 items-center justify-between rounded-xl border border-sky-300/15 bg-rose-400/[0.06] px-4 py-3 text-sm font-medium text-sky-100 transition hover:border-sky-200/30 hover:bg-sky-300/[0.11]"
         >
           {link.label}
-          <span aria-hidden="true" className="text-rose-200/60">→</span>
+          <span aria-hidden="true" className="text-sky-200/60">→</span>
         </Link>
       ))}
     </nav>
@@ -173,7 +173,7 @@ export default function FounderPage() {
   }
 
   const fieldClass =
-    'w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#D9C8D8]/50'
+    'w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#9FB8D4]/50'
 
   if (loading) {
     return (
@@ -200,7 +200,7 @@ export default function FounderPage() {
           </p>
           <Link
             href="/admin/dashboard"
-            className="mt-5 inline-flex text-sm text-[#D9C8D8]"
+            className="mt-5 inline-flex text-sm text-[#9FB8D4]"
           >
             Kembali ke Dashboard
           </Link>
@@ -222,7 +222,7 @@ export default function FounderPage() {
       <FounderQuickLinks />
 
       <header className="mb-6">
-        <div className="flex items-center gap-2 text-[#D9C8D8]">
+        <div className="flex items-center gap-2 text-[#9FB8D4]">
           <ShieldCheck size={19} />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Founder Control
@@ -238,7 +238,7 @@ export default function FounderPage() {
         <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9C8D8]/10 text-[#F0E8F0]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#9FB8D4]/10 text-[#E5EDF4]">
                 <BookOpen size={20} />
               </div>
               <div>
@@ -273,7 +273,7 @@ export default function FounderPage() {
                   enabled: event.target.checked,
                 }))
               }
-              className="h-4 w-4 accent-[#D9C8D8]"
+              className="h-4 w-4 accent-[#9FB8D4]"
             />
           </label>
         </section>
@@ -343,7 +343,7 @@ export default function FounderPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D9C8D8] px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-[#E8DDE8] disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#9FB8D4] px-4 py-3 text-sm font-semibold text-[#101b2b] transition hover:bg-[#DCE9F7] disabled:opacity-50"
         >
           <Save size={17} />
           {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
