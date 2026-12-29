@@ -452,9 +452,9 @@ export default function ChapterEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#382c39] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#1B2A3D] text-white">
         <Loader2
-          className="animate-spin text-[#e7a9c6]"
+          className="animate-spin text-[#B8CDE2]"
           size={28}
         />
       </main>
@@ -463,7 +463,7 @@ export default function ChapterEditorPage() {
 
   if (!chapter) {
     return (
-      <main className="min-h-screen bg-[#382c39] px-4 py-12 text-white">
+      <main className="min-h-screen bg-[#1B2A3D] px-4 py-12 text-white">
         <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#302331] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
@@ -480,7 +480,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}`}
-            className="mt-5 inline-flex rounded-xl bg-[#e7a9c6] px-4 py-3 font-semibold text-[#382c39]"
+            className="mt-5 inline-flex rounded-xl bg-[#B8CDE2] px-4 py-3 font-semibold text-[#1B2A3D]"
           >
             Kembali
           </Link>
@@ -504,11 +504,11 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#382c39] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#e7a9c6]"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#B8CDE2]"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
@@ -516,7 +516,7 @@ export default function ChapterEditorPage() {
 
         <header className="mb-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-3 py-1 text-xs text-[#e7a9c6]">
+            <span className="rounded-full border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-3 py-1 text-xs text-[#B8CDE2]">
               Image Comic
             </span>
 
@@ -543,7 +543,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}/chapters/${chapterId}/settings`}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.07] px-4 py-3 text-sm font-semibold text-[#e7a9c6] transition hover:bg-[#e7a9c6]/15"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.07] px-4 py-3 text-sm font-semibold text-[#B8CDE2] transition hover:bg-[#B8CDE2]/15"
           >
             <Pencil size={16} />
             Pengaturan Chapter
@@ -586,7 +586,7 @@ export default function ChapterEditorPage() {
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-5 py-3 text-sm font-semibold text-[#382c39] transition hover:bg-[#f3dce8] disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8CDE2] px-5 py-3 text-sm font-semibold text-[#1B2A3D] transition hover:bg-[#DCE7F2] disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -625,7 +625,7 @@ export default function ChapterEditorPage() {
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#e7a9c6] transition-all"
+                  className="h-full rounded-full bg-[#B8CDE2] transition-all"
                   style={{
                     width: `${
                       progress.total
@@ -704,7 +704,7 @@ export default function ChapterEditorPage() {
                         disabled={index === 0 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, -1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke atas`}
-                        className="rounded-lg p-2 text-[#e7a9c6]/70 transition hover:bg-[#e7a9c6]/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-[#B8CDE2]/70 transition hover:bg-[#B8CDE2]/10 disabled:opacity-25"
                       >
                         <ChevronUp size={15} />
                       </button>
@@ -713,7 +713,7 @@ export default function ChapterEditorPage() {
                         disabled={index === images.length - 1 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, 1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke bawah`}
-                        className="rounded-lg p-2 text-[#e7a9c6]/70 transition hover:bg-[#e7a9c6]/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-[#B8CDE2]/70 transition hover:bg-[#B8CDE2]/10 disabled:opacity-25"
                       >
                         <ChevronDown size={15} />
                       </button>
