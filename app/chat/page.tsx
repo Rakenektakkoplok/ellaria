@@ -216,8 +216,8 @@ export default function ChatPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#211923] text-white">
-        <Loader2 className="h-5 w-5 animate-spin text-rose-200" />
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#172536] text-white">
+        <Loader2 className="h-5 w-5 animate-spin text-sky-200" />
         <span className="ml-2 text-sm text-white/50">Memuat Chat...</span>
       </main>
     )
@@ -225,16 +225,16 @@ export default function ChatPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#211923] px-4 text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#172536] px-4 text-white">
         <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
-          <MessageCircle className="mx-auto h-8 w-8 text-rose-200" />
+          <MessageCircle className="mx-auto h-8 w-8 text-sky-200" />
           <h1 className="mt-3 text-lg font-semibold">Chat Ellaria</h1>
           <p className="mt-2 text-sm text-white/50">
             Login untuk melihat dan mengirim pesan.
           </p>
           <Link
             href="/login"
-            className="mt-5 inline-flex rounded-xl bg-rose-200 px-5 py-2.5 text-sm font-semibold text-[#211923]"
+            className="mt-5 inline-flex rounded-xl bg-sky-200 px-5 py-2.5 text-sm font-semibold text-[#172536]"
           >
             Login
           </Link>
@@ -244,7 +244,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="min-h-[calc(100dvh-64px)] bg-[#211923] px-3 pb-28 pt-3 text-[#fff7fa] sm:px-4 sm:pt-4">
+    <main className="min-h-[calc(100dvh-64px)] bg-[#172536] px-3 pb-28 pt-3 text-[#fff7fa] sm:px-4 sm:pt-4">
       <section className="mx-auto max-w-2xl">
         <header className="mb-3 flex items-center justify-between gap-3">
           <div>
@@ -254,11 +254,11 @@ export default function ChatPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-          <button type="button" onClick={() => void createGroup()} aria-label="Buat grup" className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.05] text-rose-100"><Users size={17} /></button>
+          <button type="button" onClick={() => void createGroup()} aria-label="Buat grup" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-100/15 bg-slate-100/[0.05] text-slate-100"><Users size={17} /></button>
           <Link
             href="/search"
             aria-label="Cari pengguna"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.05] text-rose-100"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-100/15 bg-slate-100/[0.05] text-slate-100"
           >
             <Search size={17} />
           </Link>
@@ -277,7 +277,7 @@ export default function ChatPage() {
               onClick={() => setActiveTab(value)}
               className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition ${
                 activeTab === value
-                  ? 'bg-rose-100/10 text-rose-100'
+                  ? 'bg-slate-100/10 text-slate-100'
                   : 'text-white/45 hover:text-white/75'
               }`}
             >
@@ -288,9 +288,9 @@ export default function ChatPage() {
 
         <Link
           href="/community/chat"
-          className="mb-3 flex items-center gap-2.5 rounded-xl border border-rose-100/15 bg-gradient-to-r from-rose-100/[0.09] to-white/[0.025] p-3 transition hover:bg-rose-100/[0.12]"
+          className="mb-3 flex items-center gap-2.5 rounded-xl border border-slate-100/15 bg-gradient-to-r from-slate-100/[0.09] to-white/[0.025] p-3 transition hover:bg-slate-100/[0.12]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-rose-100/20 bg-rose-100/10 text-rose-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-100/20 bg-slate-100/10 text-slate-100">
             <Users size={19} />
           </span>
           <span className="min-w-0 flex-1">
@@ -299,17 +299,17 @@ export default function ChatPage() {
               Ruang komunitas Ellaria
             </span>
           </span>
-          <span className="text-xs text-rose-100">Buka</span>
+          <span className="text-xs text-slate-100">Buka</span>
         </Link>
 
         {requests.length > 0 && activeTab !== 'groups' && (
-          <section className="mb-3 overflow-hidden rounded-xl border border-rose-100/15 bg-rose-100/[0.035]">
+          <section className="mb-3 overflow-hidden rounded-xl border border-slate-100/15 bg-slate-100/[0.035]">
             <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-3">
               <div>
-                <h2 className="text-sm font-semibold text-rose-100">Permintaan Pesan</h2>
+                <h2 className="text-sm font-semibold text-slate-100">Permintaan Pesan</h2>
                 <p className="mt-0.5 text-[11px] text-white/40">Pesan pertama dari pengguna yang belum pernah kamu ajak chat.</p>
               </div>
-              <span className="rounded-full bg-rose-100/10 px-2 py-1 text-[10px] font-semibold text-rose-100">{requests.length}</span>
+              <span className="rounded-full bg-slate-100/10 px-2 py-1 text-[10px] font-semibold text-slate-100">{requests.length}</span>
             </div>
             {requests.map((request) => {
               const sender = request.requester
@@ -317,17 +317,17 @@ export default function ChatPage() {
               return (
                 <div key={request.id} className="border-b border-white/[0.06] px-3 py-2.5 last:border-b-0">
                   <Link href={`/chat/${encodeURIComponent(request.id)}`} className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-rose-100/15 bg-rose-100/10 text-sm font-semibold text-rose-100">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-100/15 bg-slate-100/10 text-sm font-semibold text-slate-100">
                       {sender.avatar ? <img src={sender.avatar} alt="" className="h-full w-full object-cover" /> : displayName(sender).slice(0, 1).toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-white/85">{displayName(sender)}</span>
                       <span className="mt-1 block truncate text-xs text-white/45">{request.firstMessage?.content || (request.firstMessage?.media?.length ? 'Mengirim media' : 'Meminta untuk mengobrol')}</span>
                     </span>
-                    <span className="text-[11px] text-rose-100/70">Lihat</span>
+                    <span className="text-[11px] text-slate-100/70">Lihat</span>
                   </Link>
                   <div className="mt-3 flex gap-2 pl-[52px]">
-                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-rose-100 px-3 py-1.5 text-[11px] font-semibold text-[#211923] disabled:opacity-50">{requestBusyId === request.id ? 'Memproses...' : 'Terima'}</button>
+                    <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'accept')} className="rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-[#172536] disabled:opacity-50">{requestBusyId === request.id ? 'Memproses...' : 'Terima'}</button>
                     <button type="button" disabled={requestBusyId !== null} onClick={() => void updateRequest(request.id, 'decline')} className="rounded-lg border border-white/10 px-3 py-1.5 text-[11px] text-white/55 hover:bg-white/[0.05] disabled:opacity-50">Tolak</button>
                   </div>
                 </div>
@@ -386,7 +386,7 @@ export default function ChatPage() {
                       : 'Kunjungi profil pengguna untuk memulai percakapan.'}
                   </p>
                   {activeTab === 'groups' && (
-                    <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-rose-200 px-4 py-2 text-xs font-semibold text-[#211923]">Buat Grup</button>
+                    <button type="button" onClick={() => void createGroup()} className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-xs font-semibold text-[#172536]">Buat Grup</button>
                   )}
                 </div>
               ) : (
@@ -406,7 +406,7 @@ export default function ChatPage() {
                       href={`/chat/${encodeURIComponent(conversation.id)}`}
                       className="flex min-w-0 items-center gap-3 border-b border-white/[0.06] px-3 py-2.5 transition last:border-b-0 hover:bg-white/[0.04]"
                     >
-                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-100/15 bg-rose-100/10 text-sm font-semibold text-rose-100">
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-100/15 bg-slate-100/10 text-sm font-semibold text-slate-100">
                         {conversation.isGroup ? <Users size={18} /> : user?.avatar ? (
                           <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
                         ) : title.slice(0, 1).toUpperCase()}
@@ -444,7 +444,7 @@ export default function ChatPage() {
                           {formatMessageTime(conversation.lastMessage?.createdAt)}
                         </span>
                         {conversation.unreadCount > 0 ? (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-200 px-1.5 text-[10px] font-bold text-[#211923]">
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-200 px-1.5 text-[10px] font-bold text-[#172536]">
                             {conversation.unreadCount > 99
                               ? '99+'
                               : conversation.unreadCount}
