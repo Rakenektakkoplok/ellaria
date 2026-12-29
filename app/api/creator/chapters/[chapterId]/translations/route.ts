@@ -31,7 +31,7 @@ async function getRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  if (!user || user.isBanned || !(await isActiveUser(userId))) return null
 
   return Array.from(
     new Set([
@@ -123,7 +123,10 @@ export async function POST(
           ? {}
           : {
               series: {
-                ownerId: session.user.id,
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
               },
             }),
       },
