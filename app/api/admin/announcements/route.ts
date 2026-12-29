@@ -35,6 +35,20 @@ async function requireAdmin(): Promise<string | null> {
   return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? session.user.id : null
 }
 
+async function assertAdminInTransaction(tx: import('@prisma/client').Prisma.TransactionClient, userId: string) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(user ? [user.role] : []),
+    ...(user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!user || user.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
+    throw new Error('ADMIN_ACCESS_REVOKED')
+  }
+}
+
 export async function GET() {
   try {
     const actorId = await requireAdmin()
@@ -69,9 +83,11 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const validated = announcementSchema.parse(body)
     const announcement = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, actorId)
       const created = await tx.announcement.create({ data: validated })
       await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_CREATED', targetId: created.id, targetType: 'ANNOUNCEMENT', details: { content: created.content, isActive: created.isActive } } })
       return created
@@ -82,6 +98,9 @@ export async function POST(req: Request) {
       { status: 201 }
     )
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: 'Input tidak valid' },
@@ -106,10 +125,14 @@ export async function PUT(req: Request) {
       )
     }
 
-    const body = await req.json()
-    const { id, ...data } = body
+    let body: unknown
+    try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: 'Format data tidak valid.' }, { status: 400 })
+    }
+    const { id, ...data } = body as Record<string, unknown>
 
-    if (!id) {
+    if (typeof id !== 'string' || !id.trim()) {
       return NextResponse.json(
         { success: false, message: 'id diperlukan' },
         { status: 400 }
@@ -121,15 +144,19 @@ export async function PUT(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak ada perubahan untuk disimpan.' }, { status: 400 })
     }
     const announcement = await prisma.$transaction(async (tx) => {
-      const previous = await tx.announcement.findUnique({ where: { id: String(id) } })
+      await assertAdminInTransaction(tx, actorId)
+      const previous = await tx.announcement.findUnique({ where: { id: id.trim() } })
       if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
-      const updated = await tx.announcement.update({ where: { id: String(id) }, data: validated })
+      const updated = await tx.announcement.update({ where: { id: id.trim() }, data: validated })
       await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_UPDATED', targetId: updated.id, targetType: 'ANNOUNCEMENT', details: { previousContent: previous.content, content: updated.content, previousIsActive: previous.isActive, isActive: updated.isActive } } })
       return updated
     })
 
     return NextResponse.json({ success: true, data: announcement })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: 'Input tidak valid' },
@@ -164,6 +191,7 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, actorId)
       const previous = await tx.announcement.findUnique({ where: { id } })
       if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
       await tx.announcement.delete({ where: { id } })
@@ -175,6 +203,9 @@ export async function DELETE(req: Request) {
       message: 'Announcement dihapus',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'ANNOUNCEMENT_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengumuman tidak ditemukan.' }, { status: 404 })
     console.error('ADMIN ANNOUNCEMENTS DELETE ERROR:', error)
     return NextResponse.json(
