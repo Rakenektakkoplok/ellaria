@@ -252,19 +252,62 @@ export async function PUT(
       ? trimmedContent.split(/\s+/u).length
       : 0
 
-    const updated = await prisma.chapter.update({
-      where: { id: chapter.id },
-      data: {
-        content,
-        wordCount,
-      },
-      select: {
-        id: true,
-        content: true,
-        wordCount: true,
-        updatedAt: true,
-      },
-    })
+    const updated = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const roles = actor
+        ? [actor.role, ...actor.userRoles.map((item) => item.role)]
+        : []
+      const isAdmin = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canEdit = !!actor && !actor.isBanned &&
+        roles.some((role) => ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role))
+
+      if (!canEdit) throw new Error('NOVEL_CONTENT_ACCESS_REVOKED')
+
+      const currentChapter = await tx.chapter.findFirst({
+        where: {
+          id: routeParams.chapterId,
+          ...(isAdmin
+            ? {}
+            : {
+                series: {
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
+                },
+              }),
+        },
+        select: {
+          id: true,
+          contentType: true,
+          series: { select: { type: true } },
+        },
+      })
+
+      if (!currentChapter) throw new Error('NOVEL_CONTENT_ACCESS_REVOKED')
+
+      const stillNovel =
+        String(currentChapter.contentType || currentChapter.series.type).toUpperCase() === 'NOVEL'
+      if (!stillNovel) throw new Error('NOVEL_CONTENT_TYPE_CHANGED')
+
+      return tx.chapter.update({
+        where: { id: currentChapter.id },
+        data: { content, wordCount },
+        select: {
+          id: true,
+          content: true,
+          wordCount: true,
+          updatedAt: true,
+        },
+      })
+    }, { isolationLevel: 'Serializable' })
 
     return privateJson({
       success: true,
@@ -272,6 +315,29 @@ export async function PUT(
       data: updated,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'NOVEL_CONTENT_ACCESS_REVOKED') {
+      return privateJson(
+        { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'NOVEL_CONTENT_TYPE_CHANGED') {
+      return privateJson(
+        { success: false, message: 'Jenis chapter berubah. Muat ulang editor.' },
+        { status: 409 }
+      )
+    }
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return privateJson(
+        { success: false, message: 'Isi chapter sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
     console.error('NOVEL_CONTENT_UPDATE_ERROR:', error)
 
     return privateJson(
