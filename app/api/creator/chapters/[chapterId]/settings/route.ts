@@ -341,11 +341,29 @@ export async function PUT(
                 },
               }),
         },
-        select: { id: true, seriesId: true },
+        select: {
+          id: true,
+          seriesId: true,
+          series: {
+            select: {
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+            },
+          },
+        },
       })
 
       if (!currentChapter) {
         return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+      const ownerRoles = [
+        ...(currentChapter.series.owner ? [currentChapter.series.owner.role] : []),
+        ...(currentChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+        ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes('FOUNDER') && !actorRoles.includes('FOUNDER')) {
+        return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
       }
 
       const duplicate = await tx.chapter.findFirst({
@@ -392,6 +410,12 @@ export async function PUT(
       if (updateResult.reason === 'ACCESS') {
         return NextResponse.json(
           { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'FOUNDER_PROTECTED') {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
           { status: 403 }
         )
       }
