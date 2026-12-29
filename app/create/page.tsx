@@ -345,24 +345,24 @@ export default function CreatePage() {
 
   if (status === 'loading' || (status === 'authenticated' && rolesLoading)) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#302331] text-white">
-        <Loader2 className="animate-spin text-rose-200" size={28} />
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#1e3448] text-white">
+        <Loader2 className="animate-spin text-sky-200" size={28} />
       </main>
     )
   }
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#302331] p-7 text-center">
-          <BookOpen className="mx-auto mb-4 text-rose-200" size={34} />
+      <main className="flex min-h-screen items-center justify-center bg-[#1e3448] px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1e3448] p-7 text-center">
+          <BookOpen className="mx-auto mb-4 text-sky-200" size={34} />
           <h1 className="text-xl font-bold">Create Studio</h1>
           <p className="mt-1 text-xs text-white/55">
             Masuk ke akun Ellaria untuk melanjutkan.
           </p>
           <Link
             href="/login"
-            className="mt-6 block rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]"
+            className="mt-6 block rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#172b3d]"
           >
             Masuk
           </Link>
@@ -373,10 +373,10 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white md:pb-10">
+      <main className="min-h-screen bg-[#1e3448] px-3 pb-28 pt-4 text-white md:pb-10">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-200/70">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
               ELLARIA COMMUNITY
             </p>
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Buat sesuatu di Ellaria</h1>
@@ -388,61 +388,61 @@ export default function CreatePage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Link
               href="/discover/posts/create"
-              className="liquid-glass group rounded-2xl border border-rose-100/15 p-5 transition hover:bg-rose-100/[0.08]"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08]"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-100/20 bg-rose-100/10 text-rose-100">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
                 <FileText size={21} />
               </span>
               <h2 className="mt-4 text-base font-semibold">Buat Postingan</h2>
               <p className="mt-1 text-xs leading-5 text-white/50">
                 Bagikan teks, gambar, rekomendasi, dan kabar kepada komunitas Ellaria.
               </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-rose-200">
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
                 Mulai menulis <Plus size={14} />
               </span>
             </Link>
 
             <Link
               href="/discover/stories/create"
-              className="liquid-glass group rounded-2xl border border-rose-100/15 p-5 transition hover:bg-rose-100/[0.08]"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08]"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-100/20 bg-rose-100/10 text-rose-100">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
                 <Eye size={21} />
               </span>
               <h2 className="mt-4 text-base font-semibold">Buat Story / Status</h2>
               <p className="mt-1 text-xs leading-5 text-white/50">
                 Unggah momen yang tampil selama 24 jam dengan pengaturan privasi.
               </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-rose-200">
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
                 Buat Story <Plus size={14} />
               </span>
             </Link>
 
             <Link
               href="/discover/sharing/create"
-              className="liquid-glass group rounded-2xl border border-rose-100/15 p-5 transition hover:bg-rose-100/[0.08] sm:col-span-2"
+              className="liquid-glass group rounded-2xl border border-sky-100/15 p-5 transition hover:bg-sky-100/[0.08] sm:col-span-2"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-100/20 bg-rose-100/10 text-rose-100">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-100/20 bg-sky-100/10 text-sky-100">
                 <Users size={21} />
               </span>
               <h2 className="mt-4 text-base font-semibold">Buat Sharing</h2>
               <p className="mt-1 text-xs leading-5 text-white/50">
                 Bagikan item koleksi melalui fitur Sharing Ellaria.
               </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-rose-200">
+              <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-200">
                 Mulai berbagi <Plus size={14} />
               </span>
             </Link>
           </div>
 
-          <div className="liquid-glass mt-5 rounded-2xl border border-rose-100/10 p-4 sm:p-5">
+          <div className="liquid-glass mt-5 rounded-2xl border border-sky-100/10 p-4 sm:p-5">
             <h2 className="text-sm font-semibold">Ingin menerbitkan komik?</h2>
             <p className="mt-1 text-xs leading-5 text-white/50">
               Ajukan akses Creator atau Translator untuk membuka ruang kerja penerbitan dan penerjemahan.
             </p>
             <Link
               href="/team/apply"
-              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-rose-100/20 bg-rose-100/[0.08] px-4 py-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-100/[0.14]"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-sky-100/20 bg-sky-100/[0.08] px-4 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-100/[0.14]"
             >
               Ajukan akses tim <Plus size={14} />
             </Link>
@@ -480,11 +480,11 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 pb-28 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#1e3448] px-3 pb-28 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-200/70">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/70">
               ELLARIA WORKSPACE
             </p>
             <h1 className="mt-1.5 text-xl font-bold tracking-tight [font-family:Cambria,serif] md:text-2xl">
@@ -503,7 +503,7 @@ export default function CreatePage() {
                 setSuccess('')
                 setShowForm(true)
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100"
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-200 px-4 py-3 text-sm font-semibold text-[#172b3d] transition hover:bg-sky-100"
             >
               <Plus size={18} />
               Komik Baru
@@ -533,7 +533,7 @@ export default function CreatePage() {
                 {loading && (
                   <Loader2
                     size={16}
-                    className="animate-spin text-rose-200"
+                    className="animate-spin text-sky-200"
                   />
                 )}
               </div>
@@ -572,7 +572,7 @@ export default function CreatePage() {
                         <span className="text-xs text-white/50">
                           {item.label}
                         </span>
-                        <Icon size={17} className="text-rose-200/80" />
+                        <Icon size={17} className="text-sky-200/80" />
                       </div>
                       <p className="mt-2 text-xl font-bold">
                         {formatNumber(item.value)}
@@ -591,7 +591,7 @@ export default function CreatePage() {
                     Ringkasan hasil transaksi chapter premium.
                   </p>
                 </div>
-                <Coins size={21} className="text-rose-200" />
+                <Coins size={21} className="text-sky-200" />
               </div>
 
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -601,13 +601,13 @@ export default function CreatePage() {
                   return (
                     <div
                       key={item.label}
-                      className="rounded-2xl border border-rose-200/10 bg-[#302331]/80 p-4"
+                      className="rounded-2xl border border-sky-200/10 bg-[#1e3448]/80 p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-white/55">
                           {item.label}
                         </span>
-                        <Icon size={17} className="shrink-0 text-rose-200/80" />
+                        <Icon size={17} className="shrink-0 text-sky-200/80" />
                       </div>
                       <p className="mt-2 text-xl font-bold">
                         {formatNumber(item.value)}
@@ -621,7 +621,7 @@ export default function CreatePage() {
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-[#302331]/60 p-4">
+                <div className="rounded-xl border border-white/10 bg-[#1e3448]/60 p-4">
                   <div className="flex items-center gap-2 text-xs text-white/50">
                     <ShoppingBag size={15} />
                     Total penjualan
@@ -634,7 +634,7 @@ export default function CreatePage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#302331]/60 p-4">
+                <div className="rounded-xl border border-white/10 bg-[#1e3448]/60 p-4">
                   <div className="flex items-center gap-2 text-xs text-white/50">
                     <RotateCcw size={15} />
                     Coin dibalikkan
@@ -648,14 +648,14 @@ export default function CreatePage() {
                 </div>
               </div>
 
-              <p className="mt-3 rounded-xl border border-rose-200/10 bg-rose-200/[0.05] p-3 text-xs leading-5 text-white/50">
+              <p className="mt-3 rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-3 text-xs leading-5 text-white/50">
                 Creator Coin merupakan saldo virtual di Ellaria,
                 bukan uang tunai atau bukti bahwa penarikan dana sudah tersedia.
               </p>
 
               <Link
                 href="/create/earnings"
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-200/15"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-semibold text-sky-200 transition hover:bg-sky-200/15"
               >
                 <Coins size={17} />
                 Lihat Riwayat Pendapatan
@@ -677,34 +677,34 @@ export default function CreatePage() {
                   type="button"
                   onClick={loadCreatorData}
                   disabled={loading}
-                  className="text-xs font-medium text-rose-200 transition hover:text-white disabled:opacity-40"
+                  className="text-xs font-medium text-sky-200 transition hover:text-white disabled:opacity-40"
                 >
                   Muat ulang
                 </button>
               </div>
 
               {!loading && series.length > 0 && (
-                <div className="mb-4 rounded-2xl border border-white/10 bg-[#382c39]/80 p-3 space-y-3">
+                <div className="mb-4 rounded-2xl border border-white/10 bg-[#20384d]/80 p-3 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {([{value:'ALL',label:'Semua'}, {value:'COMIC',label:'Comic'}, {value:'NOVEL',label:'Novel'}] as const).map((tab) => (
-                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-rose-200/35 bg-rose-200/15 text-rose-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
+                      <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-sky-200/35 bg-sky-200/15 text-sky-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
                     ))}
                   </div>
-                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#302331] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-rose-200/40" />
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-sky-200/40" />
                 </div>
               )}
 
               {loading ? (
-                <div className="flex min-h-40 items-center justify-center rounded-2xl border border-white/10 bg-[#302331]/70">
+                <div className="flex min-h-40 items-center justify-center rounded-2xl border border-white/10 bg-[#1e3448]/70">
                   <Loader2
-                    className="animate-spin text-rose-200"
+                    className="animate-spin text-sky-200"
                     size={24}
                   />
                 </div>
               ) : series.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 bg-[#302331]/60 px-5 py-12 text-center">
+                <div className="rounded-2xl border border-dashed border-white/15 bg-[#1e3448]/60 px-5 py-12 text-center">
                   <BookOpen
-                    className="mx-auto mb-4 text-rose-200/70"
+                    className="mx-auto mb-4 text-sky-200/70"
                     size={34}
                   />
                   <h3 className="font-semibold">Belum ada karya</h3>
@@ -715,7 +715,7 @@ export default function CreatePage() {
                   <button
                     type="button"
                     onClick={() => setShowForm(true)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-200 px-4 py-2.5 text-sm font-semibold text-[#241d27]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-sky-200 px-4 py-2.5 text-sm font-semibold text-[#172b3d]"
                   >
                     <Plus size={16} />
                     Buat Komik
@@ -728,9 +728,9 @@ export default function CreatePage() {
                   {visibleSeries.map((item) => (
                     <article
                       key={item.id}
-                      className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#382c39]/85 p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+                      className="flex min-w-0 gap-3 rounded-xl border border-white/10 bg-[#20384d]/85 p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
                     >
-                      <div className="flex h-24 w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#493b49]">
+                      <div className="flex h-24 w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#2a465e]">
                         {item.cover ? (
                           <img
                             src={item.cover}
@@ -740,7 +740,7 @@ export default function CreatePage() {
                         ) : (
                           <BookOpen
                             size={24}
-                            className="text-rose-200/60"
+                            className="text-sky-200/60"
                           />
                         )}
                       </div>
@@ -750,7 +750,7 @@ export default function CreatePage() {
                           <h3 className="truncate font-semibold">
                             {item.title}
                           </h3>
-                          <span className="rounded-full border border-rose-200/10 bg-rose-200/[.06] px-2 py-1 text-[9px] text-rose-100/70">{item.type === 'NOVEL' ? 'Novel' : 'Comic'}</span>
+                          <span className="rounded-full border border-sky-200/10 bg-sky-200/[.06] px-2 py-1 text-[9px] text-sky-100/70">{item.type === 'NOVEL' ? 'Novel' : 'Comic'}</span>
                           <span
                             className={`rounded-full px-2 py-1 text-[10px] font-medium ${
                               item.published
@@ -778,7 +778,7 @@ export default function CreatePage() {
                         <div className="mt-3 grid grid-cols-2 gap-1.5">
                           <Link
                             href={`/create/${item.id}/settings`}
-                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-rose-200/20 bg-rose-200/[0.07] px-2 py-2 text-[10px] font-semibold text-rose-100 transition hover:bg-rose-200/15"
+                            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-sky-200/20 bg-sky-200/[0.07] px-2 py-2 text-[10px] font-semibold text-sky-100 transition hover:bg-sky-200/15"
                           >
                             <PenLine size={15} />
                             Edit Informasi
@@ -823,10 +823,10 @@ export default function CreatePage() {
 
             <Link
               href="/translator"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-rose-200/15 bg-[#302331]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#382838]"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-sky-200/15 bg-[#1e3448]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#20384d]"
             >
               <div className="flex min-w-0 items-center gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
                   <Languages size={22} />
                 </div>
                 <div className="min-w-0">
@@ -836,7 +836,7 @@ export default function CreatePage() {
                   </p>
                 </div>
               </div>
-              <ArrowUpRight size={19} className="shrink-0 text-white/40 transition group-hover:text-rose-200" />
+              <ArrowUpRight size={19} className="shrink-0 text-white/40 transition group-hover:text-sky-200" />
             </Link>
           </section>
         )}
@@ -852,10 +852,10 @@ export default function CreatePage() {
 
             <Link
               href="/admin/dashboard"
-              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#302331]/80 p-5 transition hover:border-rose-200/30 hover:bg-[#382838]"
+              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#1e3448]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#20384d]"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-200/10 text-rose-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
                   <Users size={21} />
                 </div>
                 <div>
@@ -867,15 +867,15 @@ export default function CreatePage() {
               </div>
               <ArrowUpRight
                 size={19}
-                className="text-white/40 transition group-hover:text-rose-200"
+                className="text-white/40 transition group-hover:text-sky-200"
               />
             </Link>
           </section>
         )}
 
-        <section className="rounded-2xl border border-rose-200/10 bg-gradient-to-br from-rose-200/[0.08] to-transparent p-5">
+        <section className="rounded-2xl border border-sky-200/10 bg-gradient-to-br from-sky-200/[0.08] to-transparent p-5">
           <div className="flex items-center gap-3">
-            <PenLine size={20} className="text-rose-200" />
+            <PenLine size={20} className="text-sky-200" />
             <h2 className="font-semibold">Ruang Berkarya</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-white/50">
@@ -887,7 +887,7 @@ export default function CreatePage() {
 
       {showForm && (
         <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#302331] p-5 shadow-2xl sm:rounded-2xl">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#1e3448] p-5 shadow-2xl sm:rounded-2xl">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold">Buat Komik Baru</h2>
@@ -918,7 +918,7 @@ export default function CreatePage() {
                     updateForm('title', event.target.value)
                   }
                   placeholder="Masukkan judul komik"
-                  className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-rose-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -932,7 +932,7 @@ export default function CreatePage() {
                     updateForm('alternativeTitle', event.target.value)
                   }
                   placeholder="Judul lain (opsional)"
-                  className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-rose-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -947,7 +947,7 @@ export default function CreatePage() {
                     updateForm('description', event.target.value)
                   }
                   placeholder="Ceritakan sedikit tentang komik ini..."
-                  className="w-full resize-y rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-rose-200/50"
+                  className="w-full resize-y rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -962,7 +962,7 @@ export default function CreatePage() {
                       updateForm('author', event.target.value)
                     }
                     placeholder="Nama penulis"
-                    className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-rose-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                   />
                 </div>
 
@@ -976,7 +976,7 @@ export default function CreatePage() {
                       updateForm('artist', event.target.value)
                     }
                     placeholder="Nama artist"
-                    className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-rose-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                   />
                 </div>
               </div>
@@ -991,7 +991,7 @@ export default function CreatePage() {
                     onChange={(event) =>
                       updateForm('type', event.target.value)
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none focus:border-rose-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
                   >
                     <option value="MANHWA">Manhwa</option>
                     <option value="MANGA">Manga</option>
@@ -1010,7 +1010,7 @@ export default function CreatePage() {
                     onChange={(event) =>
                       updateForm('status', event.target.value)
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none focus:border-rose-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
                   >
                     <option value="ONGOING">Ongoing</option>
                     <option value="COMPLETED">Completed</option>
@@ -1025,13 +1025,13 @@ export default function CreatePage() {
                   value={genreSearch}
                   onChange={(event) => setGenreSearch(event.target.value)}
                   placeholder="Cari genre, misalnya Action atau Romance..."
-                  className="w-full rounded-xl border border-white/10 bg-[#302331] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-rose-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#1e3448] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
-                <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#302331] p-2">
+                <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#1e3448] p-2">
                   <div className="flex flex-wrap gap-2">
                     {genres.filter((genre) => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map((genre) => {
                       const selected = selectedGenres.includes(genre.id)
-                      return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-rose-200/40 bg-rose-200/15 text-rose-100' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.07]'}`}>{genre.name}</button>
+                      return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-sky-100' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.07]'}`}>{genre.name}</button>
                     })}
                     {genres.length === 0 && <p className="px-2 py-3 text-xs text-white/40">Genre belum tersedia. Periksa pengaturan genre di Admin.</p>}
                     {genres.length > 0 && !genres.some(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
@@ -1040,7 +1040,7 @@ export default function CreatePage() {
                 <p className="mt-2 text-[11px] text-white/40">{selectedGenres.length} genre dipilih. Kamu bisa memilih lebih dari satu.</p>
               </div>
 
-              <p className="rounded-xl border border-rose-200/10 bg-rose-200/[0.05] p-3 text-xs leading-5 text-white/50">
+              <p className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-3 text-xs leading-5 text-white/50">
                 Komik akan dibuat sebagai draft. Kamu bisa melengkapi
                 informasi dan menyiapkan chapter sebelum menerbitkannya.
               </p>
@@ -1061,7 +1061,7 @@ export default function CreatePage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#172b3d] transition hover:bg-sky-100 disabled:opacity-50"
                 >
                   {saving ? (
                     <>
