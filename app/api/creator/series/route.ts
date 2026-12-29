@@ -297,6 +297,18 @@ export async function POST(req: Request) {
       )
     }
 
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Data Creator sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
+
     console.error('CREATOR_SERIES_CREATE_ERROR:', error)
 
     return NextResponse.json(
