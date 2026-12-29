@@ -208,76 +208,76 @@ export async function DELETE(
   const { id } = await params
   try {
     const actorSession = await getServerSession(authOptions)
-    const actorRoles = await getAdminRoles()
-    if (
-      !actorSession?.user?.id ||
-      !actorRoles ||
-      (!actorRoles.has(Role.ADMIN) &&
-        !actorRoles.has(Role.FOUNDER))
-    ) {
+    if (!actorSession?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
-    const series = await prisma.series.findUnique({
-      where: { id: id },
-      include: {
-        chapters: { include: { images: { select: { storageKey: true } } } },
-        owner: {
-          select: {
-            role: true,
-            userRoles: { select: { role: true } },
+    const deletion = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: actorSession.user.id },
+        select: {
+          role: true,
+          isBanned: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const actorRoles = new Set<Role>([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      const actorIsAdmin = Boolean(
+        actor &&
+        !actor.isBanned &&
+        (actorRoles.has(Role.ADMIN) || actorRoles.has(Role.FOUNDER))
+      )
+      if (!actorIsAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
+
+      const series = await tx.series.findUnique({
+        where: { id },
+        include: {
+          chapters: { include: { images: { select: { storageKey: true } } } },
+          owner: {
+            select: {
+              role: true,
+              userRoles: { select: { role: true } },
+            },
           },
         },
-      },
-    })
+      })
 
-    if (!series) {
-      return NextResponse.json(
-        { success: false, message: 'Series tidak ditemukan' },
-        { status: 404 }
+      if (!series) throw new Error('SERIES_NOT_FOUND')
+
+      const ownerRoles = new Set<Role>(
+        series.owner
+          ? [
+              series.owner.role,
+              ...series.owner.userRoles.map((item) => item.role),
+            ]
+          : []
       )
-    }
+      const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
+      const actorIsFounder = actorRoles.has(Role.FOUNDER)
 
-    const ownerRoles = new Set<Role>(
-      series.owner
-        ? [
-            series.owner.role,
-            ...series.owner.userRoles.map((item) => item.role),
-          ]
-        : []
-    )
-    const ownerIsFounder = ownerRoles.has(Role.FOUNDER)
-    const actorIsFounder = actorRoles.has(Role.FOUNDER)
+      if (ownerIsFounder && !actorIsFounder) {
+        throw new Error('FOUNDER_SERIES_PROTECTED')
+      }
 
-    if (ownerIsFounder && !actorIsFounder) {
-      return NextResponse.json(
-        { success: false, message: 'Tidak dapat menghapus series milik Founder' },
-        { status: 403 }
-      )
-    }
+      const [earningsCount, entitlementCount] = await Promise.all([
+        tx.creatorEarning.count({ where: { seriesId: id } }),
+        tx.chapterEntitlement.count({ where: { chapter: { seriesId: id } } }),
+      ])
 
-    const [earningsCount, entitlementCount] = await Promise.all([
-      prisma.creatorEarning.count({ where: { seriesId: id } }),
-      prisma.chapterEntitlement.count({ where: { chapter: { seriesId: id } } }),
-    ])
+      if (earningsCount > 0 || entitlementCount > 0) {
+        throw new Error('SERIES_HAS_FINANCIAL_HISTORY')
+      }
 
-    if (earningsCount > 0 || entitlementCount > 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: 'SERIES_HAS_FINANCIAL_HISTORY',
-          message: 'Karya ini memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Arsipkan dengan menonaktifkan publikasi agar transaksi dan akses pembaca tetap aman.',
-        },
-        { status: 409 }
-      )
-    }
+      const storageKeys = series.chapters
+        .flatMap((chapter) => chapter.images.map((image) => image.storageKey))
+        .filter(Boolean)
 
-    const storageKeys = series.chapters.flatMap(chapter => chapter.images.map(image => image.storageKey)).filter(Boolean)
-
-    await prisma.$transaction(async (tx) => {
       await tx.auditLog.create({
         data: {
           userId: actorSession.user.id,
@@ -294,15 +294,21 @@ export async function DELETE(
         },
       })
       await tx.series.delete({ where: { id } })
-    })
+
+      return { storageKeys }
+    }, { isolationLevel: 'Serializable' })
 
     let storageWarning: string | null = null
-    if (storageKeys.length) {
+    if (deletion.storageKeys.length) {
       try {
         const storage = getStorageProvider()
-        const results = await Promise.allSettled(storageKeys.map(key => storage.delete(key)))
-        const failed = results.filter(result => result.status === 'rejected').length
-        if (failed) storageWarning = `${failed} file halaman belum berhasil dibersihkan dari storage.`
+        const results = await Promise.allSettled(
+          deletion.storageKeys.map((key) => storage.delete(key))
+        )
+        const failed = results.filter((result) => result.status === 'rejected').length
+        if (failed) {
+          storageWarning = `${failed} file halaman belum berhasil dibersihkan dari storage.`
+        }
       } catch (cleanupError) {
         console.error('SERIES STORAGE CLEANUP ERROR:', cleanupError)
         storageWarning = 'Data karya sudah dihapus, tetapi sebagian file halaman mungkin masih tersimpan di storage.'
@@ -315,6 +321,26 @@ export async function DELETE(
       warning: storageWarning,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin Admin sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'SERIES_NOT_FOUND') {
+      return NextResponse.json({ success: false, message: 'Series tidak ditemukan.' }, { status: 404 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_SERIES_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Tidak dapat menghapus series milik Founder.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'SERIES_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'SERIES_HAS_FINANCIAL_HISTORY',
+        message: 'Karya ini memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Arsipkan dengan menonaktifkan publikasi agar transaksi dan akses pembaca tetap aman.',
+      }, { status: 409 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data karya atau transaksi berubah. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
+    console.error('ADMIN SERIES DELETE ERROR:', error)
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }
