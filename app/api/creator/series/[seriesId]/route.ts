@@ -189,48 +189,104 @@ export async function PUT(
     }
 
     const { genres, ...fields } = parsed.data
+    const uniqueGenreIds = genres ? Array.from(new Set(genres)) : null
 
-    if (genres) {
-      const uniqueGenreIds = Array.from(new Set(genres))
-      const activeGenres = await prisma.genre.findMany({
+    const updateResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const actorRoles = actor
+        ? [actor.role, ...actor.userRoles.map((item) => item.role)]
+        : []
+      const canManageAllNow =
+        !!actor &&
+        !actor.isBanned &&
+        actorRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canManageNow =
+        !!actor &&
+        !actor.isBanned &&
+        (canManageAllNow || actorRoles.includes('CREATOR'))
+
+      if (!canManageNow) {
+        return { ok: false as const, reason: 'ACCESS' as const }
+      }
+
+      const currentSeries = await tx.series.findFirst({
         where: {
-          id: { in: uniqueGenreIds },
-          isActive: true,
+          id: existing.id,
+          ...(canManageAllNow
+            ? {}
+            : {
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
+              }),
         },
         select: { id: true },
       })
 
-      if (activeGenres.length !== uniqueGenreIds.length) {
-        return NextResponse.json(
-          { success: false, message: 'Ada genre yang tidak tersedia.' },
-          { status: 400 }
-        )
+      if (!currentSeries) {
+        return { ok: false as const, reason: 'NOT_FOUND' as const }
       }
 
-      await prisma.$transaction(async (tx) => {
+      if (uniqueGenreIds) {
+        const activeGenres = await tx.genre.findMany({
+          where: {
+            id: { in: uniqueGenreIds },
+            isActive: true,
+          },
+          select: { id: true },
+        })
+
+        if (activeGenres.length !== uniqueGenreIds.length) {
+          return { ok: false as const, reason: 'GENRES' as const }
+        }
+
         await tx.seriesGenre.deleteMany({
-          where: { seriesId: existing.id },
+          where: { seriesId: currentSeries.id },
         })
 
         if (uniqueGenreIds.length) {
           await tx.seriesGenre.createMany({
             data: uniqueGenreIds.map((genreId) => ({
-              seriesId: existing.id,
+              seriesId: currentSeries.id,
               genreId,
             })),
           })
         }
+      }
 
-        await tx.series.update({
-          where: { id: existing.id },
-          data: fields,
-        })
-      })
-    } else {
-      await prisma.series.update({
-        where: { id: existing.id },
+      await tx.series.update({
+        where: { id: currentSeries.id },
         data: fields,
       })
+
+      return { ok: true as const }
+    }, { isolationLevel: 'Serializable' })
+
+    if (!updateResult.ok) {
+      if (updateResult.reason === 'ACCESS') {
+        return NextResponse.json(
+          { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'GENRES') {
+        return NextResponse.json(
+          { success: false, message: 'Ada genre yang tidak tersedia.' },
+          { status: 400 }
+        )
+      }
+      return NextResponse.json(
+        { success: false, message: 'Series tidak ditemukan atau akses ditolak.' },
+        { status: 404 }
+      )
     }
 
     const updated = await prisma.series.findUnique({
@@ -268,6 +324,19 @@ export async function PUT(
     })
   } catch (error) {
     console.error('CREATOR_SERIES_UPDATE_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Series sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
+
     return NextResponse.json(
       { success: false, message: 'Gagal memperbarui series.' },
       { status: 500 }
