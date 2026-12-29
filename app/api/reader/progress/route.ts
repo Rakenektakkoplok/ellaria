@@ -19,6 +19,14 @@ async function getReaderAccess(
   seriesId: string,
   client: typeof prisma | Prisma.TransactionClient = prisma
 ) {
+  const account = await client.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true },
+  })
+  if (!account || account.isBanned) {
+    return { allowed: false, status: 403 }
+  }
+
   const chapter = await client.chapter.findUnique({
     where: { id: chapterId },
     select: {
