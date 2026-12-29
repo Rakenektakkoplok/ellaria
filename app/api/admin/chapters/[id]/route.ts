@@ -125,7 +125,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       include: {
         series: {
           include: {
-            creator: { select: { userId: true } },
+            creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
             owner: { select: { role: true, userRoles: { select: { role: true } } } },
           },
         },
@@ -138,6 +138,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const ownerRoles = new Set<Role>([
       ...(existingChapter.series.owner ? [existingChapter.series.owner.role] : []),
       ...(existingChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+      ...(existingChapter.series.creator?.user ? [existingChapter.series.creator.user.role] : []),
+      ...(existingChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
     ])
     if (ownerRoles.has(Role.FOUNDER) && !actorIsFounder) {
       return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
@@ -244,6 +246,9 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
               owner: {
                 select: { role: true, userRoles: { select: { role: true } } },
               },
+              creator: {
+                select: { user: { select: { role: true, userRoles: { select: { role: true } } } } },
+              },
             },
           },
         },
@@ -253,6 +258,8 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
       const ownerRoles = new Set<Role>([
         ...(chapter.series.owner ? [chapter.series.owner.role] : []),
         ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+        ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
       ])
       if (ownerRoles.has(Role.FOUNDER) && !actorIsFounder) {
         throw new Error('FOUNDER_CONTENT_PROTECTED')
