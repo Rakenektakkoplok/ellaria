@@ -73,8 +73,14 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const search = searchParams.get('search')?.trim() || ''
     const role = searchParams.get('role') || ''
-    const page = Math.max(Number.parseInt(searchParams.get('page') || '1', 10), 1)
-    const limit = Math.min(Math.max(Number.parseInt(searchParams.get('limit') || '20', 10), 1), 100)
+    const requestedPage = Number(searchParams.get('page') || '1')
+    const requestedLimit = Number(searchParams.get('limit') || '20')
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, 1000000)
+      : 1
+    const limit = Number.isSafeInteger(requestedLimit)
+      ? Math.min(Math.max(requestedLimit, 1), 100)
+      : 20
 
     const where: Prisma.UserWhereInput = {}
 
