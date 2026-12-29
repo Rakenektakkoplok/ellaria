@@ -1,0 +1,78 @@
+name: Ellaria Cloud Build
+
+run-name: Ellaria Cloud build #${{ inputs.deployment_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: Immutable Ellaria Cloud deployment ID
+        required: true
+        type: string
+      source_ref:
+        description: Git branch, tag, or commit to build
+        required: true
+        type: string
+      root_directory:
+        description: Project root relative to repository root
+        required: false
+        default: "."
+        type: string
+      install_command:
+        description: Install command (leave empty to skip)
+        required: false
+        default: "npm ci"
+        type: string
+      build_command:
+        description: Build command
+        required: true
+        default: "npm run build"
+        type: string
+      output_directory:
+        description: Build output directory relative to project root
+        required: true
+        default: "dist"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ellaria-cloud-build-${{ inputs.deployment_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Isolated project build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout requested source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build without deployment secrets
+        id: prepare
+        env:
+          ELLARIA_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+          ELLARIA_ROOT_DIRECTORY: ${{ inputs.root_directory }}
+          ELLARIA_INSTALL_COMMAND: ${{ inputs.install_command }}
+          ELLARIA_BUILD_COMMAND: ${{ inputs.build_command }}
+          ELLARIA_OUTPUT_DIRECTORY: ${{ inputs.output_directory }}
+        run: node scripts/ellaria-cloud-build.mjs
+
+      - name: Upload immutable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ellaria-cloud-${{ inputs.deployment_id }}
+          path: ${{ steps.prepare.outputs.artifact_path }}
+          if-no-files-found: error
+          retention-days: 3
