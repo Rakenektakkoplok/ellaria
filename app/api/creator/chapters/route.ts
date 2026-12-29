@@ -316,11 +316,23 @@ export async function POST(req: Request) {
                 ],
               }),
         },
-        include: { creator: { select: { userId: true } } },
+        include: {
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
       })
 
       if (!series) {
         return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+      const ownerRoles = [
+        ...(series.owner ? [series.owner.role] : []),
+        ...(series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(series.creator?.user ? [series.creator.user.role] : []),
+        ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes('FOUNDER') && !actorRoles.includes('FOUNDER')) {
+        return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
       }
 
       const duplicateChapter = await tx.chapter.findFirst({
@@ -407,6 +419,12 @@ export async function POST(req: Request) {
             message: 'Nomor chapter tersebut sudah digunakan dalam series ini.',
           },
           { status: 409 }
+        )
+      }
+      if (creation.reason === 'FOUNDER_PROTECTED') {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
+          { status: 403 }
         )
       }
       if (creation.reason === 'REVENUE') {
