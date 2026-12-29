@@ -250,9 +250,12 @@ export async function POST(req: Request) {
       }
 
       return createdSeries
-    })
+    }, { isolationLevel: 'Serializable' })
 
-    return NextResponse.json({ success: true, data: series })
+    return NextResponse.json(
+      { success: true, data: series },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
