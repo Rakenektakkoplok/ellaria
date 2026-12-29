@@ -165,6 +165,7 @@ export async function GET() {
 
     const reward = await prisma.dailyReward.findFirst({
       where: { day },
+      orderBy: { createdAt: 'asc' },
     })
 
     return NextResponse.json({
@@ -227,6 +228,7 @@ export async function POST() {
 
       const reward = await tx.dailyReward.findFirst({
         where: { day },
+        orderBy: { createdAt: 'asc' },
       })
 
       if (!reward) {
