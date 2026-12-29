@@ -71,6 +71,15 @@ export async function POST(
 
     const access = await prisma.$transaction(
       async (tx) => {
+        const currentUser = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
+
+        if (!currentUser || currentUser.isBanned) {
+          return { allowed: false as const, reason: 'USER' }
+        }
+
         const conversation = await tx.conversation.findUnique({
           where: { id: conversationId },
           select: { requestStatus: true, isGroup: true },
@@ -124,11 +133,13 @@ export async function POST(
       return respond(
         {
           success: false,
-          message: access.reason === 'REQUEST'
-            ? 'Media baru bisa dikirim setelah permintaan pesan diterima.'
-            : access.reason === 'BLOCKED'
-              ? 'Pengiriman media tidak diizinkan'
-              : 'Akses percakapan ditolak',
+          message: access.reason === 'USER'
+            ? 'Akun Anda dibatasi.'
+            : access.reason === 'REQUEST'
+              ? 'Media baru bisa dikirim setelah permintaan pesan diterima.'
+              : access.reason === 'BLOCKED'
+                ? 'Pengiriman media tidak diizinkan'
+                : 'Akses percakapan ditolak',
         },
         403
       )
