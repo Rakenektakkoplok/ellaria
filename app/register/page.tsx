@@ -46,7 +46,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-3 py-10 text-white">
+    <main className="relative flex min-h-[calc(100dvh-64px)] items-center justify-center overflow-hidden px-3 py-10 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.13),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(84,129,174,0.12),transparent_35%)]" />
 
       <section className="glass-card relative z-10 w-full max-w-md rounded-2xl border border-white/10 p-4 shadow-md shadow-slate-950/15 sm:p-5">
