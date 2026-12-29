@@ -3,9 +3,32 @@ const list=document.getElementById('project-list');
 const form=document.getElementById('create-form');
 const createButton=document.getElementById('create-button');
 const refreshButton=document.getElementById('refresh-projects');
+const dialog=document.getElementById('repo-dialog');
+const installationSelect=document.getElementById('installation-select');
+const repositorySelect=document.getElementById('repository-select');
+const loadRepositoriesButton=document.getElementById('load-repositories');
+const connectRepositoryButton=document.getElementById('connect-repository');
+const dialogHelp=document.getElementById('repo-dialog-help');
+let activeProjectId=null;
 function showNotice(message,isError=false){notice.textContent=message;notice.className='notice show'+(isError?' error':'');}
 function clearNotice(){notice.textContent='';notice.className='notice';}
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
+async function api(url,options={}){
+ const res=await fetch(url,{...options,headers:{Accept:'application/json',...(options.headers||{})},cache:'no-store'});
+ const data=await res.json().catch(()=>({success:false,message:'Respons server tidak valid.'}));
+ if(!res.ok||!data.success){
+  const messages={
+   GITHUB_APP_NOT_CONFIGURED:'GitHub App belum dikonfigurasi di server.',
+   GITHUB_APP_KEY_INVALID:'Private key GitHub App tidak valid.',
+   INSTALLATION_NOT_FOUND:'Installation tidak ditemukan. Pastikan GitHub App sudah dipasang dan webhook diterima.',
+   GITHUB_INSTALLATION_ACCESS_FAILED:'GitHub menolak akses installation. Periksa izin GitHub App.',
+   REPOSITORY_NOT_AVAILABLE:'Repository tidak tersedia pada installation yang dipilih.',
+   CLOUD_STORAGE_NOT_CONFIGURED:'Database control plane belum dikonfigurasi.'
+  };
+  throw new Error(messages[data.error]||data.message||data.error||'Permintaan gagal.');
+ }
+ return data;
+}
 function renderProjects(projects){
  list.replaceChildren();
  if(!projects.length){list.append(node('div','empty','Belum ada project. Buat project pertama untuk memulai.'));return;}
@@ -16,40 +39,90 @@ function renderProjects(projects){
   const detail=node('div');
   detail.append(node('strong','',project.name),node('small','',project.slug+' · '+(project.repository_full_name||'Repository belum terhubung')));
   main.append(detail);
-  item.append(main,node('span','project-state','Setup'));
+  const actions=node('div','project-actions');
+  const connect=node('button','btn project-connect',project.repository_full_name?'Change repo':'Connect GitHub');
+  connect.type='button';connect.addEventListener('click',()=>openRepositoryDialog(project.id));
+  actions.append(connect);
+  item.append(main,actions);
   list.append(item);
  }
 }
 async function loadProjects(){
- refreshButton.disabled=true;refreshButton.textContent='Loading…';clearNotice();
+ refreshButton.disabled=true;refreshButton.textContent='Loading…';
  try{
-  const res=await fetch('/api/projects',{headers:{Accept:'application/json'},cache:'no-store'});
-  const data=await res.json();
-  if(!res.ok||!data.success){
-   if(res.status===503){showNotice('Penyimpanan project belum diaktifkan. API sudah siap, tetapi database D1 khusus Ellaria Cloud dan workspace awal belum dibuat.',true);}
-   else if(res.status===403){showNotice('Akses ditolak. Periksa Cloudflare Access untuk akun Founder.',true);}
-   else throw new Error(data.message||'Gagal memuat project.');
-   list.replaceChildren(node('div','empty','Project belum tersedia sampai database Cloud siap.'));
-   return;
-  }
+  const data=await api('/api/projects');
   renderProjects(Array.isArray(data.projects)?data.projects:[]);
- }catch(error){showNotice(error instanceof Error?error.message:'Terjadi kesalahan.',true);list.replaceChildren(node('div','empty','Project belum dapat dimuat.'));}
- finally{refreshButton.disabled=false;refreshButton.textContent='↻ Refresh';}
+ }catch(error){
+  showNotice(error instanceof Error?error.message:'Gagal memuat project.',true);
+  list.replaceChildren(node('div','empty','Project belum dapat dimuat.'));
+ }finally{refreshButton.disabled=false;refreshButton.textContent='↻ Refresh';}
 }
+async function loadInstallations(){
+ installationSelect.replaceChildren(new Option('Loading installations…',''));
+ repositorySelect.replaceChildren(new Option('Pilih installation terlebih dahulu',''));
+ repositorySelect.disabled=true;connectRepositoryButton.disabled=true;
+ const data=await api('/api/github/repositories');
+ installationSelect.replaceChildren();
+ if(!Array.isArray(data.installations)||!data.installations.length){
+  installationSelect.append(new Option('Belum ada GitHub installation',''));
+  dialogHelp.textContent='Pasang GitHub App ke akun atau organisasi GitHub, lalu pastikan webhook Installation aktif.';
+  return;
+ }
+ installationSelect.append(new Option('Pilih akun GitHub',''));
+ for(const item of data.installations){
+  installationSelect.append(new Option(item.account_login+' ('+item.account_type+')',item.installation_id));
+ }
+ dialogHelp.textContent='Pilih installation, lalu muat daftar repository.';
+}
+async function loadRepositories(){
+ const id=installationSelect.value;
+ repositorySelect.replaceChildren(new Option('Loading repositories…',''));
+ repositorySelect.disabled=true;connectRepositoryButton.disabled=true;
+ if(!id){dialogHelp.textContent='Pilih GitHub installation terlebih dahulu.';return;}
+ loadRepositoriesButton.disabled=true;
+ try{
+  const data=await api('/api/github/repositories?installation_id='+encodeURIComponent(id));
+  repositorySelect.replaceChildren(new Option('Pilih repository',''));
+  for(const repo of data.repositories||[]){
+   repositorySelect.append(new Option(repo.full_name+(repo.private?' · Private':''),String(repo.id)));
+  }
+  repositorySelect.disabled=false;
+  dialogHelp.textContent=(data.truncated?'Menampilkan maksimal 300 repository. ':'')+(data.repositories?.length?'Pilih repository yang akan dihubungkan.':'Tidak ada repository yang dapat diakses.');
+ }catch(error){
+  repositorySelect.replaceChildren(new Option('Gagal memuat repository',''));
+  dialogHelp.textContent=error instanceof Error?error.message:'Gagal memuat repository.';
+ }finally{loadRepositoriesButton.disabled=false;}
+}
+async function openRepositoryDialog(projectId){
+ activeProjectId=projectId;dialogHelp.textContent='Memuat GitHub installation…';
+ if(typeof dialog.showModal==='function')dialog.showModal();
+ else{showNotice('Browser ini belum mendukung dialog repository.',true);return;}
+ try{await loadInstallations();}catch(error){dialogHelp.textContent=error instanceof Error?error.message:'Gagal memuat installation.';}
+}
+installationSelect.addEventListener('change',loadRepositoriesButton.onclick=()=>loadRepositories());
+loadRepositoriesButton.addEventListener('click',loadRepositories);
+repositorySelect.addEventListener('change',()=>{connectRepositoryButton.disabled=!repositorySelect.value;});
+connectRepositoryButton.addEventListener('click',async()=>{
+ if(!activeProjectId||!installationSelect.value||!repositorySelect.value)return;
+ connectRepositoryButton.disabled=true;connectRepositoryButton.textContent='Connecting…';
+ try{
+  const data=await api('/api/github/repositories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   project_id:activeProjectId,installation_id:installationSelect.value,repository_id:repositorySelect.value
+  })});
+  dialog.close();showNotice('Repository '+data.repository.full_name+' berhasil dihubungkan. Build belum dijalankan.');
+  await loadProjects();
+ }catch(error){dialogHelp.textContent=error instanceof Error?error.message:'Gagal menghubungkan repository.';}
+ finally{connectRepositoryButton.disabled=!repositorySelect.value;connectRepositoryButton.textContent='Connect repository';}
+});
 form.addEventListener('submit',async(event)=>{
  event.preventDefault();clearNotice();
  const name=document.getElementById('project-name').value.trim();
  const slug=document.getElementById('project-slug').value.trim().toLowerCase();
  createButton.disabled=true;createButton.textContent='Creating…';
  try{
-  const res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name,slug})});
-  const data=await res.json();
-  if(!res.ok||!data.success){
-   const message=data.error==='PROJECT_SLUG_TAKEN'?'Slug sudah digunakan. Pilih slug lain.':data.message||'Project gagal dibuat.';
-   throw new Error(message);
-  }
+  await api('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,slug})});
   form.reset();showNotice('Project berhasil dibuat.');await loadProjects();
- }catch(error){showNotice(error instanceof Error?error.message:'Terjadi kesalahan.',true);}
+ }catch(error){showNotice(error instanceof Error?error.message:'Project gagal dibuat.',true);}
  finally{createButton.disabled=false;createButton.textContent='Create project';}
 });
 refreshButton.addEventListener('click',loadProjects);
