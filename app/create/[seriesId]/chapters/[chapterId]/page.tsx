@@ -34,6 +34,20 @@ type ChapterImage = {
   height?: number | null
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+}
+
+function isChapterImage(value: unknown): value is ChapterImage {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.pageNumber === 'number' &&
+    typeof value.storageKey === 'string' &&
+    (value.url === null || typeof value.url === 'string')
+  )
+}
+
 export default function ChapterEditorPage() {
   const params = useParams()
   const seriesId = String(params.seriesId ?? '')
@@ -217,7 +231,7 @@ export default function ChapterEditorPage() {
           }),
         })
 
-        let uploadResult: any
+        let uploadResult: unknown
         try {
           uploadResult = await uploadResponse.json()
         } catch {
@@ -227,17 +241,24 @@ export default function ChapterEditorPage() {
           throw new Error('Server tidak memberikan respons upload yang valid. Coba lagi.')
         }
 
+        const uploadPayload = isRecord(uploadResult) ? uploadResult : null
+        const uploadData = uploadPayload && isRecord(uploadPayload.data)
+          ? uploadPayload.data
+          : null
         if (
           !uploadResponse.ok ||
-          !uploadResult.success
+          !uploadPayload ||
+          uploadPayload.success !== true ||
+          !uploadData ||
+          typeof uploadData.storageKey !== 'string'
         ) {
-          throw new Error(
-            uploadResult.message ||
-              `Upload ${file.name} gagal.`
-          )
+          const message = uploadPayload && typeof uploadPayload.message === 'string'
+            ? uploadPayload.message
+            : `Upload ${file.name} gagal.`
+          throw new Error(message)
         }
 
-        const uploadedStorageKey = uploadResult.data.storageKey
+        const uploadedStorageKey = uploadData.storageKey
         const saveResponse = await fetch(
           `/api/creator/chapters/${encodeURIComponent(chapterId)}/images`,
           {
@@ -254,14 +275,20 @@ export default function ChapterEditorPage() {
           }
         )
 
-        let saveResult: any
+        let saveResult: unknown = null
         try {
           saveResult = await saveResponse.json()
         } catch {
           saveResult = null
         }
 
-        if (!saveResponse.ok || !saveResult?.success) {
+        const savePayload = isRecord(saveResult) ? saveResult : null
+        if (
+          !saveResponse.ok ||
+          !savePayload ||
+          savePayload.success !== true ||
+          !isChapterImage(savePayload.data)
+        ) {
           // The file is already in storage at this point. Remove it when
           // the database record could not be created, so retries do not
           // leave orphaned chapter pages behind.
@@ -282,16 +309,16 @@ export default function ChapterEditorPage() {
             throw new Error('Data halaman terlalu besar untuk disimpan. Coba unggah gambar yang lebih kecil.')
           }
 
-          throw new Error(
-            saveResult?.message ||
-              `Gagal menyimpan ${file.name}. File sementara sudah dicoba dibersihkan.`
-          )
+          const message = savePayload && typeof savePayload.message === 'string'
+            ? savePayload.message
+            : `Gagal menyimpan ${file.name}. File sementara sudah dicoba dibersihkan.`
+          throw new Error(message)
         }
 
         // Keep each confirmed database save visible immediately. If the
         // follow-up refresh fails, successfully uploaded pages must not
         // disappear from the editor's local state.
-        const savedImage = saveResult.data as ChapterImage
+        const savedImage = savePayload.data
         setImages((current) => {
           const withoutSamePage = current.filter(
             (image) =>

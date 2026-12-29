@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 type Reward = {
   id: string
@@ -108,16 +109,16 @@ export default function DailyRewardPage() {
   return (
     <main className="min-h-screen bg-[#211923] px-3 py-5 text-white">
       <div className="mx-auto max-w-3xl">
-        <a
+        <Link
           href="/profile"
           className="inline-flex items-center gap-2 text-sm text-white/50 transition hover:text-white"
         >
           <span aria-hidden="true">←</span>
           Kembali ke Profil
-        </a>
-        <a href="/missions" className="mt-3 inline-flex text-sm font-semibold text-[#f3dce8] transition hover:text-[#f3dce8]">
+        </Link>
+        <Link href="/missions" className="mt-3 inline-flex text-sm font-semibold text-[#f3dce8] transition hover:text-[#f3dce8]">
           Lihat Misi Ellaria →
-        </a>
+        </Link>
 
         <section className="liquid-glass mt-6 overflow-hidden rounded-2xl border border-[#e7a9c6]/10 bg-[#382c39]/75 shadow-[0_10px_28px_rgba(3,12,24,0.24)]">
           <div className="relative overflow-hidden bg-gradient-to-br from-[#e7a9c6]/20 via-[#4b3947] to-[#211923] px-4 py-6 text-center">
