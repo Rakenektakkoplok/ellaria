@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
     const attemptIdentifier = `founder-setup:${clientIp}`
 
-    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan setup. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
