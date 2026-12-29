@@ -473,6 +473,16 @@ export async function PUT(
           { status: 409 }
         )
       }
+      if (updateResult.reason === 'REVENUE') {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CREATOR_REVENUE_SCHEME_REQUIRED',
+            message: 'Skema pendapatan aktif diperlukan untuk chapter Premium.',
+          },
+          { status: 409 }
+        )
+      }
       return NextResponse.json(
         { success: false, message: 'Chapter tidak ditemukan atau akses ditolak.' },
         { status: 404 }
