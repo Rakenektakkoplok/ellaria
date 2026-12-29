@@ -127,7 +127,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
     }
 
+    if (!Number.isSafeInteger(coinPrice) || coinPrice > 2147483647) {
+      return NextResponse.json({ success: false, message: 'Harga Coin tidak valid.' }, { status: 400 })
+    }
+
     const chapter = await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const currentRoles = new Set<Role>([
+        ...(currentActor ? [currentActor.role] : []),
+        ...(currentActor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (!currentActor || currentActor.isBanned || (!currentRoles.has(Role.ADMIN) && !currentRoles.has(Role.FOUNDER))) {
+        throw new Error('ADMIN_ACCESS_REVOKED')
+      }
+
+      const currentSeries = await tx.series.findUnique({
+        where: { id: seriesId },
+        include: { owner: { select: { role: true, userRoles: { select: { role: true } } } } },
+      })
+      if (!currentSeries) throw new Error('SERIES_NOT_FOUND')
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentSeries.owner ? [currentSeries.owner.role] : []),
+        ...(currentSeries.owner?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
+        throw new Error('FOUNDER_CONTENT_PROTECTED')
+      }
+
       const created = await tx.chapter.create({
         data: { seriesId, chapterNumber, title, coinPrice },
       })
@@ -137,7 +166,7 @@ export async function POST(req: Request) {
           action: 'CHAPTER_CREATED',
           targetId: created.id,
           targetType: 'CHAPTER',
-          details: { seriesId, seriesTitle: series.title, chapterNumber, title, coinPrice },
+          details: { seriesId, seriesTitle: currentSeries.title, chapterNumber, title, coinPrice },
         },
       })
       return created
@@ -148,6 +177,15 @@ export async function POST(req: Request) {
       { status: 201 },
     )
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_CONTENT_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'SERIES_NOT_FOUND') {
+      return NextResponse.json({ success: false, message: 'Series tidak ditemukan.' }, { status: 404 })
+    }
     console.error('ADMIN CHAPTERS POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat chapter' }, { status: 500 })
   }
