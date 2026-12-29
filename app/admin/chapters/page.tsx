@@ -36,9 +36,9 @@ type PendingFile = {
 const allowed = ['image/jpeg', 'image/png', 'image/webp']
 const maxSize = 5 * 1024 * 1024
 const chapterNo = (c: Chapter) => c.chapterNumber ?? c.number ?? 0
-const glass = 'border border-sky-200/15 bg-white/[0.045] shadow-xl shadow-sky-950/10 backdrop-blur-md'
-const inputClass = 'mt-2 w-full min-w-0 rounded-xl border border-sky-200/15 bg-[#1b1720]/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-sky-300/50 focus:border-sky-400/60 focus:ring-2 focus:ring-sky-500/15'
-const buttonClass = 'rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#101b2b] shadow-lg shadow-sky-950/20 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50'
+const glass = 'border border-rose-200/15 bg-white/[0.045] shadow-xl shadow-rose-950/10 backdrop-blur-md'
+const inputClass = 'mt-2 w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-rose-300/50 focus:border-rose-400/60 focus:ring-2 focus:ring-rose-500/15'
+const buttonClass = 'rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#211923] shadow-lg shadow-rose-950/20 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50'
 
 export default function AdminChaptersPage() {
   const [chapters, setChapters] = useState<Chapter[]>([])
@@ -348,12 +348,12 @@ export default function AdminChaptersPage() {
   const queued = pending.filter(x => x.status === 'queued' || x.status === 'error').length
 
   return (
-    <main className="min-h-screen bg-[#101b2b] px-3 py-4 text-white/90 sm:px-5 md:px-6 md:py-5">
+    <main className="min-h-screen bg-[#211923] px-3 py-4 text-white/90 sm:px-5 md:px-6 md:py-5">
       <div className="pointer-events-none fixed inset-0 -z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(168,201,238,0.11),transparent_42%),radial-gradient(ellipse_at_90%_35%,rgba(132,171,211,0.07),transparent_38%)]" />
       <div className="relative z-10 mx-auto max-w-7xl">
         <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-200">Studio chapter</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-rose-200">Studio chapter</p>
             <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-semibold sm:text-2xl">Admin Chapters</h1>
             <p className="mt-2 text-sm text-white/45">Kelola chapter, publikasi, dan halaman komik.</p>
           </div>
@@ -365,7 +365,7 @@ export default function AdminChaptersPage() {
         {showForm && (
           <form onSubmit={createChapter} className={`${glass} mb-6 rounded-xl p-4 sm:p-6`}>
             <div className="mb-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-sky-200">Chapter baru</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-200">Chapter baru</p>
               <h2 className="mt-1 font-[Cambria,Georgia,serif] text-lg font-semibold">Buat chapter baru</h2>
               <p className="mt-1 text-xs text-white/45">Cari dan pilih series terlebih dahulu, lalu lengkapi detail chapter.</p>
             </div>
@@ -373,12 +373,12 @@ export default function AdminChaptersPage() {
             <div className="mb-4">
               <label className="mb-2 block text-sm font-medium text-white/70">Cari series</label>
               <div className="relative">
-                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sky-200" />
+                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-rose-200" />
                 <input
                   value={seriesSearch}
                   onChange={e => setSeriesSearch(e.target.value)}
                   placeholder="Ketik judul series yang ingin dicari..."
-                  className="w-full min-w-0 rounded-xl border border-sky-200/20 bg-[#1b1720]/85 py-3 pl-11 pr-4 text-sm outline-none placeholder:text-sky-300/50 focus:border-sky-400/70 focus:ring-2 focus:ring-sky-500/15"
+                  className="w-full min-w-0 rounded-xl border border-rose-200/20 bg-[#211923]/85 py-3 pl-11 pr-4 text-sm outline-none placeholder:text-rose-300/50 focus:border-rose-400/70 focus:ring-2 focus:ring-rose-500/15"
                 />
                 {seriesSearch && (
                   <button type="button" onClick={() => setSeriesSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-white/45 hover:text-white" aria-label="Hapus pencarian">
@@ -386,27 +386,27 @@ export default function AdminChaptersPage() {
                   </button>
                 )}
               </div>
-              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-sky-200/15 bg-[#1b1720]/75">
+              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-rose-200/15 bg-[#211923]/75">
                 {seriesLoading ? (
                   <p className="p-3 text-sm text-white/45"><Loader2 size={15} className="mr-2 inline animate-spin" />Mencari series...</p>
                 ) : series.length === 0 ? (
-                  <p className="p-3 text-sm text-sky-300/50">{seriesSearch ? 'Series tidak ditemukan.' : 'Belum ada series.'}</p>
+                  <p className="p-3 text-sm text-rose-300/50">{seriesSearch ? 'Series tidak ditemukan.' : 'Belum ada series.'}</p>
                 ) : (
                   series.map(s => (
                     <button
                       type="button"
                       key={s.id}
                       onClick={() => setForm(current => ({ ...current, seriesId: s.id }))}
-                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-sky-200/10 ${form.seriesId === s.id ? 'bg-sky-400/15 text-sky-100' : 'text-white/70'}`}
+                      className={`flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left text-sm last:border-0 transition hover:bg-rose-200/10 ${form.seriesId === s.id ? 'bg-rose-400/15 text-rose-100' : 'text-white/70'}`}
                     >
                       <span className="min-w-0 truncate">{s.title}</span>
-                      {form.seriesId === s.id && <Check size={16} className="shrink-0 text-sky-200" />}
+                      {form.seriesId === s.id && <Check size={16} className="shrink-0 text-rose-200" />}
                     </button>
                   ))
                 )}
               </div>
-              <p className="mt-2 text-xs text-sky-300/50">
-                {selectedSeries ? <>Dipilih: <span className="font-medium text-sky-100">{selectedSeries.title}</span></> : 'Belum ada series yang dipilih.'}
+              <p className="mt-2 text-xs text-rose-300/50">
+                {selectedSeries ? <>Dipilih: <span className="font-medium text-rose-100">{selectedSeries.title}</span></> : 'Belum ada series yang dipilih.'}
               </p>
             </div>
 
@@ -441,9 +441,9 @@ export default function AdminChaptersPage() {
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && loadChapters()}
               placeholder="Cari chapter..."
-              className="w-full min-w-0 rounded-xl border border-sky-200/15 bg-[#1b1720]/80 px-4 py-3 text-sm outline-none placeholder:text-sky-300/50 focus:border-sky-400/60"
+              className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none placeholder:text-rose-300/50 focus:border-rose-400/60"
             />
-            <select value={seriesFilter} onChange={e => setSeriesFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-sky-200/15 bg-[#1b1720]/80 px-4 py-3 text-sm outline-none focus:border-sky-400/60">
+            <select value={seriesFilter} onChange={e => setSeriesFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm outline-none focus:border-rose-400/60">
               <option value="">Semua series</option>
               {series.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
@@ -453,7 +453,7 @@ export default function AdminChaptersPage() {
           </div>
         </div>
 
-        {error && <p className="mb-4 rounded-xl border border-sky-300/20 bg-sky-300/10 p-3 text-sm text-sky-200"><AlertCircle size={15} className="mr-2 inline" />{error}</p>}
+        {error && <p className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/10 p-3 text-sm text-rose-200"><AlertCircle size={15} className="mr-2 inline" />{error}</p>}
 
         <section className={`${glass} overflow-hidden rounded-xl`}>
           {loading ? (
@@ -464,20 +464,20 @@ export default function AdminChaptersPage() {
             const n = chapterNo(c)
             const published = c.isPublished ?? true
             return (
-              <article key={c.id} className="flex flex-col justify-between gap-4 border-b border-sky-100/[0.07] p-4 last:border-0 sm:flex-row sm:items-center sm:p-4">
+              <article key={c.id} className="flex flex-col justify-between gap-4 border-b border-rose-100/[0.07] p-4 last:border-0 sm:flex-row sm:items-center sm:p-4">
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-sky-200">CH {String(n).padStart(2, '0')}</span>
+                    <span className="font-mono text-xs text-rose-200">CH {String(n).padStart(2, '0')}</span>
                     <span className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-white/45">{c.contentType || 'IMAGE'}</span>
                     <span className={`rounded-full px-2 py-1 text-[10px] ${published ? 'bg-emerald-300/10 text-emerald-200' : 'bg-amber-300/10 text-amber-200'}`}>{published ? 'PUBLISHED' : 'DRAFT'}</span>
                   </div>
                   <p className="break-words font-semibold">{c.title || (n === 0 ? 'Prolog' : `Chapter ${n}`)}</p>
-                  <p className="mt-1 break-words text-xs text-sky-300/50">{c.series?.title} {c.slug ? ` · /${c.slug}` : ''} · {c.coinPrice} Coin</p>
+                  <p className="mt-1 break-words text-xs text-rose-300/50">{c.series?.title} {c.slug ? ` · /${c.slug}` : ''} · {c.coinPrice} Coin</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {c.contentType !== 'NOVEL' && <button type="button" onClick={() => openUpload(c.id)} className="rounded-lg border border-sky-200/25 bg-sky-200/10 px-3 py-2 text-sm text-sky-100"><UploadCloud size={15} className="mr-1 inline" />Halaman</button>}
+                  {c.contentType !== 'NOVEL' && <button type="button" onClick={() => openUpload(c.id)} className="rounded-lg border border-rose-200/25 bg-rose-200/10 px-3 py-2 text-sm text-rose-100"><UploadCloud size={15} className="mr-1 inline" />Halaman</button>}
                   <button type="button" onClick={() => togglePublish(c)} className="rounded-lg border border-white/10 px-3 py-2 text-sm hover:bg-white/5">{published ? 'Jadikan Draft' : 'Publikasikan'}</button>
-                  <button type="button" onClick={() => deleteChapter(c)} className="rounded-lg border border-sky-300/20 px-3 py-2 text-sm text-sky-200"><Trash2 size={14} className="mr-1 inline" />Hapus</button>
+                  <button type="button" onClick={() => deleteChapter(c)} className="rounded-lg border border-rose-300/20 px-3 py-2 text-sm text-rose-200"><Trash2 size={14} className="mr-1 inline" />Hapus</button>
                 </div>
               </article>
             )
@@ -486,7 +486,7 @@ export default function AdminChaptersPage() {
 
         {showUpload && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-4">
-            <div className={`${glass} max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-[#1b1720]/95 p-4 sm:p-6`}>
+            <div className={`${glass} max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-[#211923]/95 p-4 sm:p-6`}>
               <div className="mb-5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-xl font-semibold">{selected?.title || `Chapter ${selected ? chapterNo(selected) : ''}`}</h2>
@@ -494,25 +494,25 @@ export default function AdminChaptersPage() {
                 </div>
                 <button type="button" onClick={closeUpload} disabled={uploading} className="shrink-0 rounded-lg border border-white/10 p-2"><X /></button>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sky-100">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200/25 bg-rose-200/10 px-4 py-3 text-rose-100">
                 <Plus size={16} />Pilih gambar
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseFiles} className="sr-only" disabled={uploading} />
               </label>
-              <p className="mt-2 text-xs text-sky-300/50">JPG, PNG, WebP · maksimal 5MB per file. Nama file otomatis diurutkan secara numerik saat dipilih.</p>
+              <p className="mt-2 text-xs text-rose-300/50">JPG, PNG, WebP · maksimal 5MB per file. Nama file otomatis diurutkan secara numerik saat dipilih.</p>
 
               {pending.length > 0 && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {pending.map((x, i) => (
-                    <div key={x.id} className="flex min-w-0 gap-3 rounded-xl border border-sky-200/15 bg-white/[0.025] p-3">
+                    <div key={x.id} className="flex min-w-0 gap-3 rounded-xl border border-rose-200/15 bg-white/[0.025] p-3">
                       <img src={x.preview} alt={x.file.name} className="h-24 w-16 shrink-0 rounded-lg object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm">{i + 1}. {x.file.name}</p>
                         <p className="mt-1 text-xs text-white/45">{(x.file.size / 1024).toFixed(0)} KB · {x.status}</p>
-                        {x.error && <p className="break-words text-xs text-sky-300">{x.error}</p>}
+                        {x.error && <p className="break-words text-xs text-rose-300">{x.error}</p>}
                         <div className="mt-2 flex gap-2">
                           <button type="button" disabled={uploading || i === 0} onClick={() => movePending(x.id, -1)} className="rounded border border-white/10 p-1 disabled:opacity-30"><ArrowUp size={14} /></button>
                           <button type="button" disabled={uploading || i === pending.length - 1} onClick={() => movePending(x.id, 1)} className="rounded border border-white/10 p-1 disabled:opacity-30"><ArrowDown size={14} /></button>
-                          <button type="button" disabled={uploading} onClick={() => { URL.revokeObjectURL(x.preview); setPending(old => old.filter(y => y.id !== x.id)) }} className="rounded border border-sky-300/20 p-1 text-sky-200"><Trash2 size={14} /></button>
+                          <button type="button" disabled={uploading} onClick={() => { URL.revokeObjectURL(x.preview); setPending(old => old.filter(y => y.id !== x.id)) }} className="rounded border border-rose-300/20 p-1 text-rose-200"><Trash2 size={14} /></button>
                         </div>
                       </div>
                     </div>
@@ -523,7 +523,7 @@ export default function AdminChaptersPage() {
               <button type="button" disabled={uploading || queued === 0} onClick={uploadAll} className={`${buttonClass} mt-4 w-full`}>
                 {uploading ? <><Loader2 size={16} className="mr-2 inline animate-spin" />Mengupload...</> : `Upload ${queued} halaman`}
               </button>
-              {uploadMessage && <p className="mt-3 rounded-xl border border-sky-200/15 bg-white/[0.03] p-3 text-sm text-white/70">{uploadMessage}</p>}
+              {uploadMessage && <p className="mt-3 rounded-xl border border-rose-200/15 bg-white/[0.03] p-3 text-sm text-white/70">{uploadMessage}</p>}
 
               <div className="mt-7">
                 <div className="mb-3 flex items-center justify-between gap-3">
@@ -531,18 +531,18 @@ export default function AdminChaptersPage() {
                   <span className="text-xs text-white/45">{images.length} halaman</span>
                 </div>
                 {images.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-sky-200/20 p-8 text-center text-sm text-sky-300/50"><FileImage className="mx-auto mb-2" />Belum ada halaman tersimpan.</p>
+                  <p className="rounded-xl border border-dashed border-rose-200/20 p-8 text-center text-sm text-rose-300/50"><FileImage className="mx-auto mb-2" />Belum ada halaman tersimpan.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
                     {images.map((im, i) => (
-                      <div key={im.id} className="overflow-hidden rounded-xl border border-sky-200/15 bg-white/[0.025]">
+                      <div key={im.id} className="overflow-hidden rounded-xl border border-rose-200/15 bg-white/[0.025]">
                         <div className="aspect-[3/4] bg-black/30">{im.url && <img src={im.url} alt={`Halaman ${im.pageNumber}`} className="h-full w-full object-cover" />}</div>
                         <div className="flex items-center justify-between gap-1 p-2">
                           <span className="text-xs">Hal. {im.pageNumber}</span>
                           <div className="flex gap-1">
                             <button type="button" disabled={i === 0} onClick={() => moveSaved(im.id, -1)} className="rounded border border-white/10 p-1 disabled:opacity-30"><ArrowUp size={13} /></button>
                             <button type="button" disabled={i === images.length - 1} onClick={() => moveSaved(im.id, 1)} className="rounded border border-white/10 p-1 disabled:opacity-30"><ArrowDown size={13} /></button>
-                            <button type="button" onClick={() => deleteImage(im.id)} className="rounded border border-sky-300/20 p-1 text-sky-200"><Trash2 size={13} /></button>
+                            <button type="button" onClick={() => deleteImage(im.id)} className="rounded border border-rose-300/20 p-1 text-rose-200"><Trash2 size={13} /></button>
                           </div>
                         </div>
                       </div>
