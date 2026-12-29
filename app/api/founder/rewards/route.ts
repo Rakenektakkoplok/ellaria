@@ -114,7 +114,12 @@ export async function POST(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    const body = await req.json()
+    let body: any
+    try {
+      body = await req.json()
+    } catch {
+      return fail('Format permintaan tidak valid.')
+    }
     if (body?.kind === 'inventoryItem') {
       const parsed = inventoryItemSchema.safeParse(body.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
@@ -252,7 +257,12 @@ export async function PATCH(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    const body = await req.json()
+    let body: any
+    try {
+      body = await req.json()
+    } catch {
+      return fail('Format permintaan tidak valid.')
+    }
     if (body?.kind === 'inventoryItem') {
       const id = z.string().min(1).safeParse(body.id)
       const parsed = inventoryItemSchema.safeParse(body.data)
