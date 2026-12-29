@@ -295,7 +295,19 @@ export async function DELETE(
       })
       await tx.series.delete({ where: { id } })
 
-      return { storageKeys }
+      // A legacy or shared key must not be removed while another chapter
+      // still references it. Check after cascading this series' records.
+      const uniqueStorageKeys = Array.from(new Set(storageKeys))
+      const unreferencedStorageKeys: string[] = []
+      for (const storageKey of uniqueStorageKeys) {
+        const remainingReference = await tx.chapterImage.findFirst({
+          where: { storageKey },
+          select: { id: true },
+        })
+        if (!remainingReference) unreferencedStorageKeys.push(storageKey)
+      }
+
+      return { storageKeys: unreferencedStorageKeys }
     }, { isolationLevel: 'Serializable' })
 
     let storageWarning: string | null = null
