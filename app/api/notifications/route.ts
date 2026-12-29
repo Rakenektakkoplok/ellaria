@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Prisma } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -83,12 +83,12 @@ async function hasNotificationPermission(userId: string) {
 
   if (!actor || actor.isBanned) return false
 
-  const roles = new Set([
+  const roles = new Set<Role>([
     actor.role,
     ...actor.userRoles.map((item) => item.role),
   ])
 
-  return ['FOUNDER', 'ADMIN', 'MODERATOR'].some((role) =>
+  return [Role.FOUNDER, Role.ADMIN, Role.MODERATOR].some((role) =>
     roles.has(role)
   )
 }
@@ -350,13 +350,13 @@ export async function POST(req: Request) {
         }),
       ])
 
-      const roles = new Set([
+      const roles = new Set<Role>([
         ...(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : []),
       ])
       const allowed = Boolean(
         actor &&
         !actor.isBanned &&
-        ['FOUNDER', 'ADMIN', 'MODERATOR'].some((role) => roles.has(role))
+        [Role.FOUNDER, Role.ADMIN, Role.MODERATOR].some((role) => roles.has(role))
       )
 
       if (!allowed) return { error: 'FORBIDDEN' as const }
