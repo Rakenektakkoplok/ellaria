@@ -138,6 +138,8 @@ export function Navbar() {
     setProfileOpen(false)
   }
 
+  if (pathname.startsWith('/cloud')) return null
+
   const isConversationRoom =
     (pathname.startsWith('/chat/') && pathname !== '/chat/') ||
     pathname === '/community/chat'
