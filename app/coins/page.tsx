@@ -504,7 +504,7 @@ export default function CoinsPage() {
         </header>
 
         <section className="mb-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-sky-200/15 bg-gradient-to-br from-sky-300/10 to-fuchsia-400/5 p-5">
+          <div className="rounded-2xl border border-sky-200/15 bg-gradient-to-br from-sky-300/10 to-sky-400/5 p-5">
             <div className="flex items-center gap-2 text-sm text-slate-100/70">
               <Wallet className="h-4 w-4" /> Saldo Ellaria Coin
             </div>
