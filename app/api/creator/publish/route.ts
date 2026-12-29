@@ -50,42 +50,6 @@ async function getCurrentUserRoles(userId: string) {
   ]))
 }
 
-async function hasValidRevenueScheme(ownerId: string) {
-  const [profile, setting] = await Promise.all([
-    prisma.creatorProfile.findUnique({
-      where: { userId: ownerId },
-      select: { revenueSchemeKey: true },
-    }),
-    prisma.siteSetting.findUnique({
-      where: { key: 'creator_revenue_policy' },
-      select: { value: true },
-    }),
-  ])
-
-  if (!profile?.revenueSchemeKey || !setting?.value) {
-    return false
-  }
-
-  const parsed = revenuePolicySchema.safeParse(setting.value)
-
-  if (!parsed.success) return false
-
-  const policy = parsed.data
-
-  if (
-    policy.minCreatorSharePercent > policy.maxCreatorSharePercent
-  ) {
-    return false
-  }
-
-  return policy.schemes.some((scheme) =>
-    scheme.key === profile.revenueSchemeKey &&
-    scheme.active &&
-    scheme.creatorSharePercent >= policy.minCreatorSharePercent &&
-    scheme.creatorSharePercent <= policy.maxCreatorSharePercent
-  )
-}
-
 async function notifyFollowers(
   creatorId: string,
   type: 'NEW_SERIES' | 'NEW_CHAPTER',
