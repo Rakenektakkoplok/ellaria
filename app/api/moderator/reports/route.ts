@@ -541,6 +541,7 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
           select: { id: true, targetId: true, targetType: true, reason: true, status: true },
@@ -598,6 +599,7 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
           select: { id: true, targetId: true, targetType: true, reason: true, status: true },
