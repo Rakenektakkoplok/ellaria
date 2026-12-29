@@ -74,14 +74,14 @@ export async function POST(_request: Request, { params }: Context) {
     if (!viewerId) {
       return NextResponse.json(
         { success: false, message: 'Silakan login terlebih dahulu.' },
-        { status: 401 }
+        { status: 401, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
     if (!(await isActiveUser(viewerId))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melihat atau mencatat tayangan Story.' },
-        { status: 403 }
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
@@ -94,14 +94,14 @@ export async function POST(_request: Request, { params }: Context) {
       })
       if (ownerStory?.userId === viewerId) {
         const viewCount = await prisma.storyView.count({ where: { storyId: routeParams.id } })
-        return NextResponse.json({ success: true, viewed: true, viewCount })
+        return NextResponse.json({ success: true, viewed: true, viewCount }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
       }
     }
 
     if (!allowed) {
       return NextResponse.json(
         { success: false, message: 'Story tidak tersedia.' },
-        { status: 404 }
+        { status: 404, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
@@ -127,13 +127,13 @@ export async function POST(_request: Request, { params }: Context) {
       success: true,
       viewed: true,
       viewCount,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('STORY VIEW ERROR:', error)
 
     return NextResponse.json(
       { success: false, message: 'Gagal mencatat tayangan Story.' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
