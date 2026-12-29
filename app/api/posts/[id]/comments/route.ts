@@ -6,6 +6,12 @@ import { randomUUID } from 'crypto'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 
 type Context = {
   params: Promise<{ id: string }>
@@ -101,7 +107,7 @@ export async function GET(req: Request, { params }: Context) {
     const allowed = await canAccessPost(routeParams.id, userId)
 
     if (!allowed) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Postingan tidak tersedia' },
         { status: 404 }
       )
@@ -130,7 +136,7 @@ export async function GET(req: Request, { params }: Context) {
         }
         cursor = { createdAt: parsed.createdAt, id: parsed.id }
       } catch {
-        return NextResponse.json({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
+        return privateJson({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
       }
     }
 
@@ -214,7 +220,7 @@ export async function GET(req: Request, { params }: Context) {
       ? Buffer.from(JSON.stringify({ createdAt: oldestRoot.createdAt.toISOString(), id: oldestRoot.id })).toString('base64url')
       : null
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       comments: roots,
       total: totalRoots,
@@ -223,7 +229,7 @@ export async function GET(req: Request, { params }: Context) {
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POST COMMENTS ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal mengambil komentar' },
       { status: 500 }
     )
