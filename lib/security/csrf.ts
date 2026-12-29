@@ -1,4 +1,4 @@
-import crypto from 'crypto'
+import crypto, { timingSafeEqual } from 'crypto'
 import type { NextRequest } from 'next/server'
 
 export class CSRFProtection {
@@ -7,7 +7,12 @@ export class CSRFProtection {
   }
 
   static verifyToken(token: string, storedToken: string): boolean {
-    return token === storedToken
+    if (!token || !storedToken) return false
+
+    const provided = Buffer.from(token, 'utf8')
+    const expected = Buffer.from(storedToken, 'utf8')
+
+    return provided.length === expected.length && timingSafeEqual(provided, expected)
   }
 
   static middleware(req: NextRequest): boolean {
