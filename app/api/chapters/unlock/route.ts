@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Prisma } from '@prisma/client'
-import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -64,8 +63,6 @@ export async function POST(req: Request) {
       )
     }
 
-    const isUnlimited = await hasUnlimitedCoins(userId)
-
     const chapter = await prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
@@ -97,9 +94,23 @@ export async function POST(req: Request) {
       )
     }
 
+    const currentAccount = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        isBanned: true,
+        role: true,
+        userRoles: { select: { role: true } },
+      },
+    })
+    if (!currentAccount || currentAccount.isBanned) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membuka chapter.' },
+        { status: 403 }
+      )
+    }
     const roles = new Set([
-      session.user.role,
-      ...(Array.isArray(session.user.roles) ? session.user.roles : []),
+      currentAccount.role,
+      ...currentAccount.userRoles.map((item) => item.role),
     ])
     const isPrivileged = roles.has('ADMIN') || roles.has('FOUNDER')
     const isOwner =
@@ -169,6 +180,21 @@ export async function POST(req: Request) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const account = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      if (!account || account.isBanned) throw new Error('CHAPTER_UNLOCK_ACCESS_REVOKED')
+      const transactionRoles = new Set([
+        account.role,
+        ...account.userRoles.map((item) => item.role),
+      ])
+      const currentIsUnlimited = transactionRoles.has('FOUNDER')
+
       const existing = await tx.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
@@ -186,7 +212,7 @@ export async function POST(req: Request) {
         }
       }
 
-      if (isUnlimited) {
+      if (currentIsUnlimited) {
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
       } else {
         const walletUpdate = await tx.coinWallet.updateMany({
@@ -209,7 +235,7 @@ export async function POST(req: Request) {
           type: 'PURCHASE',
           amount: -cost,
           balance: wallet.balance,
-          description: `${isUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
+          description: `${currentIsUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
           referenceId: chapter.id,
         },
       })
@@ -228,7 +254,7 @@ export async function POST(req: Request) {
       // Founder unlocks use unlimited virtual Coins and do not represent
       // a paid purchase, so they must not create payable Creator earnings.
       if (
-        !isUnlimited &&
+        !currentIsUnlimited &&
         creatorProfile &&
         creatorProfile.user.id !== userId &&
         creatorProfile.revenueSchemeKey
@@ -298,7 +324,7 @@ export async function POST(req: Request) {
       return {
         alreadyUnlocked: false,
         balance: wallet.balance,
-        isUnlimited,
+        isUnlimited: currentIsUnlimited,
         creatorCoins,
       }
     })
@@ -324,6 +350,13 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error('POST /api/chapters/unlock error:', error)
+
+    if (error instanceof Error && error.message === 'CHAPTER_UNLOCK_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak lagi memiliki akses untuk membuka chapter.' },
+        { status: 403 }
+      )
+    }
 
     if (
       error instanceof Error &&
