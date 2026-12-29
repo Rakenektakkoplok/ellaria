@@ -24,7 +24,7 @@ const registerSchema = z.object({
     )
     .transform((value) => value.toLowerCase()),
   email: z.string().trim().email('Email tidak valid').transform((value) => value.toLowerCase()),
-  password: z.string().min(8, 'Password minimal 8 karakter'),
+  password: z.string().min(8, 'Password minimal 8 karakter').max(72, 'Password maksimal 72 karakter'),
 })
 
 export async function POST(req: Request) {
