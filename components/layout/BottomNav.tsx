@@ -61,6 +61,8 @@ export function BottomNav() {
     )
   }
 
+  if (pathname.startsWith('/cloud')) return null
+
   const isConversationRoom =
     (pathname.startsWith('/chat/') && pathname !== '/chat/') ||
     pathname === '/community/chat'
