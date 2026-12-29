@@ -79,7 +79,14 @@ export async function GET(
     const series = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       select: {
         id: true,
@@ -151,7 +158,14 @@ export async function PUT(
     const existing = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       select: { id: true },
     })
@@ -282,7 +296,14 @@ export async function DELETE(
     const series = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       include: {
         chapters: { include: { images: { select: { storageKey: true } } } },
