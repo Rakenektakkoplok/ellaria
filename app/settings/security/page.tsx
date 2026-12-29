@@ -53,28 +53,28 @@ export default function AccountSecurityPage() {
 
   if (status !== 'authenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-sm text-white/55">
+      <main className="flex min-h-screen items-center justify-center bg-[#101b2b] text-sm text-white/55">
         Memuat keamanan akun...
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#101b2b] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/settings"
-          className="mb-4 inline-flex items-center gap-2 text-xs text-[#D9C8D8]/75 transition hover:text-[#E8DDE8]"
+          className="mb-4 inline-flex items-center gap-2 text-xs text-[#9fb8d4]/75 transition hover:text-[#dce9f7]"
         >
           <ArrowLeft size={15} />
           Kembali ke Pengaturan
         </Link>
 
         <header className="mb-4">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.08] text-[#E8DDE8]">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-[#9fb8d4]/20 bg-[#9fb8d4]/[0.08] text-[#dce9f7]">
             <ShieldCheck size={23} />
           </div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D9C8D8]/70">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9fb8d4]/70">
             Account protection
           </p>
           <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-bold">Keamanan Akun</h1>
@@ -85,7 +85,7 @@ export default function AccountSecurityPage() {
 
         <section className="mb-4 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3 sm:p-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.07] text-[#E8DDE8]"><KeyRound size={19}/></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#9fb8d4]/15 bg-[#9fb8d4]/[0.07] text-[#dce9f7]"><KeyRound size={19}/></span>
             <div><h2 className="text-sm font-semibold">Ganti password</h2><p className="mt-1 text-xs text-white/45">Semua sesi login akan diminta masuk kembali setelah password diganti.</p></div>
           </div>
           <form className="mt-4 space-y-3" onSubmit={async (event) => {
@@ -102,12 +102,12 @@ export default function AccountSecurityPage() {
               setPasswordError(true); setPasswordMessage(error instanceof Error ? error.message : 'Terjadi kesalahan.')
             } finally { setSavingPassword(false) }
           }}>
-            <input type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} placeholder="Password saat ini" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#D9C8D8]/40"/>
-            <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Password baru (8–72 karakter)" required aria-describedby="password-requirements" className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#D9C8D8]/40"/>
+            <input type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} placeholder="Password saat ini" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#9fb8d4]/40"/>
+            <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Password baru (8–72 karakter)" required aria-describedby="password-requirements" className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#9fb8d4]/40"/>
             <p id="password-requirements" className="text-[11px] leading-5 text-white/40">Gunakan minimal 8 karakter, huruf besar, huruf kecil, dan angka.</p>
-            <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#D9C8D8]/40"/>
+            <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#9fb8d4]/40"/>
             {passwordMessage && <p role="status" className={passwordError ? "text-xs text-rose-300" : "text-xs text-emerald-200"}>{passwordMessage}</p>}
-            <button type="submit" disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword} className="w-full rounded-xl border border-[#D9C8D8]/25 bg-[#D9C8D8]/10 px-4 py-3 text-sm font-semibold text-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40">{savingPassword ? 'Menyimpan...' : 'Ganti password dan keluar dari semua sesi'}</button>
+            <button type="submit" disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword} className="w-full rounded-xl border border-[#9fb8d4]/25 bg-[#9fb8d4]/10 px-4 py-3 text-sm font-semibold text-[#e2edf9] disabled:cursor-not-allowed disabled:opacity-40">{savingPassword ? 'Menyimpan...' : 'Ganti password dan keluar dari semua sesi'}</button>
           </form>
         </section>
 
@@ -118,13 +118,13 @@ export default function AccountSecurityPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 p-4 transition hover:bg-[#D9C8D8]/[0.06] sm:p-5 ${
+                className={`flex items-center gap-3 p-4 transition hover:bg-[#9fb8d4]/[0.06] sm:p-5 ${
                   index !== securityLinks.length - 1
                     ? 'border-b border-white/[0.08]'
                     : ''
                 }`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.07] text-[#E8DDE8]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#9fb8d4]/15 bg-[#9fb8d4]/[0.07] text-[#dce9f7]">
                   <Icon size={19} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -141,9 +141,9 @@ export default function AccountSecurityPage() {
           })}
         </section>
 
-        <section className="mt-5 rounded-2xl border border-[#D9C8D8]/15 bg-[#D9C8D8]/[0.045] p-4 sm:p-5">
+        <section className="mt-5 rounded-2xl border border-[#9fb8d4]/15 bg-[#9fb8d4]/[0.045] p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#D9C8D8]" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#9fb8d4]" />
             <div>
               <h2 className="text-sm font-semibold text-white/90">
                 Jaga akses akunmu
@@ -159,7 +159,7 @@ export default function AccountSecurityPage() {
 
         <section className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
           <div className="flex items-start gap-3">
-            <Flag className="mt-0.5 h-5 w-5 shrink-0 text-[#D9C8D8]" />
+            <Flag className="mt-0.5 h-5 w-5 shrink-0 text-[#9fb8d4]" />
             <div>
               <h2 className="text-sm font-semibold text-white/90">
                 Laporkan penyalahgunaan
@@ -169,7 +169,7 @@ export default function AccountSecurityPage() {
               </p>
               <Link
                 href="/panduan"
-                className="mt-3 inline-flex text-xs font-semibold text-[#E8DDE8] hover:text-white"
+                className="mt-3 inline-flex text-xs font-semibold text-[#dce9f7] hover:text-white"
               >
                 Buka Panduan Ellaria
               </Link>
