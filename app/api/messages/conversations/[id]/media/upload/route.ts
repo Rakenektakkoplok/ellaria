@@ -187,6 +187,18 @@ export async function POST(
       },
     })
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return respond(
+        { success: false, message: 'Akses percakapan berubah. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
     console.error('CREATE_DM_UPLOAD_URL_ERROR:', error)
 
     return respond(
