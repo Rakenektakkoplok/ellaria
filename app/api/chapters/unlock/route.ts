@@ -149,8 +149,14 @@ export async function POST(req: Request) {
 
     const cost = Math.max(0, chapter.coinPrice)
 
-    if (!chapter.isPremium && !chapter.isLocked || cost === 0) {
+    if ((!chapter.isPremium && !chapter.isLocked) || cost === 0) {
       const unlocked = await prisma.$transaction(async (tx) => {
+        const account = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
+        if (!account || account.isBanned) return false
+
         const currentChapter = await tx.chapter.findUnique({
           where: { id: chapterId },
           select: {
@@ -180,7 +186,7 @@ export async function POST(req: Request) {
           update: {},
         })
         return true
-      })
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
       if (!unlocked) {
         return NextResponse.json(
