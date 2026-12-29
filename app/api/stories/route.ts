@@ -16,7 +16,21 @@ const createStorySchema = z.object({
     .max(2048)
     .refine((value) => {
       try {
-        return new URL(value).protocol === 'https:'
+        const url = new URL(value)
+        const cloudName = process.env.CLOUDINARY_CLOUD_NAME
+        if (
+          url.protocol !== 'https:' ||
+          url.hostname !== 'res.cloudinary.com' ||
+          !cloudName
+        ) return false
+
+        const segments = url.pathname.split('/').filter(Boolean)
+        const uploadIndex = segments.indexOf('upload')
+        return (
+          segments[0] === cloudName &&
+          uploadIndex === 2 &&
+          ['image', 'video'].includes(segments[1])
+        )
       } catch {
         return false
       }
@@ -27,6 +41,35 @@ const createStorySchema = z.object({
     .enum(['PUBLIC', 'FOLLOWERS', 'PRIVATE'])
     .default('PUBLIC'),
   allowSave: z.boolean().default(false),
+}).superRefine((data, ctx) => {
+  try {
+    const url = new URL(data.mediaUrl)
+    const segments = url.pathname.split('/').filter(Boolean)
+    const resourceType = data.mediaType === 'VIDEO' ? 'video' : 'image'
+    const uploadIndex = segments.indexOf('upload')
+    const hasEllariaPostsFolder = segments.some(
+      (segment, index) =>
+        segment === 'ellaria' && segments[index + 1] === 'posts'
+    )
+
+    if (
+      segments[1] !== resourceType ||
+      uploadIndex !== 2 ||
+      !hasEllariaPostsFolder
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['mediaUrl'],
+        message: 'Media Story harus berasal dari folder upload Ellaria yang sesuai.',
+      })
+    }
+  } catch {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['mediaUrl'],
+      message: 'URL media Story tidak valid.',
+    })
+  }
 })
 
 const userSelect = {
