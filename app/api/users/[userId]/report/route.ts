@@ -50,36 +50,46 @@ export async function POST(req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Akun tidak ditemukan.' }, { status: 404 })
     }
 
-    const existing = await prisma.report.findFirst({
-      where: {
-        userId: reporterId,
-        targetId,
-        targetType: 'USER',
-        status: 'PENDING',
-      },
-      select: { id: true },
+    const report = await prisma.$transaction(async (tx) => {
+      const existing = await tx.report.findFirst({
+        where: {
+          userId: reporterId,
+          targetId,
+          targetType: 'USER',
+          status: 'PENDING',
+        },
+        select: { id: true },
+      })
+
+      if (existing) return null
+
+      return tx.report.create({
+        data: {
+          userId: reporterId,
+          targetId,
+          targetType: 'USER',
+          reason: data.reason,
+          details: data.details || null,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      })
+    }, {
+      isolationLevel: 'Serializable',
     })
 
-    if (existing) {
+    if (!report) {
       return NextResponse.json({ success: false, message: 'Laporan akun ini masih dalam peninjauan.' }, { status: 409 })
     }
-
-    const report = await prisma.report.create({
-      data: {
-        userId: reporterId,
-        targetId,
-        targetType: 'USER',
-        reason: data.reason,
-        details: data.details || null,
-        status: 'PENDING',
-      },
-      select: { id: true },
-    })
 
     return NextResponse.json({ success: true, message: 'Laporan akun berhasil dikirim.', reportId: report.id }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, message: 'Data laporan tidak valid.' }, { status: 400 })
+    }
+
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Laporan akun ini sedang diproses. Periksa kembali daftar laporan sebelum mencoba lagi.' }, { status: 409 })
     }
 
     console.error('CREATE USER REPORT ERROR:', error)
