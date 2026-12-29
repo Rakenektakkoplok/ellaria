@@ -55,11 +55,6 @@ export default function FounderAuditPage() {
 
   useEffect(() => { void load(1) }, [load])
 
-  function applyFilters() {
-    setUserId(draftUserId.trim())
-    if (pagination.page !== 1) void load(1)
-  }
-
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-3 pb-24 pt-4 text-white sm:px-5">
       <Link href="/founder" className="mb-5 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-white">
@@ -84,7 +79,7 @@ export default function FounderAuditPage() {
           <span className="mb-1 block text-xs text-white/45">Filter User ID pelaku</span>
           <input value={draftUserId} onChange={(event) => setDraftUserId(event.target.value)} placeholder="ID pengguna" className="w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#9FB8D4]/50" />
         </label>
-        <button type="button" onClick={() => { setUserId(draftUserId.trim()); void load(1) }} disabled={loading} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#9FB8D4] px-4 py-2.5 text-sm font-semibold text-[#101b2b] disabled:opacity-50">
+        <button type="button" onClick={() => setUserId(draftUserId.trim())} disabled={loading} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#9FB8D4] px-4 py-2.5 text-sm font-semibold text-[#101b2b] disabled:opacity-50">
           <Search size={16} /> Terapkan
         </button>
       </section>
