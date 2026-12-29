@@ -52,12 +52,26 @@ async function getAccessInTransaction(
       series: {
         select: {
           ownerId: true,
-          creator: { select: { userId: true } },
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: {
+            select: {
+              userId: true,
+              user: { select: { role: true, userRoles: { select: { role: true } } } },
+            },
+          },
         },
       },
     },
   })
   if (!chapter) return false
+
+  const ownerRoles = new Set<Role>([
+    ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+    ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+    ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+    ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (ownerRoles.has(Role.FOUNDER) && !roles.has(Role.FOUNDER)) return false
 
   return (
     roles.has(Role.ADMIN) ||
@@ -105,9 +119,11 @@ async function getAccess(userId: string, chapterId: string) {
       series: {
         select: {
           ownerId: true,
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
           creator: {
             select: {
               userId: true,
+              user: { select: { role: true, userRoles: { select: { role: true } } } },
             },
           },
         },
@@ -116,6 +132,16 @@ async function getAccess(userId: string, chapterId: string) {
   })
 
   if (!chapter) {
+    return { allowed: false, chapter: null }
+  }
+
+  const ownerRoles = new Set<Role>([
+    ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+    ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+    ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+    ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (ownerRoles.has(Role.FOUNDER) && !roles.has(Role.FOUNDER)) {
     return { allowed: false, chapter: null }
   }
 
