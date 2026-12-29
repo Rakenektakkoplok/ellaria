@@ -122,6 +122,8 @@ export async function GET(
         ...series,
         genres: series.genres.map((item) => item.genre),
       },
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CREATOR_SERIES_GET_ERROR:', error)
@@ -321,6 +323,8 @@ export async function PUT(
             genres: updated.genres.map((item) => item.genre),
           }
         : null,
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CREATOR_SERIES_UPDATE_ERROR:', error)
