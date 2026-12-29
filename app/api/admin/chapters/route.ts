@@ -112,7 +112,10 @@ export async function POST(req: Request) {
 
     const series = await prisma.series.findUnique({
       where: { id: seriesId },
-      include: { owner: { select: { role: true, userRoles: { select: { role: true } } } } },
+      include: {
+        owner: { select: { role: true, userRoles: { select: { role: true } } } },
+        creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+      },
     })
     if (!series) {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan' }, { status: 404 })
@@ -132,6 +135,8 @@ export async function POST(req: Request) {
     const ownerRoles = new Set<Role>([
       ...(series.owner ? [series.owner.role] : []),
       ...(series.owner?.userRoles.map((item) => item.role) ?? []),
+      ...(series.creator?.user ? [series.creator.user.role] : []),
+      ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
     ])
     if (ownerRoles.has(Role.FOUNDER) && !actorRoles.has(Role.FOUNDER)) {
       return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
@@ -156,12 +161,17 @@ export async function POST(req: Request) {
 
       const currentSeries = await tx.series.findUnique({
         where: { id: seriesId },
-        include: { owner: { select: { role: true, userRoles: { select: { role: true } } } } },
+        include: {
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
       })
       if (!currentSeries) throw new Error('SERIES_NOT_FOUND')
       const currentOwnerRoles = new Set<Role>([
         ...(currentSeries.owner ? [currentSeries.owner.role] : []),
         ...(currentSeries.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentSeries.creator?.user ? [currentSeries.creator.user.role] : []),
+        ...(currentSeries.creator?.user?.userRoles.map((item) => item.role) ?? []),
       ])
       if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
         throw new Error('FOUNDER_CONTENT_PROTECTED')
