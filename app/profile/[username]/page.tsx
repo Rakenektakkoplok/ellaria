@@ -208,6 +208,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     ? requestedTab
     : 'posts'
   const canSeeFavorites = isOwner
+  const canSeeProfilePosts = isOwner || !hasBlock
   const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
     ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
     : activeTab === 'favorites' && canSeeFavorites
@@ -215,7 +216,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       : activeTab === 'shared'
         ? { userId: user.id, sharingGiveaway: { isNot: null }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
         : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
-  const profilePosts = activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
+  const profilePosts = !canSeeProfilePosts || activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
     ? []
     : await prisma.post.findMany({
         where: {
@@ -447,14 +448,14 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="px-5 py-12 text-center">
               <FileText className="mx-auto h-7 w-7 text-white/25" />
               <h3 className="mt-3 font-semibold text-white/75">
-                {activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
+                {!canSeeProfilePosts ? 'Konten profil tidak tersedia' : activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
               </h3>
-              <p className="mt-1 text-xs text-white/35">Konten yang tersedia akan muncul di sini.</p>
+              <p className="mt-1 text-xs text-white/35">{!canSeeProfilePosts ? 'Interaksi blokir membatasi akses ke konten profil.' : 'Konten yang tersedia akan muncul di sini.'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
               {profilePosts.map(post => (
-                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#211923]/70 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#211923]/55 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
                   {post.mediaUrls[0] ? (
                     <div className="aspect-[4/5] overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
