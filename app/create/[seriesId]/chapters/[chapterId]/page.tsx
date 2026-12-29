@@ -288,6 +288,21 @@ export default function ChapterEditorPage() {
           )
         }
 
+        // Keep each confirmed database save visible immediately. If the
+        // follow-up refresh fails, successfully uploaded pages must not
+        // disappear from the editor's local state.
+        const savedImage = saveResult.data as ChapterImage
+        setImages((current) => {
+          const withoutSamePage = current.filter(
+            (image) =>
+              image.id !== savedImage.id &&
+              image.pageNumber !== savedImage.pageNumber
+          )
+          return [...withoutSamePage, savedImage].sort(
+            (a, b) => a.pageNumber - b.pageNumber
+          )
+        })
+
         nextPage += 1
         uploadedCount += 1
 
