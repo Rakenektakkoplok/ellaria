@@ -171,9 +171,21 @@ export async function GET(_request: Request, { params }: Context) {
   } catch (error) {
     console.error('TRANSLATION_TASK_GET_ERROR:', error)
 
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Akses tugas sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+
     return NextResponse.json(
       { success: false, message: 'Gagal memuat tugas.' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
