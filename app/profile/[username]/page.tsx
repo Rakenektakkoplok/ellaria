@@ -300,7 +300,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl">{displayName}</h1>
                 {visibleRoles.map(role => {
@@ -373,7 +373,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
             </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
               <StatCard icon={<User className="h-3.5 w-3.5" />} label="Level" value={user.level.toLocaleString('id-ID')} />
               <StatCard icon={<FileText className="h-3.5 w-3.5" />} label="EXP" value={user.exp.toLocaleString('id-ID')} />
               <FollowStats
@@ -400,7 +400,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           </div>
         </section>
 
-        <section className="mt-7 overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#4b3042]/65">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/75 shadow-sm shadow-black/10">
           <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-white/10 px-2 [scrollbar-width:none]">
             {[
               ['posts', 'Postingan'],
@@ -456,12 +456,12 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               {profilePosts.map(post => (
                 <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#211923]/70 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
                   {post.mediaUrls[0] ? (
-                    <div className="aspect-square overflow-hidden bg-black/20">
+                    <div className="aspect-[4/5] overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     </div>
                   ) : (
-                    <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-[#70475f]/60 to-[#211923] p-3">
-                      <FileText className="h-7 w-7 text-[#e7a9c6]/55" />
+                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#211923] p-4">
+                      <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#f3dce8]/85">{post.content || "Postingan media"}</p>
                     </div>
                   )}
                   <div className="p-2.5">
