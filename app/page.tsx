@@ -85,16 +85,16 @@ function GuideShortcut() {
       <div className="mx-auto max-w-7xl">
         <Link
           href="/panduan"
-          className="group flex items-center gap-3 rounded-xl border border-rose-100/10 bg-rose-100/[0.025] px-3 py-2.5 transition hover:bg-rose-100/[0.06]"
+          className="group flex items-center gap-3 rounded-xl border border-slate-100/10 bg-slate-100/[0.025] px-3 py-2.5 transition hover:bg-slate-100/[0.06]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-100/15 bg-rose-100/[0.06] text-rose-100">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-100/15 bg-slate-100/[0.06] text-slate-100">
             <BookOpen size={17} strokeWidth={1.8} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-semibold text-white/80">Panduan Ellaria</span>
             <span className="mt-0.5 block text-[9px] text-white/45">Bantuan dan cara menggunakan fitur</span>
           </span>
-          <span className="text-xs text-rose-100/65 transition group-hover:translate-x-0.5">›</span>
+          <span className="text-xs text-slate-100/65 transition group-hover:translate-x-0.5">›</span>
         </Link>
       </div>
     </section>
