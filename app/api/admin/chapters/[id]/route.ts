@@ -178,85 +178,123 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
 
   try {
-    if (!(await authorized())) {
-      return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
-        { status: 401 }
-      )
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     }
 
-    const chapter = await prisma.chapter.findUnique({
-      where: { id },
-      include: { images: { select: { storageKey: true } } },
-    })
+    const deletion = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set<Role>([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      const actorIsFounder = Boolean(actor && !actor.isBanned && actorRoles.has(Role.FOUNDER))
+      const actorIsAdmin = Boolean(actor && !actor.isBanned && actorRoles.has(Role.ADMIN))
+      if (!actorIsFounder && !actorIsAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
 
-    if (!chapter) {
-      return NextResponse.json(
-        { success: false, message: 'Chapter tidak ditemukan' },
-        { status: 404 }
-      )
-    }
-
-    // Pertahankan riwayat akses Premium dan pendapatan kreator.
-    const [entitlementCount, earningCount] = await Promise.all([
-      prisma.chapterEntitlement.count({ where: { chapterId: id } }),
-      prisma.creatorEarning.count({ where: { chapterId: id } }),
-    ])
-
-    if (entitlementCount > 0 || earningCount > 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
-          message: 'Chapter ini memiliki riwayat pembelian atau akses Premium. Nonaktifkan publikasinya agar riwayat pembaca dan transaksi tetap aman.',
+      const chapter = await tx.chapter.findUnique({
+        where: { id },
+        include: {
+          images: { select: { storageKey: true } },
+          series: {
+            select: {
+              title: true,
+              owner: {
+                select: { role: true, userRoles: { select: { role: true } } },
+              },
+            },
+          },
         },
-        { status: 409 }
-      )
-    }
+      })
+      if (!chapter) throw new Error('CHAPTER_NOT_FOUND')
 
-    // Hapus record chapter dahulu. Relasi ChapterImage memakai onDelete: Cascade.
-    await prisma.chapter.delete({ where: { id } })
+      const ownerRoles = new Set<Role>([
+        ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+        ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (ownerRoles.has(Role.FOUNDER) && !actorIsFounder) {
+        throw new Error('FOUNDER_CONTENT_PROTECTED')
+      }
 
-    // Bersihkan objek di storage setelah database berhasil dihapus.
-    const keys = chapter.images.map(image => image.storageKey).filter(Boolean)
+      const [entitlementCount, earningCount] = await Promise.all([
+        tx.chapterEntitlement.count({ where: { chapterId: id } }),
+        tx.creatorEarning.count({ where: { chapterId: id } }),
+      ])
+      if (entitlementCount > 0 || earningCount > 0) throw new Error('CHAPTER_HAS_FINANCIAL_HISTORY')
 
-    if (keys.length) {
+      const keys = Array.from(new Set(chapter.images.map((image) => image.storageKey).filter(Boolean)))
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'CHAPTER_DELETED',
+          targetId: chapter.id,
+          targetType: 'CHAPTER',
+          details: {
+            title: chapter.title,
+            chapterNumber: chapter.chapterNumber,
+            seriesTitle: chapter.series.title,
+            pageCount: keys.length,
+          },
+        },
+      })
+      await tx.chapter.delete({ where: { id } })
+
+      const unreferencedKeys: string[] = []
+      for (const key of keys) {
+        const remaining = await tx.chapterImage.findFirst({
+          where: { storageKey: key },
+          select: { id: true },
+        })
+        if (!remaining) unreferencedKeys.push(key)
+      }
+
+      return { keys: unreferencedKeys }
+    }, { isolationLevel: 'Serializable' })
+
+    let warning: string | null = null
+    if (deletion.keys.length) {
       try {
         const storage = getStorageProvider()
-        const results = await Promise.allSettled(
-          keys.map(key => storage.delete(key))
-        )
-        const failed = results.filter(result => result.status === 'rejected').length
-
-        if (failed) {
-          return NextResponse.json({
-            success: true,
-            message: 'Chapter dihapus, tetapi sebagian file gambar gagal dibersihkan dari storage.',
-            warning: `${failed} file gambar masih mungkin tersimpan di storage.`,
-          })
-        }
+        const results = await Promise.allSettled(deletion.keys.map((key) => storage.delete(key)))
+        const failed = results.filter((result) => result.status === 'rejected').length
+        if (failed) warning = `${failed} file gambar belum berhasil dibersihkan dari storage.`
       } catch (error) {
         console.error('CHAPTER STORAGE CLEANUP ERROR:', error)
-
-        return NextResponse.json({
-          success: true,
-          message: 'Chapter dihapus, tetapi file gambar gagal dibersihkan dari storage.',
-          warning: 'File gambar mungkin masih tersimpan di storage.',
-        })
+        warning = 'Chapter sudah dihapus, tetapi sebagian file mungkin masih tersimpan di storage.'
       }
     }
 
     return NextResponse.json({
       success: true,
-      message: 'Chapter dan halaman berhasil dihapus',
+      message: 'Chapter dan halaman berhasil dihapus.',
+      warning,
     })
   } catch (error) {
+    const code = error instanceof Error ? error.message : ''
+    if (code === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (code === 'CHAPTER_NOT_FOUND') {
+      return NextResponse.json({ success: false, message: 'Chapter tidak ditemukan.' }, { status: 404 })
+    }
+    if (code === 'FOUNDER_CONTENT_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' }, { status: 403 })
+    }
+    if (code === 'CHAPTER_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
+        message: 'Chapter ini memiliki riwayat pembelian atau akses Premium. Nonaktifkan publikasinya agar riwayat pembaca dan transaksi tetap aman.',
+      }, { status: 409 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data chapter berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('ADMIN CHAPTER DELETE ERROR:', error)
-
-    return NextResponse.json(
-      { success: false, message: 'Gagal menghapus chapter' },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }
 }
-    
