@@ -59,59 +59,64 @@ export async function POST(
       )
     }
 
-    const archivedStory = await prisma.story.findFirst({
-      where: {
-        id: storyId,
-        userId,
-        isArchived: true,
-      },
-      select: {
-        mediaUrl: true,
-        mediaType: true,
-        caption: true,
-        visibility: true,
-        allowSave: true,
-      },
-    })
+    const newStory = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!actor || actor.isBanned) throw new Error('STORY_ARCHIVE_ACCESS_REVOKED')
 
-    if (!archivedStory) {
-      return privateJson(
-        {
-          success: false,
-          message: 'Story tidak ditemukan dalam arsip',
+      const archivedStory = await tx.story.findFirst({
+        where: {
+          id: storyId,
+          userId,
+          isArchived: true,
         },
+        select: {
+          mediaUrl: true,
+          mediaType: true,
+          caption: true,
+          visibility: true,
+          allowSave: true,
+        },
+      })
+
+      if (!archivedStory) return null
+
+      const now = new Date()
+      const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+
+      return tx.story.create({
+        data: {
+          userId,
+          mediaUrl: archivedStory.mediaUrl,
+          mediaType: archivedStory.mediaType,
+          caption: archivedStory.caption,
+          visibility: archivedStory.visibility,
+          allowSave: archivedStory.allowSave,
+          isArchived: false,
+          createdAt: now,
+          expiresAt,
+        },
+        select: {
+          id: true,
+          mediaUrl: true,
+          mediaType: true,
+          caption: true,
+          visibility: true,
+          allowSave: true,
+          createdAt: true,
+          expiresAt: true,
+        },
+      })
+    }, { isolationLevel: 'Serializable' })
+
+    if (!newStory) {
+      return privateJson(
+        { success: false, message: 'Story tidak ditemukan dalam arsip' },
         { status: 404 }
       )
     }
-
-    const now = new Date()
-    const expiresAt = new Date(
-      now.getTime() + 24 * 60 * 60 * 1000
-    )
-
-    const newStory = await prisma.story.create({
-      data: {
-        userId,
-        mediaUrl: archivedStory.mediaUrl,
-        mediaType: archivedStory.mediaType,
-        caption: archivedStory.caption,
-        visibility: archivedStory.visibility,
-        allowSave: archivedStory.allowSave,
-        isArchived: false,
-        createdAt: now,
-        expiresAt,
-      },
-      select: {
-        id: true,
-        mediaUrl: true,
-        mediaType: true,
-        caption: true,
-        visibility: true,
-        allowSave: true,
-        createdAt: true,
-        expiresAt: true,
-      },
-    })
 
     return privateJson({
       success: true,
@@ -119,6 +124,12 @@ export async function POST(
       story: newStory,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'STORY_ARCHIVE_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akun tidak dapat menerbitkan ulang Story.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Arsip Story berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('REPUBLISH ARCHIVED STORY ERROR:', error)
 
     return privateJson(
