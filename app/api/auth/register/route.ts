@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const attemptIdentifier = `register:${clientIp}`
 
   try {
-    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
       return NextResponse.json(
         { success: false, message: 'Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam 15 menit.' },
         { status: 429 }
