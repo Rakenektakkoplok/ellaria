@@ -66,7 +66,7 @@ export default function ContinueReading() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-rose-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
               Pick up where you left off
             </p>
             <h2 className="text-base font-bold text-white sm:text-lg">
@@ -76,7 +76,7 @@ export default function ContinueReading() {
 
           <Link
             href="/history"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-rose-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -89,7 +89,7 @@ export default function ContinueReading() {
               href={`/reader/${item.series.slug}/${item.chapterId}`}
               className="group w-[120px] shrink-0 snap-start sm:w-[140px]"
             >
-              <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-rose-100/10">
+              <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-slate-100/10">
                 {item.series.cover ? (
                   <img
                     src={item.series.cover}
@@ -105,12 +105,12 @@ export default function ContinueReading() {
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                <span className="absolute bottom-2 left-2 rounded-lg border border-white/15 bg-[#241d27]/75 px-2 py-1 text-[9px] font-medium text-rose-100 backdrop-blur-xl">
+                <span className="absolute bottom-2 left-2 rounded-lg border border-white/15 bg-[#241d27]/75 px-2 py-1 text-[9px] font-medium text-slate-100 backdrop-blur-xl">
                   Chapter {item.chapter.chapterNumber}
                 </span>
               </div>
 
-              <p className="mt-2 line-clamp-2 text-[11px] font-semibold text-white/85 transition group-hover:text-rose-200 sm:text-xs">
+              <p className="mt-2 line-clamp-2 text-[11px] font-semibold text-white/85 transition group-hover:text-sky-200 sm:text-xs">
                 {item.series.title}
               </p>
             </Link>
