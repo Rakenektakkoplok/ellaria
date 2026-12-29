@@ -213,11 +213,23 @@ export async function PUT(req: Request) {
                   ],
                 }),
           },
-          include: { creator: { select: { userId: true } } },
+          include: {
+            owner: { select: { role: true, userRoles: { select: { role: true } } } },
+            creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+          },
         })
 
         if (!series) {
           return { ok: false as const, reason: 'NOT_FOUND' as const }
+        }
+        const seriesOwnerRoles = [
+          ...(series.owner ? [series.owner.role] : []),
+          ...(series.owner?.userRoles.map((item) => item.role) ?? []),
+          ...(series.creator?.user ? [series.creator.user.role] : []),
+          ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+        ]
+        if (seriesOwnerRoles.includes('FOUNDER') && !currentRoles.includes('FOUNDER')) {
+          return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
         }
 
         const creatorUserId = series.creator?.userId ?? series.ownerId
@@ -264,13 +276,27 @@ export async function PUT(req: Request) {
               }),
         },
         include: {
-          series: { include: { creator: { select: { userId: true } } } },
+          series: {
+            include: {
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+            },
+          },
           images: { select: { id: true } },
         },
       })
 
       if (!chapter) {
         return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+      const chapterOwnerRoles = [
+        ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+        ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+        ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (chapterOwnerRoles.includes('FOUNDER') && !currentRoles.includes('FOUNDER')) {
+        return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
       }
 
       const creatorUserId = chapter.series.creator?.userId ?? chapter.series.ownerId
@@ -314,6 +340,9 @@ export async function PUT(req: Request) {
       }
       if (publication.reason === 'NOT_FOUND') {
         return NextResponse.json({ success: false, message: 'Series atau chapter tidak ditemukan atau akses ditolak.' }, { status: 404 })
+      }
+      if (publication.reason === 'FOUNDER_PROTECTED') {
+        return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dipublikasikan atau diubah oleh Founder.' }, { status: 403 })
       }
       if (publication.reason === 'REVENUE') {
         return NextResponse.json({
