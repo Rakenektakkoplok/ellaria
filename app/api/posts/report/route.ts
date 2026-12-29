@@ -79,7 +79,13 @@ export async function POST(req: Request) {
       }
     }
 
-    const report = await prisma.$transaction(async (tx) => {
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const targetExists = data.targetType === 'POST'
+        ? await tx.post.findUnique({ where: { id: data.targetId }, select: { id: true } })
+        : await tx.postComment.findUnique({ where: { id: data.targetId }, select: { id: true } })
+
+      if (!targetExists) return { missing: true as const }
+
       const existing = await tx.report.findFirst({
         where: {
           userId: session.user.id,
@@ -92,7 +98,7 @@ export async function POST(req: Request) {
 
       if (existing) return null
 
-      return tx.report.create({
+      const created = await tx.report.create({
         data: {
           userId: session.user.id,
           targetId: data.targetId,
@@ -102,10 +108,19 @@ export async function POST(req: Request) {
           status: 'PENDING',
         },
       })
+      return { report: created }
     }, {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     })
 
+    if ('missing' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: data.targetType === 'POST' ? 'Postingan tidak ditemukan' : 'Komentar tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    const report = reportResult.report
     if (!report) {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah melaporkan konten ini' },
