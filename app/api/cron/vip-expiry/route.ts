@@ -13,34 +13,55 @@ export async function GET(req: Request) {
     }
 
     const now = new Date()
-
-    // Find expired VIPs
     const expiredVIPs = await prisma.userVIP.findMany({
-      where: {
-        expiresAt: { lte: now },
-      },
-      include: {
-        user: true,
+      where: { expiresAt: { lte: now } },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
       },
     })
 
-    // Notify users
+    let notified = 0
+    let alreadyNotified = 0
+
     for (const vip of expiredVIPs) {
+      // A cron can run more than once. Keep one expiry notice per VIP period.
+      const existingNotice = await prisma.notification.findFirst({
+        where: {
+          userId: vip.userId,
+          type: 'VIP_EXPIRED',
+          createdAt: { gte: vip.expiresAt },
+        },
+        select: { id: true },
+      })
+
+      if (existingNotice) {
+        alreadyNotified++
+        continue
+      }
+
       await prisma.notification.create({
         data: {
           userId: vip.userId,
           type: 'VIP_EXPIRED',
           title: 'VIP Berakhir',
-          message: 'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
+          message:
+            'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
+          data: { vipId: vip.id, expiresAt: vip.expiresAt.toISOString() },
         },
       })
+      notified++
     }
 
     return NextResponse.json({
       success: true,
-      message: `Processed ${expiredVIPs.length} expired VIPs`,
+      processed: expiredVIPs.length,
+      notified,
+      alreadyNotified,
     })
   } catch (error) {
+    console.error('VIP expiry cron error:', error)
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }
