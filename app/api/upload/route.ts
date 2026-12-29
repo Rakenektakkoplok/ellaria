@@ -218,6 +218,12 @@ export async function POST(req: Request) {
             { status: 400 }
           )
         }
+        if (uploadedFile.size <= 0 || uploadedFile.size > MAX_FILE_SIZE) {
+          return NextResponse.json(
+            { success: false, message: 'Ukuran file tidak valid atau melebihi batas upload.' },
+            { status: 413 }
+          )
+        }
 
         const fileBuffer = Buffer.from(await uploadedFile.arrayBuffer())
         body = {
