@@ -343,7 +343,7 @@ export async function POST(req: Request) {
 
     if (isGif && !['avatars', 'covers', 'cosmetics', 'banners'].includes(data.folder)) {
       return NextResponse.json(
-        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, dan kosmetik.' },
+        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, kosmetik, dan banner.' },
         { status: 400 }
       )
     }
