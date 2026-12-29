@@ -88,6 +88,8 @@ export async function POST(req: Request) {
   try {
     if (!(await requireAdmin())) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
 
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
     const title = String(body.title || '').trim()
     const slug = String(body.slug || '').trim()
@@ -101,7 +103,19 @@ export async function POST(req: Request) {
     const existing = await prisma.series.findUnique({ where: { slug } })
     if (existing) return NextResponse.json({ success: false, message: 'Slug series sudah digunakan' }, { status: 409 })
 
-    const series = await prisma.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover } })
+    const series = await prisma.$transaction(async (tx) => {
+      const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover } })
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          action: 'SERIES_CREATED',
+          targetId: created.id,
+          targetType: 'SERIES',
+          details: { title: created.title, slug: created.slug, type: created.type },
+        },
+      })
+      return created
+    })
     return NextResponse.json({ success: true, message: 'Series berhasil dibuat', data: series }, { status: 201 })
   } catch (error) {
     console.error('ADMIN SERIES POST ERROR:', error)
