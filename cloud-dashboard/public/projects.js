@@ -42,6 +42,7 @@ function renderProjects(projects){
   detail.append(node('strong','',project.name),node('small','',project.slug+' · '+(project.repository_full_name||'Repository belum terhubung')+' · production: '+(project.production_branch||'main')));
   main.append(detail);
   const actions=node('div','project-actions');
+  const history=node('a','btn project-history','Deployments');history.href='/deployments?project_id='+encodeURIComponent(project.id);actions.append(history);
   const connect=node('button','btn project-connect',project.repository_full_name?'Change repo':'Connect GitHub');
   connect.type='button';connect.addEventListener('click',()=>openRepositoryDialog(project.id));
   actions.append(connect);
