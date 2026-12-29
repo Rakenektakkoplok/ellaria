@@ -34,7 +34,7 @@ type PendingFile = {
 }
 
 const allowed = ['image/jpeg', 'image/png', 'image/webp']
-const maxSize = 5 * 1024 * 1024
+const maxSize = 3 * 1024 * 1024
 const chapterNo = (c: Chapter) => c.chapterNumber ?? c.number ?? 0
 const glass = 'border border-rose-200/15 bg-white/[0.045] shadow-xl shadow-rose-950/10 backdrop-blur-md'
 const inputClass = 'mt-2 w-full min-w-0 rounded-xl border border-rose-200/15 bg-[#211923]/80 px-4 py-3 text-sm text-white outline-none transition placeholder:text-rose-300/50 focus:border-rose-400/60 focus:ring-2 focus:ring-rose-500/15'
@@ -232,7 +232,7 @@ export default function AdminChaptersPage() {
       preview: URL.createObjectURL(file),
       status: 'queued' as const,
     }))])
-    setUploadMessage(invalidCount ? `${invalidCount} file dilewati. Gunakan JPG, PNG, WebP maksimal 5MB.` : '')
+    setUploadMessage(invalidCount ? `${invalidCount} file dilewati. Gunakan JPG, PNG, WebP maksimal 3MB.` : '')
     e.target.value = ''
   }
 
@@ -520,7 +520,7 @@ export default function AdminChaptersPage() {
                 <Plus size={16} />Pilih gambar
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseFiles} className="sr-only" disabled={uploading} />
               </label>
-              <p className="mt-2 text-xs text-rose-300/50">JPG, PNG, WebP · maksimal 5MB per file. Nama file otomatis diurutkan secara numerik saat dipilih.</p>
+              <p className="mt-2 text-xs text-rose-300/50">JPG, PNG, WebP · maksimal 3MB per file. Nama file otomatis diurutkan secara numerik saat dipilih.</p>
 
               {pending.length > 0 && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
