@@ -233,6 +233,13 @@ export async function POST() {
         throw new Error('REWARD_NOT_FOUND')
       }
 
+      if (
+        !Number.isSafeInteger(reward.coins) || reward.coins < 0 ||
+        !Number.isSafeInteger(reward.exp) || reward.exp < 0
+      ) {
+        throw new Error('INVALID_REWARD_CONFIG')
+      }
+
       await tx.userDailyReward.create({
         data: {
           userId: session.user.id,
@@ -347,6 +354,13 @@ export async function POST() {
     if (error instanceof Error && error.message === 'REWARD_ITEM_NOT_FOUND') {
       return NextResponse.json(
         { success: false, message: 'Item hadiah sudah tidak tersedia.' },
+        { status: 409 }
+      )
+    }
+
+    if (error instanceof Error && error.message === 'INVALID_REWARD_CONFIG') {
+      return NextResponse.json(
+        { success: false, message: 'Konfigurasi hadiah tidak valid. Silakan hubungi admin.' },
         { status: 409 }
       )
     }
