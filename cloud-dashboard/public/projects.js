@@ -6,6 +6,7 @@ const refreshButton=document.getElementById('refresh-projects');
 const dialog=document.getElementById('repo-dialog');
 const installationSelect=document.getElementById('installation-select');
 const repositorySelect=document.getElementById('repository-select');
+const branchSelect=document.getElementById('branch-select');
 const loadRepositoriesButton=document.getElementById('load-repositories');
 const connectRepositoryButton=document.getElementById('connect-repository');
 const dialogHelp=document.getElementById('repo-dialog-help');
@@ -23,6 +24,7 @@ async function api(url,options={}){
    INSTALLATION_NOT_FOUND:'Installation tidak ditemukan. Pastikan GitHub App sudah dipasang dan webhook diterima.',
    GITHUB_INSTALLATION_ACCESS_FAILED:'GitHub menolak akses installation. Periksa izin GitHub App.',
    REPOSITORY_NOT_AVAILABLE:'Repository tidak tersedia pada installation yang dipilih.',
+   BRANCH_NOT_AVAILABLE:'Branch tersebut tidak tersedia pada repository.',
    CLOUD_STORAGE_NOT_CONFIGURED:'Database control plane belum dikonfigurasi.'
   };
   throw new Error(messages[data.error]||data.message||data.error||'Permintaan gagal.');
@@ -37,7 +39,7 @@ function renderProjects(projects){
   const main=node('div','project-main');
   main.append(node('div','project-mark','◫'));
   const detail=node('div');
-  detail.append(node('strong','',project.name),node('small','',project.slug+' · '+(project.repository_full_name||'Repository belum terhubung')));
+  detail.append(node('strong','',project.name),node('small','',project.slug+' · '+(project.repository_full_name||'Repository belum terhubung')+' · production: '+(project.production_branch||'main')));
   main.append(detail);
   const actions=node('div','project-actions');
   const connect=node('button','btn project-connect',project.repository_full_name?'Change repo':'Connect GitHub');
@@ -60,7 +62,8 @@ async function loadProjects(){
 async function loadInstallations(){
  installationSelect.replaceChildren(new Option('Loading installations…',''));
  repositorySelect.replaceChildren(new Option('Pilih installation terlebih dahulu',''));
- repositorySelect.disabled=true;connectRepositoryButton.disabled=true;
+ branchSelect.replaceChildren(new Option('Pilih repository terlebih dahulu',''));
+ repositorySelect.disabled=true;branchSelect.disabled=true;connectRepositoryButton.disabled=true;
  const data=await api('/api/github/repositories');
  installationSelect.replaceChildren();
  if(!Array.isArray(data.installations)||!data.installations.length){
@@ -77,7 +80,8 @@ async function loadInstallations(){
 async function loadRepositories(){
  const id=installationSelect.value;
  repositorySelect.replaceChildren(new Option('Loading repositories…',''));
- repositorySelect.disabled=true;connectRepositoryButton.disabled=true;
+ branchSelect.replaceChildren(new Option('Pilih repository terlebih dahulu',''));
+ repositorySelect.disabled=true;branchSelect.disabled=true;connectRepositoryButton.disabled=true;
  if(!id){dialogHelp.textContent='Pilih GitHub installation terlebih dahulu.';return;}
  loadRepositoriesButton.disabled=true;
  try{
@@ -101,13 +105,36 @@ async function openRepositoryDialog(projectId){
 }
 installationSelect.addEventListener('change',loadRepositories);
 loadRepositoriesButton.addEventListener('click',loadRepositories);
-repositorySelect.addEventListener('change',()=>{connectRepositoryButton.disabled=!repositorySelect.value;});
+async function loadBranches(){
+ const installationId=installationSelect.value;
+ const repositoryId=repositorySelect.value;
+ branchSelect.replaceChildren(new Option('Loading branches…',''));
+ branchSelect.disabled=true;connectRepositoryButton.disabled=true;
+ if(!installationId||!repositoryId){branchSelect.replaceChildren(new Option('Pilih repository terlebih dahulu',''));return;}
+ try{
+  const data=await api('/api/github/repositories?installation_id='+encodeURIComponent(installationId)+'&repository_id='+encodeURIComponent(repositoryId));
+  branchSelect.replaceChildren(new Option('Pilih production branch',''));
+  for(const branch of data.branches||[])branchSelect.append(new Option(branch.name,branch.name));
+  if(data.default_branch&&!Array.from(branchSelect.options).some(option=>option.value===data.default_branch)){
+   branchSelect.append(new Option(data.default_branch+' · default',data.default_branch));
+  }
+  branchSelect.disabled=false;
+  if(data.default_branch)branchSelect.value=data.default_branch;
+  connectRepositoryButton.disabled=!branchSelect.value;
+  dialogHelp.textContent=(data.truncated?'Menampilkan maksimal 300 branch. ':'')+'Pilih branch yang akan digunakan untuk Production.';
+ }catch(error){
+  branchSelect.replaceChildren(new Option('Gagal memuat branches',''));
+  dialogHelp.textContent=error instanceof Error?error.message:'Gagal memuat branches.';
+ }
+}
+repositorySelect.addEventListener('change',loadBranches);
+branchSelect.addEventListener('change',()=>{connectRepositoryButton.disabled=!branchSelect.value;});
 connectRepositoryButton.addEventListener('click',async()=>{
- if(!activeProjectId||!installationSelect.value||!repositorySelect.value)return;
+ if(!activeProjectId||!installationSelect.value||!repositorySelect.value||!branchSelect.value)return;
  connectRepositoryButton.disabled=true;connectRepositoryButton.textContent='Connecting…';
  try{
   const data=await api('/api/github/repositories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-   project_id:activeProjectId,installation_id:installationSelect.value,repository_id:repositorySelect.value
+   project_id:activeProjectId,installation_id:installationSelect.value,repository_id:repositorySelect.value,production_branch:branchSelect.value
   })});
   dialog.close();showNotice('Repository '+data.repository.full_name+' berhasil dihubungkan. Build belum dijalankan.');
   await loadProjects();
