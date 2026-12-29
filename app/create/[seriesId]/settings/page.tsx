@@ -46,7 +46,7 @@ const initialForm: SeriesForm = {
 }
 
 const fieldClass =
-  'mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-#d9a0bd/50'
+  'mt-2 w-full rounded-xl border border-white/10 bg-[#382c39] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#d9a0bd]/50'
 
 export default function SeriesSettingsPage() {
   const params = useParams()
@@ -243,7 +243,7 @@ export default function SeriesSettingsPage() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#382c39] text-white">
-        <Loader2 size={28} className="animate-spin text-#d9a0bd" />
+        <Loader2 size={28} className="animate-spin text-[#d9a0bd]" />
       </main>
     )
   }
@@ -253,18 +253,18 @@ export default function SeriesSettingsPage() {
       <div className="mx-auto max-w-3xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-#d9a0bd"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#d9a0bd]"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
         </Link>
 
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#382c39]/85 shadow-md shadow-black/10">
-          <div className="border-b border-white/10 bg-gradient-to-br from-#d9a0bd/[0.10] to-transparent p-4 sm:p-5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-#d9a0bd/20 bg-#d9a0bd/10 text-#d9a0bd">
+          <div className="border-b border-white/10 bg-gradient-to-br from-[#d9a0bd]/[0.10] to-transparent p-4 sm:p-5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d9a0bd]/20 bg-[#d9a0bd]/10 text-[#d9a0bd]">
               <Settings2 size={23} />
             </div>
-            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-#d9a0bd/60">
+            <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-[#d9a0bd]/60">
               ELLARIA CREATOR STUDIO
             </p>
             <h1 className="mt-2 text-xl font-bold sm:text-2xl">
@@ -310,7 +310,7 @@ export default function SeriesSettingsPage() {
                   </div>
 
                   <div className="flex flex-col items-start justify-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-#d9a0bd/20 bg-#d9a0bd/10 px-4 py-3 text-sm font-semibold text-#f3dce8 transition hover:bg-#d9a0bd/15">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#d9a0bd]/20 bg-[#d9a0bd]/10 px-4 py-3 text-sm font-semibold text-[#f3dce8] transition hover:bg-[#d9a0bd]/15">
                       {uploading ? (
                         <Loader2 size={17} className="animate-spin" />
                       ) : (
@@ -444,7 +444,7 @@ export default function SeriesSettingsPage() {
                           onClick={() => toggleGenre(genre.id)}
                           className={`rounded-full border px-4 py-2 text-sm transition ${
                             selected
-                              ? 'border-#d9a0bd/40 bg-#d9a0bd/15 text-#f3dce8'
+                              ? 'border-[#d9a0bd]/40 bg-[#d9a0bd]/15 text-[#f3dce8]'
                               : 'border-white/10 bg-white/[0.03] text-white/55 hover:border-white/25'
                           }`}
                         >
@@ -497,7 +497,7 @@ export default function SeriesSettingsPage() {
               <button
                 type="submit"
                 disabled={saving || uploading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-#d9a0bd px-5 py-3.5 text-sm font-bold text-[#382c39] transition hover:bg-#f3dce8 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#d9a0bd] px-5 py-3.5 text-sm font-bold text-[#382c39] transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />
