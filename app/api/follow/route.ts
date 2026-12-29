@@ -24,9 +24,20 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
     const followerId = session.user.id
-    const followingId = body.followingId
+    const followingId =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).followingId
+        : undefined
 
     if (!followingId || typeof followingId !== 'string') {
       return NextResponse.json(
@@ -100,10 +111,12 @@ export async function POST(req: Request) {
       'FOLLOW'
     )
 
-    await prisma.$transaction(async (tx) => {
-      await tx.follow.create({
-        data: { followerId, followingId },
+    const created = await prisma.$transaction(async (tx) => {
+      const inserted = await tx.follow.createMany({
+        data: [{ followerId, followingId }],
+        skipDuplicates: true,
       })
+      if (inserted.count === 0) return false
 
       await tx.user.update({
         where: { id: followerId },
@@ -129,12 +142,15 @@ export async function POST(req: Request) {
           },
         })
       }
+      return true
     })
 
     return NextResponse.json({
       success: true,
       following: true,
-      message: `Sekarang mengikuti ${targetUser.username}`,
+      message: created
+        ? `Sekarang mengikuti ${targetUser.username}`
+        : `Sudah mengikuti ${targetUser.username}`,
     })
   } catch (error) {
     console.error('FOLLOW_ERROR:', error)
@@ -164,9 +180,20 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
     const followerId = session.user.id
-    const followingId = body.followingId
+    const followingId =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).followingId
+        : undefined
 
     if (!followingId || typeof followingId !== 'string') {
       return NextResponse.json(
@@ -193,14 +220,10 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.follow.delete({
-        where: {
-          followerId_followingId: {
-            followerId,
-            followingId,
-          },
-        },
+      const deleted = await tx.follow.deleteMany({
+        where: { followerId, followingId },
       })
+      if (deleted.count === 0) return
 
       await tx.user.update({
         where: { id: followerId },
