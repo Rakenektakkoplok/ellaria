@@ -56,10 +56,19 @@ export async function POST(req: Request) {
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
 
-    const body = await req.json()
-    const kind = body?.kind
-    const id = typeof body?.id === 'string' ? body.id.trim() : ''
-    if (!['frame', 'title', 'banner', 'bannerEffect', 'chatBubble', 'item'].includes(kind) || !id || id.length > 191) {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
+    }
+    const input = body as Record<string, unknown>
+    const kind = input.kind
+    const id = typeof input.id === 'string' ? input.id.trim() : ''
+    if (typeof kind !== 'string' || !['frame', 'title', 'banner', 'bannerEffect', 'chatBubble', 'item'].includes(kind) || !id || id.length > 191) {
       return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
     }
 
