@@ -60,29 +60,39 @@ export async function POST(req: Request) {
       )
     }
 
-    const report = await prisma.$transaction(async (tx) => {
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const currentSeries = await tx.series.findFirst({
+        where: { id: data.seriesId, published: true },
+        select: { id: true },
+      })
+      if (!currentSeries) return { missing: true as const }
+
       const existingReport = await tx.report.findFirst({
         where: {
-          targetId: series.id,
+          targetId: currentSeries.id,
           targetType: 'SERIES',
           userId: session.user.id,
           status: 'PENDING',
         },
         select: { id: true },
       })
-      if (existingReport) return null
-      return tx.report.create({
+      if (existingReport) return { duplicate: true as const }
+      const created = await tx.report.create({
         data: {
           userId: session.user.id,
-          targetId: series.id,
+          targetId: currentSeries.id,
           targetType: 'SERIES',
           reason: data.reason,
           status: 'PENDING',
         },
       })
+      return { report: created }
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
-    if (!report) {
+    if ('missing' in reportResult) {
+      return NextResponse.json({ success: false, message: 'Karya tidak ditemukan' }, { status: 404 })
+    }
+    if ('duplicate' in reportResult) {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah melaporkan karya ini' },
         { status: 409 }
@@ -93,7 +103,7 @@ export async function POST(req: Request) {
       {
         success: true,
         message: 'Karya berhasil dilaporkan',
-        reportId: report.id,
+        reportId: reportResult.report.id,
       },
       { status: 201 }
     )
