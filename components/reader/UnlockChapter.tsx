@@ -160,45 +160,45 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
   }
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-[#241d27] px-5 py-12 text-white">
-      <section className="w-full max-w-md rounded-3xl border border-rose-100/10 bg-white/[0.04] p-6 text-center backdrop-blur-xl sm:p-7">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-100/10 bg-rose-200/10 text-rose-200"><Lock size={30} /></div>
+    <main className="flex min-h-[75vh] items-center justify-center bg-[#0d1928] px-5 py-12 text-white">
+      <section className="w-full max-w-md rounded-3xl border border-sky-100/10 bg-white/[0.04] p-6 text-center backdrop-blur-xl sm:p-7">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-100/10 bg-sky-200/10 text-sky-200"><Lock size={30} /></div>
         <h1 className="mt-5 text-xl font-bold">Chapter Premium</h1>
         <p className="mt-2 text-sm leading-6 text-white/50">Buka chapter menggunakan Ellaria Coins atau gunakan waktu tunggu gratis jika tersedia.</p>
 
-        <div className="my-6 flex items-center justify-center gap-2 rounded-xl border border-rose-100/15 bg-rose-100/[0.06] px-4 py-4">
-          <Coins className="text-[#f3c1d7]" size={21} />
-          <span className="text-lg font-bold text-[#f3c1d7]">{coinPrice} Coin</span>
+        <div className="my-6 flex items-center justify-center gap-2 rounded-xl border border-sky-100/15 bg-sky-100/[0.06] px-4 py-4">
+          <Coins className="text-[#a9cbea]" size={21} />
+          <span className="text-lg font-bold text-[#a9cbea]">{coinPrice} Coin</span>
         </div>
 
         {error && <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-left text-sm text-red-200"><AlertCircle size={17} className="mt-0.5 shrink-0" /><span>{error}</span></div>}
         {success && <div className="mb-4 flex items-center justify-center gap-2 text-sm text-emerald-200"><CheckCircle2 size={17} />Chapter berhasil dibuka.</div>}
 
         {needsLogin ? (
-          <Link href="/login" className="block w-full rounded-xl bg-[#f3c1d7] px-4 py-3 font-semibold text-black">Masuk ke Ellaria</Link>
+          <Link href="/login" className="block w-full rounded-xl bg-[#a9cbea] px-4 py-3 font-semibold text-black">Masuk ke Ellaria</Link>
         ) : (
           <>
-            <button type="button" onClick={unlock} disabled={loading || success || waiting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f3c1d7] px-4 py-3 font-semibold text-black transition hover:bg-rose-100 disabled:opacity-50">
+            <button type="button" onClick={unlock} disabled={loading || success || waiting} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#a9cbea] px-4 py-3 font-semibold text-black transition hover:bg-sky-100 disabled:opacity-50">
               {loading && !waiting && <Loader2 size={17} className="animate-spin" />}
-              {loading && !waiting ? 'Memproses...' : 'Buka dengan Coin'}
+              {loading && !waiting ? 'Mempskys...' : 'Buka dengan Coin'}
             </button>
 
             {waitEnabled && !success && (
-              <div className="mt-3 rounded-2xl border border-rose-100/15 bg-rose-100/[0.04] p-4 text-left">
-                <div className="flex items-center gap-2 text-sm font-semibold text-rose-100"><Clock3 size={17} />Buka gratis dengan waktu tunggu</div>
+              <div className="mt-3 rounded-2xl border border-sky-100/15 bg-sky-100/[0.04] p-4 text-left">
+                <div className="flex items-center gap-2 text-sm font-semibold text-sky-100"><Clock3 size={17} />Buka gratis dengan waktu tunggu</div>
                 <p className="mt-1 text-xs leading-5 text-white/45">Tunggu sampai hitung mundur selesai. Chapter terbuka tanpa memotong Coin.</p>
                 {waiting ? (
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <span className="text-sm text-white/65">Sisa waktu</span>
-                    <span className="font-mono text-lg font-bold tabular-nums text-rose-100">{formatTime(remaining)}</span>
+                    <span className="font-mono text-lg font-bold tabular-nums text-sky-100">{formatTime(remaining)}</span>
                   </div>
                 ) : waitToken ? (
-                  <button type="button" onClick={claimWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/25 bg-rose-200/10 px-4 py-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-200/15 disabled:opacity-50">
+                  <button type="button" onClick={claimWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15 disabled:opacity-50">
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
                     Coba buka chapter lagi
                   </button>
                 ) : (
-                  <button type="button" onClick={startWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/25 bg-rose-200/10 px-4 py-3 text-sm font-semibold text-rose-100 transition hover:bg-rose-200/15 disabled:opacity-50">
+                  <button type="button" onClick={startWait} disabled={loading} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200/25 bg-sky-200/10 px-4 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15 disabled:opacity-50">
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <Clock3 size={16} />}
                     Mulai waktu tunggu ({formatTime(waitSeconds)})
                   </button>
@@ -208,7 +208,7 @@ export default function UnlockChapter({ chapterId, coinPrice, waitEnabled = fals
           </>
         )}
 
-        <Link href="/coins" className="mt-4 block text-sm text-white/45 transition hover:text-[#f3c1d7]">Buka Coin Center</Link>
+        <Link href="/coins" className="mt-4 block text-sm text-white/45 transition hover:text-[#a9cbea]">Buka Coin Center</Link>
       </section>
     </main>
   )
