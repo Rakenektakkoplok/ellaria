@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function GET(req: Request) {
   try {
@@ -24,8 +25,14 @@ export async function GET(req: Request) {
 
     let notified = 0
     let alreadyNotified = 0
+    let skippedByPreference = 0
 
     for (const vip of expiredVIPs) {
+      if (!(await shouldSendNotification(vip.userId, 'VIP_EXPIRED'))) {
+        skippedByPreference++
+        continue
+      }
+
       try {
         const result = await prisma.$transaction(async (tx) => {
           // Recheck that this exact VIP period is still expired; it may have
@@ -90,6 +97,7 @@ export async function GET(req: Request) {
       processed: expiredVIPs.length,
       notified,
       alreadyNotified,
+      skippedByPreference,
     })
   } catch (error) {
     console.error('VIP expiry cron error:', error)
