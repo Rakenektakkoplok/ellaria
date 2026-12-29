@@ -2,7 +2,7 @@
 'use client'
 
 type AblyBrowserSdk = {
-  createClient: (options: Record<string, unknown>) => any
+  createClient: (options: Record<string, unknown>) => unknown
 }
 
 declare global {

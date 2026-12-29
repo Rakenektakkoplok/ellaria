@@ -92,10 +92,20 @@ export class DuitkuProvider implements PaymentProvider {
     }
   }
 
-  verifyWebhookSignature(body: any, signature: string): boolean {
+  verifyWebhookSignature(body: unknown, signature: string): boolean {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return false
+
+    const payload = body as Record<string, unknown>
+    const merchantOrderId = payload.merchantOrderId
+    const paymentAmount = payload.paymentAmount
+    if (
+      typeof merchantOrderId !== 'string' ||
+      (typeof paymentAmount !== 'string' && typeof paymentAmount !== 'number')
+    ) return false
+
     const expectedSignature = crypto
       .createHash('md5')
-      .update(`${this.merchantCode}${(body as any).merchantOrderId}${(body as any).paymentAmount}${this.apiKey}`)
+      .update(`${this.merchantCode}${merchantOrderId}${paymentAmount}${this.apiKey}`)
       .digest('hex')
 
     return signature === expectedSignature
