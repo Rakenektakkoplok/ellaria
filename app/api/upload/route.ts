@@ -209,7 +209,27 @@ export async function POST(req: Request) {
     let body: unknown
 
     try {
-      body = await req.json()
+      if (req.headers.get('content-type')?.toLowerCase().includes('multipart/form-data')) {
+        const formData = await req.formData()
+        const uploadedFile = formData.get('file')
+        if (!(uploadedFile instanceof File)) {
+          return NextResponse.json(
+            { success: false, message: 'File upload tidak ditemukan.' },
+            { status: 400 }
+          )
+        }
+
+        const fileBuffer = Buffer.from(await uploadedFile.arrayBuffer())
+        body = {
+          file: fileBuffer.toString('base64'),
+          fileName: formData.get('fileName') || uploadedFile.name,
+          mimeType: formData.get('mimeType') || uploadedFile.type,
+          folder: formData.get('folder') || 'proofs',
+          chapterId: formData.get('chapterId') || undefined,
+        }
+      } else {
+        body = await req.json()
+      }
     } catch {
       return NextResponse.json(
         {
