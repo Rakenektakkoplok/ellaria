@@ -285,19 +285,33 @@ export default function AdminChaptersPage() {
           })
           const uj = await up.json()
           if (!up.ok || !uj.success) throw new Error(uj.message || `Gagal upload ${item.file.name}`)
+          const uploadedStorageKey = typeof uj.data?.storageKey === 'string' ? uj.data.storageKey : ''
+          if (!uploadedStorageKey) throw new Error('Server tidak mengembalikan storage key untuk file ini.')
+
           const save = await fetch(`/api/admin/chapters/${selectedId}/images`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              storageKey: uj.data.storageKey,
-              url: uj.data.url,
+              storageKey: uploadedStorageKey,
               pageNumber: nextPage,
               width: dimensions.width || null,
               height: dimensions.height || null,
             }),
           })
-          const sj = await save.json()
-          if (!save.ok || !sj.success) throw new Error(sj.message || `Gagal menyimpan ${item.file.name}`)
+          let sj: any = null
+          try { sj = await save.json() } catch { sj = null }
+          if (!save.ok || !sj?.success) {
+            try {
+              await fetch(`/api/admin/chapters/${selectedId}/images`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ storageKey: uploadedStorageKey }),
+              })
+            } catch (cleanupError) {
+              console.error('ADMIN_CHAPTER_IMAGE_CLEANUP_ERROR:', cleanupError)
+            }
+            throw new Error(sj?.message || `Gagal menyimpan ${item.file.name}. File sementara sudah dicoba dibersihkan.`)
+          }
           nextPage++
           setPending(old => old.map(x => x.id === item.id ? { ...x, status: 'done' } : x))
         } catch (e) {
