@@ -9,7 +9,7 @@ export class BruteForceProtection {
    * The transaction-scoped advisory lock serializes concurrent requests
    * for the same identifier across serverless instances.
    */
-  static async consumeAttempt(identifier: string): Promise<boolean> {
+  static async consumeAttempt(identifier: string, ipAddress = 'unknown'): Promise<boolean> {
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))`
 
@@ -26,7 +26,7 @@ export class BruteForceProtection {
       await tx.loginAttempt.create({
         data: {
           identifier,
-          ipAddress: identifier,
+          ipAddress,
         },
       })
 
