@@ -1,3 +1,5 @@
+type AccessJwk = JsonWebKey & { kid?: string }
+
 interface Env {
   CF_ACCESS_TEAM_DOMAIN: string
   CF_ACCESS_AUD: string
@@ -32,7 +34,7 @@ interface ServiceResult {
   error?: string
 }
 
-let cachedJwks: { keys: JsonWebKey[]; expiresAt: number } | null = null
+let cachedJwks: { keys: AccessJwk[]; expiresAt: number } | null = null
 
 function decodeBase64Url(value: string): Uint8Array {
   const normalized = value.replace(/-/g, '+').replace(/_/g, '/')
@@ -45,7 +47,7 @@ function decodeJson<T>(value: string): T {
   return JSON.parse(new TextDecoder().decode(decodeBase64Url(value))) as T
 }
 
-async function getAccessKeys(issuer: string): Promise<JsonWebKey[]> {
+async function getAccessKeys(issuer: string): Promise<AccessJwk[]> {
   if (cachedJwks && cachedJwks.expiresAt > Date.now()) return cachedJwks.keys
 
   const response = await fetch(`${issuer}/cdn-cgi/access/certs`, {
@@ -54,7 +56,7 @@ async function getAccessKeys(issuer: string): Promise<JsonWebKey[]> {
   })
   if (!response.ok) throw new Error('Access signing keys unavailable')
 
-  const data = await response.json() as { keys?: JsonWebKey[] }
+  const data = await response.json() as { keys?: AccessJwk[] }
   if (!Array.isArray(data.keys) || data.keys.length === 0) {
     throw new Error('Access signing keys unavailable')
   }
