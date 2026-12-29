@@ -206,7 +206,7 @@ export async function GET(req: Request, { params }: Context) {
       pagination: {
         limit,
         hasMore,
-        nextCursor: hasMore ? items[0]?.id ?? null : null,
+        nextCursor: hasMore ? items[items.length - 1]?.id ?? null : null,
       },
     })
   } catch (error) {
