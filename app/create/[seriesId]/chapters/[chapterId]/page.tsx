@@ -425,9 +425,9 @@ export default function ChapterEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#241d27] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#172b3d] text-white">
         <Loader2
-          className="animate-spin text-rose-200"
+          className="animate-spin text-sky-200"
           size={28}
         />
       </main>
@@ -436,8 +436,8 @@ export default function ChapterEditorPage() {
 
   if (!chapter) {
     return (
-      <main className="min-h-screen bg-[#241d27] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#302331] p-5 text-center">
+      <main className="min-h-screen bg-[#172b3d] px-4 py-12 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#1e3448] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
@@ -453,7 +453,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}`}
-            className="mt-5 inline-flex rounded-xl bg-rose-200 px-4 py-3 font-semibold text-[#241d27]"
+            className="mt-5 inline-flex rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#172b3d]"
           >
             Kembali
           </Link>
@@ -477,11 +477,11 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#172b3d] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-rose-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-sky-200"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
@@ -489,7 +489,7 @@ export default function ChapterEditorPage() {
 
         <header className="mb-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-rose-200/20 bg-rose-200/10 px-3 py-1 text-xs text-rose-200">
+            <span className="rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1 text-xs text-sky-200">
               Image Comic
             </span>
 
@@ -516,7 +516,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}/chapters/${chapterId}/settings`}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200/20 bg-rose-200/[0.07] px-4 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-200/15"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-semibold text-sky-200 transition hover:bg-sky-200/15"
           >
             <Pencil size={16} />
             Pengaturan Chapter
@@ -543,7 +543,7 @@ export default function ChapterEditorPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#302331] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#1e3448] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-['Cambria'] text-base font-bold">
@@ -559,7 +559,7 @@ export default function ChapterEditorPage() {
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-200 px-5 py-3 text-sm font-semibold text-[#241d27] transition hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#172b3d] transition hover:bg-sky-100 disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -598,7 +598,7 @@ export default function ChapterEditorPage() {
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-rose-200 transition-all"
+                  className="h-full rounded-full bg-sky-200 transition-all"
                   style={{
                     width: `${
                       progress.total
@@ -649,7 +649,7 @@ export default function ChapterEditorPage() {
               {images.map((image, index) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#1e3448]"
                 >
                   <div className="relative aspect-[3/4] bg-[#17141c]">
                     {image.url ? (
@@ -677,7 +677,7 @@ export default function ChapterEditorPage() {
                         disabled={index === 0 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, -1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke atas`}
-                        className="rounded-lg p-2 text-rose-200/70 transition hover:bg-rose-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
                       >
                         <ChevronUp size={15} />
                       </button>
@@ -686,7 +686,7 @@ export default function ChapterEditorPage() {
                         disabled={index === images.length - 1 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, 1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke bawah`}
-                        className="rounded-lg p-2 text-rose-200/70 transition hover:bg-rose-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
                       >
                         <ChevronDown size={15} />
                       </button>
