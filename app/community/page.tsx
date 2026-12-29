@@ -176,7 +176,7 @@ export default function CommunityPage() {
               type="button"
               onClick={loadCommunities}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#d9a0bd]/15 bg-[#382c39]/70 px-3 py-2.5 text-xs text-[#f3dce8] transition hover:bg-[#1b344c] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#d9a0bd]/15 bg-[#382c39]/70 px-3 py-2.5 text-xs text-[#f3dce8] transition hover:bg-[#382c39] disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -354,7 +354,7 @@ export default function CommunityPage() {
         <section className="mt-6 grid gap-4 sm:grid-cols-2">
           <Link
             href="/new-update"
-            className="group rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/75 p-5 transition hover:border-[#d9a0bd]/35 hover:bg-[#142a41]"
+            className="group rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/75 p-5 transition hover:border-[#d9a0bd]/35 hover:bg-[#302331]"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9a0bd]/15 bg-[#d9a0bd]/10 text-[#f3dce8]">
               <Send className="h-5 w-5" />
@@ -370,7 +370,7 @@ export default function CommunityPage() {
 
           <Link
             href="/search?type=series"
-            className="group rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/75 p-5 transition hover:border-[#d9a0bd]/35 hover:bg-[#142a41]"
+            className="group rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/75 p-5 transition hover:border-[#d9a0bd]/35 hover:bg-[#302331]"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9a0bd]/15 bg-[#d9a0bd]/10 text-[#f3dce8]">
               <BookOpen className="h-5 w-5" />
@@ -421,7 +421,7 @@ export default function CommunityPage() {
                 <Link
                   key={room.id}
                   href={`/community/chat?communityId=${encodeURIComponent(room.id)}`}
-                  className="block rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/65 p-4 transition hover:border-[#d9a0bd]/35 hover:bg-[#142a41] focus:outline-none focus:ring-2 focus:ring-[#d9a0bd]/40"
+                  className="block rounded-2xl border border-[#d9a0bd]/15 bg-[#302331]/65 p-4 transition hover:border-[#d9a0bd]/35 hover:bg-[#302331] focus:outline-none focus:ring-2 focus:ring-[#d9a0bd]/40"
                   aria-label={`Buka komunitas ${room.name}`}
                 >
                   <div className="flex items-start justify-between gap-3">
