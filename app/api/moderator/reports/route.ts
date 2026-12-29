@@ -511,6 +511,7 @@ export async function PATCH(req: Request) {
       })
       if ('protected' in result) return privateJson({ success: false, message: 'Akun ini dilindungi dan tidak dapat dibatasi melalui panel Moderator.' }, { status: 403 })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau akun tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({
         success: true,
         unchanged: result.unchanged,
@@ -567,6 +568,7 @@ export async function PATCH(req: Request) {
         return { notFound: false as const, unchanged: false as const, isArchived: updated.isArchived }
       })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau Story tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({
         success: true,
         unchanged: result.unchanged,
@@ -610,6 +612,7 @@ export async function PATCH(req: Request) {
         return { notFound: false as const }
       })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau komentar postingan tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({ success: true, message: 'Komentar postingan dihapus dan tindakan tercatat di audit log.' })
     }
 
@@ -654,14 +657,14 @@ export async function PATCH(req: Request) {
                 id: true,
                 commentId: true,
                 reason: true,
+                status: true,
               },
             })
 
           if (!report) {
-            return {
-              notFound: true as const,
-            }
+            return { notFound: true as const }
           }
+          if (report.status !== 'PENDING' && report.status !== 'REVIEWED') return { conflict: true as const }
 
           const comment =
             await tx.comment.findUnique({
@@ -757,6 +760,9 @@ export async function PATCH(req: Request) {
           },
           { status: 404 }
         )
+      }
+      if ('conflict' in result) {
+        return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       }
 
       return privateJson({
