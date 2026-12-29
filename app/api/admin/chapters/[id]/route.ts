@@ -170,7 +170,27 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       const stillFounder = Boolean(currentActor && !currentActor.isBanned && currentRoles.has(Role.FOUNDER))
       const stillAdmin = Boolean(currentActor && !currentActor.isBanned && currentRoles.has(Role.ADMIN))
       if (!stillFounder && !stillAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
-      if (ownerRoles.has(Role.FOUNDER) && !stillFounder) throw new Error('FOUNDER_CONTENT_PROTECTED')
+
+      const currentChapter = await tx.chapter.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          series: {
+            select: {
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+            },
+          },
+        },
+      })
+      if (!currentChapter) throw new Error('CHAPTER_NOT_FOUND')
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentChapter.series.owner ? [currentChapter.series.owner.role] : []),
+        ...(currentChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+        ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (currentOwnerRoles.has(Role.FOUNDER) && !stillFounder) throw new Error('FOUNDER_CONTENT_PROTECTED')
 
       const updated = await tx.chapter.update({ where: { id }, data: validated })
       await tx.auditLog.create({
@@ -199,6 +219,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, message: 'Input tidak valid.' }, { status: 400 })
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_NOT_FOUND') {
+      return NextResponse.json({ success: false, message: 'Chapter tidak ditemukan.' }, { status: 404 })
     }
     if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
       return NextResponse.json({ success: false, message: 'Izin Admin/Founder sudah tidak tersedia.' }, { status: 403 })
