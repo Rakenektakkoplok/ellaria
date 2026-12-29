@@ -240,11 +240,23 @@ export async function PUT(
                 ],
               }),
         },
-        select: { id: true },
+        include: {
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
       })
 
       if (!currentSeries) {
         return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+      const ownerRoles = [
+        ...(currentSeries.owner ? [currentSeries.owner.role] : []),
+        ...(currentSeries.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentSeries.creator?.user ? [currentSeries.creator.user.role] : []),
+        ...(currentSeries.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes('FOUNDER') && !actorRoles.includes('FOUNDER')) {
+        return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
       }
 
       if (uniqueGenreIds) {
@@ -286,6 +298,12 @@ export async function PUT(
       if (updateResult.reason === 'ACCESS') {
         return NextResponse.json(
           { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'FOUNDER_PROTECTED') {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
           { status: 403 }
         )
       }
