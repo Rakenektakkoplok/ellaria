@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db/prisma'
 import { addDays } from 'date-fns'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export class VIPService {
   static async getActiveVIP(userId: string) {
@@ -22,6 +23,7 @@ export class VIPService {
     planId: string,
     grantedBy?: string
   ) {
+    const shouldNotify = await shouldSendNotification(userId, 'VIP_ACTIVATED')
     return prisma.$transaction(async (tx) => {
       const [user, plan] = await Promise.all([
         tx.user.findUnique({
@@ -78,7 +80,7 @@ export class VIPService {
         include: { plan: true },
       })
 
-      await tx.notification.create({
+      if (shouldNotify) await tx.notification.create({
         data: {
           userId,
           type: 'VIP_ACTIVATED',
