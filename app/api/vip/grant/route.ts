@@ -104,6 +104,18 @@ export async function POST(req: Request) {
       data: vip,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'VIP_GRANT_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin memberikan VIP sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'VIP_TARGET_UNAVAILABLE') {
+      return NextResponse.json({ success: false, message: 'Akun penerima VIP tidak tersedia.' }, { status: 404 })
+    }
+    if (error instanceof Error && error.message === 'VIP_PLAN_UNAVAILABLE') {
+      return NextResponse.json({ success: false, message: 'Paket VIP tidak tersedia atau durasinya tidak valid.' }, { status: 404 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data VIP berubah. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error('POST /api/vip/grant:', error)
 
     return NextResponse.json(
