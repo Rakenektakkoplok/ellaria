@@ -149,27 +149,45 @@ export async function POST(req: Request) {
 
     const cost = Math.max(0, chapter.coinPrice)
 
-    if (!chapter.isPremium && !chapter.isLocked) {
-      await prisma.chapterEntitlement.upsert({
-        where: { userId_chapterId: { userId, chapterId } },
-        create: { userId, chapterId },
-        update: {},
+    if (!chapter.isPremium && !chapter.isLocked || cost === 0) {
+      const unlocked = await prisma.$transaction(async (tx) => {
+        const currentChapter = await tx.chapter.findUnique({
+          where: { id: chapterId },
+          select: {
+            isPublished: true,
+            isPremium: true,
+            isLocked: true,
+            coinPrice: true,
+            series: { select: { published: true, is18Plus: true } },
+          },
+        })
+
+        if (
+          !currentChapter ||
+          !currentChapter.isPublished ||
+          !currentChapter.series.published ||
+          currentChapter.series.is18Plus
+        ) return false
+
+        if (
+          (currentChapter.isPremium || currentChapter.isLocked) &&
+          currentChapter.coinPrice > 0
+        ) return false
+
+        await tx.chapterEntitlement.upsert({
+          where: { userId_chapterId: { userId, chapterId } },
+          create: { userId, chapterId },
+          update: {},
+        })
+        return true
       })
 
-      return NextResponse.json({
-        success: true,
-        message: 'Chapter berhasil dibuka',
-        unlocked: true,
-        cost: 0,
-      })
-    }
-
-    if (cost === 0) {
-      await prisma.chapterEntitlement.upsert({
-        where: { userId_chapterId: { userId, chapterId } },
-        create: { userId, chapterId },
-        update: {},
-      })
+      if (!unlocked) {
+        return NextResponse.json(
+          { success: false, message: 'Status chapter berubah. Muat ulang sebelum mencoba lagi.' },
+          { status: 409 }
+        )
+      }
 
       return NextResponse.json({
         success: true,
@@ -180,6 +198,28 @@ export async function POST(req: Request) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentChapter = await tx.chapter.findUnique({
+        where: { id: chapterId },
+        select: {
+          isPublished: true,
+          isPremium: true,
+          isLocked: true,
+          coinPrice: true,
+          series: { select: { published: true, is18Plus: true } },
+        },
+      })
+      if (
+        !currentChapter ||
+        !currentChapter.isPublished ||
+        !currentChapter.series.published ||
+        currentChapter.series.is18Plus
+      ) throw new Error('CHAPTER_UNAVAILABLE')
+      if (
+        currentChapter.isPremium !== chapter.isPremium ||
+        currentChapter.isLocked !== chapter.isLocked ||
+        currentChapter.coinPrice !== chapter.coinPrice
+      ) throw new Error('CHAPTER_CHANGED')
+
       const account = await tx.user.findUnique({
         where: { id: userId },
         select: {
@@ -353,6 +393,18 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('POST /api/chapters/unlock error:', error)
 
+    if (error instanceof Error && error.message === 'CHAPTER_UNAVAILABLE') {
+      return NextResponse.json(
+        { success: false, message: 'Chapter tidak tersedia atau belum diterbitkan.' },
+        { status: 404 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_CHANGED') {
+      return NextResponse.json(
+        { success: false, message: 'Harga atau status chapter berubah. Muat ulang sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
     if (error instanceof Error && error.message === 'CHAPTER_UNLOCK_ACCESS_REVOKED') {
       return NextResponse.json(
         { success: false, message: 'Akun tidak lagi memiliki akses untuk membuka chapter.' },
