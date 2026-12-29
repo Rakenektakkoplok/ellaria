@@ -79,11 +79,15 @@ export async function GET(
 
     const conversation = await prisma.conversation.findUnique({
       where: { id: conversationId },
-      select: { isGroup: true },
+      select: { isGroup: true, requestStatus: true },
     })
 
     if (!conversation) {
       return respond({ success: false, message: 'Percakapan tidak ditemukan' }, 404)
+    }
+
+    if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') {
+      return respond({ success: false, message: 'Media hanya dapat dibuka setelah permintaan pesan diterima.' }, 403)
     }
 
     if (!conversation.isGroup) {
