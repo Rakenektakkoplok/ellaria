@@ -26,32 +26,63 @@ export async function GET(req: Request) {
     let alreadyNotified = 0
 
     for (const vip of expiredVIPs) {
-      // A cron can run more than once. Keep one expiry notice per VIP period.
-      const existingNotice = await prisma.notification.findFirst({
-        where: {
-          userId: vip.userId,
-          type: 'VIP_EXPIRED',
-          createdAt: { gte: vip.expiresAt },
-        },
-        select: { id: true },
-      })
+      try {
+        const result = await prisma.$transaction(async (tx) => {
+          // Recheck that this exact VIP period is still expired; it may have
+          // been renewed after the initial batch query.
+          const currentVIP = await tx.userVIP.findFirst({
+            where: {
+              id: vip.id,
+              userId: vip.userId,
+              expiresAt: { lte: now },
+            },
+            select: { expiresAt: true },
+          })
 
-      if (existingNotice) {
-        alreadyNotified++
-        continue
+          if (!currentVIP || currentVIP.expiresAt.getTime() !== vip.expiresAt.getTime()) {
+            return 'RENEWED' as const
+          }
+
+          const existingNotice = await tx.notification.findFirst({
+            where: {
+              userId: vip.userId,
+              type: 'VIP_EXPIRED',
+              createdAt: { gte: currentVIP.expiresAt },
+            },
+            select: { id: true },
+          })
+
+          if (existingNotice) return 'EXISTS' as const
+
+          await tx.notification.create({
+            data: {
+              userId: vip.userId,
+              type: 'VIP_EXPIRED',
+              title: 'VIP Berakhir',
+              message:
+                'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
+              data: { vipId: vip.id, expiresAt: currentVIP.expiresAt.toISOString() },
+            },
+          })
+
+          return 'CREATED' as const
+        }, { isolationLevel: 'Serializable' })
+
+        if (result === 'CREATED') notified++
+        else alreadyNotified++
+      } catch (error) {
+        // Concurrent cron workers can race on the same notification. A
+        // serialization conflict means another worker may have won; the next
+        // run will observe its committed notification.
+        if (
+          typeof error === 'object' && error !== null &&
+          'code' in error && error.code === 'P2034'
+        ) {
+          alreadyNotified++
+          continue
+        }
+        throw error
       }
-
-      await prisma.notification.create({
-        data: {
-          userId: vip.userId,
-          type: 'VIP_EXPIRED',
-          title: 'VIP Berakhir',
-          message:
-            'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
-          data: { vipId: vip.id, expiresAt: vip.expiresAt.toISOString() },
-        },
-      })
-      notified++
     }
 
     return NextResponse.json({
