@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
+import { Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import { VIPService } from '@/lib/vip/vip.service'
 
 export async function POST(req: Request) {
   try {
@@ -10,10 +12,7 @@ export async function POST(req: Request) {
 
     if (!session?.user?.id) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Unauthorized',
-        },
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
@@ -26,30 +25,48 @@ export async function POST(req: Request) {
         userRoles: { select: { role: true } },
       },
     })
-    const actorRoles = new Set([
+    const actorRoles = new Set<Role>([
       ...(actor ? [actor.role] : []),
       ...(actor?.userRoles.map((item) => item.role) ?? []),
     ])
 
     const actorActive = await isActiveUser(session.user.id)
-    if (!actor || actor.isBanned || !actorActive || (!actorRoles.has('FOUNDER') && !actorRoles.has('ADMIN'))) {
+    if (
+      !actor ||
+      actor.isBanned ||
+      !actorActive ||
+      (!actorRoles.has(Role.FOUNDER) && !actorRoles.has(Role.ADMIN))
+    ) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki izin' },
         { status: 403 }
       )
     }
 
-    const body = await req.json()
-
-    const userId = body?.userId
-    const planId = body?.planId
-
-    if (!userId || !planId) {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'userId dan planId wajib diisi',
-        },
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, message: 'Data VIP tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const input = body as Record<string, unknown>
+    const userId = typeof input.userId === 'string' ? input.userId.trim() : ''
+    const planId = typeof input.planId === 'string' ? input.planId.trim() : ''
+
+    if (!userId || !planId || userId.length > 191 || planId.length > 191) {
+      return NextResponse.json(
+        { success: false, message: 'userId dan planId wajib diisi dengan benar.' },
         { status: 400 }
       )
     }
@@ -57,90 +74,40 @@ export async function POST(req: Request) {
     const [user, plan] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
+        select: { id: true },
       }),
       prisma.vIPPlan.findUnique({
         where: { id: planId },
+        select: { id: true, isActive: true },
       }),
     ])
 
     if (!user) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'User tidak ditemukan',
-        },
+        { success: false, message: 'User tidak ditemukan' },
         { status: 404 }
       )
     }
 
     if (!plan || !plan.isActive) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Paket VIP tidak ditemukan',
-        },
+        { success: false, message: 'Paket VIP tidak ditemukan' },
         { status: 404 }
       )
     }
 
-    const now = new Date()
-
-    const existing = await prisma.userVIP.findUnique({
-      where: {
-        userId,
-      },
-    })
-
-    const startDate =
-      existing && existing.expiresAt > now
-        ? existing.expiresAt
-        : now
-
-    const expiresAt = new Date(startDate)
-
-    expiresAt.setDate(
-      expiresAt.getDate() + plan.days
-    )
-
-    const vip = await prisma.userVIP.upsert({
-      where: {
-        userId,
-      },
-      create: {
-        userId,
-        planId,
-        startedAt: now,
-        expiresAt,
-        autoRenew: false,
-      },
-      update: {
-        planId,
-        startedAt:
-          existing &&
-          existing.expiresAt > now
-            ? existing.startedAt
-            : now,
-        expiresAt,
-        autoRenew: false,
-      },
-      include: {
-        plan: true,
-      },
-    })
+    const vip = await VIPService.grantVIP(userId, planId, session.user.id)
 
     return NextResponse.json({
       success: true,
-      message: 'VIP berhasil diberikan',
+      message: 'VIP berhasil diberikan. Masa aktif ditambahkan jika VIP sebelumnya masih aktif.',
       data: vip,
     })
   } catch (error) {
     console.error('POST /api/vip/grant:', error)
 
     return NextResponse.json(
-      {
-        success: false,
-        message: 'Gagal memberikan VIP',
-      },
+      { success: false, message: 'Gagal memberikan VIP' },
       { status: 500 }
     )
   }
