@@ -263,6 +263,25 @@ export async function POST(req: Request) {
           })
         }
       }
+      const changedKeys = [
+        data.siteName !== undefined ? 'site_name' : null,
+        data.waitSeconds !== undefined ? 'wait_seconds' : null,
+        data.coinPrice !== undefined ? 'coin_price' : null,
+        data.creatorRevenuePolicy !== undefined ? 'creator_revenue_policy' : null,
+      ].filter((key): key is string => key !== null)
+
+      if (changedKeys.length) {
+        await tx.auditLog.create({
+          data: {
+            userId: access.userId,
+            action: 'SITE_SETTINGS_UPDATED',
+            targetType: 'SITE_SETTINGS',
+            details: { changedKeys },
+            ipAddress,
+            userAgent,
+          },
+        })
+      }
     })
 
     return NextResponse.json({
