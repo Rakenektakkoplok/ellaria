@@ -194,6 +194,23 @@ async function listRepositories(token: string): Promise<{ repositories: GitHubRe
     truncated: total > repositories.length,
   }
 }
+interface GitHubBranch { name: string; protected: boolean }
+async function listBranches(token: string, fullName: string): Promise<GitHubBranch[]> {
+  const parts = fullName.split('/')
+  if (parts.length !== 2 || parts.some((part) => !part)) throw new Error('INVALID_REPOSITORY_NAME')
+  const owner = encodeURIComponent(parts[0])
+  const repo = encodeURIComponent(parts[1])
+  const branches: GitHubBranch[] = []
+  for (let page = 1; page <= 3; page++) {
+    const batch = await githubRequest<GitHubBranch[]>(
+      `/repos/${owner}/${repo}/branches?per_page=100&page=${page}`, token,
+    )
+    if (!Array.isArray(batch)) break
+    branches.push(...batch.filter((branch) => typeof branch.name === 'string'))
+    if (batch.length < 100) break
+  }
+  return branches.slice(0, 300)
+}
 function configured(env: Env): boolean {
   return Boolean(env.CLOUD_DB && env.CLOUD_WORKSPACE_ID)
 }
@@ -220,6 +237,20 @@ export const onRequestGet = async (context: { request: Request; env: Env }): Pro
     const installation = await getInstallation(env, installationId)
     if (!installation) return json({ success: false, error: 'INSTALLATION_NOT_FOUND' }, 404)
     const token = await installationToken(env, installation.installation_id)
+    const repositoryId = new URL(request.url).searchParams.get('repository_id')
+    if (repositoryId) {
+      if (!/^\\d{1,20}$/.test(repositoryId)) return json({ success: false, error: 'INVALID_REPOSITORY_ID' }, 400)
+      const available = await listRepositories(token)
+      const repository = available.repositories.find((item) => String(item.id) === repositoryId)
+      if (!repository) return json({ success: false, error: 'REPOSITORY_NOT_AVAILABLE' }, 404)
+      const branches = await listBranches(token, repository.full_name)
+      return json({
+        success: true,
+        branches,
+        default_branch: repository.default_branch,
+        truncated: branches.length === 300,
+      })
+    }
     const result = await listRepositories(token)
     return json({
       success: true,
@@ -243,7 +274,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
     return json({ success: false, error: 'JSON_REQUIRED' }, 415)
   }
   if (!configured(env)) return json({ success: false, error: 'CLOUD_STORAGE_NOT_CONFIGURED' }, 503)
-  let input: { project_id?: unknown; installation_id?: unknown; repository_id?: unknown }
+  let input: { project_id?: unknown; installation_id?: unknown; repository_id?: unknown; production_branch?: unknown }
   try { input = await request.json() as typeof input } catch {
     return json({ success: false, error: 'INVALID_JSON' }, 400)
   }
@@ -265,6 +296,17 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
     const result = await listRepositories(token)
     const repository = result.repositories.find((item) => String(item.id) === repositoryId)
     if (!repository) return json({ success: false, error: 'REPOSITORY_NOT_AVAILABLE' }, 404)
+    const requestedBranch = typeof input.production_branch === 'string'
+      ? input.production_branch.trim()
+      : repository.default_branch
+    if (!requestedBranch || requestedBranch.length > 255) {
+      return json({ success: false, error: 'INVALID_PRODUCTION_BRANCH' }, 400)
+    }
+    const branches = await listBranches(token, repository.full_name)
+    if (!branches.some((branch) => branch.name === requestedBranch) &&
+        requestedBranch !== repository.default_branch) {
+      return json({ success: false, error: 'BRANCH_NOT_AVAILABLE' }, 400)
+    }
 
     const saved = await env.CLOUD_DB!.prepare(
       `INSERT INTO project_repositories
@@ -285,12 +327,12 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       `UPDATE projects SET repository_full_name = ?, repository_id = ?,
        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
        WHERE id = ? AND workspace_id = ?`,
-    ).bind(repository.full_name, String(repository.id), projectId, env.CLOUD_WORKSPACE_ID).run()
+    ).bind(repository.full_name, String(repository.id), requestedBranch, projectId, env.CLOUD_WORKSPACE_ID).run()
     return json({
       success: true,
       repository: {
         id: repository.id, full_name: repository.full_name,
-        default_branch: repository.default_branch, private: repository.private,
+        default_branch: repository.default_branch, production_branch: requestedBranch, private: repository.private,
       },
     })
   } catch (error) {
