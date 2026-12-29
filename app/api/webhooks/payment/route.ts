@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!tripayProvider.validateCallback(payload, signature)) {
+    if (!tripayProvider.validateCallback(rawBody, signature)) {
       return NextResponse.json(
         { success: false, message: 'Invalid signature' },
         { status: 403 }
@@ -51,13 +51,13 @@ export async function POST(req: Request) {
       typeof reference !== 'string' ||
       !reference ||
       typeof status !== 'string' ||
-      !['PAID', 'FAILED', 'EXPIRED', 'REFUND'].includes(status) ||
+      !['PAID', 'FAILED', 'EXPIRED'].includes(status) ||
       typeof totalAmount !== 'number' ||
       !Number.isSafeInteger(totalAmount) ||
       totalAmount <= 0
     ) {
       return NextResponse.json(
-        { success: false, message: 'Data callback tidak valid' },
+        { success: false, message: status === 'REFUND' ? 'Callback refund harus diproses melalui prosedur refund terpisah.' : 'Data callback tidak valid' },
         { status: 400 }
       )
     }
