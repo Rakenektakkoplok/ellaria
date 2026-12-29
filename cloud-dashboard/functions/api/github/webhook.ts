@@ -1,0 +1,141 @@
+interface Env {
+  CLOUD_DB?: D1Database
+  CLOUD_WORKSPACE_ID?: string
+  GITHUB_WEBHOOK_SECRET?: string
+}
+interface D1Database { prepare(query: string): D1PreparedStatement }
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement
+  run(): Promise<{ success: boolean; meta?: { changes?: number } }>
+  first<T = Record<string, unknown>>(): Promise<T | null>
+}
+interface GitHubRepository {
+  id?: number
+  full_name?: string
+}
+interface GitHubInstallation {
+  id?: number
+  account?: { login?: string; type?: string }
+}
+interface GitHubPayload {
+  action?: string
+  repository?: GitHubRepository
+  installation?: GitHubInstallation
+}
+const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  },
+})
+function hex(bytes: ArrayBuffer): string {
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+function equalHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let mismatch = 0
+  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return mismatch === 0
+}
+async function hmac(secret: string, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+  )
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body)))
+}
+async function sha256(body: string): Promise<string> {
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body)))
+}
+function safeText(value: unknown, max: number): string | null {
+  return typeof value === 'string' && value.trim().length > 0
+    ? value.trim().slice(0, max)
+    : null
+}
+export const onRequestPost = async (context: { request: Request; env: Env }): Promise<Response> => {
+  const { request, env } = context
+  const secret = env.GITHUB_WEBHOOK_SECRET
+  if (!env.CLOUD_DB || !env.CLOUD_WORKSPACE_ID || !secret) {
+    return json({ success: false, error: 'GITHUB_WEBHOOK_NOT_CONFIGURED' }, 503)
+  }
+  const signature = request.headers.get('x-hub-signature-256') || ''
+  const deliveryId = request.headers.get('x-github-delivery') || ''
+  const eventName = request.headers.get('x-github-event') || ''
+  if (!/^sha256=[a-f0-9]{64}$/i.test(signature) ||
+      !/^[0-9a-f-]{36}$/i.test(deliveryId) ||
+      !/^[a-z_]{1,40}$/.test(eventName)) {
+    return json({ success: false, error: 'INVALID_GITHUB_HEADERS' }, 400)
+  }
+
+  const raw = await request.text()
+  if (raw.length > 1_000_000) return json({ success: false, error: 'PAYLOAD_TOO_LARGE' }, 413)
+  const expected = await hmac(secret, raw)
+  if (!equalHex(signature.slice(7).toLowerCase(), expected)) {
+    return json({ success: false, error: 'INVALID_SIGNATURE' }, 401)
+  }
+
+  let payload: GitHubPayload
+  try {
+    payload = JSON.parse(raw) as GitHubPayload
+  } catch {
+    return json({ success: false, error: 'INVALID_JSON' }, 400)
+  }
+  const action = safeText(payload.action, 80)
+  const repositoryId = Number.isSafeInteger(payload.repository?.id)
+    ? String(payload.repository?.id)
+    : null
+  const installationId = Number.isSafeInteger(payload.installation?.id)
+    ? String(payload.installation?.id)
+    : null
+  const accountLogin = safeText(payload.installation?.account?.login, 100)
+  const accountType = safeText(payload.installation?.account?.type, 40)
+  const digest = await sha256(raw)
+
+  try {
+    const inserted = await env.CLOUD_DB.prepare(
+      `INSERT OR IGNORE INTO github_webhook_deliveries
+       (delivery_id, event_name, action, repository_id, installation_id, payload_sha256, processing_status)
+       VALUES (?, ?, ?, ?, ?, ?, 'ignored')`,
+    ).bind(deliveryId, eventName, action, repositoryId, installationId, digest).run()
+
+    if (!inserted.success) return json({ success: false, error: 'DELIVERY_RECORD_FAILED' }, 500)
+    if ((inserted.meta?.changes ?? 0) === 0) {
+      return json({ success: true, duplicate: true, delivery_id: deliveryId })
+    }
+
+    if (eventName === 'installation' && installationId && accountLogin && accountType) {
+      if (action === 'created' || action === 'new_permissions_accepted') {
+        await env.CLOUD_DB.prepare(
+          `INSERT INTO github_installations
+           (id, workspace_id, installation_id, account_login, account_type)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(installation_id) DO UPDATE SET
+             account_login = excluded.account_login,
+             account_type = excluded.account_type`,
+        ).bind(crypto.randomUUID(), env.CLOUD_WORKSPACE_ID, installationId, accountLogin, accountType).run()
+      } else if (action === 'deleted' || action === 'suspend') {
+        await env.CLOUD_DB.prepare(
+          'DELETE FROM github_installations WHERE installation_id = ? AND workspace_id = ?',
+        ).bind(installationId, env.CLOUD_WORKSPACE_ID).run()
+      }
+    }
+
+    await env.CLOUD_DB.prepare(
+      `UPDATE github_webhook_deliveries SET processing_status = 'processed'
+       WHERE delivery_id = ?`,
+    ).bind(deliveryId).run()
+
+    return json({ success: true, accepted: true, event: eventName, action, delivery_id: deliveryId })
+  } catch {
+    // The unique delivery ID prevents a retry from being applied twice. Failed rows
+    // are marked failed for operator review; the endpoint does not claim success.
+    try {
+      await env.CLOUD_DB.prepare(
+        `UPDATE github_webhook_deliveries SET processing_status = 'failed'
+         WHERE delivery_id = ?`,
+      ).bind(deliveryId).run()
+    } catch { /* Keep the response generic; do not leak D1 details. */ }
+    return json({ success: false, error: 'WEBHOOK_PROCESSING_FAILED' }, 500)
+  }
+}
