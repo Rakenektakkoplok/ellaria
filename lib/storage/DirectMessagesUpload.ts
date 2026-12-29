@@ -6,6 +6,7 @@ import {
   PutObjectCommand,
   HeadObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
@@ -255,6 +256,18 @@ export async function verifyDirectMessageUpload(
     type: detected,
     mimeType: expectedMimeType,
   }
+}
+
+export async function deleteDirectMessageUpload(key: string) {
+  const safeKey = validateKey(key)
+  const { client, bucket } = getConfig()
+
+  await client.send(
+    new DeleteObjectCommand({
+      Bucket: bucket,
+      Key: safeKey,
+    })
+  )
 }
 
 export async function getDirectMessageSignedUrl(
