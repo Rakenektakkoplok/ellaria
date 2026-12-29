@@ -612,11 +612,22 @@ export async function DELETE(
 
       // Only allow cleanup of an unreferenced file created for this
       // user's chapter. Never delete a file still referenced by a page.
-      const referenced = await prisma.chapterImage.findFirst({
-        where: { storageKey: validated.data.storageKey },
-        select: { id: true },
-      })
-      if (referenced) {
+      const canDeleteTemporaryFile = await prisma.$transaction(async (tx) => {
+        const allowed = await getAccessInTransaction(
+          tx,
+          session.user.id,
+          routeParams.chapterId
+        )
+        if (!allowed) throw new Error('CHAPTER_IMAGE_ACCESS_REVOKED')
+
+        const referenced = await tx.chapterImage.findFirst({
+          where: { storageKey: validated.data.storageKey },
+          select: { id: true },
+        })
+        return !referenced
+      }, { isolationLevel: 'Serializable' })
+
+      if (!canDeleteTemporaryFile) {
         return NextResponse.json(
           { success: false, message: 'File sudah terhubung ke halaman.' },
           { status: 409 }
@@ -630,31 +641,59 @@ export async function DELETE(
       })
     }
 
-    const image = await prisma.chapterImage.findFirst({
-      where: {
-        id: validated.data.imageId!,
-        chapterId: routeParams.chapterId,
-      },
-    })
+    const deleted = await prisma.$transaction(async (tx) => {
+      const allowed = await getAccessInTransaction(
+        tx,
+        session.user.id,
+        routeParams.chapterId
+      )
+      if (!allowed) throw new Error('CHAPTER_IMAGE_ACCESS_REVOKED')
 
-    if (!image) {
+      const image = await tx.chapterImage.findFirst({
+        where: {
+          id: validated.data.imageId!,
+          chapterId: routeParams.chapterId,
+        },
+        select: { id: true, storageKey: true },
+      })
+
+      if (!image) return null
+
+      await tx.chapterImage.delete({ where: { id: image.id } })
+      return image
+    }, { isolationLevel: 'Serializable' })
+
+    if (!deleted) {
       return NextResponse.json(
         { success: false, message: 'Halaman tidak ditemukan.' },
         { status: 404 }
       )
     }
 
-    await prisma.chapterImage.delete({
-      where: { id: image.id },
-    })
-
-    await deleteStorageIfUnused(image.storageKey)
+    await deleteStorageIfUnused(deleted.storageKey)
 
     return NextResponse.json({
       success: true,
       message: 'Halaman berhasil dihapus.',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Data halaman sedang berubah. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
     console.error('CHAPTER_IMAGES_DELETE_ERROR:', error)
 
     return NextResponse.json(
