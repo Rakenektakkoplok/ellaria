@@ -5,7 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
-import { verifyDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
+import { deleteDirectMessageUpload, verifyDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -44,6 +44,7 @@ export async function POST(
   { params }: Context
 ) {
   const routeParams = await params
+  let pendingStorageKey: string | null = null
 
   try {
     const session = await getServerSession(authOptions)
@@ -193,6 +194,10 @@ export async function POST(
       )
     }
 
+    // Keep track of the caller-scoped object until the message transaction
+    // succeeds; failed validation or persistence must not orphan uploads.
+    pendingStorageKey = storageKey
+
     if (content.length > 5000) {
       return respond(
         { success: false, message: 'Pesan maksimal 5.000 karakter' },
@@ -310,6 +315,8 @@ export async function POST(
       return created
     }, { isolationLevel: 'Serializable' })
 
+    pendingStorageKey = null
+
     let realtimePublished = true
 
     try {
@@ -332,6 +339,14 @@ export async function POST(
       201
     )
   } catch (error) {
+    if (pendingStorageKey) {
+      try {
+        await deleteDirectMessageUpload(pendingStorageKey)
+      } catch (cleanupError) {
+        console.error('CLEANUP_FAILED_DM_MEDIA_UPLOAD:', cleanupError)
+      }
+    }
+
     if (
       typeof error === 'object' && error !== null &&
       'code' in error && error.code === 'P2034'
