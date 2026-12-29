@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +7,1560 @@ datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum Role {
+  USER
+  TRANSLATOR
+  CREATOR
+  MODERATOR
+  ADMIN
+  FOUNDER
+}
+
+enum CreatorEarningStatus {
+  PENDING
+  AVAILABLE
+  REVERSED
+}
+    
+model User {
+  id             String   @id @default(cuid())
+  username       String   @unique
+  displayName    String?
+  email          String   @unique
+  passwordHash   String
+  sessionVersion Int      @default(0)
+  avatar         String?
+  coverImage     String?
+  bio            String?
+  role           Role     @default(USER)
+  coins          Int      @default(0)
+  exp            Int      @default(0)
+  level          Int      @default(1)
+  isBanned       Boolean  @default(false)
+  show18Plus     Boolean  @default(false)
+  storyArchiveEnabled Boolean @default(true)
+  lastActiveAt   DateTime?
+  timezone       String   @default("Asia/Jakarta")
+  followersCount Int      @default(0)
+  followingCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  blocksMade     UserBlock[] @relation("UserBlocksMade")
+  blocksReceived UserBlock[] @relation("UserBlocksReceived")
+
+  stories       Story[]
+  storySaves    StorySave[]
+  storyViews    StoryView[]
+
+  accounts               Account[]
+  userRoles              UserRole[]
+  sessions               Session[]
+  bookmarks              Bookmark[]
+  history                ReadingHistory[]
+  progress               ReadingProgress[]
+  comments               Comment[]
+  commentLikes           CommentLike[]
+  commentReplies         CommentReply[]
+  commentReports         CommentReport[]
+  reports                Report[]
+  notifications          Notification[]
+  wallet                 CoinWallet?
+  transactions           CoinTransaction[]
+  vip                    UserVIP?
+  badges                 UserBadge[]
+  titles                 UserTitle[]
+  frames                 UserAvatarFrame[]
+  profileBanners         UserProfileBanner[]
+  bannerEffects          UserBannerEffect[]
+  chatBubbles             UserChatBubble[]
+  inventory              UserInventory[]
+  missions               UserMission[]
+  rewards                UserDailyReward[]
+  entitlements           ChapterEntitlement[]
+  payments               Payment[]
+  requests               Request[]
+  communityMembers       CommunityMember[]
+  chatMessages           ChatMessage[]
+  auditLogs              AuditLog[]
+  follows                Follow[] @relation("UserFollows")
+  posts                  Post[]
+  postLikes              PostLike[]
+  postBookmarks          PostBookmark[]
+  postComments           PostComment[]
+  postCommentLikes       PostCommentLike[]
+  postCommentMentions    PostCommentMention[] @relation("PostCommentMentionedUser")
+  postCommentReactions   PostCommentReaction[]
+  followers              Follow[] @relation("UserFollowers")
+  creatorProfile         CreatorProfile?
+  creatorEarnings CreatorEarning[]
+  translatorProfile      TranslatorProfile?
+  seriesOwned            Series[] @relation("OwnerSeries")
+  leaderboardEntries     LeaderboardEntry[]
+  voucherRedemptions     VoucherRedemption[]
+  chapterWaits           ChapterWait[]
+  loginAttempts          LoginAttempt[] @relation("LoginAttemptUser")
+  createdSharingGiveaways SharingGiveaway[] @relation("SharingGiveawayCreator")
+  sharingClaims          SharingClaim[] @relation("SharingClaimant")
+  sharingDeliveriesSent  SharingDelivery[] @relation("SharingDeliverySender")
+  sharingDeliveriesRecv  SharingDelivery[] @relation("SharingDeliveryRecipient")
+  transfersSent          InventoryTransfer[] @relation("InventoryTransferSender")
+  transfersReceived      InventoryTransfer[] @relation("InventoryTransferRecipient")
+
+  translationAssignments TranslationAssignment[]
+  conversationParticipants ConversationParticipant[]
+  directMessagesSent       DirectMessage[] @relation("DirectMessageSender")
+  directMessageReactions   DirectMessageReaction[]
+  conversationStreakDays   ConversationStreakDay[]
+  roleApplications        RoleApplication[]
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("UserFollows", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+enum SeriesType {
+  MANGA
+  MANHWA
+  MANHUA
+  NOVEL
+  ONE_SHOT
+}
+
+enum SeriesStatus {
+  ONGOING
+  COMPLETED
+  HIATUS
+}
+
+enum ContentLabel {
+  NORMAL
+  ADULT
+  GORE
+  PREMIUM
+}
+
+model Series {
+  id               String       @id @default(cuid())
+  title            String
+  slug             String       @unique
+  alternativeTitle String?
+  description      String?      @db.Text
+  cover            String?
+  author           String?
+  artist           String?
+  status           SeriesStatus @default(ONGOING)
+  type             SeriesType   @default(MANGA)
+  label            ContentLabel @default(NORMAL)
+  rating           Float        @default(0)
+  views            Int          @default(0)
+  readingCount     Int          @default(0)
+  completedCount   Int          @default(0)
+  is18Plus         Boolean      @default(false)
+  isPremium        Boolean      @default(false)
+  contentWarning   String?
+  published        Boolean      @default(true)
+  ownerId          String?
+  creatorId        String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  genres     SeriesGenre[]
+  chapters   Chapter[]
+  bookmarks  Bookmark[]
+  creatorEarnings CreatorEarning[]
+  history    ReadingHistory[]
+  progress   ReadingProgress[]
+  comments   Comment[]
+  requests   Request[]
+  owner      User?            @relation("OwnerSeries", fields: [ownerId], references: [id])
+  creator    CreatorProfile?  @relation("CreatorSeries", fields: [creatorId], references: [id])
+
+  @@index([type])
+  @@index([status])
+  @@index([published])
+  @@index([createdAt])
+}
+
+model Genre {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  series SeriesGenre[]
+}
+
+model SeriesGenre {
+  seriesId String
+  genreId  String
+
+  series Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  genre  Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([seriesId, genreId])
+}
+
+model Chapter {
+  id            String   @id @default(cuid())
+  seriesId      String
+  chapterNumber Float
+  title         String?
+  content       String?  @db.Text
+  contentType   String   @default("IMAGE")
+  wordCount     Int      @default(0)
+  coinPrice     Int      @default(1)
+  isPremium     Boolean  @default(false)
+  isLocked      Boolean  @default(false)
+  waitEnabled   Boolean  @default(false)
+  waitSeconds   Int      @default(6)
+  isPublished   Boolean  @default(true)
+  creatorEarnings CreatorEarning[]
+  views         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  translations TranslationAssignment[]
+  series       Series               @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  images       ChapterImage[]
+  progress     ReadingProgress[]
+  entitlements ChapterEntitlement[]
+  history      ReadingHistory[]
+  comments     Comment[]
+  waits        ChapterWait[]
+
+  @@index([seriesId])
+  @@index([seriesId, chapterNumber])
+}
+
+model ChapterImage {
+  id         String  @id @default(cuid())
+  chapterId  String
+  pageNumber Int
+  storageKey String
+  url        String?
+  width      Int?
+  height     Int?
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, pageNumber])
+  @@unique([storageKey])
+}
+
+model ChapterWait {
+  id         String   @id @default(cuid())
+  userId     String
+  chapterId  String
+  unlockedAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  seriesId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, seriesId])
+}
+
+model ReadingHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  seriesId    String
+  chapterId   String
+  progress    Float    @default(0)
+  lastReadAt  DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series  Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lastReadAt])
+  @@unique([userId, chapterId])
+}
+
+model ReadingProgress {
+  id         String   @id @default(cuid())
+  userId     String
+  seriesId   String
+  chapterId  String
+  lastPage   Int      @default(0)
+  progress   Float    @default(0)
+  lastReadAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series  Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, seriesId, chapterId])
+}
+
+model CoinWallet {
+  id      String @id @default(cuid())
+  userId  String @unique
+  balance Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum TransactionType {
+  TOPUP
+  PURCHASE
+  REWARD
+  ADMIN_GRANT
+  REFUND
+  BONUS
+}
+
+model CoinTransaction {
+  id          String          @id @default(cuid())
+  userId      String
+  type        TransactionType
+  amount      Int
+  balance     Int
+  referenceId String?
+  description String?
+  createdAt   DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+creatorEarning CreatorEarning?
+    
+  @@index([userId, createdAt])
+}
+
+model CoinPackage {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  coins       Int
+  price       Float
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  payments Payment[]
+}
+
+model ChapterEntitlement {
+  id         String   @id @default(cuid())
+  userId     String
+  chapterId  String
+  unlockedAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  userId      String
+  packageId   String
+  amount      Float
+  status      PaymentStatus @default(PENDING)
+  provider    String?
+  providerRef String?
+  proofImage  String?
+  adminNote   String?
+  reviewedAt  DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package CoinPackage @relation(fields: [packageId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@index([providerRef])
+}
+
+model VIPPlan {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  days        Int
+  price       Float
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  userVIPs UserVIP[]
+}
+
+model UserVIP {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  planId    String
+  startedAt DateTime @default(now())
+  expiresAt DateTime
+  autoRenew Boolean  @default(false)
+
+  user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan VIPPlan @relation(fields: [planId], references: [id])
+}
+
+model Badge {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  icon        String?
+  category    String
+  createdAt   DateTime @default(now())
+
+  userBadges UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeId   String
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+}
+
+model ProfileBanner {
+  id          String   @id @default(cuid())
+  name        String
+  image       String
+  description String?
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userBanners UserProfileBanner[]
+}
+
+model UserProfileBanner {
+  id        String   @id @default(cuid())
+  userId    String
+  bannerId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  banner ProfileBanner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bannerId])
+  @@index([userId, awardedAt])
+}
+
+model BannerEffect {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  style       String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userEffects UserBannerEffect[]
+}
+
+model UserBannerEffect {
+  id        String   @id @default(cuid())
+  userId    String
+  effectId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  effect BannerEffect @relation(fields: [effectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, effectId])
+  @@index([userId, awardedAt])
+}
+
+model Title {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  color       String?
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userTitles UserTitle[]
+}
+
+model UserTitle {
+  id        String   @id @default(cuid())
+  userId    String
+  titleId   String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title Title @relation(fields: [titleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, titleId])
+}
+
+model AvatarFrame {
+  id          String   @id @default(cuid())
+  name        String
+  image       String?
+  description String?
+  category    String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  userFrames UserAvatarFrame[]
+}
+
+model UserAvatarFrame {
+  id        String   @id @default(cuid())
+  userId    String
+  frameId   String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  frame AvatarFrame @relation(fields: [frameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, frameId])
+}
+
+model InventoryItem {
+  id            String   @id @default(cuid())
+  name          String
+  description   String?
+  type          String
+  itemId        String?
+  value         String?
+  price         Int      @default(0)
+  isAvailable   Boolean  @default(false)
+  isTransferable Boolean @default(false)
+  createdAt     DateTime @default(now())
+
+  userItems        UserInventory[]
+  sharingGiveaways SharingGiveaway[]
+}
+
+model UserInventory {
+  id         String   @id @default(cuid())
+  userId     String
+  itemId     String
+  isActive   Boolean  @default(false)
+  acquiredAt DateTime @default(now())
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  deliveriesForCopy  SharingDelivery[]   @relation("DeliveryInventoryCopy")
+  transfersForCopy   InventoryTransfer[] @relation("TransferInventoryCopy")
+
+  @@index([userId, itemId])
+  @@index([userId, acquiredAt])
+}
+
+model Mission {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  type         String
+  requirement  Int
+  rewardCoins  Int      @default(0)
+  rewardExp    Int      @default(0)
+  rewardItem   String?
+  rewardFrame  String?
+  rewardTitle  String?
+  rewardBanner String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  userMissions UserMission[]
+}
+
+model UserMission {
+  id          String   @id @default(cuid())
+  userId      String
+  missionId   String
+  progress    Int      @default(0)
+  completed   Boolean  @default(false)
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mission Mission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, missionId])
+}
+
+model DailyReward {
+  id          String   @id @default(cuid())
+  day         Int
+  coins       Int      @default(0)
+  exp         Int      @default(0)
+  item        String?
+  frame       String?
+  title       String?
+  banner      String?
+  createdAt   DateTime @default(now())
+
+  userRewards UserDailyReward[]
+}
+
+model UserDailyReward {
+  id        String   @id @default(cuid())
+  userId    String
+  rewardId  String
+  claimDate DateTime @db.Date
+  claimedAt DateTime @default(now())
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reward DailyReward @relation(fields: [rewardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, claimDate])
+  @@index([userId, claimedAt])
+}
+
+model Leaderboard {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  resetDay    String   @default("SUNDAY")
+  resetTime   String   @default("07:00")
+  reward1     String?
+  reward2     String?
+  reward3     String?
+  createdAt   DateTime @default(now())
+
+  entries LeaderboardEntry[]
+}
+
+model LeaderboardEntry {
+  id            String   @id @default(cuid())
+  leaderboardId String
+  userId        String
+  score         Int      @default(0)
+  rank          Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  leaderboard Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([leaderboardId, userId])
+  @@index([leaderboardId, rank])
+}
+
+model Community {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  type        String   @default("global")
+  avatar      String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  members  CommunityMember[]
+  messages ChatMessage[]
+}
+
+model CommunityMember {
+  id          String   @id @default(cuid())
+  communityId String
+  userId      String
+  role        String   @default("MEMBER")
+  joinedAt    DateTime @default(now())
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  communityId String
+  userId      String
+  content     String   @db.Text
+  isRead      Boolean  @default(false)
+  replyToId   String?
+  createdAt   DateTime @default(now())
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replyTo   ChatMessage? @relation("ReplyTo", fields: [replyToId], references: [id])
+  replies   ChatMessage[] @relation("ReplyTo")
+
+  @@index([communityId, createdAt])
+}
+
+model Request {
+  id        String     @id @default(cuid())
+  userId    String
+  seriesId  String?
+  title     String
+  type      SeriesType
+  source    String?
+  message   String?    @db.Text
+  status    String     @default("PENDING")
+  adminNote String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series Series? @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String?
+  message   String?
+  data      Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Banner {
+  id          String   @id @default(cuid())
+  title       String?
+  description String?  @db.VarChar(280)
+  image       String
+  link      String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, order])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  content   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  seriesId  String?
+  chapterId String?
+  content   String   @db.Text
+  mediaUrl  String?
+  mediaType String?
+  isSpoiler Boolean  @default(false)
+  isHidden  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series  Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  replies CommentReply[]
+  likes   CommentLike[]
+  reports CommentReport[]
+
+  @@index([seriesId, createdAt])
+  @@index([chapterId, createdAt])
+}
+
+model CommentReply {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([commentId, createdAt])
+}
+
+model CommentLike {
+  id        String   @id @default(cuid())
+  userId    String
+  commentId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+}
+
+model CommentReport {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  reason    String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  userId     String
+  targetId   String
+  targetType String
+  reason     String
+  status     String   @default("PENDING")
+  details    String?  @db.Text
+  resolvedBy String?
+  resolvedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([targetType, targetId])
+  @@index([status])
+}
+
+
+model CreatorProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  displayName      String?
+  bio              String?
+  website          String?
+  socialLinks      Json?
+  stats            Json?
+  revenueSchemeKey String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series   Series[]         @relation("CreatorSeries")
+  earnings CreatorEarning[]
+}
+
+model CreatorEarning {
+  id                  String               @id @default(cuid())
+  creatorProfileId    String
+  buyerId             String
+  chapterId           String
+  seriesId            String
+  sourceTransactionId String               @unique
+  grossCoins          Int
+  creatorCoins        Int
+  platformCoins       Int
+  creatorSharePercent Decimal              @db.Decimal(5, 2)
+  status              CreatorEarningStatus @default(AVAILABLE)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  creatorProfile   CreatorProfile  @relation(fields: [creatorProfileId], references: [id], onDelete: Restrict)
+  buyer            User            @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  chapter          Chapter         @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  series           Series          @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  sourceTransaction CoinTransaction @relation(fields: [sourceTransactionId], references: [id], onDelete: Restrict)
+
+  @@index([creatorProfileId, createdAt])
+  @@index([buyerId, createdAt])
+  @@index([seriesId, createdAt])
+  @@index([status, createdAt])
+}
+    
+model TranslatorProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  displayName String?
+  bio         String?
+  languages   String[]
+  stats       Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  targetId   String?
+  targetType String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Voucher {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String
+  value       Json
+  maxUses     Int      @default(1)
+  usedCount   Int      @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  redemptions VoucherRedemption[]
+}
+
+model VoucherRedemption {
+  id         String   @id @default(cuid())
+  voucherId  String
+  userId     String
+  redeemedAt DateTime @default(now())
+
+  voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([voucherId, userId])
+}
+
+model LoginAttempt {
+  id          String   @id @default(cuid())
+  ipAddress   String
+  identifier  String?
+  userId      String?
+  attempts    Int      @default(0)
+  lastAttempt DateTime @default(now())
+  blockedUntil DateTime?
+
+  user User? @relation("LoginAttemptUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([identifier])
+  @@index([ipAddress])
+}
+
+model BackupRecord {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  path      String
+  meta      Json?
+  createdAt DateTime @default(now())
+}
+
+model RoleApplication {
+  id           String   @id @default(cuid())
+  userId       String
+  requestedRole Role
+  motivation   String   @db.Text
+  experience   String?  @db.Text
+  portfolioUrl String?
+  languages    String[] @default([])
+  status       String   @default("PENDING")
+  reviewerId   String?
+  reviewedAt   DateTime?
+  reviewNote   String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, requestedRole, createdAt])
+}
+
+model ModeratorApplication {
+  id           String    @id @default(cuid())
+  userId       String
+  motivation   String
+  experience   String?
+  availability String
+  status       String    @default("PENDING")
+  reviewerId   String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum PostVisibility {
+  PUBLIC
+  FOLLOWERS
+  PRIVATE
+}
+
+enum PostType {
+  TEXT
+  IMAGE
+  MIXED
+  SHOP_SHARE
+}
+
+enum StoryVisibility {
+  PUBLIC
+  FOLLOWERS
+  PRIVATE
+}
+
+enum StoryMediaType {
+  IMAGE
+  VIDEO
+}
+
+model Post {
+  id         String         @id @default(cuid())
+  userId     String
+  type       PostType       @default(TEXT)
+  content    String?        @db.Text
+  mediaUrls  String[]       @default([])
+  visibility PostVisibility @default(PUBLIC)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes           PostLike[]
+  bookmarks       PostBookmark[]
+  comments        PostComment[]
+  sharingGiveaway SharingGiveaway?
+
+  @@index([userId, createdAt])
+  @@index([visibility, createdAt])
+}
+
+model Story {
+  id          String          @id @default(cuid())
+  userId      String
+  mediaUrl    String
+  mediaType   StoryMediaType  @default(IMAGE)
+  caption     String?         @db.Text
+  visibility  StoryVisibility @default(PUBLIC)
+  allowSave   Boolean         @default(false)
+  isArchived  Boolean         @default(false)
+  expiresAt   DateTime
+  createdAt   DateTime        @default(now())
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  saves StorySave[]
+  views StoryView[]
+
+  @@index([userId, createdAt])
+  @@index([visibility, expiresAt])
+}
+
+model StorySave {
+  id        String   @id @default(cuid())
+  storyId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([userId, createdAt])
+}
+
+model StoryView {
+  id        String   @id @default(cuid())
+  storyId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([userId, createdAt])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId, createdAt])
+}
+
+model PostBookmark {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId, createdAt])
+}
+
+enum PostCommentMediaType {
+  IMAGE
+  GIF
+  STICKER
+  VIDEO
+}
+
+enum PostCommentReactionType {
+  LIKE
+  LOVE
+  LAUGH
+  WOW
+  SAD
+  SUPPORT
+}
+
+model PostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  parentId  String?
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post      Post                    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent    PostComment?            @relation("PostCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   PostComment[]           @relation("PostCommentReplies")
+  likes     PostCommentLike[]
+  media     PostCommentMedia[]
+  mentions  PostCommentMention[]
+  reactions PostCommentReaction[]
+
+  @@index([postId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model PostCommentLike {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  comment PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId, createdAt])
+}
+
+model PostCommentMedia {
+  id        String               @id
+  commentId String
+  type      PostCommentMediaType
+  url       String
+  altText   String?
+  width     Int?
+  height    Int?
+  duration  Int?
+  createdAt DateTime             @default(now())
+
+  comment PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([commentId, createdAt])
+}
+
+model PostCommentMention {
+  id              String   @id
+  commentId       String
+  mentionedUserId String
+  createdAt       DateTime @default(now())
+
+  comment      PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  mentionedUser User      @relation("PostCommentMentionedUser", fields: [mentionedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, mentionedUserId])
+  @@index([mentionedUserId, createdAt])
+}
+
+model PostCommentReaction {
+  id        String                  @id
+  commentId String
+  userId    String
+  reaction  PostCommentReactionType
+  createdAt DateTime                @default(now())
+
+  comment PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId, createdAt])
+}
+
+model UserBlock {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("UserBlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("UserBlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId, createdAt])
+}
+
+model SharingGiveaway {
+  id              String                @id @default(cuid())
+  postId          String?               @unique
+  creatorId       String
+  inventoryItemId String
+  claimLimit      Int
+  status          SharingGiveawayStatus @default(OPEN)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  post          Post?             @relation(fields: [postId], references: [id], onDelete: SetNull)
+  creator       User              @relation("SharingGiveawayCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  inventoryItem InventoryItem     @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+  claims        SharingClaim[]
+  deliveries    SharingDelivery[]
+  transfers     InventoryTransfer[]
+
+  @@index([creatorId, status])
+  @@index([inventoryItemId])
+  @@index([status, createdAt])
+}
+
+enum SharingGiveawayStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+  COMPLETED
+}
+
+enum SharingClaimStatus {
+  CLAIMED
+  SELECTED
+  NOT_SELECTED
+  CANCELLED
+}
+
+enum SharingDeliveryStatus {
+  WAITING_FOR_ITEM
+  READY_TO_SEND
+  SENT
+  COMPLETED
+  CANCELLED
+}
+
+model SharingClaim {
+  id         String             @id @default(cuid())
+  giveawayId String
+  userId     String
+  status     SharingClaimStatus @default(CLAIMED)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  giveaway SharingGiveaway  @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+  user     User             @relation("SharingClaimant", fields: [userId], references: [id], onDelete: Cascade)
+  delivery SharingDelivery?
+
+  @@unique([giveawayId, userId])
+  @@index([giveawayId, status])
+  @@index([userId, createdAt])
+}
+
+model SharingDelivery {
+  id                  String                @id @default(cuid())
+  giveawayId          String
+  claimId             String                @unique
+  senderId            String
+  recipientId         String
+  userInventoryId     String?
+  inventoryTransferId String?               @unique
+  status              SharingDeliveryStatus @default(WAITING_FOR_ITEM)
+  sentAt              DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  giveaway          SharingGiveaway    @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+  claim             SharingClaim       @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  sender            User               @relation("SharingDeliverySender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient         User               @relation("SharingDeliveryRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  userInventory     UserInventory?     @relation("DeliveryInventoryCopy", fields: [userInventoryId], references: [id], onDelete: SetNull)
+  inventoryTransfer InventoryTransfer? @relation(fields: [inventoryTransferId], references: [id], onDelete: SetNull)
+
+  @@index([giveawayId, status])
+  @@index([senderId, status])
+  @@index([recipientId, status])
+}
+
+model InventoryTransfer {
+  id              String   @id @default(cuid())
+  senderId        String
+  recipientId     String
+  userInventoryId String
+  giveawayId      String?
+  transferredAt   DateTime @default(now())
+
+  sender        User             @relation("InventoryTransferSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient     User             @relation("InventoryTransferRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  userInventory UserInventory    @relation("TransferInventoryCopy", fields: [userInventoryId], references: [id], onDelete: Restrict)
+  giveaway      SharingGiveaway? @relation(fields: [giveawayId], references: [id], onDelete: SetNull)
+  delivery      SharingDelivery?
+
+  @@index([senderId, transferredAt])
+  @@index([recipientId, transferredAt])
+  @@index([userInventoryId])
+  @@index([giveawayId])
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastMessageAt DateTime?
+  requestStatus String   @default("ACCEPTED")
+  requesterId   String?
+  isGroup       Boolean  @default(false)
+  groupName     String?
+  createdById   String?
+
+  participants ConversationParticipant[]
+  messages     DirectMessage[]
+  streak       ConversationStreak?
+  streakDays   ConversationStreakDay[]
+}
+
+model ConversationParticipant {
+  id             String   @id @default(cuid())
+  conversationId String
+  userId         String
+  role           String   @default("MEMBER")
+  lastReadAt     DateTime?
+  joinedAt       DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, joinedAt])
+}
+
+model DirectMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String   @db.Text
+  replyToId      String?
+  messageType    String   @default("TEXT")
+  isEdited       Boolean  @default(false)
+  isDeleted      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo      DirectMessage? @relation("DirectMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      DirectMessage[] @relation("DirectMessageReplies")
+  media        DirectMessageMedia[]
+  reactions    DirectMessageReaction[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model DirectMessageMedia {
+  id           String   @id @default(cuid())
+  messageId    String
+  type         String
+  url          String
+  thumbnailUrl String?
+  width        Int?
+  height       Int?
+  duration     Int?
+  createdAt    DateTime @default(now())
+
+  message DirectMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId, createdAt])
+}
+
+model DirectMessageReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  reaction  String
+  createdAt DateTime @default(now())
+
+  message DirectMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, reaction])
+  @@index([messageId, createdAt])
+}
+
+model ConversationStreak {
+  id                String   @id @default(cuid())
+  conversationId    String   @unique
+  currentStreak     Int      @default(0)
+  longestStreak     Int      @default(0)
+  lastQualifiedDate DateTime? @db.Date
+  isActive          Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model ConversationStreakDay {
+  id                    String   @id @default(cuid())
+  conversationId        String
+  userId                String
+  localDate             DateTime @db.Date
+  qualifiedMessageCount Int      @default(0)
+  createdAt             DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId, localDate])
+  @@index([conversationId, localDate])
+}
+    
+model TranslationAssignment {
+  id                String   @id @default(cuid())
+  chapterId         String
+  translatorId      String
+  assignedById      String
+  sourceLanguage    String   @default("Indonesian")
+  targetLanguage    String
+  sourceSnapshot    String   @db.Text
+  translatedContent String   @default("") @db.Text
+  status            String   @default("ASSIGNED")
+  reviewNote        String?  @db.Text
+  assignedAt        DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  submittedAt       DateTime?
+
+  chapter    Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  translator User    @relation(fields: [translatorId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, translatorId])
+  @@index([translatorId, status])
+  @@index([chapterId])
+}
+
+
+model ChatBubble {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  style       String
+  price       Int      @default(0)
+  isAvailable Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owners UserChatBubble[]
+}
+
+model UserChatBubble {
+  id        String   @id @default(cuid())
+  userId    String
+  bubbleId  String
+  isActive  Boolean  @default(false)
+  awardedAt DateTime @default(now())
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bubble ChatBubble @relation(fields: [bubbleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bubbleId])
+  @@index([userId, awardedAt])
 }
