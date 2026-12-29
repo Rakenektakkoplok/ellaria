@@ -178,11 +178,37 @@ export async function POST(req: Request) {
           id: true,
           username: true,
           displayName: true,
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
       })
 
-      if (!user) {
+      const currentRoles = user
+        ? [user.role, ...user.userRoles.map((item) => item.role)]
+        : []
+      const canCreateNow =
+        !!user &&
+        !user.isBanned &&
+        currentRoles.some((role) =>
+          ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
+        )
+
+      if (!user || user.isBanned) {
         throw new Error('USER_NOT_FOUND')
+      }
+      if (!canCreateNow) {
+        throw new Error('CREATOR_ACCESS_REVOKED')
+      }
+
+      if (genreIds.length) {
+        const activeGenres = await tx.genre.findMany({
+          where: { id: { in: genreIds }, isActive: true },
+          select: { id: true },
+        })
+        if (activeGenres.length !== genreIds.length) {
+          throw new Error('GENRE_UNAVAILABLE')
+        }
       }
 
       const creatorProfile = await tx.creatorProfile.upsert({
@@ -249,8 +275,22 @@ export async function POST(req: Request) {
 
     if (error instanceof Error && error.message === 'USER_NOT_FOUND') {
       return NextResponse.json(
-        { success: false, message: 'Akun tidak ditemukan' },
+        { success: false, message: 'Akun tidak ditemukan atau diblokir' },
         { status: 404 }
+      )
+    }
+
+    if (error instanceof Error && error.message === 'CREATOR_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+
+    if (error instanceof Error && error.message === 'GENRE_UNAVAILABLE') {
+      return NextResponse.json(
+        { success: false, message: 'Ada genre yang tidak tersedia.' },
+        { status: 400 }
       )
     }
 
