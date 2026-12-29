@@ -90,16 +90,32 @@ export default function ProfileStories({
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
 
       event.preventDefault()
-      setActiveIndex(current => {
-        if (current === null) return current
-        const target = current + (event.key === 'ArrowRight' ? 1 : -1)
-        return target < 0 || target >= stories.length ? null : target
+      const target = activeIndex + (event.key === 'ArrowRight' ? 1 : -1)
+      const nextStory = stories[target]
+
+      if (!nextStory) {
+        setActiveIndex(null)
+        return
+      }
+
+      setActiveIndex(target)
+      setLoadingView(true)
+      void fetch(`/api/stories/${encodeURIComponent(nextStory.id)}/view`, {
+        method: 'POST',
       })
+        .then(response => response.json())
+        .then(data => {
+          if (data?.success && typeof data.viewCount === 'number') {
+            setViewCounts(current => ({ ...current, [nextStory.id]: data.viewCount }))
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setLoadingView(false))
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeIndex, stories.length])
+  }, [activeIndex, stories])
 
   if (!stories.length) {
     if (!isOwner) return null
