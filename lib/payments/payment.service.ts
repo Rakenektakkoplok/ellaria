@@ -341,14 +341,26 @@ export class PaymentService {
         }
       }
 
+      const now = new Date()
+      if (payment.expiresAt && payment.expiresAt.getTime() <= now.getTime()) {
+        return {
+          success: false,
+          message: 'Payment sudah kedaluwarsa',
+        }
+      }
+
       const transition = await tx.payment.updateMany({
         where: {
           id: payment.id,
           status: 'PENDING',
+          OR: [
+            { expiresAt: null },
+            { expiresAt: { gt: now } },
+          ],
         },
         data: {
           status: 'PAID',
-          reviewedAt: new Date(),
+          reviewedAt: now,
         },
       })
 
@@ -486,15 +498,24 @@ export class PaymentService {
         )
       }
 
+      const now = new Date()
+      if (payment.expiresAt && payment.expiresAt.getTime() <= now.getTime()) {
+        throw new Error('Payment sudah kedaluwarsa')
+      }
+
       const transition = await tx.payment.updateMany({
         where: {
           id: paymentId,
           status: 'PENDING',
           provider: 'manual',
+          OR: [
+            { expiresAt: null },
+            { expiresAt: { gt: now } },
+          ],
         },
         data: {
           status: 'PAID',
-          reviewedAt: new Date(),
+          reviewedAt: now,
           adminNote: note,
         },
       })
