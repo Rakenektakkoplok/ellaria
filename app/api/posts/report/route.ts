@@ -53,38 +53,13 @@ export async function POST(req: Request) {
 
     const data = reportSchema.parse(body)
 
-    if (data.targetType === 'POST') {
-      const post = await prisma.post.findUnique({
-        where: { id: data.targetId },
-        select: { id: true },
-      })
-
-      if (!post) {
-        return NextResponse.json(
-          { success: false, message: 'Postingan tidak ditemukan' },
-          { status: 404 }
-        )
-      }
-    } else {
-      const comment = await prisma.postComment.findUnique({
-        where: { id: data.targetId },
-        select: { id: true },
-      })
-
-      if (!comment) {
-        return NextResponse.json(
-          { success: false, message: 'Komentar tidak ditemukan' },
-          { status: 404 }
-        )
-      }
-    }
-
     const reportResult = await prisma.$transaction(async (tx) => {
       const targetExists = data.targetType === 'POST'
-        ? await tx.post.findUnique({ where: { id: data.targetId }, select: { id: true } })
-        : await tx.postComment.findUnique({ where: { id: data.targetId }, select: { id: true } })
+        ? await tx.post.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
+        : await tx.postComment.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
 
       if (!targetExists) return { missing: true as const }
+      if (targetExists.userId === session.user.id) return { self: true as const }
 
       const existing = await tx.report.findFirst({
         where: {
@@ -117,6 +92,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: data.targetType === 'POST' ? 'Postingan tidak ditemukan' : 'Komentar tidak ditemukan' },
         { status: 404 }
+      )
+    }
+
+    if ('self' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu tidak dapat melaporkan konten milik sendiri.' },
+        { status: 400 }
       )
     }
 
