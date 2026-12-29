@@ -197,7 +197,7 @@ export default function AdminSeriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#172536] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-7xl">
 
         {/* HEADER */}
@@ -217,7 +217,7 @@ export default function AdminSeriesPage() {
           <button
             type="button"
             onClick={() => setShowForm(current => !current)}
-            className="rounded-xl bg-[#e7a9c6] px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90"
+            className="rounded-xl bg-[#B8CDE2] px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90"
           >
             {showForm ? 'Tutup Form' : '+ Tambah Series'}
           </button>
@@ -247,7 +247,7 @@ export default function AdminSeriesPage() {
                     handleTitleChange(event.target.value)
                   }
                   placeholder="Contoh: Solo Leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#e7a9c6]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#B8CDE2]"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="solo-leveling"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#e7a9c6]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#B8CDE2]"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export default function AdminSeriesPage() {
                       type: event.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-2.5 text-sm outline-none focus:border-[#e7a9c6]"
+                  className="w-full rounded-xl border border-white/10 bg-[#172536] px-3 py-2.5 text-sm outline-none focus:border-[#B8CDE2]"
                 >
                   <option value="MANHWA">MANHWA</option>
                   <option value="MANGA">MANGA</option>
@@ -306,7 +306,7 @@ export default function AdminSeriesPage() {
                     }))
                   }
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#e7a9c6]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#B8CDE2]"
                 />
               </div>
 
@@ -325,7 +325,7 @@ export default function AdminSeriesPage() {
                   }
                   rows={4}
                   placeholder="Deskripsi series..."
-                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#e7a9c6]"
+                  className="w-full resize-none rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm outline-none focus:border-[#B8CDE2]"
                 />
               </div>
 
@@ -334,7 +334,7 @@ export default function AdminSeriesPage() {
             <button
               type="submit"
               disabled={saving}
-              className="mt-5 rounded-xl bg-[#e7a9c6] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
+              className="mt-5 rounded-xl bg-[#B8CDE2] px-6 py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
               {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Series'}
             </button>
@@ -354,7 +354,7 @@ export default function AdminSeriesPage() {
                 setSearch(event.target.value)
               }
               placeholder="Cari judul atau slug..."
-              className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-black/30 px-4 text-sm outline-none focus:border-[#e7a9c6]"
+              className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-black/30 px-4 text-sm outline-none focus:border-[#B8CDE2]"
             />
 
             <select
@@ -363,7 +363,7 @@ export default function AdminSeriesPage() {
                 setType(event.target.value)
                 setPage(1)
               }}
-              className="min-h-[44px] rounded-xl border border-white/10 bg-[#211923] px-4 text-sm outline-none focus:border-[#e7a9c6]"
+              className="min-h-[44px] rounded-xl border border-white/10 bg-[#172536] px-4 text-sm outline-none focus:border-[#B8CDE2]"
             >
               <option value="">Semua Tipe</option>
               <option value="MANHWA">MANHWA</option>
@@ -375,7 +375,7 @@ export default function AdminSeriesPage() {
 
             <button
               type="submit"
-              className="min-h-[44px] rounded-xl bg-[#e7a9c6] px-6 text-sm font-semibold text-black"
+              className="min-h-[44px] rounded-xl bg-[#B8CDE2] px-6 text-sm font-semibold text-black"
             >
               Cari
             </button>
@@ -460,7 +460,7 @@ export default function AdminSeriesPage() {
                         </span>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => startEdit(item)} className="rounded-lg border border-[#e7a9c6]/20 px-3 py-2 text-xs text-[#f3dce8] hover:bg-[#e7a9c6]/10">Edit Karya</button>
+                        <button type="button" onClick={() => startEdit(item)} className="rounded-lg border border-[#B8CDE2]/20 px-3 py-2 text-xs text-[#DCE7F2] hover:bg-[#B8CDE2]/10">Edit Karya</button>
                         <button type="button" onClick={() => void togglePublished(item)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/5">{item.published ? "Arsipkan" : "Terbitkan"}</button>
                         <button type="button" onClick={() => void deleteSeries(item)} className="rounded-lg border border-red-300/20 px-3 py-2 text-xs text-red-200 hover:bg-red-400/10">Hapus Karya</button>
                       </div>
