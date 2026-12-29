@@ -47,8 +47,7 @@ function isOwnedBannerImage(value: string): boolean {
       parts[0] === process.env.CLOUDINARY_CLOUD_NAME &&
       parts[1] === 'image' &&
       parts[2] === 'upload' &&
-      parts.includes('ellaria') &&
-      parts.includes('banners')
+      parts.some((part, index) => part === 'ellaria' && parts[index + 1] === 'banners')
   } catch {
     return false
   }
@@ -126,15 +125,15 @@ export async function POST(req: Request) {
     const banner = await prisma.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
       const banner = await tx.banner.create({
-      data: {
-        title: title || null,
-        description: description || null,
-        image,
-        link: link || null,
-        order: Number.isFinite(order) ? order : 0,
-        isActive: true,
-      },
-    })
+        data: {
+          title: title || null,
+          description: description || null,
+          image,
+          link: link || null,
+          order: Number.isFinite(order) ? order : 0,
+          isActive: true,
+        },
+      })
       await tx.auditLog.create({
         data: {
           userId: session.user.id,
