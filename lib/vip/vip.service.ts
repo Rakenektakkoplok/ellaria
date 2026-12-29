@@ -22,25 +22,44 @@ export class VIPService {
     planId: string,
     grantedBy?: string
   ) {
-    const plan = await prisma.vIPPlan.findUnique({
-      where: { id: planId },
-    })
+    return prisma.$transaction(async (tx) => {
+      const [user, plan] = await Promise.all([
+        tx.user.findUnique({
+          where: { id: userId },
+          select: { id: true, isBanned: true },
+        }),
+        tx.vIPPlan.findUnique({
+          where: { id: planId },
+          select: { id: true, name: true, days: true, isActive: true },
+        }),
+      ])
 
-    if (!plan) {
-      throw new Error('VIP plan tidak ditemukan')
-    }
+      if (!user || user.isBanned) throw new Error('VIP_TARGET_UNAVAILABLE')
+      if (!plan || !plan.isActive || !Number.isSafeInteger(plan.days) || plan.days <= 0) {
+        throw new Error('VIP_PLAN_UNAVAILABLE')
+      }
 
-    const now = new Date()
-    const existing = await prisma.userVIP.findUnique({ where: { userId } })
-    const isCurrentlyActive = Boolean(existing && existing.expiresAt > now)
-    const startedAt = isCurrentlyActive ? existing!.startedAt : now
-    const expiresAt = addDays(
-      isCurrentlyActive ? existing!.expiresAt : now,
-      plan.days
-    )
+      if (grantedBy) {
+        const actor = await tx.user.findUnique({
+          where: { id: grantedBy },
+          select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+        })
+        const allowed = Boolean(
+          actor &&
+          !actor.isBanned &&
+          (actor.role === 'FOUNDER' ||
+            actor.role === 'ADMIN' ||
+            actor.userRoles.some((item) => item.role === 'FOUNDER' || item.role === 'ADMIN'))
+        )
+        if (!allowed) throw new Error('VIP_GRANT_ACCESS_REVOKED')
+      }
 
-    return await prisma.$transaction(async (tx) => {
-      // userId is unique: extend an active VIP or reactivate its existing row.
+      const now = new Date()
+      const existing = await tx.userVIP.findUnique({ where: { userId } })
+      const isCurrentlyActive = Boolean(existing && existing.expiresAt > now)
+      const startedAt = isCurrentlyActive ? existing!.startedAt : now
+      const expiresAt = addDays(isCurrentlyActive ? existing!.expiresAt : now, plan.days)
+
       const vip = await tx.userVIP.upsert({
         where: { userId },
         create: {
@@ -75,7 +94,7 @@ export class VIPService {
       })
 
       return vip
-    })
+    }, { isolationLevel: 'Serializable' })
   }
 
   static async getBenefits(userId: string) {
