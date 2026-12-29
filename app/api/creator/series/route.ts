@@ -86,7 +86,14 @@ export async function GET() {
     const canManageAll = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
 
     const series = await prisma.series.findMany({
-      where: canManageAll ? {} : { ownerId: session.user.id },
+      where: canManageAll
+        ? {}
+        : {
+            OR: [
+              { ownerId: session.user.id },
+              { creator: { is: { userId: session.user.id } } },
+            ],
+          },
       include: {
         genres: { include: { genre: true } },
         _count: {
