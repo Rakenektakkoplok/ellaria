@@ -383,6 +383,60 @@ export async function POST(req: Request) {
       )
     }
 
+    if (data.folder === 'chapters' && data.chapterId) {
+      const stillAllowed = await prisma.$transaction(async (tx) => {
+        const actor = await tx.user.findUnique({
+          where: { id: user.id },
+          select: {
+            isBanned: true,
+            role: true,
+            userRoles: { select: { role: true } },
+          },
+        })
+        if (!actor || actor.isBanned) return false
+
+        const currentRoles = [
+          actor.role,
+          ...actor.userRoles.map((item) => item.role),
+        ]
+        const canManageAllNow = currentRoles.some((role) =>
+          ['ADMIN', 'FOUNDER'].includes(role)
+        )
+        const canCreateNow = currentRoles.some((role) =>
+          ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
+        )
+        if (!canCreateNow) return false
+
+        const currentChapter = await tx.chapter.findFirst({
+          where: {
+            id: data.chapterId,
+            ...(canManageAllNow
+              ? {}
+              : {
+                  series: {
+                    OR: [
+                      { ownerId: user.id },
+                      { creator: { is: { userId: user.id } } },
+                    ],
+                  },
+                }),
+          },
+          select: { id: true },
+        })
+        return Boolean(currentChapter)
+      }, { isolationLevel: 'Serializable' })
+
+      if (!stillAllowed) {
+        return NextResponse.json(
+          { success: false, message: 'Akses upload chapter sudah tidak tersedia.' },
+          {
+            status: 403,
+            headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+          }
+        )
+      }
+    }
+
     if (
       data.folder === 'avatars' ||
       data.folder === 'covers' ||
@@ -407,6 +461,8 @@ export async function POST(req: Request) {
           mimeType: data.mimeType,
           size: buffer.length,
         },
+      }, {
+        headers: { 'Cache-Control': 'private, no-store, max-age=0' },
       })
     }
 
@@ -437,8 +493,24 @@ export async function POST(req: Request) {
         mimeType: data.mimeType,
         size: buffer.length,
       },
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Hak akses sedang diperbarui. Muat ulang lalu coba lagi.' },
+        {
+          status: 409,
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        }
+      )
+    }
     console.error('POST /api/upload:', error)
 
     return NextResponse.json(
