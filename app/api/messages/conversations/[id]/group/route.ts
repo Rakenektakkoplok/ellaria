@@ -101,6 +101,9 @@ export async function PATCH(req: Request, { params }: Context) {
     const name = typeof payload.name === 'string' ? payload.name.trim() : ''
 
     const result = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
+      if (!actor || actor.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
+
       const currentGroup = await tx.conversation.findFirst({
         where: { id: routeParams.id, isGroup: true, participants: { some: { userId } } },
         include: {
@@ -206,6 +209,9 @@ export async function POST(req: Request, { params }: Context) {
     if (!usernames.length || usernames.length > 20) return json({ success: false, message: 'Masukkan 1 sampai 20 username.' }, 400)
 
     await prisma.$transaction(async (tx) => {
+      const actorAccount = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
+      if (!actorAccount || actorAccount.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
+
       const currentGroup = await tx.conversation.findFirst({
         where: {
           id: group.id,
@@ -299,6 +305,9 @@ export async function DELETE(req: Request, { params }: Context) {
     const targetUsername = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
 
     const result = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
+      if (!actor || actor.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
+
       const currentGroup = await tx.conversation.findFirst({
         where: { id: routeParams.id, isGroup: true, participants: { some: { userId } } },
         include: {
