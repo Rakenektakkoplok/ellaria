@@ -146,58 +146,58 @@ export default function AdminCoinPackagesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#172536] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-6xl">
-        <Link href="/admin/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm text-rose-200/70 transition hover:text-rose-100">
+        <Link href="/admin/dashboard" className="mb-5 inline-flex items-center gap-2 text-sm text-sky-200/70 transition hover:text-slate-100">
           <ArrowLeft className="h-4 w-4" /> Kembali ke Dashboard
         </Link>
 
         <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-200/55">Ellaria Finance</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200/55">Ellaria Finance</p>
             <h1 className="mt-1 font-[Cambria,Georgia,serif] text-xl font-bold tracking-tight md:text-2xl">Kelola Paket Coin</h1>
-            <p className="mt-2 max-w-2xl text-sm text-rose-200/60">Atur jumlah koin, harga Rupiah, dan ketersediaan paket yang tampil di Coin Center.</p>
+            <p className="mt-2 max-w-2xl text-sm text-sky-200/60">Atur jumlah koin, harga Rupiah, dan ketersediaan paket yang tampil di Coin Center.</p>
           </div>
-          <button type="button" onClick={loadPackages} disabled={loading || saving} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-rose-100 transition hover:bg-white/[0.08] disabled:opacity-50">
+          <button type="button" onClick={loadPackages} disabled={loading || saving} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-100 transition hover:bg-white/[0.08] disabled:opacity-50">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </header>
 
-        {error && <div className="mb-5 rounded-xl border border-rose-300/15 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</div>}
+        {error && <div className="mb-5 rounded-xl border border-sky-300/15 bg-sky-400/10 p-4 text-sm text-sky-200">{error}</div>}
         {message && <div className="mb-5 rounded-xl border border-emerald-300/15 bg-emerald-400/10 p-4 text-sm text-emerald-200">{message}</div>}
 
-        <section className="mb-5 rounded-xl border border-rose-200/10 bg-gradient-to-br from-rose-300/[0.08] to-rose-500/[0.03] p-4 shadow-md shadow-black/10">
+        <section className="mb-5 rounded-xl border border-sky-200/10 bg-gradient-to-br from-sky-300/[0.08] to-sky-500/[0.03] p-4 shadow-md shadow-black/10">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200/10 bg-rose-300/10 text-rose-200"><Coins className="h-5 w-5" /></div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200/10 bg-sky-300/10 text-sky-200"><Coins className="h-5 w-5" /></div>
             <div>
               <h2 className="font-semibold">{editingId ? 'Edit Paket' : 'Buat Paket Baru'}</h2>
-              <p className="text-xs text-rose-200/50">Harga disimpan sebagai Rupiah utuh, tanpa desimal.</p>
+              <p className="text-xs text-sky-200/50">Harga disimpan sebagai Rupiah utuh, tanpa desimal.</p>
             </div>
           </div>
 
           <form onSubmit={savePackage} className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-2 text-sm text-rose-100/75">
+            <label className="space-y-2 text-sm text-slate-100/75">
               Nama paket
-              <input required maxLength={80} value={form.name} onChange={(e) => setForm((v) => ({ ...v, name: e.target.value }))} placeholder="Contoh: Paket Pemula" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-rose-300/40" />
+              <input required maxLength={80} value={form.name} onChange={(e) => setForm((v) => ({ ...v, name: e.target.value }))} placeholder="Contoh: Paket Pemula" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-sky-300/40" />
             </label>
-            <label className="space-y-2 text-sm text-rose-100/75">
+            <label className="space-y-2 text-sm text-slate-100/75">
               Deskripsi
-              <input maxLength={240} value={form.description} onChange={(e) => setForm((v) => ({ ...v, description: e.target.value }))} placeholder="Keterangan singkat (opsional)" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-rose-300/40" />
+              <input maxLength={240} value={form.description} onChange={(e) => setForm((v) => ({ ...v, description: e.target.value }))} placeholder="Keterangan singkat (opsional)" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-sky-300/40" />
             </label>
-            <label className="space-y-2 text-sm text-rose-100/75">
+            <label className="space-y-2 text-sm text-slate-100/75">
               Jumlah Coin
-              <input required type="number" min="1" step="1" value={form.coins} onChange={(e) => setForm((v) => ({ ...v, coins: e.target.value }))} placeholder="100" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-rose-300/40" />
+              <input required type="number" min="1" step="1" value={form.coins} onChange={(e) => setForm((v) => ({ ...v, coins: e.target.value }))} placeholder="100" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-sky-300/40" />
             </label>
-            <label className="space-y-2 text-sm text-rose-100/75">
+            <label className="space-y-2 text-sm text-slate-100/75">
               Harga (Rupiah)
-              <input required type="number" min="1" step="1" value={form.price} onChange={(e) => setForm((v) => ({ ...v, price: e.target.value }))} placeholder="10000" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-rose-300/40" />
+              <input required type="number" min="1" step="1" value={form.price} onChange={(e) => setForm((v) => ({ ...v, price: e.target.value }))} placeholder="10000" className="w-full rounded-xl border border-white/10 bg-[#160f18]/80 px-4 py-3 text-white outline-none transition focus:border-sky-300/40" />
             </label>
             <div className="flex flex-wrap gap-2 md:col-span-2">
-              <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500/90 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500/90 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:opacity-50">
                 {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : editingId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Paket'}
               </button>
-              {editingId && <button type="button" onClick={resetForm} className="rounded-xl border border-white/10 px-5 py-3 text-sm text-rose-200 transition hover:bg-white/5">Batal Edit</button>}
+              {editingId && <button type="button" onClick={resetForm} className="rounded-xl border border-white/10 px-5 py-3 text-sm text-sky-200 transition hover:bg-white/5">Batal Edit</button>}
             </div>
           </form>
         </section>
@@ -206,13 +206,13 @@ export default function AdminCoinPackagesPage() {
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
               <h2 className="font-semibold">Daftar Paket</h2>
-              <p className="mt-1 text-xs text-rose-200/45">{packages.length} paket terdaftar</p>
+              <p className="mt-1 text-xs text-sky-200/45">{packages.length} paket terdaftar</p>
             </div>
           </div>
           {loading ? (
-            <div className="p-10 text-center text-sm text-rose-200/50">Memuat paket...</div>
+            <div className="p-10 text-center text-sm text-sky-200/50">Memuat paket...</div>
           ) : packages.length === 0 ? (
-            <div className="p-10 text-center text-sm text-rose-200/50">Belum ada paket. Buat paket pertama di atas.</div>
+            <div className="p-10 text-center text-sm text-sky-200/50">Belum ada paket. Buat paket pertama di atas.</div>
           ) : (
             <div className="divide-y divide-white/[0.06]">
               {packages.map((item) => (
@@ -220,18 +220,18 @@ export default function AdminCoinPackagesPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold">{item.name}</h3>
-                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.isActive ? 'bg-emerald-300/10 text-emerald-200' : 'bg-rose-200/10 text-rose-200/55'}`}>{item.isActive ? 'Aktif' : 'Nonaktif'}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.isActive ? 'bg-emerald-300/10 text-emerald-200' : 'bg-sky-200/10 text-sky-200/55'}`}>{item.isActive ? 'Aktif' : 'Nonaktif'}</span>
                     </div>
-                    <p className="mt-1 text-sm text-rose-200/55">{item.description || 'Tanpa deskripsi'}</p>
+                    <p className="mt-1 text-sm text-sky-200/55">{item.description || 'Tanpa deskripsi'}</p>
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                      <span className="font-semibold text-rose-200">{coinNumber(item.coins)} Coin</span>
-                      <span className="text-rose-100/75">{rupiah(item.price)}</span>
-                      <span className="text-xs text-rose-200/40">{item._count.payments} pembayaran terkait</span>
+                      <span className="font-semibold text-sky-200">{coinNumber(item.coins)} Coin</span>
+                      <span className="text-slate-100/75">{rupiah(item.price)}</span>
+                      <span className="text-xs text-sky-200/40">{item._count.payments} pembayaran terkait</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button type="button" onClick={() => editPackage(item)} disabled={saving} className="rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-rose-100 transition hover:bg-white/5 disabled:opacity-50">Edit</button>
-                    <button type="button" onClick={() => toggleActive(item)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-rose-200/15 px-4 py-2.5 text-xs font-semibold text-rose-100 transition hover:bg-rose-200/10 disabled:opacity-50">
+                    <button type="button" onClick={() => editPackage(item)} disabled={saving} className="rounded-xl border border-white/10 px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:bg-white/5 disabled:opacity-50">Edit</button>
+                    <button type="button" onClick={() => toggleActive(item)} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-sky-200/15 px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:bg-sky-200/10 disabled:opacity-50">
                       <ToggleLeft className="h-4 w-4" /> {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                     </button>
                   </div>
@@ -240,7 +240,7 @@ export default function AdminCoinPackagesPage() {
             </div>
           )}
         </section>
-        <p className="mt-4 text-xs leading-5 text-rose-200/40">Catatan: paket tidak dihapus permanen agar riwayat pembayaran lama tetap utuh. Harga dan jumlah coin tidak dapat diubah saat masih ada pembayaran yang menunggu.</p>
+        <p className="mt-4 text-xs leading-5 text-sky-200/40">Catatan: paket tidak dihapus permanen agar riwayat pembayaran lama tetap utuh. Harga dan jumlah coin tidak dapat diubah saat masih ada pembayaran yang menunggu.</p>
       </div>
     </main>
   )
