@@ -57,6 +57,13 @@ export async function POST(req: Request) {
       )
     }
 
+    if (comment.userId === session.user.id) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu tidak dapat melaporkan komentar milik sendiri.' },
+        { status: 400 }
+      )
+    }
+
     const report = await prisma.$transaction(async (tx) => {
       const existingReport = await tx.commentReport.findFirst({
         where: {
