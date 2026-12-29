@@ -174,9 +174,9 @@ export default function TranslationEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#302331] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#172536] text-white">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="animate-spin text-[#f3dce8]" size={28} />
+          <Loader2 className="animate-spin text-[#DCE7F2]" size={28} />
           <p className="text-xs text-white/40">
             Memuat ruang penerjemahan...
           </p>
@@ -187,14 +187,14 @@ export default function TranslationEditorPage() {
 
   if (!task) {
     return (
-      <main className="min-h-screen bg-[#302331] px-3 py-8 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#4b3947]/80 p-4 text-center shadow-md backdrop-blur-md">
+      <main className="min-h-screen bg-[#172536] px-3 py-8 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#1B2A3D]/80 p-4 text-center shadow-md backdrop-blur-md">
           <AlertCircle className="mx-auto mb-4 text-red-200" size={30} />
           <h1 className="text-xl font-semibold">Tugas tidak tersedia</h1>
           <p className="mt-2 text-sm text-white/45">{error}</p>
           <Link
             href="/translator"
-            className="mt-6 inline-flex rounded-xl border border-[#f3dce8]/20 bg-[#f3dce8]/10 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#f3dce8]/15"
+            className="mt-6 inline-flex rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/10 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#DCE7F2]/15"
           >
             Kembali ke Translator Studio
           </Link>
@@ -228,17 +228,17 @@ export default function TranslationEditorPage() {
           : 'Tugas baru'
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-5">
+    <main className="relative min-h-screen overflow-hidden bg-[#172536] px-3 pb-24 pt-4 text-white sm:px-5 sm:pt-5">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#e7a9c6]/[0.055] blur-3xl" />
-        <div className="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#e7a9c6]/[0.055] blur-3xl" />
+        <div className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#B8CDE2]/[0.055] blur-3xl" />
+        <div className="absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#B8CDE2]/[0.055] blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-7xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/translator"
-            className="inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#f3dce8]"
+            className="inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#DCE7F2]"
           >
             <ArrowLeft size={17} />
             Translator Studio
@@ -255,8 +255,8 @@ export default function TranslationEditorPage() {
           </button>
         </div>
 
-        <header className="overflow-hidden rounded-2xl border border-[#f3dce8]/[0.12] bg-gradient-to-br from-[#493747]/90 via-[#4b3947]/95 to-[#302331] p-5 shadow-[0_20px_65px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:p-7">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#f3dce8]/80">
+        <header className="overflow-hidden rounded-2xl border border-[#DCE7F2]/[0.12] bg-gradient-to-br from-[#493747]/90 via-[#1B2A3D]/95 to-[#172536] p-5 shadow-[0_20px_65px_rgba(0,0,0,0.2)] backdrop-blur-2xl sm:p-7">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#DCE7F2]/80">
             <Languages size={15} />
             {task.sourceLanguage} → {task.targetLanguage}
             <span className="mx-1 h-1 w-1 rounded-full bg-white/30" />
@@ -280,9 +280,9 @@ export default function TranslationEditorPage() {
                   : isRevisionRequested
                     ? 'border-amber-100/20 bg-amber-100/10 text-amber-100'
                     : isSubmitted
-                      ? 'border-[#f3dce8]/20 bg-[#f3dce8]/10 text-[#f3dce8]'
+                      ? 'border-[#DCE7F2]/20 bg-[#DCE7F2]/10 text-[#DCE7F2]'
                       : task.status === 'IN_PROGRESS'
-                        ? 'border-[#f3dce8]/20 bg-[#f3dce8]/10 text-[#f3dce8]'
+                        ? 'border-[#DCE7F2]/20 bg-[#DCE7F2]/10 text-[#DCE7F2]'
                         : 'border-white/15 bg-white/[0.06] text-white/65'
               }`}
             >
@@ -329,7 +329,7 @@ export default function TranslationEditorPage() {
 
         {isSubmitted && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#d9a0bd]/20 bg-[#d9a0bd]/[0.07] p-4 text-[#fff7fa]">
-            <Clock3 size={19} className="mt-0.5 shrink-0 text-[#f3dce8]" />
+            <Clock3 size={19} className="mt-0.5 shrink-0 text-[#DCE7F2]" />
             <div>
               <p className="text-sm font-semibold">
                 Terjemahan sedang diperiksa
@@ -390,10 +390,10 @@ export default function TranslationEditorPage() {
 
         <div className={`mt-4 grid items-start gap-4 ${showSource ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
           {showSource && (
-            <section className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#302331]/75 shadow-[0_14px_45px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+            <section className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#172536]/75 shadow-[0_14px_45px_rgba(0,0,0,0.12)] backdrop-blur-xl">
               <div className="border-b border-white/[0.08] bg-white/[0.025] px-5 py-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen size={17} className="text-[#f3dce8]/75" />
+                  <BookOpen size={17} className="text-[#DCE7F2]/75" />
                   <h3 className="font-semibold">Naskah asli</h3>
                 </div>
                 <p className="mt-1 text-xs text-white/40">
@@ -407,10 +407,10 @@ export default function TranslationEditorPage() {
             </section>
           )}
 
-          <section className="overflow-hidden rounded-2xl border border-[#f3dce8]/[0.13] bg-[#302331]/85 shadow-[0_14px_45px_rgba(0,0,0,0.16)] backdrop-blur-xl">
-            <div className="border-b border-white/[0.08] bg-[#f3dce8]/[0.035] px-5 py-4">
+          <section className="overflow-hidden rounded-2xl border border-[#DCE7F2]/[0.13] bg-[#172536]/85 shadow-[0_14px_45px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+            <div className="border-b border-white/[0.08] bg-[#DCE7F2]/[0.035] px-5 py-4">
               <div className="flex items-center gap-2">
-                <Languages size={17} className="text-[#f3dce8]/80" />
+                <Languages size={17} className="text-[#DCE7F2]/80" />
                 <h3 className="font-semibold">Hasil terjemahan</h3>
                 {isLocked && (
                   <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white/45">
@@ -470,7 +470,7 @@ export default function TranslationEditorPage() {
                     type="button"
                     onClick={() => void saveTranslation(true)}
                     disabled={isBusy || !content.trim()}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#f3dce8]/20 bg-[#f3dce8]/15 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#f3dce8]/20 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/15 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#DCE7F2]/20 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                   >
                     {submitting ? (
                       <Loader2 size={16} className="animate-spin" />
@@ -495,7 +495,7 @@ export default function TranslationEditorPage() {
         </div>
 
         <div className="mt-5 flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
-          <FileText size={16} className="mt-0.5 shrink-0 text-[#f3dce8]/50" />
+          <FileText size={16} className="mt-0.5 shrink-0 text-[#DCE7F2]/50" />
           <p className="text-xs leading-6 text-white/40">
             Mengirim terjemahan tidak langsung menerbitkan chapter.
             Naskah Creator tetap aman dan tidak ditimpa oleh hasil terjemahan.
