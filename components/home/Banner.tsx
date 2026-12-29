@@ -90,8 +90,8 @@ export default function Banner() {
 
   return (
     <section className="px-3 py-3 sm:px-4 sm:py-4">
-      <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[20px] border border-rose-100/15 bg-[#241d27] shadow-[0_6px_18px_rgba(0,0,0,0.18)] md:grid-cols-[1fr_1fr]">
-        <div className="relative order-1 min-h-[160px] overflow-hidden bg-gradient-to-br from-[#4b3947] via-[#382c39] to-[#241d27] sm:min-h-[210px] md:order-2 md:min-h-[280px]">
+      <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[20px] border border-slate-100/15 bg-[#241d27] shadow-[0_6px_18px_rgba(0,0,0,0.18)] md:grid-cols-[1fr_1fr]">
+        <div className="relative order-1 min-h-[160px] overflow-hidden bg-gradient-to-br from-[#4b3947] via-[#1B2A3D] to-[#241d27] sm:min-h-[210px] md:order-2 md:min-h-[280px]">
           {banner?.image && (
             <img
               key={banner.id}
@@ -114,7 +114,7 @@ export default function Banner() {
               </button>
               <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
                 {banners.map((item, index) => (
-                  <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Pilih banner ${index + 1}`} aria-current={index === safeIndex} className={`h-1.5 rounded-full transition-all ${index === safeIndex ? 'w-7 bg-rose-100' : 'w-1.5 bg-white/55'}`} />
+                  <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Pilih banner ${index + 1}`} aria-current={index === safeIndex} className={`h-1.5 rounded-full transition-all ${index === safeIndex ? 'w-7 bg-slate-100' : 'w-1.5 bg-white/55'}`} />
                 ))}
               </div>
             </>
@@ -127,7 +127,7 @@ export default function Banner() {
         </div>
 
         <div className="relative order-2 flex min-w-0 flex-col items-start justify-center px-4 py-5 sm:px-6 sm:py-7 md:order-1 md:px-8">
-          <span className="inline-flex rounded-full border border-rose-100/20 bg-rose-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-rose-100/90">
+          <span className="inline-flex rounded-full border border-slate-100/20 bg-slate-100/[0.1] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-100/90">
             {isLoading ? 'Ellaria Featured' : hasError ? 'Ellaria' : 'Featured Comic & Novel'}
           </span>
           <h1 className="mt-2 max-w-xl font-[var(--font-dm-serif)] text-xl leading-tight text-white sm:text-2xl md:text-3xl">
@@ -137,7 +137,7 @@ export default function Banner() {
             {isLoading ? 'Sedang mengambil karya pilihan.' : hasError ? 'Coba muat ulang halaman beberapa saat lagi.' : description}
           </p>
           {!isLoading && !hasError && banner && (
-            <Link href={href} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-100/25 bg-rose-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-rose-100/[0.25]">
+            <Link href={href} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-100/25 bg-slate-100/[0.16] px-4 py-2.5 text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition hover:bg-slate-100/[0.25]">
               Baca Sekarang <span aria-hidden="true">›</span>
             </Link>
           )}
