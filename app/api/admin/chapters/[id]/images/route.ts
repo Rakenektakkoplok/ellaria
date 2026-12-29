@@ -55,12 +55,17 @@ async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: st
 
   const chapter = await tx.chapter.findUnique({
     where: { id: chapterId },
-    select: { id: true, series: { select: { owner: { select: { role: true, userRoles: { select: { role: true } } } } } } },
+    select: { id: true, series: { select: {
+      owner: { select: { role: true, userRoles: { select: { role: true } } } },
+      creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+    } } },
   })
   if (!chapter) throw new Error('CHAPTER_NOT_FOUND')
   const ownerRoles = new Set<Role>([
     ...(chapter.series.owner ? [chapter.series.owner.role] : []),
     ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+    ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+    ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
   ])
   if (ownerRoles.has(Role.FOUNDER) && !roles.has(Role.FOUNDER)) {
     throw new Error('FOUNDER_CONTENT_PROTECTED')
