@@ -121,7 +121,7 @@ export async function GET(req: Request) {
         })
       : allGenres
 
-    let results: any[] = []
+    let results: unknown[] = []
     let total = 0
 
     // SERIES
@@ -492,10 +492,10 @@ export async function GET(req: Request) {
     }
 
     // EXTRA RESULTS FOR "ALL"
-    let users: any[] = []
-    let translators: any[] = []
-    let creators: any[] = []
-    let communities: any[] = []
+    let users: unknown[] = []
+    let translators: unknown[] = []
+    let creators: unknown[] = []
+    let communities: unknown[] = []
 
     let usersTotal = 0
     let translatorsTotal = 0

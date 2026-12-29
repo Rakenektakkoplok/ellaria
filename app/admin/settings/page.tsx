@@ -67,12 +67,17 @@ export default function AdminSettingsPage() {
 
             setSchemes(
               Array.isArray(policy.schemes)
-                ? policy.schemes.map((scheme: any) => ({
-                    key: String(scheme.key ?? ''),
-                    name: String(scheme.name ?? ''),
-                    creatorSharePercent: String(scheme.creatorSharePercent ?? ''),
-                    active: Boolean(scheme.active),
-                  }))
+                ? policy.schemes.map((scheme: unknown) => {
+                    const item = scheme && typeof scheme === 'object' && !Array.isArray(scheme)
+                      ? scheme as Record<string, unknown>
+                      : {}
+                    return {
+                      key: String(item.key ?? ''),
+                      name: String(item.name ?? ''),
+                      creatorSharePercent: String(item.creatorSharePercent ?? ''),
+                      active: Boolean(item.active),
+                    }
+                  })
                 : []
             )
           }
