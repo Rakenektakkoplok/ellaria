@@ -99,10 +99,10 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101b2b] px-3 py-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 py-4 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-4">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#9FB8D4]">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[#e7a9c6]">
             Ellaria Control
           </p>
           <h1 className="mt-2 font-[Cambria,Georgia,serif] text-xl font-bold sm:text-2xl">Manajemen User</h1>
@@ -111,7 +111,7 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-[#9FB8D4]/15 bg-white/[0.04] p-3 sm:flex-row">
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-[#e7a9c6]/15 bg-white/[0.04] p-3 sm:flex-row">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -119,12 +119,12 @@ export default function AdminUsersPage() {
               if (event.key === 'Enter') loadUsers()
             }}
             placeholder="Cari username atau email..."
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-[#9FB8D4]"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none transition focus:border-[#e7a9c6]"
           />
           <button
             onClick={() => { setPage(1); void loadUsers(1) }}
             disabled={loading}
-            className="rounded-xl bg-[#9FB8D4] px-6 py-3 font-semibold transition hover:bg-[#DCE9F7] disabled:opacity-50"
+            className="rounded-xl bg-[#e7a9c6] px-6 py-3 font-semibold transition hover:bg-[#f3dce8] disabled:opacity-50"
           >
             Cari User
           </button>
@@ -154,7 +154,7 @@ export default function AdminUsersPage() {
               return (
                 <section
                   key={user.id}
-                  className="rounded-xl border border-[#9FB8D4]/15 bg-gradient-to-br from-[#9FB8D4]/[0.07] to-white/[0.02] p-3 shadow-sm shadow-black/10"
+                  className="rounded-xl border border-[#e7a9c6]/15 bg-gradient-to-br from-[#e7a9c6]/[0.07] to-white/[0.02] p-3 shadow-sm shadow-black/10"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
@@ -169,7 +169,7 @@ export default function AdminUsersPage() {
                         {roles.map((role) => (
                           <span
                             key={role}
-                            className="rounded-lg border border-[#9FB8D4]/20 bg-[#9FB8D4]/10 px-2.5 py-1 text-xs font-semibold text-[#E5EDF4]"
+                            className="rounded-lg border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-2.5 py-1 text-xs font-semibold text-[#f3e4ee]"
                           >
                             {role}
                           </span>
@@ -198,7 +198,7 @@ export default function AdminUsersPage() {
                       <button
                         disabled={isBusy}
                         onClick={() => updateUser(user.id, { action: 'COINS', amount: 10 }, '10 coin berhasil ditambahkan.')}
-                        className="rounded-xl border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-sm font-medium text-sky-200 hover:bg-sky-400/20 disabled:opacity-40"
+                        className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-3 py-2 text-sm font-medium text-rose-200 hover:bg-rose-400/20 disabled:opacity-40"
                       >
                         +10 Coin
                       </button>
@@ -214,7 +214,7 @@ export default function AdminUsersPage() {
                           ...current,
                           [user.id]: event.target.value as Role,
                         }))}
-                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1b1720] px-3 py-3 text-sm outline-none focus:border-[#9FB8D4]"
+                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1b1720] px-3 py-3 text-sm outline-none focus:border-[#e7a9c6]"
                       >
                         {roleOptions.map((role) => (
                           <option key={role} value={role}>{role}</option>
@@ -227,7 +227,7 @@ export default function AdminUsersPage() {
                           { role: selectedRole, roleAction: 'ADD' },
                           `Role ${selectedRole} berhasil ditambahkan.`
                         )}
-                        className="rounded-xl bg-[#9FB8D4] px-4 py-3 text-sm font-semibold hover:bg-[#DCE9F7] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-xl bg-[#e7a9c6] px-4 py-3 text-sm font-semibold hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Tambah Role
                       </button>
@@ -275,7 +275,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => void loadUsers(page + 1)}
                 disabled={loading || page >= totalPages}
-                className="rounded-xl border border-[#9FB8D4]/20 bg-[#9FB8D4]/10 px-4 py-2 text-xs font-semibold text-[#E5EDF4] hover:bg-[#9FB8D4]/15 disabled:opacity-35"
+                className="rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-4 py-2 text-xs font-semibold text-[#f3e4ee] hover:bg-[#e7a9c6]/15 disabled:opacity-35"
               >
                 Berikutnya
               </button>
