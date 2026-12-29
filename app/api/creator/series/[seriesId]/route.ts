@@ -409,13 +409,18 @@ export async function DELETE(
       include: {
         chapters: { include: { images: { select: { storageKey: true } } } },
         owner: { select: { role: true, userRoles: { select: { role: true } } } },
+        creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
       },
     })
     if (!series) {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan atau akses ditolak.' }, { status: 404 })
     }
 
-    const ownerRoles = new Set<Role>(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : [])
+    const ownerRoles = new Set<Role>([
+      ...(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : []),
+      ...(series.creator?.user ? [series.creator.user.role] : []),
+      ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+    ])
     const actor = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, userRoles: { select: { role: true } } },
@@ -477,12 +482,8 @@ export async function DELETE(
         },
         select: {
           id: true,
-          owner: {
-            select: {
-              role: true,
-              userRoles: { select: { role: true } },
-            },
-          },
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
         },
       })
 
@@ -490,11 +491,13 @@ export async function DELETE(
         throw new Error('SERIES_ACCESS_REVOKED')
       }
 
-      const currentOwnerRoles = new Set<Role>(
-        currentSeries.owner
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentSeries.owner
           ? [currentSeries.owner.role, ...currentSeries.owner.userRoles.map((item) => item.role)]
-          : []
-      )
+          : []),
+        ...(currentSeries.creator?.user ? [currentSeries.creator.user.role] : []),
+        ...(currentSeries.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
       if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
         throw new Error('SERIES_OWNER_PROTECTED')
       }
