@@ -28,6 +28,20 @@ async function getAdmin() {
   return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? user : null
 }
 
+async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(user ? [user.role] : []),
+    ...(user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!user || user.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
+    throw new Error('ADMIN_ACCESS_REVOKED')
+  }
+}
+
 function privateJson(body: unknown, status = 200) {
   return NextResponse.json(body, {
     status,
@@ -92,6 +106,7 @@ export async function POST(request: Request) {
     if ('error' in parsed) return privateJson({ success: false, message: parsed.error }, 400)
 
     const genre = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
       const created = await tx.genre.create({ data: parsed.value })
       await tx.auditLog.create({
         data: {
@@ -107,6 +122,9 @@ export async function POST(request: Request) {
 
     return privateJson({ success: true, data: genre, message: 'Genre berhasil dibuat.' }, 201)
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, 403)
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return privateJson({ success: false, message: 'Nama atau slug genre sudah digunakan.' }, 409)
     }
@@ -140,7 +158,6 @@ export async function PATCH(request: Request) {
 
     const updateData: Prisma.GenreUpdateInput = {}
     if (typeof payload.isActive === 'boolean') updateData.isActive = payload.isActive
-
     if (payload.name !== undefined || payload.slug !== undefined) {
       const parsed = parseGenre({
         name: payload.name ?? existing.name,
@@ -150,12 +167,14 @@ export async function PATCH(request: Request) {
       updateData.name = parsed.value.name
       updateData.slug = parsed.value.slug
     }
-
     if (!Object.keys(updateData).length) {
       return privateJson({ success: false, message: 'Tidak ada perubahan yang dikirim.' }, 400)
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
+      const current = await tx.genre.findUnique({ where: { id } })
+      if (!current) throw new Error('GENRE_NOT_FOUND')
       const result = await tx.genre.update({ where: { id }, data: updateData })
       await tx.auditLog.create({
         data: {
@@ -164,7 +183,7 @@ export async function PATCH(request: Request) {
           targetId: id,
           targetType: 'GENRE',
           details: {
-            previous: { name: existing.name, slug: existing.slug, isActive: existing.isActive },
+            previous: { name: current.name, slug: current.slug, isActive: current.isActive },
             current: { name: result.name, slug: result.slug, isActive: result.isActive },
           },
         },
@@ -174,6 +193,12 @@ export async function PATCH(request: Request) {
 
     return privateJson({ success: true, data: updated, message: 'Genre berhasil diperbarui.' })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, 403)
+    }
+    if (error instanceof Error && error.message === 'GENRE_NOT_FOUND') {
+      return privateJson({ success: false, message: 'Genre tidak ditemukan.' }, 404)
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return privateJson({ success: false, message: 'Nama atau slug genre sudah digunakan.' }, 409)
     }
