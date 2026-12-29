@@ -9,17 +9,12 @@ interface D1PreparedStatement {
   run(): Promise<{ success: boolean; meta?: { changes?: number } }>
   first<T = Record<string, unknown>>(): Promise<T | null>
 }
-interface GitHubRepository {
-  id?: number
-  full_name?: string
-}
 interface GitHubInstallation {
   id?: number
   account?: { login?: string; type?: string }
 }
 interface GitHubPayload {
   action?: string
-  repository?: GitHubRepository
   installation?: GitHubInstallation
 }
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
@@ -82,9 +77,6 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
     return json({ success: false, error: 'INVALID_JSON' }, 400)
   }
   const action = safeText(payload.action, 80)
-  const repositoryId = Number.isSafeInteger(payload.repository?.id)
-    ? String(payload.repository?.id)
-    : null
   const installationId = Number.isSafeInteger(payload.installation?.id)
     ? String(payload.installation?.id)
     : null
@@ -95,41 +87,62 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
   try {
     const inserted = await env.CLOUD_DB.prepare(
       `INSERT OR IGNORE INTO github_webhook_deliveries
-       (delivery_id, event_name, action, repository_id, installation_id, payload_sha256, processing_status)
-       VALUES (?, ?, ?, ?, ?, ?, 'ignored')`,
-    ).bind(deliveryId, eventName, action, repositoryId, installationId, digest).run()
+       (delivery_id, event_name, action, installation_id, payload_sha256, processing_status)
+       VALUES (?, ?, ?, ?, ?, 'processing')`,
+    ).bind(deliveryId, eventName, action, installationId, digest).run()
 
     if (!inserted.success) return json({ success: false, error: 'DELIVERY_RECORD_FAILED' }, 500)
     if ((inserted.meta?.changes ?? 0) === 0) {
-      return json({ success: true, duplicate: true, delivery_id: deliveryId })
+      const prior = await env.CLOUD_DB.prepare(
+        'SELECT processing_status FROM github_webhook_deliveries WHERE delivery_id = ? LIMIT 1',
+      ).bind(deliveryId).first<{ processing_status: string }>()
+      if (prior?.processing_status === 'failed') {
+        const retry = await env.CLOUD_DB.prepare(
+          `UPDATE github_webhook_deliveries SET processing_status = 'processing'
+           WHERE delivery_id = ? AND processing_status = 'failed'`,
+        ).bind(deliveryId).run()
+        if ((retry.meta?.changes ?? 0) === 0) {
+          return json({ success: true, duplicate: true, processing: true, delivery_id: deliveryId })
+        }
+      } else {
+        return json({
+          success: true,
+          duplicate: true,
+          processing: prior?.processing_status === 'processing',
+          delivery_id: deliveryId,
+        })
+      }
     }
 
-    if (eventName === 'installation' && installationId && accountLogin && accountType) {
-      if (action === 'created' || action === 'new_permissions_accepted') {
+    let finalStatus: 'processed' | 'ignored' = 'ignored'
+    if (eventName === 'installation' && installationId) {
+      if ((action === 'created' || action === 'new_permissions_accepted') && accountLogin && accountType) {
         await env.CLOUD_DB.prepare(
           `INSERT INTO github_installations
            (id, workspace_id, installation_id, account_login, account_type)
            VALUES (?, ?, ?, ?, ?)
            ON CONFLICT(installation_id) DO UPDATE SET
+             workspace_id = excluded.workspace_id,
              account_login = excluded.account_login,
              account_type = excluded.account_type`,
         ).bind(crypto.randomUUID(), env.CLOUD_WORKSPACE_ID, installationId, accountLogin, accountType).run()
-      } else if (action === 'deleted' || action === 'suspend') {
+        finalStatus = 'processed'
+      } else if (action === 'deleted') {
         await env.CLOUD_DB.prepare(
           'DELETE FROM github_installations WHERE installation_id = ? AND workspace_id = ?',
         ).bind(installationId, env.CLOUD_WORKSPACE_ID).run()
+        finalStatus = 'processed'
       }
+      // A suspension is temporary: keep the installation and repository links.
     }
 
     await env.CLOUD_DB.prepare(
-      `UPDATE github_webhook_deliveries SET processing_status = 'processed'
+      `UPDATE github_webhook_deliveries SET processing_status = ?
        WHERE delivery_id = ?`,
-    ).bind(deliveryId).run()
+    ).bind(finalStatus, deliveryId).run()
 
     return json({ success: true, accepted: true, event: eventName, action, delivery_id: deliveryId })
   } catch {
-    // The unique delivery ID prevents a retry from being applied twice. Failed rows
-    // are marked failed for operator review; the endpoint does not claim success.
     try {
       await env.CLOUD_DB.prepare(
         `UPDATE github_webhook_deliveries SET processing_status = 'failed'
