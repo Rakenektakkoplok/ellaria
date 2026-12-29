@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Role } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 
 import { authOptions } from '@/lib/auth/auth'
@@ -21,6 +21,51 @@ const imageSchema = z.object({
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
 })
+
+async function getAccessInTransaction(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  chapterId: string
+) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      isBanned: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!user || user.isBanned) return false
+
+  const roles = new Set<Role>([
+    user.role,
+    ...user.userRoles.map((item) => item.role),
+  ])
+  if (!roles.has(Role.CREATOR) && !roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER)) {
+    return false
+  }
+
+  const chapter = await tx.chapter.findUnique({
+    where: { id: chapterId },
+    select: {
+      series: {
+        select: {
+          ownerId: true,
+          creator: { select: { userId: true } },
+        },
+      },
+    },
+  })
+  if (!chapter) return false
+
+  return (
+    roles.has(Role.ADMIN) ||
+    roles.has(Role.FOUNDER) ||
+    chapter.series.ownerId === userId ||
+    chapter.series.creator?.userId === userId
+  )
+}
 
 async function getAccess(userId: string, chapterId: string) {
   const user = await prisma.user.findUnique({
@@ -223,105 +268,130 @@ export async function POST(
 
     const data = validated.data
 
-    const existing = await prisma.chapterImage.findUnique({
-      where: {
-        chapterId_pageNumber: {
-          chapterId: routeParams.chapterId,
-          pageNumber: data.pageNumber,
-        },
-      },
-      select: {
-        id: true,
-        storageKey: true,
-      },
-    })
-
     const scopedPrefix =
       `chapters/${session.user.id}/${routeParams.chapterId}/`
     const legacyPrefix = `chapters/${session.user.id}-`
     const scopedRemainder = data.storageKey.startsWith(scopedPrefix)
       ? data.storageKey.slice(scopedPrefix.length)
       : ''
-    // Uploads are stored as one generated filename directly inside the
-    // chapter folder. Reject nested paths and traversal-like keys even when
-    // the user-controlled prefix matches the current chapter.
     const isNewScopedKey =
       Boolean(scopedRemainder) &&
       !scopedRemainder.includes('/') &&
-      !scopedRemainder.includes('\\') &&
+      !scopedRemainder.includes('\\\\') &&
       !scopedRemainder.includes('..') &&
       !Array.from(scopedRemainder).some((character) => character.charCodeAt(0) < 32)
-    const isExistingLegacyKey =
-      data.storageKey.startsWith(legacyPrefix) &&
-      existing?.storageKey === data.storageKey
 
-    if (!isNewScopedKey && !isExistingLegacyKey) {
+    if (!isNewScopedKey && !data.storageKey.startsWith(legacyPrefix)) {
       return NextResponse.json(
         { success: false, message: 'Storage key tidak valid untuk chapter ini.' },
         { status: 400 }
       )
     }
 
-    const duplicate = await prisma.chapterImage.findFirst({
-      where: {
-        storageKey: data.storageKey,
-        ...(existing
-          ? { id: { not: existing.id } }
-          : {}),
-      },
-      select: {
-        id: true,
-      },
-    })
-
-    if (duplicate) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'File ini sudah digunakan oleh halaman lain.',
-        },
-        { status: 409 }
-      )
-    }
-
     const storage = getStorageProvider()
     const url = await storage.getUrl(data.storageKey)
 
-    const image = await prisma.chapterImage.upsert({
-      where: {
-        chapterId_pageNumber: {
+    const saved = await prisma.$transaction(async (tx) => {
+      const allowed = await getAccessInTransaction(
+        tx,
+        session.user.id,
+        routeParams.chapterId
+      )
+      if (!allowed) throw new Error('CHAPTER_IMAGE_ACCESS_REVOKED')
+
+      const existing = await tx.chapterImage.findUnique({
+        where: {
+          chapterId_pageNumber: {
+            chapterId: routeParams.chapterId,
+            pageNumber: data.pageNumber,
+          },
+        },
+        select: { id: true, storageKey: true },
+      })
+
+      const isExistingLegacyKey =
+        data.storageKey.startsWith(legacyPrefix) &&
+        existing?.storageKey === data.storageKey
+      if (!isNewScopedKey && !isExistingLegacyKey) {
+        throw new Error('CHAPTER_IMAGE_STORAGE_KEY_INVALID')
+      }
+
+      const duplicate = await tx.chapterImage.findFirst({
+        where: {
+          storageKey: data.storageKey,
+          ...(existing ? { id: { not: existing.id } } : {}),
+        },
+        select: { id: true },
+      })
+      if (duplicate) throw new Error('CHAPTER_IMAGE_ALREADY_USED')
+
+      const image = await tx.chapterImage.upsert({
+        where: {
+          chapterId_pageNumber: {
+            chapterId: routeParams.chapterId,
+            pageNumber: data.pageNumber,
+          },
+        },
+        create: {
           chapterId: routeParams.chapterId,
           pageNumber: data.pageNumber,
+          storageKey: data.storageKey,
+          url,
+          width: data.width,
+          height: data.height,
         },
-      },
-      create: {
-        chapterId: routeParams.chapterId,
-        pageNumber: data.pageNumber,
-        storageKey: data.storageKey,
-        url,
-        width: data.width,
-        height: data.height,
-      },
-      update: {
-        storageKey: data.storageKey,
-        url,
-        width: data.width,
-        height: data.height,
-      },
-    })
+        update: {
+          storageKey: data.storageKey,
+          url,
+          width: data.width,
+          height: data.height,
+        },
+      })
+
+      return { image, previousStorageKey: existing?.storageKey ?? null }
+    }, { isolationLevel: 'Serializable' })
 
     if (
-      existing &&
-      existing.storageKey !== data.storageKey
+      saved.previousStorageKey &&
+      saved.previousStorageKey !== data.storageKey
     ) {
-      await deleteStorageIfUnused(existing.storageKey)
+      await deleteStorageIfUnused(saved.previousStorageKey)
     }
 
     return NextResponse.json({
       success: true,
-      data: image,
+      data: saved.image,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_STORAGE_KEY_INVALID') {
+      return NextResponse.json(
+        { success: false, message: 'Storage key tidak valid untuk chapter ini.' },
+        { status: 400 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_IMAGE_ALREADY_USED') {
+      return NextResponse.json(
+        { success: false, message: 'File ini sudah digunakan oleh halaman lain.' },
+        { status: 409 }
+      )
+    }
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Halaman chapter sedang berubah. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
     if (
       typeof error === 'object' &&
       error !== null &&
