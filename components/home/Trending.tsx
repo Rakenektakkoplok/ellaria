@@ -18,7 +18,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-rose-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
               Pilihan pembaca
             </p>
             <h2 className="text-base font-bold text-white sm:text-xl">Trending</h2>
@@ -29,7 +29,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
 
           <Link
             href="/trending"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-rose-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -50,7 +50,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                 href={`/series/${item.slug}`}
                 className="group w-[116px] shrink-0 snap-start sm:w-[136px]"
               >
-                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-rose-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
+                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-slate-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -83,7 +83,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-rose-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                   {item.title}
                 </p>
                 <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
