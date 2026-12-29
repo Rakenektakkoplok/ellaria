@@ -225,7 +225,10 @@ export async function POST(req: Request) {
 
       const creatorProfile = chapter.series.creator
 
+      // Founder unlocks use unlimited virtual Coins and do not represent
+      // a paid purchase, so they must not create payable Creator earnings.
       if (
+        !isUnlimited &&
         creatorProfile &&
         creatorProfile.user.id !== userId &&
         creatorProfile.revenueSchemeKey
