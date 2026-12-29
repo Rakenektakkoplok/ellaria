@@ -346,8 +346,14 @@ export async function PUT(
           seriesId: true,
           series: {
             select: {
+              ownerId: true,
               owner: { select: { role: true, userRoles: { select: { role: true } } } },
-              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+              creator: {
+                select: {
+                  userId: true,
+                  user: { select: { role: true, userRoles: { select: { role: true } } } },
+                },
+              },
             },
           },
         },
@@ -364,6 +370,48 @@ export async function PUT(
       ]
       if (ownerRoles.includes('FOUNDER') && !actorRoles.includes('FOUNDER')) {
         return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
+      }
+
+      if (data.isPremium) {
+        const ownerId = currentChapter.series.creator?.userId ?? currentChapter.series.ownerId
+        if (!ownerId) {
+          return { ok: false as const, reason: 'REVENUE' as const }
+        }
+
+        const [profile, setting] = await Promise.all([
+          tx.creatorProfile.findUnique({
+            where: { userId: ownerId },
+            select: { revenueSchemeKey: true },
+          }),
+          tx.siteSetting.findUnique({
+            where: { key: 'creator_revenue_policy' },
+            select: { value: true },
+          }),
+        ])
+        const policySchema = z.object({
+          minCreatorSharePercent: z.number().min(0).max(100),
+          maxCreatorSharePercent: z.number().min(0).max(100),
+          schemes: z.array(z.object({
+            key: z.string(),
+            creatorSharePercent: z.number().min(0).max(100),
+            active: z.boolean(),
+          })),
+        })
+        const policy = policySchema.safeParse(setting?.value)
+        const validScheme = Boolean(
+          profile?.revenueSchemeKey &&
+          policy.success &&
+          policy.data.minCreatorSharePercent <= policy.data.maxCreatorSharePercent &&
+          policy.data.schemes.some((scheme) =>
+            scheme.key === profile.revenueSchemeKey &&
+            scheme.active &&
+            scheme.creatorSharePercent >= policy.data.minCreatorSharePercent &&
+            scheme.creatorSharePercent <= policy.data.maxCreatorSharePercent
+          )
+        )
+        if (!validScheme) {
+          return { ok: false as const, reason: 'REVENUE' as const }
+        }
       }
 
       const duplicate = await tx.chapter.findFirst({
