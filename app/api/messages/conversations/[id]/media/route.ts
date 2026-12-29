@@ -194,10 +194,6 @@ export async function POST(
       )
     }
 
-    // Keep track of the caller-scoped object until the message transaction
-    // succeeds; failed validation or persistence must not orphan uploads.
-    pendingStorageKey = storageKey
-
     if (content.length > 5000) {
       return respond(
         { success: false, message: 'Pesan maksimal 5.000 karakter' },
@@ -223,12 +219,20 @@ export async function POST(
       })
 
       if (!repliedMessage) {
+        try {
+          await deleteDirectMessageUpload(storageKey)
+        } catch (cleanupError) {
+          console.error('CLEANUP_FAILED_DM_MEDIA_UPLOAD:', cleanupError)
+        }
         return respond(
           { success: false, message: 'Pesan yang dibalas tidak ditemukan' },
           404
         )
       }
     }
+
+    // From this point onward, any failure must clean up the uploaded object.
+    pendingStorageKey = storageKey
 
     const verified = await verifyDirectMessageUpload(
       storageKey,
