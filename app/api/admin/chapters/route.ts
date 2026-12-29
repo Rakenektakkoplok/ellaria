@@ -52,7 +52,7 @@ export async function GET(req: Request) {
         where,
         skip: (page - 1) * limit,
         take: limit,
-        orderBy: [{ seriesId: 'asc' }, { chapterNumber: 'asc' }, { createdAt: 'desc' }],
+        orderBy: [{ seriesId: 'asc' }, { chapterNumber: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
         include: { series: { select: { id: true, title: true, slug: true } } },
       }),
       prisma.chapter.count({ where }),
