@@ -537,9 +537,9 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 <Link
                   key={item.id}
                   href={`/series/${item.slug}`}
-                  className="group overflow-hidden rounded-2xl border border-[#e7a9c6]/10 bg-[#4b3042]/80 transition hover:-translate-y-1 hover:border-[#e7a9c6]/30"
+                  className="group min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/75 transition hover:-translate-y-0.5 hover:border-[#e7a9c6]/30"
                 >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-[#211923]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#211923]">
                     {item.cover ? (
                       <img
                         src={item.cover}
