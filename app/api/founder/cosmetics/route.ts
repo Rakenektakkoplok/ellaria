@@ -33,6 +33,24 @@ const schema = z.object({
   isAvailable: z.boolean(),
 })
 
+function isOwnedCosmeticImage(value: string): boolean {
+  try {
+    const url = new URL(value)
+    const parts = url.pathname.split('/').filter(Boolean)
+    return url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      !url.search &&
+      !url.hash &&
+      Boolean(process.env.CLOUDINARY_CLOUD_NAME) &&
+      parts[0] === process.env.CLOUDINARY_CLOUD_NAME &&
+      parts[1] === 'image' &&
+      parts[2] === 'upload' &&
+      parts.some((part, index) => part === 'ellaria' && parts[index + 1] === 'cosmetics')
+  } catch {
+    return false
+  }
+}
+
 function fail(message: string, status = 400) {
   return NextResponse.json({ success: false, message }, { status })
 }
@@ -63,6 +81,7 @@ export async function POST(req: Request) {
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
+    if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail('Pilih gaya kosmetik.')
     const created = await prisma.$transaction(async (tx) => {
   const actor = await tx.user.findUnique({
@@ -119,6 +138,7 @@ export async function PATCH(req: Request) {
     if (!id.success || !parsed.success) return fail('Data perubahan kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
+    if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail(data.kind === 'chatBubble' ? 'Pilih gaya chat bubble.' : 'Pilih gaya efek banner.')
     const updated = await prisma.$transaction(async (tx) => {
   const actor = await tx.user.findUnique({
