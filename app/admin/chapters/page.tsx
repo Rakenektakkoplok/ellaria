@@ -283,8 +283,14 @@ export default function AdminChaptersPage() {
               chapterId: selectedId,
             }),
           })
-          const uj = await up.json()
-          if (!up.ok || !uj.success) throw new Error(uj.message || `Gagal upload ${item.file.name}`)
+          let uj: { success?: boolean; message?: string; data?: { storageKey?: string } } | null = null
+          try {
+            uj = await up.json() as { success?: boolean; message?: string; data?: { storageKey?: string } }
+          } catch {
+            if (up.status === 413) throw new Error('Gambar terlalu besar untuk dikirim ke server. Maksimal 3 MB per halaman.')
+            throw new Error('Server tidak memberikan respons upload yang valid.')
+          }
+          if (!up.ok || !uj?.success) throw new Error(uj?.message || `Gagal upload ${item.file.name}`)
           const uploadedStorageKey = typeof uj.data?.storageKey === 'string' ? uj.data.storageKey : ''
           if (!uploadedStorageKey) throw new Error('Server tidak mengembalikan storage key untuk file ini.')
 
