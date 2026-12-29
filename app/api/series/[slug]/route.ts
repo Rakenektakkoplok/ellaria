@@ -34,7 +34,7 @@ export async function GET(
             isPublished: true,
           },
           orderBy: [
-            { chapterNumber: 'desc' },
+            { chapterNumber: 'asc' },
             { createdAt: 'asc' },
             { id: 'asc' },
           ],
