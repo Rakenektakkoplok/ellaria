@@ -247,6 +247,7 @@ export default async function AdminDashboard() {
                 {isAdminOrFounder && <>
                   <Link href="/admin/payments" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Verifikasi Pembayaran</Link>
                   <Link href="/admin/coins/packages" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Paket Coins</Link>
+                  <Link href="/admin/coins/transactions" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Riwayat Coins</Link>
                   <Link href="/admin/vouchers" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Redeem Code</Link>
                   <Link href="/admin/settings" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80 transition hover:border-rose-200/30 hover:bg-rose-200/[0.07]">Pengaturan Sistem</Link>
                 </>}
