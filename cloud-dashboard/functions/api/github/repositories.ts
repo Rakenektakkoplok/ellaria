@@ -125,10 +125,10 @@ function pkcs1ToPkcs8(pkcs1: Uint8Array): Uint8Array {
 async function createAppJwt(env: Env): Promise<string> {
   const appId = env.GITHUB_APP_ID?.trim()
   const pem = env.GITHUB_APP_PRIVATE_KEY?.trim()
-  if (!appId || !/^\\d+$/.test(appId) || !pem) throw new Error('GITHUB_APP_NOT_CONFIGURED')
-  const normalized = pem.replace(/\\\\n/g, '\\n')
+  if (!appId || !/^\d+$/.test(appId) || !pem) throw new Error('GITHUB_APP_NOT_CONFIGURED')
+  const normalized = pem.replace(/\\n/g, '\n')
   const isPkcs1 = normalized.includes('-----BEGIN RSA PRIVATE KEY-----')
-  const base64 = normalized.replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----|-----END (?:RSA )?PRIVATE KEY-----|\\s/g, '')
+  const base64 = normalized.replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----|-----END (?:RSA )?PRIVATE KEY-----|\s/g, '')
   if (!base64) throw new Error('GITHUB_APP_KEY_INVALID')
   const rawKey = decode(base64)
   const keyBytes = isPkcs1 ? pkcs1ToPkcs8(rawKey) : rawKey
