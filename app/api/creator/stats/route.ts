@@ -167,6 +167,10 @@ export async function GET() {
         totalBookmarks,
         earnings,
       },
+    }, {
+      headers: {
+        'Cache-Control': 'private, no-store, max-age=0',
+      },
     })
   } catch (error) {
     console.error('GET /api/creator/stats error:', error)
