@@ -154,14 +154,14 @@ export default function BlockedUsersPage() {
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#101b2b] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#211923] text-white">
         <Loader2 className="h-5 w-5 animate-spin text-[#F0B7C8]" />
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#101b2b] px-4 pb-28 pt-6 text-white">
+    <main className="min-h-screen bg-[#211923] px-4 pb-28 pt-6 text-white">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/settings"
