@@ -164,45 +164,80 @@ export async function POST(req: Request, { params }: Context) {
       .map((value) => value.trim().replace(/^@/, '').toLowerCase()).filter(Boolean)))
     if (!usernames.length || usernames.length > 20) return json({ success: false, message: 'Masukkan 1 sampai 20 username.' }, 400)
 
-    const currentIds = new Set(group.participants.map((participant) => participant.userId))
-    const users = await prisma.user.findMany({
-      where: {
-        isBanned: false,
-        OR: usernames.map((username) => ({ username: { equals: username, mode: 'insensitive' as const } })),
-      },
-      select: { id: true, username: true, displayName: true, avatar: true },
-    })
-    const found = new Set(users.map((user) => user.username.toLowerCase()))
-    const missing = usernames.filter((username) => !found.has(username))
-    if (missing.length) return json({ success: false, message: `Username tidak ditemukan: ${missing.join(', ')}` }, 404)
+    const result = await prisma.$transaction(async (tx) => {
+      const currentGroup = await tx.conversation.findFirst({
+        where: {
+          id: group.id,
+          isGroup: true,
+          participants: { some: { userId } },
+        },
+        include: {
+          participants: {
+            orderBy: { joinedAt: 'asc' },
+            include: {
+              user: {
+                select: { id: true, username: true, displayName: true, avatar: true },
+              },
+            },
+          },
+        },
+      })
 
-    const additions = users.filter((user) => !currentIds.has(user.id))
-    if (!additions.length) return json({ success: false, message: 'Semua akun tersebut sudah menjadi anggota grup.' }, 409)
-    if (group.participants.length + additions.length > 20) return json({ success: false, message: 'Grup maksimal 20 anggota.' }, 400)
+      if (!currentGroup) throw new Error('GROUP_ACCESS_REVOKED')
+      const ownerId = currentGroup.createdById || currentGroup.participants[0]?.userId
+      const actor = currentGroup.participants.find((participant) => participant.userId === userId)
+      if (ownerId !== userId && actor?.role !== 'ADMIN') throw new Error('GROUP_ADMIN_ACCESS_REVOKED')
 
-    const existingMemberIds = Array.from(currentIds)
-    const additionIds = additions.map((user) => user.id)
-    const blockedMember = await prisma.userBlock.findFirst({
-      where: {
-        OR: [
-          { blockerId: { in: additionIds }, blockedId: { in: [...existingMemberIds, ...additionIds] } },
-          { blockerId: { in: existingMemberIds }, blockedId: { in: additionIds } },
-        ],
-      },
-      select: { id: true },
-    })
-    if (blockedMember) {
-      return json({ success: false, message: 'Anggota tidak dapat ditambahkan karena ada hubungan blokir.' }, 403)
-    }
+      const currentIds = new Set(currentGroup.participants.map((participant) => participant.userId))
+      const users = await tx.user.findMany({
+        where: {
+          isBanned: false,
+          OR: usernames.map((username) => ({ username: { equals: username, mode: 'insensitive' as const } })),
+        },
+        select: { id: true, username: true },
+      })
+      const found = new Set(users.map((user) => user.username.toLowerCase()))
+      const missing = usernames.filter((username) => !found.has(username))
+      if (missing.length) throw new Error('GROUP_MEMBERS_NOT_FOUND')
 
-    await prisma.conversationParticipant.createMany({
-      data: additions.map((user) => ({ conversationId: group.id, userId: user.id })),
-      skipDuplicates: true,
-    })
+      const additions = users.filter((user) => !currentIds.has(user.id))
+      if (!additions.length) throw new Error('GROUP_MEMBERS_ALREADY_ADDED')
+      if (currentGroup.participants.length + additions.length > 20) throw new Error('GROUP_MEMBER_LIMIT')
+
+      const existingMemberIds = Array.from(currentIds)
+      const additionIds = additions.map((user) => user.id)
+      const blockedMember = await tx.userBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: { in: additionIds }, blockedId: { in: existingMemberIds } },
+            { blockerId: { in: existingMemberIds }, blockedId: { in: additionIds } },
+          ],
+        },
+        select: { id: true },
+      })
+      if (blockedMember) throw new Error('GROUP_MEMBER_BLOCKED')
+
+      await tx.conversationParticipant.createMany({
+        data: additions.map((user) => ({ conversationId: currentGroup.id, userId: user.id })),
+        skipDuplicates: true,
+      })
+    }, { isolationLevel: 'Serializable' })
+
     const refreshed = await getGroup(group.id, userId)
     if (!refreshed) return json({ success: false, message: 'Grup tidak ditemukan.' }, 404)
     return json({ success: true, message: 'Anggota berhasil ditambahkan.', data: { members: membersOf(refreshed), memberCount: refreshed.participants.length } }, 201)
   } catch (error) {
+    const code = error instanceof Error ? error.message : ''
+    if (code === 'GROUP_ACCESS_REVOKED' || code === 'GROUP_ADMIN_ACCESS_REVOKED') {
+      return json({ success: false, message: 'Hak akses pengelolaan grup sudah berubah.' }, 403)
+    }
+    if (code === 'GROUP_MEMBERS_NOT_FOUND') return json({ success: false, message: 'Salah satu username tidak ditemukan atau akunnya tidak aktif.' }, 404)
+    if (code === 'GROUP_MEMBERS_ALREADY_ADDED') return json({ success: false, message: 'Semua akun tersebut sudah menjadi anggota grup.' }, 409)
+    if (code === 'GROUP_MEMBER_LIMIT') return json({ success: false, message: 'Grup maksimal 20 anggota.' }, 400)
+    if (code === 'GROUP_MEMBER_BLOCKED') return json({ success: false, message: 'Anggota tidak dapat ditambahkan karena ada hubungan blokir.' }, 403)
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return json({ success: false, message: 'Keanggotaan grup berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('ADD_GROUP_MEMBERS_ERROR:', error)
     return json({ success: false, message: 'Anggota gagal ditambahkan.' }, 500)
   }
