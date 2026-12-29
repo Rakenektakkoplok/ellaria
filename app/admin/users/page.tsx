@@ -169,7 +169,7 @@ export default function AdminUsersPage() {
                         {roles.map((role) => (
                           <span
                             key={role}
-                            className="rounded-lg border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-2.5 py-1 text-xs font-semibold text-[#f3e4ee]"
+                            className="rounded-lg border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-2.5 py-1 text-xs font-semibold text-[#B8CDE2]"
                           >
                             {role}
                           </span>
@@ -214,7 +214,7 @@ export default function AdminUsersPage() {
                           ...current,
                           [user.id]: event.target.value as Role,
                         }))}
-                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1b1720] px-3 py-3 text-sm outline-none focus:border-[#B8CDE2]"
+                        className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#172536] px-3 py-3 text-sm outline-none focus:border-[#B8CDE2]"
                       >
                         {roleOptions.map((role) => (
                           <option key={role} value={role}>{role}</option>
@@ -275,7 +275,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => void loadUsers(page + 1)}
                 disabled={loading || page >= totalPages}
-                className="rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-4 py-2 text-xs font-semibold text-[#f3e4ee] hover:bg-[#B8CDE2]/15 disabled:opacity-35"
+                className="rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-4 py-2 text-xs font-semibold text-[#B8CDE2] hover:bg-[#B8CDE2]/15 disabled:opacity-35"
               >
                 Berikutnya
               </button>
