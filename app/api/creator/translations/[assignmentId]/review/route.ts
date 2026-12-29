@@ -142,9 +142,35 @@ export async function PATCH(request: Request, { params }: Context) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      const changed = await tx.translationAssignment.updateMany({
+      // Recheck both assignment status and current series ownership inside
+      // the transaction so revoked Creator access cannot approve stale data.
+      const currentAssignment = await tx.translationAssignment.findFirst({
         where: {
           id: assignment.id,
+          status: 'SUBMITTED',
+          ...(isAdmin
+            ? {}
+            : {
+                chapter: {
+                  series: {
+                    OR: [
+                      { ownerId: session.user.id },
+                      { creator: { is: { userId: session.user.id } } },
+                    ],
+                  },
+                },
+              }),
+        },
+        select: { id: true, status: true },
+      })
+
+      if (!currentAssignment) {
+        return { count: 0 }
+      }
+
+      const changed = await tx.translationAssignment.updateMany({
+        where: {
+          id: currentAssignment.id,
           status: 'SUBMITTED',
         },
         data: {
@@ -153,7 +179,7 @@ export async function PATCH(request: Request, { params }: Context) {
         },
       })
 
-      if (changed.count > 0) {
+      if (changed.count === 1) {
         await tx.auditLog.create({
           data: {
             userId: session.user.id,
@@ -161,7 +187,7 @@ export async function PATCH(request: Request, { params }: Context) {
             targetId: assignment.id,
             targetType: 'TRANSLATION_ASSIGNMENT',
             details: {
-              previousStatus: assignment.status,
+              previousStatus: currentAssignment.status,
               status,
               reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
             },
@@ -170,7 +196,7 @@ export async function PATCH(request: Request, { params }: Context) {
       }
 
       return changed
-    })
+    }, { isolationLevel: 'Serializable' })
 
     if (updated.count === 0) {
       return NextResponse.json(
