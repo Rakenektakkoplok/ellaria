@@ -267,6 +267,7 @@ export async function POST(
       )
     }
 
+    const proofSubmittedAt = new Date()
     const updated = await prisma.payment.updateMany({
       where: {
         id: payment.id,
@@ -274,6 +275,10 @@ export async function POST(
         status: 'PENDING',
         provider: 'manual',
         proofImage: null,
+        OR: [
+          { expiresAt: null },
+          { expiresAt: { gt: proofSubmittedAt } },
+        ],
       },
       data: {
         proofImage: storageKey,
@@ -281,10 +286,24 @@ export async function POST(
     })
 
     if (updated.count !== 1) {
+      const latestPayment = await prisma.payment.findUnique({
+        where: { id: payment.id },
+        select: { status: true, expiresAt: true, proofImage: true },
+      })
+
+      const isExpired =
+        latestPayment?.status === 'PENDING' &&
+        latestPayment.expiresAt !== null &&
+        latestPayment.expiresAt.getTime() <= Date.now()
+
       return NextResponse.json(
         {
           success: false,
-          message: 'Pembayaran berubah. Muat ulang dan coba lagi.',
+          message: isExpired
+            ? 'Masa pembayaran sudah berakhir.'
+            : latestPayment?.proofImage
+              ? 'Bukti pembayaran sudah pernah dikirim.'
+              : 'Pembayaran berubah. Muat ulang dan coba lagi.',
         },
         { status: 409 }
       )
