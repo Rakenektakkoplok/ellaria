@@ -341,18 +341,43 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const message = await prisma.$transaction(async (tx) => {
-      const currentConversation = await tx.conversation.findUnique({
-        where: { id: conversationId },
-        select: { requestStatus: true, requesterId: true, isGroup: true, _count: { select: { messages: true } } },
-      })
+      const [currentConversation, currentParticipant] = await Promise.all([
+        tx.conversation.findUnique({
+          where: { id: conversationId },
+          select: { requestStatus: true, requesterId: true, isGroup: true, _count: { select: { messages: true } } },
+        }),
+        tx.conversationParticipant.findFirst({
+          where: { conversationId, userId },
+          select: { id: true },
+        }),
+      ])
 
-      if (!currentConversation || currentConversation.requestStatus === 'DECLINED') {
+      if (!currentConversation || !currentParticipant || currentConversation.requestStatus === 'DECLINED') {
         throw new Error('DM_REQUEST_UNAVAILABLE')
       }
 
       if (!currentConversation.isGroup && currentConversation.requestStatus === 'PENDING' &&
         (currentConversation.requesterId !== userId || currentConversation._count.messages > 0)) {
         throw new Error('DM_REQUEST_ALREADY_SENT')
+      }
+
+      if (!currentConversation.isGroup) {
+        const currentOther = await tx.conversationParticipant.findFirst({
+          where: { conversationId, userId: { not: userId } },
+          select: { userId: true },
+        })
+        if (!currentOther) throw new Error('DM_REQUEST_UNAVAILABLE')
+
+        const currentBlock = await tx.userBlock.findFirst({
+          where: {
+            OR: [
+              { blockerId: userId, blockedId: currentOther.userId },
+              { blockerId: currentOther.userId, blockedId: userId },
+            ],
+          },
+          select: { id: true },
+        })
+        if (currentBlock) throw new Error('DM_REQUEST_UNAVAILABLE')
       }
 
       const created = await tx.directMessage.create({
