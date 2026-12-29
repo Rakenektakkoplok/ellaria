@@ -11,7 +11,7 @@ type RevenueScheme = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#D9C8D8]'
+  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#B8CDE2]'
 
 const emptyScheme = (): RevenueScheme => ({
   key: '',
@@ -237,7 +237,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white">
+      <main className="min-h-screen bg-[#1B2A3D] px-3 py-5 text-white">
         <div className="mx-auto max-w-3xl text-sm text-white/45">
           Memuat pengaturan Ellaria...
         </div>
@@ -246,7 +246,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="mb-4">
           <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">Admin Settings</h1>
@@ -300,13 +300,13 @@ export default function AdminSettingsPage() {
         </section>
 
         {isFounder && (
-          <section className="mt-4 space-y-4 rounded-xl border border-[#D9C8D8]/20 bg-[#D9C8D8]/[0.04] p-4">
+          <section className="mt-4 space-y-4 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.04] p-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold">
                   Kebijakan Pendapatan Creator
                 </h2>
-                <span className="rounded-full bg-[#D9C8D8]/15 px-2 py-1 text-xs text-[#F0E8F0]">
+                <span className="rounded-full bg-[#B8CDE2]/15 px-2 py-1 text-xs text-[#DCE7F2]">
                   Founder
                 </span>
               </div>
@@ -436,7 +436,7 @@ export default function AdminSettingsPage() {
                       onChange={event =>
                         updateScheme(index, 'active', event.target.checked)
                       }
-                      className="accent-[#D9C8D8]"
+                      className="accent-[#B8CDE2]"
                     />
                     Skema aktif dan tersedia untuk Creator
                   </label>
@@ -447,7 +447,7 @@ export default function AdminSettingsPage() {
                 type="button"
                 onClick={addScheme}
                 disabled={schemes.length >= 20}
-                className="w-full rounded-xl border border-dashed border-[#D9C8D8]/40 px-4 py-3 text-sm font-medium text-[#F0E8F0] hover:bg-[#D9C8D8]/10 disabled:opacity-40"
+                className="w-full rounded-xl border border-dashed border-[#B8CDE2]/40 px-4 py-3 text-sm font-medium text-[#DCE7F2] hover:bg-[#B8CDE2]/10 disabled:opacity-40"
               >
                 + Tambah Skema
               </button>
@@ -458,7 +458,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={saveSettings}
           disabled={saving}
-          className="mt-5 w-full rounded-xl bg-[#D9C8D8] px-6 py-3 font-semibold text-black disabled:opacity-50"
+          className="mt-5 w-full rounded-xl bg-[#B8CDE2] px-6 py-3 font-semibold text-black disabled:opacity-50"
         >
           {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
         </button>
