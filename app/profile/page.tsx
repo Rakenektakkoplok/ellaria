@@ -57,8 +57,8 @@ export default async function ProfilePage() {
           <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#e7a9c6]/70 via-[#e7a9c6]/25 to-[#211923] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
-            <div className="relative -mt-10 mb-4 flex items-end justify-between">
-              <div className="relative h-20 w-20 shrink-0">
+            <div className="relative -mt-9 mb-3 flex items-end justify-between sm:-mt-10">
+              <div className="relative h-[76px] w-[76px] shrink-0 sm:h-20 sm:w-20">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
@@ -101,11 +101,11 @@ export default async function ProfilePage() {
               </div>
             </div>
 
-            <p className="mt-5 text-sm leading-6 text-white/70">
+            <p className="mt-4 max-w-2xl border-l-2 border-[#e7a9c6]/35 pl-3 text-sm leading-6 text-white/70">
               {user.bio || 'Belum ada bio.'}
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <StatCard label="Coin" value={user.coins.toLocaleString('id-ID')} />
               <StatCard label="Level" value={user.level.toLocaleString('id-ID')} />
               <div className="col-span-2">
@@ -139,12 +139,12 @@ export default async function ProfilePage() {
               </a>
             </div>
 
-            <div className="mt-5 grid gap-2.5 md:grid-cols-2">
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href="/bookmark"
-                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#e7a9c6]/30 hover:bg-[#e7a9c6]/10"
+                className="group rounded-xl border border-white/10 bg-[#211923]/35 p-3.5 transition hover:border-[#e7a9c6]/30 hover:bg-[#e7a9c6]/[0.07]"
               >
-                <h2 className="font-semibold">Bookmark</h2>
+                <h2 className="font-[Cambria] text-base font-semibold text-[#f6d9e7] transition group-hover:text-white">Bookmark</h2>
                 <p className="mt-1 text-sm text-white/50">Lihat komik yang kamu simpan.</p>
               </a>
 
@@ -152,7 +152,7 @@ export default async function ProfilePage() {
                 href="/history"
                 className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#e7a9c6]/30 hover:bg-[#e7a9c6]/10"
               >
-                <h2 className="font-semibold">Riwayat Membaca</h2>
+                <h2 className="font-[Cambria] text-base font-semibold text-[#f6d9e7] transition group-hover:text-white">Riwayat Membaca</h2>
                 <p className="mt-1 text-sm text-white/50">Lanjutkan komik yang terakhir kamu baca.</p>
               </a>
             </div>
@@ -165,7 +165,7 @@ export default async function ProfilePage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-lg">
+    <div className="rounded-xl border border-white/10 bg-[#211923]/45 px-3 py-3 backdrop-blur-sm">
       <p className="text-xs text-white/40">{label}</p>
       <p className="mt-1 text-lg font-bold">{value}</p>
     </div>
