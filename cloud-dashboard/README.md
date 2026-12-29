@@ -33,3 +33,17 @@ R2 may return Cloudflare error 10042 until R2 is enabled. This is shown as not c
 ## Current scope
 
 The Overview page reads live counts for Workers, Pages, R2 buckets, and Hyperdrive. Deploy, DNS, environment-variable mutation, and Production actions are intentionally not implemented in this stage.
+
+## Projects API (Stage 2 foundation)
+
+The Pages Function at `/api/projects` provides:
+- `GET` — list up to 100 non-deleted projects in the configured workspace.
+- `POST` — create a project with a validated name and URL-safe slug.
+
+Both handlers independently verify the Cloudflare Access JWT signature, issuer, audience, expiry, and the single allowed email. The create handler also checks the browser Origin and requires JSON. Responses are private/no-store and never expose environment-variable values.
+
+Additional server-side bindings required before the endpoint can read or create projects:
+- `CLOUD_DB`: D1 database binding pointing only to the dedicated Ellaria Cloud control-plane database.
+- `CLOUD_WORKSPACE_ID`: ID of the pre-created initial workspace in that database.
+
+Until both bindings and the dedicated database exist, the endpoint returns HTTP 503. This is intentional: it does not silently fall back to Ellaria's Neon Production database. The D1 migration is documented in `DATA_MODEL.md` and has not been executed.
