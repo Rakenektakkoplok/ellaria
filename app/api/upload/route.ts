@@ -297,9 +297,11 @@ export async function POST(req: Request) {
           series: {
             select: {
               ownerId: true,
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
               creator: {
                 select: {
                   userId: true,
+                  user: { select: { role: true, userRoles: { select: { role: true } } } },
                 },
               },
             },
@@ -333,6 +335,19 @@ export async function POST(req: Request) {
             success: false,
             message: 'Kamu tidak memiliki akses ke chapter ini.',
           },
+          { status: 403 }
+        )
+      }
+
+      const ownerRoles = [
+        ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+        ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+        ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes(Role.FOUNDER) && !roles?.includes(Role.FOUNDER)) {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
           { status: 403 }
         )
       }
@@ -421,9 +436,24 @@ export async function POST(req: Request) {
                   },
                 }),
           },
-          select: { id: true },
+          select: {
+            id: true,
+            series: {
+              select: {
+                owner: { select: { role: true, userRoles: { select: { role: true } } } },
+                creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+              },
+            },
+          },
         })
-        return Boolean(currentChapter)
+        if (!currentChapter) return false
+        const currentOwnerRoles = [
+          ...(currentChapter.series.owner ? [currentChapter.series.owner.role] : []),
+          ...(currentChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+          ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+          ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+        ]
+        return !currentOwnerRoles.includes(Role.FOUNDER) || currentRoles.includes(Role.FOUNDER)
       }, { isolationLevel: 'Serializable' })
 
       if (!stillAllowed) {
