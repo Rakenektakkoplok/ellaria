@@ -187,7 +187,16 @@ export async function POST(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
-        const existing = await tx.dailyReward.findFirst({ where: { day: data.day }, orderBy: { createdAt: 'asc' } })
+        const matchingRewards = await tx.dailyReward.findMany({
+          where: { day: data.day },
+          select: { id: true },
+          orderBy: { createdAt: 'asc' },
+          take: 2,
+        })
+        if (matchingRewards.length > 1) {
+          throw new Error('DUPLICATE_DAILY_REWARD_DAY')
+        }
+        const existing = matchingRewards[0] ?? null
         const saved = existing
           ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
           : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
@@ -209,6 +218,9 @@ export async function POST(req: Request) {
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
+      return fail('Hari tersebut memiliki konfigurasi hadiah ganda. Periksa data hadiah harian terlebih dahulu.', 409)
+    }
     console.error('FOUNDER_REWARDS_POST_ERROR:', error)
     return fail('Gagal menyimpan pengaturan hadiah.', 500)
   }
@@ -304,6 +316,17 @@ export async function PATCH(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
+        const duplicateDay = await tx.dailyReward.findFirst({
+          where: {
+            day: data.day,
+            id: { not: id.data },
+          },
+          select: { id: true },
+        })
+        if (duplicateDay) {
+          throw new Error('DUPLICATE_DAILY_REWARD_DAY')
+        }
+
         const saved = await tx.dailyReward.update({
           where: { id: id.data },
           data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null },
@@ -325,6 +348,9 @@ export async function PATCH(req: Request) {
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
+      return fail('Hari tersebut sudah memiliki konfigurasi hadiah. Pilih hari lain atau perbarui konfigurasi yang sudah ada.', 409)
+    }
     console.error('FOUNDER_REWARDS_PATCH_ERROR:', error)
     return fail('Gagal memperbarui pengaturan hadiah.', 500)
   }
