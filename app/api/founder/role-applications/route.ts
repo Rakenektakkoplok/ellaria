@@ -88,6 +88,17 @@ export async function PATCH(req: Request) {
     const { applicationId, decision, reviewNote } = parsed.data
 
     await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.userId },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      const actorHasFounder = Boolean(
+        actor &&
+        !actor.isBanned &&
+        (actor.role === Role.FOUNDER || actor.userRoles.some((item) => item.role === Role.FOUNDER))
+      )
+      if (!actorHasFounder) throw new Error('FOUNDER_ACCESS_REVOKED')
+
       const application = await tx.roleApplication.findUnique({
         where: { id: applicationId },
         include: { user: { select: { id: true, username: true, displayName: true, isBanned: true } } },
@@ -138,6 +149,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ success: true, message: decision === 'APPROVE' ? 'Pengajuan disetujui dan role sudah diberikan.' : 'Pengajuan ditolak.' }, { headers: privateHeaders })
   } catch (error) {
     const code = error instanceof Error ? error.message : ''
+    if (code === 'FOUNDER_ACCESS_REVOKED') return NextResponse.json({ success: false, message: 'Izin Founder sudah tidak tersedia.' }, { status: 403, headers: privateHeaders })
     if (code === 'APPLICATION_NOT_FOUND') return NextResponse.json({ success: false, message: 'Pengajuan tidak ditemukan.' }, { status: 404, headers: privateHeaders })
     if (code === 'APPLICATION_ALREADY_REVIEWED') return NextResponse.json({ success: false, message: 'Pengajuan sudah diproses.' }, { status: 409, headers: privateHeaders })
     if (code === 'CANNOT_REVIEW_OWN_APPLICATION') return NextResponse.json({ success: false, message: 'Tidak dapat memproses pengajuan sendiri.' }, { status: 403, headers: privateHeaders })
