@@ -233,59 +233,134 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
-    const updated = await prisma.translationAssignment.updateMany({
-      where: {
-        id: assignment.id,
-        ...(canManageAll ? {} : { translatorId: session.user.id }),
-        status: {
-          in: ['ASSIGNED', 'IN_PROGRESS', 'REVISION_REQUESTED'],
+    const updateResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-      },
-      data: {
-        translatedContent: content,
-        status: isSubmitted
-          ? 'SUBMITTED'
-          : assignment.status === 'REVISION_REQUESTED'
-            ? 'REVISION_REQUESTED'
-            : content.trim()
-              ? 'IN_PROGRESS'
-              : 'ASSIGNED',
-        submittedAt: isSubmitted ? new Date() : null,
-      },
-    })
+      })
 
-    if (updated.count === 0) {
+      if (!actor || actor.isBanned) {
+        return { count: 0, reason: 'ACCESS' as const }
+      }
+
+      const currentRoles = [
+        actor.role,
+        ...actor.userRoles.map((item) => item.role),
+      ]
+      const canManageAllNow = currentRoles.some((role) =>
+        ['ADMIN', 'FOUNDER'].includes(role)
+      )
+      const canTranslateNow = currentRoles.some((role) =>
+        ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
+      )
+
+      if (!canTranslateNow) {
+        return { count: 0, reason: 'ACCESS' as const }
+      }
+
+      const currentAssignment = await tx.translationAssignment.findFirst({
+        where: {
+          id: assignment.id,
+          ...(canManageAllNow ? {} : { translatorId: session.user.id }),
+        },
+        select: {
+          id: true,
+          status: true,
+          assignedById: true,
+        },
+      })
+
+      if (!currentAssignment) {
+        return { count: 0, reason: 'NOT_FOUND' as const }
+      }
+
+      if (!['ASSIGNED', 'IN_PROGRESS', 'REVISION_REQUESTED'].includes(currentAssignment.status)) {
+        return { count: 0, reason: 'CONFLICT' as const }
+      }
+
+      const nextStatus = isSubmitted
+        ? 'SUBMITTED'
+        : currentAssignment.status === 'REVISION_REQUESTED'
+          ? 'REVISION_REQUESTED'
+          : content.trim()
+            ? 'IN_PROGRESS'
+            : 'ASSIGNED'
+
+      const changed = await tx.translationAssignment.updateMany({
+        where: {
+          id: currentAssignment.id,
+          status: currentAssignment.status,
+          ...(canManageAllNow ? {} : { translatorId: session.user.id }),
+        },
+        data: {
+          translatedContent: content,
+          status: nextStatus,
+          submittedAt: isSubmitted ? new Date() : null,
+        },
+      })
+
+      if (changed.count !== 1) {
+        return { count: 0, reason: 'CONFLICT' as const }
+      }
+
+      const result = await tx.translationAssignment.findUnique({
+        where: { id: currentAssignment.id },
+        select: {
+          id: true,
+          status: true,
+          translatedContent: true,
+          updatedAt: true,
+          submittedAt: true,
+          reviewNote: true,
+          assignedById: true,
+        },
+      })
+
+      return {
+        count: 1,
+        reason: 'OK' as const,
+        result,
+        assignedById: currentAssignment.assignedById,
+      }
+    }, { isolationLevel: 'Serializable' })
+
+    if (updateResult.count === 0) {
+      const status = updateResult.reason === 'ACCESS'
+        ? 403
+        : updateResult.reason === 'NOT_FOUND'
+          ? 404
+          : 409
+
       return NextResponse.json(
         {
           success: false,
-          message: 'Status tugas berubah. Muat ulang sebelum melanjutkan.',
+          message: updateResult.reason === 'ACCESS'
+            ? 'Akses Translator sudah tidak tersedia.'
+            : updateResult.reason === 'NOT_FOUND'
+              ? 'Tugas tidak ditemukan atau bukan milikmu.'
+              : 'Status tugas berubah. Muat ulang sebelum melanjutkan.',
         },
-        { status: 409 }
+        { status, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const result = await prisma.translationAssignment.findUnique({
-      where: { id: assignment.id },
-      select: {
-        id: true,
-        status: true,
-        translatedContent: true,
-        updatedAt: true,
-        submittedAt: true,
-        reviewNote: true,
-      },
-    })
+    const result = updateResult.result
+    const notificationRecipientId = updateResult.assignedById
 
-    if (isSubmitted && assignment.assignedById) {
+    if (isSubmitted && notificationRecipientId) {
       try {
         const shouldNotify = await shouldSendNotification(
-          assignment.assignedById,
+          notificationRecipientId,
           'TRANSLATION_SUBMITTED'
         )
         if (shouldNotify) {
           await prisma.notification.create({
             data: {
-              userId: assignment.assignedById,
+              userId: notificationRecipientId,
               type: 'TRANSLATION_SUBMITTED',
               title: 'Terjemahan Menunggu Pemeriksaan',
               message: `${assignment.chapter.series.title} — Chapter ${assignment.chapter.chapterNumber} sudah dikirim oleh Translator.`,
@@ -310,6 +385,18 @@ export async function PUT(request: Request, { params }: Context) {
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('TRANSLATION_TASK_UPDATE_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Tugas sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
 
     return NextResponse.json(
       {
