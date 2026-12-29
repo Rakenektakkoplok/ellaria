@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -15,9 +16,10 @@ async function getReaderAccess(
   userId: string,
   roles: string[],
   chapterId: string,
-  seriesId: string
+  seriesId: string,
+  client: typeof prisma | Prisma.TransactionClient = prisma
 ) {
-  const chapter = await prisma.chapter.findUnique({
+  const chapter = await client.chapter.findUnique({
     where: { id: chapterId },
     select: {
       id: true,
@@ -64,7 +66,7 @@ async function getReaderAccess(
     Number(chapter.coinPrice || 0) > 0
 
   if (requiresUnlock && !isOwner && !isPrivileged) {
-    const entitlement = await prisma.chapterEntitlement.findUnique({
+    const entitlement = await client.chapterEntitlement.findUnique({
       where: {
         userId_chapterId: {
           userId,
@@ -194,6 +196,21 @@ export async function POST(req: Request) {
     const progress = rawProgress
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentAccess = await getReaderAccess(
+        reader.userId,
+        reader.roles,
+        chapterId,
+        seriesId,
+        tx
+      )
+      if (!currentAccess.allowed) {
+        throw new Error(
+          currentAccess.status === 403
+            ? 'READING_ACCESS_REVOKED_PREMIUM'
+            : 'READING_ACCESS_REVOKED'
+        )
+      }
+
       const now = new Date()
       const [existingProgress, existingHistory] = await Promise.all([
         tx.readingProgress.findUnique({
@@ -270,13 +287,31 @@ export async function POST(req: Request) {
       })
 
       return savedProgress
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return privateJson({
       success: true,
       data: result,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'READING_ACCESS_REVOKED_PREMIUM') {
+      return privateJson(
+        { success: false, message: 'Chapter Premium belum dibuka' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'READING_ACCESS_REVOKED') {
+      return privateJson(
+        { success: false, message: 'Chapter tidak tersedia' },
+        { status: 404 }
+      )
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return privateJson(
+        { success: false, message: 'Status akses berubah. Muat ulang chapter lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
     console.error('READING_PROGRESS_ERROR:', error)
 
     return privateJson(
