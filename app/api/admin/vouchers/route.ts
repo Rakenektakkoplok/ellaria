@@ -66,10 +66,14 @@ export async function POST(request: Request) {
     const admin = await requireAdmin()
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
-    let body: Record<string, unknown>
-    try { body = await request.json() } catch {
+    let parsedBody: unknown
+    try { parsedBody = await request.json() } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
 
     const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
     const coins = Number(body.coins)
@@ -125,10 +129,14 @@ export async function PATCH(request: Request) {
     const admin = await requireAdmin()
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
-    let body: Record<string, unknown>
-    try { body = await request.json() } catch {
+    let parsedBody: unknown
+    try { parsedBody = await request.json() } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
     const id = typeof body.id === 'string' ? body.id.trim() : ''
     if (!id || typeof body.isActive !== 'boolean') {
       return NextResponse.json({ success: false, message: 'Data perubahan tidak valid.' }, { status: 400 })
