@@ -16,6 +16,11 @@ interface GitHubInstallation {
 interface GitHubPayload {
   action?: string
   installation?: GitHubInstallation
+  repository?: { id?: number }
+  ref?: string
+  after?: string
+  head_commit?: { message?: string }
+  sender?: { login?: string }
 }
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
   status,
@@ -134,6 +139,62 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
         finalStatus = 'processed'
       }
       // A suspension is temporary: keep the installation and repository links.
+    }
+
+    if (eventName === 'push' && installationId) {
+      const repositoryId = Number.isSafeInteger(payload.repository?.id)
+        ? String(payload.repository?.id)
+        : null
+      const branch = typeof payload.ref === 'string' && payload.ref.startsWith('refs/heads/')
+        ? safeText(payload.ref.slice('refs/heads/'.length), 255)
+        : null
+      const commit = typeof payload.after === 'string' && /^[a-f0-9]{40,64}$/i.test(payload.after) &&
+        !/^0+$/.test(payload.after) ? payload.after.toLowerCase() : null
+
+      if (repositoryId && branch && commit) {
+        const installation = await env.CLOUD_DB.prepare(
+          `SELECT id FROM github_installations
+           WHERE installation_id = ? AND workspace_id = ? LIMIT 1`,
+        ).bind(installationId, env.CLOUD_WORKSPACE_ID).first<{ id: string }>()
+
+        if (installation) {
+          const deploymentId = crypto.randomUUID()
+          const message = safeText(payload.head_commit?.message, 500)
+          const actor = `github:${safeText(payload.sender?.login, 80) || 'webhook'}`
+          const queued = await env.CLOUD_DB.prepare(
+            `INSERT INTO deployments
+             (id, project_id, deployment_number, environment, status, source_branch,
+              source_commit, source_message, created_by)
+             SELECT ?, p.id, COALESCE(MAX(d.deployment_number), 0) + 1,
+              CASE WHEN p.production_branch = ? THEN 'production' ELSE 'preview' END,
+              'queued', ?, ?, ?, ?
+             FROM project_repositories pr
+             JOIN projects p ON p.id = pr.project_id
+             LEFT JOIN deployments d ON d.project_id = p.id
+             WHERE pr.repository_id = ? AND pr.installation_id = ?
+               AND p.deleted_at IS NULL
+             GROUP BY p.id, p.production_branch`,
+          ).bind(
+            deploymentId, branch, branch, commit, message, actor,
+            repositoryId, installation.id,
+          ).run()
+
+          if (!queued.success) throw new Error('DEPLOYMENT_QUEUE_FAILED')
+          if ((queued.meta?.changes ?? 0) > 0) {
+            await env.CLOUD_DB.prepare(
+              `INSERT INTO deployment_events
+               (id, deployment_id, event_type, message, metadata_json)
+               VALUES (?, ?, 'queued', ?, ?)`,
+            ).bind(
+              crypto.randomUUID(),
+              deploymentId,
+              'GitHub push received. Build runner is not enabled yet.',
+              JSON.stringify({ provider: 'github', repository_id: repositoryId, branch, commit }),
+            ).run()
+            finalStatus = 'processed'
+          }
+        }
+      }
     }
 
     await env.CLOUD_DB.prepare(
