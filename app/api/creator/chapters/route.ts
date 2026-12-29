@@ -201,6 +201,7 @@ export async function GET(req: Request) {
       orderBy: [
         { chapterNumber: 'asc' },
         { createdAt: 'asc' },
+        { id: 'asc' },
       ],
       select: {
         id: true,
