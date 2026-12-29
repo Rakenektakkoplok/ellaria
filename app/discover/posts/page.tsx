@@ -456,8 +456,8 @@ export default function PostsPage() {
                       aria-label={post.isLiked ? 'Batalkan suka' : 'Sukai postingan'}
                       className={`flex items-center gap-2 text-xs transition disabled:opacity-40 ${
                         post.isLiked
-                          ? 'text-pink-300'
-                          : 'text-white/60 hover:text-pink-200'
+                          ? 'text-sky-300'
+                          : 'text-white/60 hover:text-sky-200'
                       }`}
                     >
                       <Heart
