@@ -909,7 +909,7 @@ export default function CreatePage() {
             <form onSubmit={createSeries} className="space-y-4">
               <div>
                 <label className="mb-2 block text-xs font-medium text-white/65">
-                  Judul Komik *
+                  Judul Karya *
                 </label>
                 <input
                   required
@@ -984,7 +984,7 @@ export default function CreatePage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-xs font-medium text-white/65">
-                    Jenis Komik
+                    Jenis Karya
                   </label>
                   <select
                     value={form.type}
@@ -1034,7 +1034,7 @@ export default function CreatePage() {
                       return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-slate-100' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.07]'}`}>{genre.name}</button>
                     })}
                     {genres.length === 0 && <p className="px-2 py-3 text-xs text-white/40">Genre belum tersedia. Periksa pengaturan genre di Admin.</p>}
-                    {genres.length > 0 && !genres.some(genre => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
+                    {genres.length > 0 && !genres.some(genre => `${genre.name} ${genre.slug}`.toLocaleLowerCase('id-ID').includes(genreSearch.trim().toLocaleLowerCase('id-ID'))) && <p className="px-2 py-3 text-xs text-white/40">Genre tidak ditemukan.</p>}
                   </div>
                 </div>
                 <p className="mt-2 text-[11px] text-white/40">{selectedGenres.length} genre dipilih. Kamu bisa memilih lebih dari satu.</p>
