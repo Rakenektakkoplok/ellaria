@@ -17,11 +17,11 @@ export class DuitkuProvider implements PaymentProvider {
   async createPayment(params: CreatePaymentParams): Promise<PaymentResult> {
     const userId = params.userId ?? 'anonymous'
     const merchantOrderId = params.merchantRef || `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
-    const datetime = new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '')
-
+    // Duitku's current API requires HMAC-SHA256. Signature version 1
+    // signs merchantCode + merchantOrderId + paymentAmount.
     const signature = crypto
-      .createHash('md5')
-      .update(`${this.merchantCode}${merchantOrderId}${params.amount}${datetime}${this.apiKey}`)
+      .createHmac('sha256', this.apiKey)
+      .update(`${this.merchantCode}${merchantOrderId}${params.amount}`)
       .digest('hex')
 
     const payload = {
@@ -29,6 +29,7 @@ export class DuitkuProvider implements PaymentProvider {
       merchantOrderId: merchantOrderId,
       paymentAmount: params.amount,
       paymentMethod: 'QRIS',
+      signatureVersion: '1',
       customerName: params.customerName || 'User',
       customerEmail: params.customerEmail || 'user@ellaria.com',
       customerPhone: params.customerPhone || '',
