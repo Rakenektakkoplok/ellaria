@@ -279,30 +279,36 @@ export class PaymentService {
       }
     }
 
+    if (!providerReference) {
+      throw new Error('Provider reference tidak ditemukan')
+    }
+
+    if (normalizedProvider === 'duitku') {
+      const amountText = String(payload.amount ?? '').trim()
+      if (!/^\\d+$/.test(amountText)) {
+        throw new Error('Nominal callback Duitku tidak valid')
+      }
+
+      const callbackAmount = Number(amountText)
+      const matchingPayment = await prisma.payment.findFirst({
+        where: {
+          providerRef: providerReference,
+          provider: normalizedProvider,
+        },
+        select: { amount: true },
+      })
+
+      if (
+        !Number.isSafeInteger(callbackAmount) ||
+        callbackAmount <= 0 ||
+        !matchingPayment ||
+        matchingPayment.amount !== callbackAmount
+      ) {
+        throw new Error('Nominal callback Duitku tidak cocok')
+      }
+    }
+
     if (status === 'PAID') {
-      if (!providerReference) {
-        throw new Error('Provider reference tidak ditemukan')
-      }
-
-      if (normalizedProvider === 'duitku') {
-        const callbackAmount = Number(payload.amount)
-        if (!Number.isSafeInteger(callbackAmount) || callbackAmount <= 0) {
-          throw new Error('Nominal callback Duitku tidak valid')
-        }
-
-        const matchingPayment = await prisma.payment.findFirst({
-          where: {
-            providerRef: providerReference,
-            provider: normalizedProvider,
-          },
-          select: { amount: true },
-        })
-
-        if (!matchingPayment || matchingPayment.amount !== callbackAmount) {
-          throw new Error('Nominal callback Duitku tidak cocok')
-        }
-      }
-
       const result = await this.processPaymentInternal(
         providerReference,
         normalizedProvider
@@ -314,7 +320,11 @@ export class PaymentService {
       }
     }
 
-    if ((status === 'EXPIRED' || status === 'REJECTED') && providerReference) {
+    if (
+      status === 'EXPIRED' ||
+      status === 'REJECTED' ||
+      status === 'CANCELLED'
+    ) {
       await prisma.payment.updateMany({
         where: {
           providerRef: providerReference,
@@ -389,9 +399,16 @@ export class PaymentService {
       })
 
       if (transition.count === 0) {
+        const latest = await tx.payment.findUnique({
+          where: { id: payment.id },
+          select: { status: true },
+        })
+
         return {
-          success: true,
-          message: 'Payment already processed',
+          success: latest?.status === 'PAID',
+          message: latest?.status === 'PAID'
+            ? 'Payment already processed'
+            : `Payment status is ${latest?.status || 'UNKNOWN'}`,
         }
       }
 
