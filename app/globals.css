@@ -287,8 +287,7 @@
   }
 }
 
-/* Keep all page surfaces on the agreed Ellaria plum-and-rose base, even where
-   older route-level utility classes still declare near-black backgrounds. */
+/* Shared page surface fallback for routes with older utility classes. */
 main.min-h-screen {
   min-width: 0;
   background-color: var(--background);
@@ -409,8 +408,8 @@ a {
 
 /* Shared editorial typography and compact page rhythm. */
 @layer base {
-  h1, h2 { font-family: Cambria, Georgia, 'Times New Roman', serif; }
-  h3, h4 { font-family: 'Lucida Bright', 'Book Antiqua', Georgia, serif; }
+  h1, h2 { font-family: "DM Serif Display", Georgia, "Times New Roman", serif; }
+  h3, h4 { font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif; }
 }
 
 @layer utilities {
@@ -453,6 +452,22 @@ a {
 main { min-width: 0; }
 main.min-h-screen { background-color: #172536; }
 @media (max-width: 767px) {
-  main { padding-bottom: max(6rem, calc(5.5rem + env(safe-area-inset-bottom))); }
-  main:has(.reader-immersive), main:has([data-immersive="true"]) { padding-bottom: 0; }
+  main { scroll-margin-top: 5rem; }
+  main > section, main > article { min-width: 0; }
+  button, [role="button"], a { touch-action: manipulation; }
+}
+
+@layer base {
+  button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid rgba(169,199,230,.82); outline-offset: 2px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  pre, code { max-width: 100%; overflow-wrap: anywhere; }
+}
+@layer utilities {
+  .ellaria-surface { background: linear-gradient(145deg,rgba(64,88,116,.42),rgba(25,41,59,.72)); border: 1px solid rgba(177,199,222,.18); backdrop-filter: blur(12px); }
+  .ellaria-muted { color: rgba(218,230,244,.62); }
+}
+@media (max-width: 640px) {
+  input, select, textarea { max-width: 100%; }
+  .overflow-x-auto { overscroll-behavior-inline: contain; scrollbar-width: thin; }
 }
