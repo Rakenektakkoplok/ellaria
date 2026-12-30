@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       where: {
         provider: 'TRIPAY',
         providerRef: reference,
-        status: { in: ['PENDING', 'PAID'] },
+
       },
       include: {
         package: true,
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
       })
     }
 
-    if (payment.status !== 'PENDING') {
+    if (payment.status !== 'PENDING' && payment.status !== 'EXPIRED') {
       return NextResponse.json({
         success: true,
         message: 'Status pembayaran sudah tidak pending',
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
         const updated = await tx.payment.updateMany({
           where: {
             id: payment.id,
-            status: 'PENDING',
+            status: { in: ['PENDING', 'EXPIRED'] },
           },
           data: {
             status: 'PAID',
