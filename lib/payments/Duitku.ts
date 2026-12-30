@@ -19,6 +19,10 @@ export class DuitkuProvider implements PaymentProvider {
       throw new Error('Konfigurasi Duitku belum lengkap.')
     }
 
+    if (!Number.isSafeInteger(params.amount) || params.amount < 10000) {
+      throw new Error('Nominal transaksi Duitku minimal Rp10.000 dan harus berupa bilangan bulat.')
+    }
+
     const userId = params.userId ?? 'anonymous'
     const merchantOrderId =
       params.merchantRef || `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
@@ -39,6 +43,16 @@ export class DuitkuProvider implements PaymentProvider {
 
     if (!callbackUrl) {
       throw new Error('URL callback Duitku belum dikonfigurasi.')
+    }
+
+    const returnUrl =
+      params.returnUrl ||
+      (process.env.NEXT_PUBLIC_APP_URL
+        ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/coins`
+        : undefined)
+
+    if (!returnUrl) {
+      throw new Error('URL kembali pembayaran belum dikonfigurasi.')
     }
 
     const supportedMethods = new Set([
@@ -63,11 +77,7 @@ export class DuitkuProvider implements PaymentProvider {
       customerVaName: (params.customerName || 'Ellaria User').slice(0, 20),
       paymentMethod,
       callbackUrl,
-      returnUrl:
-        params.returnUrl ||
-        (process.env.NEXT_PUBLIC_APP_URL
-          ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/payment/success`
-          : ''),
+      returnUrl,
       signatureVersion: '1',
       signature,
       expiryPeriod: 60,
@@ -167,10 +177,6 @@ export class DuitkuProvider implements PaymentProvider {
     const payload = body as Record<string, unknown>
     const merchantOrderId = payload.merchantOrderId
     const amount = payload.amount
-    const reference = payload.reference
-    const paymentCode = payload.paymentCode
-    const resultCode = payload.resultCode
-    const publisherOrderId = payload.publisherOrderId
 
     if (
       typeof merchantOrderId !== 'string' ||
