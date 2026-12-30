@@ -150,7 +150,7 @@ export class DuitkuProvider implements PaymentProvider {
     const statusMap: Record<string, string> = {
       '00': 'PAID',
       '01': 'PENDING',
-      '02': 'EXPIRED',
+      '02': 'CANCELLED',
     }
 
     return {
