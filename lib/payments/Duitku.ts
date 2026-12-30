@@ -109,6 +109,7 @@ export class DuitkuProvider implements PaymentProvider {
     if (
       typeof merchantOrderId !== 'string' ||
       (typeof amount !== 'string' && typeof amount !== 'number') ||
+      payload.merchantCode !== this.merchantCode ||
       !this.merchantCode ||
       !this.apiKey
     ) {
