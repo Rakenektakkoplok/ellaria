@@ -34,7 +34,7 @@ async function hasTranslatorAccess(userId: string) {
 
   if (!user || !(await isActiveUser(userId))) return false
 
-  return [user.role, ...user.userRoles.map((item) => item.role)].some((role) =>
+  return [user.role, ...user.userRoles.map((item) => item.role)].map((role) => String(role).toUpperCase()).some((role) =>
     ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
   )
 }
@@ -99,7 +99,7 @@ export async function GET(_request: Request, { params }: Context) {
         return { assignment: null, reason: 'ACCESS' as const }
       }
 
-      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)]
+      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)].map((role) => String(role).toUpperCase())
       const canManageAll = roles.some((role) =>
         ['ADMIN', 'FOUNDER'].includes(role)
       )
@@ -218,6 +218,7 @@ export async function PUT(request: Request, { params }: Context) {
       select: { role: true, userRoles: { select: { role: true } } },
     })
     const canManageAll = [userRoles?.role, ...(userRoles?.userRoles.map(item => item.role) ?? [])]
+      .map(role => String(role).toUpperCase())
       .some(role => role === 'ADMIN' || role === 'FOUNDER')
 
     const assignment = await getAssignment(
@@ -307,7 +308,7 @@ export async function PUT(request: Request, { params }: Context) {
       const currentRoles = [
         actor.role,
         ...actor.userRoles.map((item) => item.role),
-      ]
+      ].map((role) => String(role).toUpperCase())
       const canManageAllNow = currentRoles.some((role) =>
         ['ADMIN', 'FOUNDER'].includes(role)
       )
