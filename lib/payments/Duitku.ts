@@ -36,7 +36,7 @@ export class DuitkuProvider implements PaymentProvider {
 
     const callbackUrl =
       params.callbackUrl ||
-      process.env.PAYMENT_CALLBACK_URL ||
+      process.env.DUITKU_CALLBACK_URL ||
       (process.env.NEXT_PUBLIC_APP_URL
         ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/webhooks/duitku`
         : undefined)
