@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { PaymentService } from '@/lib/payments/payment.service'
 import { tripayProvider } from '@/lib/payments/Tripay'
+import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
           status: true,
           provider: true,
           proofImage: true,
+          adminNote: true,
           expiresAt: true,
           createdAt: true,
           reviewedAt: true,
@@ -53,7 +55,15 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
-      data: payments,
+      data: payments.map(({ adminNote, ...payment }) => {
+        const details = parsePaymentCheckoutDetails(adminNote)
+        return {
+          ...payment,
+          checkoutUrl: details.paymentUrl || null,
+          qrUrl: details.qrImage || null,
+          instructions: details.instructions || null,
+        }
+      }),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
