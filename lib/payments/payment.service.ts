@@ -253,14 +253,12 @@ export class PaymentService {
       }
 
       case 'duitku': {
-        // providerRef is stored as Duitku's reference when the invoice is created.
-        // The callback also contains merchantOrderId, but that is not the DB lookup key.
+        // The merchant order ID is the canonical local payment lookup key.
+        // Duitku's separate reference is retained in provider metadata.
         providerReference =
-          typeof payload.reference === 'string'
-            ? payload.reference
-            : typeof payload.Reference === 'string'
-              ? payload.Reference
-              : ''
+          typeof payload.merchantOrderId === 'string'
+            ? payload.merchantOrderId
+            : ''
 
         const callbackResult = typeof payload.resultCode === 'string'
           ? payload.resultCode
