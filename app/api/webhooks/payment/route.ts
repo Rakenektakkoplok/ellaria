@@ -145,7 +145,11 @@ export async function POST(req: Request) {
         })
 
         if (updated.count !== 1) {
-          return false
+          const latest = await tx.payment.findUnique({
+            where: { id: payment.id },
+            select: { status: true },
+          })
+          return latest?.status === 'PAID'
         }
 
         await addCoinsInTransaction(
