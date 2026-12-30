@@ -234,7 +234,7 @@ export async function POST(req: Request) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || ''
       const callbackUrl =
         process.env.DUITKU_CALLBACK_URL?.trim() ||
-        (appUrl ? `${appUrl.replace(/\\/$/, '')}/api/webhooks/duitku` : '')
+        (appUrl ? `${appUrl.replace(/\/$/, '')}/api/webhooks/duitku` : '')
 
       const isSecurePublicUrl = (value: string) => {
         try {
