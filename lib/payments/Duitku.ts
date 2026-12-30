@@ -34,7 +34,7 @@ export class DuitkuProvider implements PaymentProvider {
       customerPhone: params.customerPhone || '',
       returnUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/success`,
       cancelUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/cancel`,
-      callbackUrl: params.callbackUrl || process.env.PAYMENT_CALLBACK_URL,
+      callbackUrl: params.callbackUrl || process.env.PAYMENT_CALLBACK_URL || (process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/api/webhooks/duitku` : undefined),
       signature: signature,
       expiryPeriod: 60, // menit
     }
@@ -116,32 +116,27 @@ export class DuitkuProvider implements PaymentProvider {
       return false
     }
 
-    // Duitku callback V1 signs merchantCode + amount + merchantOrderId.
-    const candidates = [
-      `${this.merchantCode}${amount}${merchantOrderId}`,
-    ]
-
-    // V2 adds reference, paymentCode, resultCode, and publisherOrderId.
+    // V2 callbacks include publisherOrderId and must use the extended signature.
+    // Otherwise use the V1 HMAC-SHA256 signature documented by Duitku.
+    let stringToSign: string
     if (
       typeof reference === 'string' &&
       typeof paymentCode === 'string' &&
       typeof resultCode === 'string' &&
       typeof publisherOrderId === 'string'
     ) {
-      candidates.push(
-        `${this.merchantCode}${amount}${merchantOrderId}${reference}${paymentCode}${resultCode}${publisherOrderId}`
-      )
+      stringToSign = `${this.merchantCode}${amount}${merchantOrderId}${reference}${paymentCode}${resultCode}${publisherOrderId}`
+    } else {
+      stringToSign = `${this.merchantCode}${amount}${merchantOrderId}`
     }
 
+    const expected = crypto
+      .createHmac('sha256', this.apiKey)
+      .update(stringToSign)
+      .digest('hex')
     const received = Buffer.from(signature.toLowerCase(), 'utf8')
-    return candidates.some((stringToSign) => {
-      const expected = crypto
-        .createHmac('sha256', this.apiKey)
-        .update(stringToSign)
-        .digest('hex')
-      const expectedBuffer = Buffer.from(expected, 'utf8')
-      return received.length === expectedBuffer.length &&
-        crypto.timingSafeEqual(received, expectedBuffer)
-    })
+    const expectedBuffer = Buffer.from(expected, 'utf8')
+    return received.length === expectedBuffer.length &&
+      crypto.timingSafeEqual(received, expectedBuffer)
   }
 }
