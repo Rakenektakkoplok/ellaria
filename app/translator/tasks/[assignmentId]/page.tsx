@@ -194,7 +194,7 @@ export default function TranslationEditorPage() {
           <p className="mt-2 text-sm text-white/45">{error}</p>
           <Link
             href="/translator"
-            className="mt-6 inline-flex rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/10 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#DCE7F2]/15"
+            className="mt-6 inline-flex rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/10 px-4 py-3 text-sm font-semibold text-[#E5EDF4] transition hover:bg-[#DCE7F2]/15"
           >
             Kembali ke Translator Studio
           </Link>
@@ -328,13 +328,13 @@ export default function TranslationEditorPage() {
         )}
 
         {isSubmitted && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#d9a0bd]/20 bg-[#d9a0bd]/[0.07] p-4 text-[#fff7fa]">
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#9FB8D4]/20 bg-[#9FB8D4]/[0.07] p-4 text-[#E5EDF4]">
             <Clock3 size={19} className="mt-0.5 shrink-0 text-[#DCE7F2]" />
             <div>
               <p className="text-sm font-semibold">
                 Terjemahan sedang diperiksa
               </p>
-              <p className="mt-1 text-xs leading-6 text-[#fff7fa]/65">
+              <p className="mt-1 text-xs leading-6 text-[#E5EDF4]/65">
                 Hasil sudah dikirim kepada Creator. Editor dikunci sementara
                 sampai Creator menyetujui atau meminta revisi.
               </p>
@@ -470,7 +470,7 @@ export default function TranslationEditorPage() {
                     type="button"
                     onClick={() => void saveTranslation(true)}
                     disabled={isBusy || !content.trim()}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/15 px-4 py-3 text-sm font-semibold text-[#fff7fa] transition hover:bg-[#DCE7F2]/20 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#DCE7F2]/20 bg-[#DCE7F2]/15 px-4 py-3 text-sm font-semibold text-[#E5EDF4] transition hover:bg-[#DCE7F2]/20 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                   >
                     {submitting ? (
                       <Loader2 size={16} className="animate-spin" />
