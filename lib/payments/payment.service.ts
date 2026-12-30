@@ -253,17 +253,21 @@ export class PaymentService {
       }
 
       case 'duitku': {
+        // providerRef is stored as Duitku's reference when the invoice is created.
+        // The callback also contains merchantOrderId, but that is not the DB lookup key.
         providerReference =
-          typeof payload.merchantOrderId === 'string'
-            ? payload.merchantOrderId
+          typeof payload.reference === 'string'
+            ? payload.reference
             : typeof payload.Reference === 'string'
               ? payload.Reference
               : ''
 
         const value =
-          typeof payload.statusCode === 'string'
-            ? payload.statusCode
-            : ''
+          typeof payload.resultCode === 'string'
+            ? payload.resultCode
+            : typeof payload.statusCode === 'string'
+              ? payload.statusCode
+              : ''
 
         status =
           value === '00'
@@ -278,6 +282,25 @@ export class PaymentService {
     if (status === 'PAID') {
       if (!providerReference) {
         throw new Error('Provider reference tidak ditemukan')
+      }
+
+      if (normalizedProvider === 'duitku') {
+        const callbackAmount = Number(payload.amount)
+        if (!Number.isSafeInteger(callbackAmount) || callbackAmount <= 0) {
+          throw new Error('Nominal callback Duitku tidak valid')
+        }
+
+        const matchingPayment = await prisma.payment.findFirst({
+          where: {
+            providerRef: providerReference,
+            provider: normalizedProvider,
+          },
+          select: { amount: true },
+        })
+
+        if (!matchingPayment || matchingPayment.amount !== callbackAmount) {
+          throw new Error('Nominal callback Duitku tidak cocok')
+        }
       }
 
       const result = await this.processPaymentInternal(
