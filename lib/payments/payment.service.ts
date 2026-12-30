@@ -369,30 +369,20 @@ export class PaymentService {
         }
       }
 
-      if (payment.status !== 'PENDING') {
+      if (payment.status !== 'PENDING' && payment.status !== 'EXPIRED') {
         return {
           success: false,
           message: `Payment status is ${payment.status}`,
         }
       }
 
+      // A signed callback or authenticated provider status is authoritative.
+      // It may arrive after the local expiry cron has marked the row EXPIRED.
       const now = new Date()
-      if (payment.expiresAt && payment.expiresAt.getTime() <= now.getTime()) {
-        return {
-          success: false,
-          message: 'Payment sudah kedaluwarsa',
-        }
-      }
-
       const transition = await tx.payment.updateMany({
         where: {
           id: payment.id,
-          status: 'PENDING',
-          OR: [
-            { expiresAt: null },
-            { expiresAt: { gt: now } },
-          ],
-        },
+          status: { in: ['PENDING', 'EXPIRED'] },
         data: {
           status: 'PAID',
           reviewedAt: now,
@@ -467,7 +457,7 @@ export class PaymentService {
     if (
       !payment.provider ||
       payment.provider === 'manual' ||
-      payment.status !== 'PENDING' ||
+      !['PENDING', 'EXPIRED'].includes(payment.status) ||
       !payment.providerRef
     ) {
       return payment
