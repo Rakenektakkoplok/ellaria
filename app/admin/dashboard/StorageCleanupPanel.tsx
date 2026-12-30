@@ -110,14 +110,14 @@ export function StorageCleanupPanel() {
   }
 
   return (
-    <section className="glass-card mt-8 rounded-2xl border border-rose-300/10 bg-[#241d27]/85 p-5">
+    <section id="storage-cleanup" className="glass-card mt-8 rounded-2xl border border-[#B8CDE2]/15 bg-[#26384B]/70 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">
-            Storage Cleanup
+            Pembersihan Storage
           </h2>
           <p className="mt-1 text-sm text-white/45">
-            File chapter tanpa referensi database dan berumur minimal 24 jam.
+            Periksa file chapter yang tidak lagi memiliki referensi database dan sudah berumur minimal 24 jam.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export function StorageCleanupPanel() {
           type="button"
           onClick={() => void loadFiles()}
           disabled={loading || deleting}
-          className="rounded-xl border border-rose-200/15 bg-rose-300/10 px-4 py-2 text-sm text-rose-100 transition hover:bg-rose-300/15 disabled:opacity-50"
+          className="rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-4 py-2 text-sm text-[#DCE7F2] transition hover:bg-rose-300/15 disabled:opacity-50"
         >
           Periksa ulang
         </button>
@@ -154,13 +154,13 @@ export function StorageCleanupPanel() {
             disabled={!selected.length || deleting}
             className="rounded-lg border border-red-300/20 bg-red-400/10 px-3 py-2 text-xs text-red-200 transition hover:bg-red-400/15 disabled:opacity-40"
           >
-            {deleting ? 'Menghapus...' : `Hapus pilihan (${selected.length})`}
+            {deleting ? 'Menghapus...' : `Hapus file terpilih (${selected.length})`}
           </button>
         </div>
       </div>
 
       {message && (
-        <p className="mt-4 rounded-xl border border-rose-200/10 bg-rose-300/5 p-3 text-sm text-rose-100/80">
+        <p className="mt-4 rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.06] p-3 text-sm text-[#DCE7F2]/80">
           {message}
         </p>
       )}
@@ -175,18 +175,18 @@ export function StorageCleanupPanel() {
         {files.map(file => (
           <label
             key={file.key}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-rose-200/15 hover:bg-rose-300/[0.04]"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-[#B8CDE2]/20 hover:bg-[#B8CDE2]/[0.04]"
           >
             <input
               type="checkbox"
               checked={selected.includes(file.key)}
               onChange={() => toggleFile(file.key)}
               disabled={deleting}
-              className="mt-1 accent-rose-400"
+              className="mt-1 accent-sky-300"
             />
 
             <span className="min-w-0 flex-1">
-              <span className="block break-all text-sm text-rose-100/80">
+              <span className="block break-all text-sm text-[#DCE7F2]/80">
                 {file.key}
               </span>
               <span className="mt-1 block text-xs text-white/35">
@@ -201,7 +201,7 @@ export function StorageCleanupPanel() {
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-white/35">
-        File yang masih dipakai chapter tidak ditampilkan. Penghapusan
+        File yang masih dipakai chapter tidak ditampilkan. Periksa daftar sebelum menghapus karena tindakan ini permanen. Penghapusan
         dibatasi maksimal 100 file per proses dan dicatat di Audit Log.
       </p>
     </section>
