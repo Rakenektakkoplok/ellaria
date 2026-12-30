@@ -231,17 +231,34 @@ export async function POST(req: Request) {
     }
 
     if (providerName === 'duitku') {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || ''
+      const callbackUrl =
+        process.env.DUITKU_CALLBACK_URL?.trim() ||
+        (appUrl ? `${appUrl.replace(/\\/$/, '')}/api/webhooks/duitku` : '')
+
+      const isSecurePublicUrl = (value: string) => {
+        try {
+          const parsed = new URL(value)
+          return (
+            parsed.protocol === 'https:' &&
+            !['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
+          )
+        } catch {
+          return false
+        }
+      }
+
       if (
         !process.env.DUITKU_API_KEY?.trim() ||
         !process.env.DUITKU_MERCHANT_CODE?.trim() ||
-        !process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-        (!process.env.DUITKU_CALLBACK_URL?.trim() &&
-          !process.env.NEXT_PUBLIC_APP_URL?.trim())
+        !appUrl ||
+        (process.env.NODE_ENV === 'production' &&
+          (!isSecurePublicUrl(appUrl) || !isSecurePublicUrl(callbackUrl)))
       ) {
         return NextResponse.json(
           {
             success: false,
-            message: 'Konfigurasi pembayaran Duitku belum lengkap.',
+            message: 'Konfigurasi pembayaran Duitku belum lengkap atau URL callback belum publik dan aman.',
           },
           { status: 503 }
         )
