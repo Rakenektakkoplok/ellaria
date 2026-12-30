@@ -26,7 +26,8 @@ export class ManualQRISProvider implements PaymentProvider {
       throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')
     }
 
-    if (!params.paymentRecordId) {
+    const paymentRecordId = params.paymentRecordId
+    if (!paymentRecordId) {
       throw new Error('ID pembayaran tidak tersedia untuk reservasi nominal unik.')
     }
 
@@ -56,7 +57,7 @@ export class ManualQRISProvider implements PaymentProvider {
 
           const updated = await tx.payment.updateMany({
             where: {
-              id: params.paymentRecordId,
+              id: paymentRecordId,
               provider: 'manual',
               status: 'PENDING',
               amount: Math.round(params.amount),
