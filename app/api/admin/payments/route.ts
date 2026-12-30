@@ -7,6 +7,7 @@ import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { PaymentStatus, Role } from '@prisma/client'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
+import { getStorageProvider } from '@/lib/storage/provider'
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions)
@@ -232,6 +233,16 @@ export async function PATCH(request: NextRequest) {
           {
             success: false,
             message: 'Bukti pembayaran belum diunggah',
+          },
+          { status: 400 }
+        )
+      }
+
+      if (!(await getStorageProvider().exists(payment.proofImage))) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'File bukti pembayaran tidak ditemukan di penyimpanan.',
           },
           { status: 400 }
         )
