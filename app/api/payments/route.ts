@@ -230,6 +230,35 @@ export async function POST(req: Request) {
       })
     }
 
+    if (providerName === 'duitku') {
+      const payment = await PaymentService.createPayment(
+        user.id,
+        coinPackage.id,
+        {
+          method,
+          username: user.username || 'Ellaria User',
+          email: user.email || '',
+          callbackUrl: process.env.PAYMENT_CALLBACK_URL,
+          returnUrl: process.env.NEXT_PUBLIC_APP_URL
+            ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/payment/success`
+            : undefined,
+        }
+      )
+
+      paymentId = payment.id
+
+      return NextResponse.json({
+        success: true,
+        paymentId: payment.id,
+        amount: payment.amount,
+        status: payment.status,
+        provider: 'duitku',
+        checkoutUrl: payment.paymentUrl || null,
+        qrUrl: payment.qrImage || null,
+        expiredAt: payment.expiresAt || null,
+      })
+    }
+
     if (providerName !== 'tripay') {
       return NextResponse.json(
         {
