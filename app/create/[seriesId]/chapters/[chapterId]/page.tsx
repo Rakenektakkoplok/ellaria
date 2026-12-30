@@ -437,7 +437,7 @@ export default function ChapterEditorPage() {
   if (!chapter) {
     return (
       <main className="min-h-screen bg-[#1B2A3D] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#302331] p-5 text-center">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#243A52] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
@@ -543,7 +543,7 @@ export default function ChapterEditorPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#302331] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#243A52] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-['Cambria'] text-base font-bold">
@@ -649,7 +649,7 @@ export default function ChapterEditorPage() {
               {images.map((image, index) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#243A52]"
                 >
                   <div className="relative aspect-[3/4] bg-[#17141c]">
                     {image.url ? (
