@@ -1,6 +1,8 @@
 export interface CreatePaymentParams {
   // Unique merchant reference for this payment (should be saved to DB as providerRef)
   merchantRef: string
+  // Existing local payment row used to reserve a unique manual transfer amount.
+  paymentRecordId?: string
   // amount in provider's expected currency unit (match your prisma payment.amount)
   amount: number
   // optional payment method identifier (e.g., 'QRIS', 'BANK_TRANSFER', etc.)
