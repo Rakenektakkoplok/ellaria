@@ -199,6 +199,18 @@ export async function DELETE(req: Request) {
 
     // Keep ownership and purchase history intact: archive instead of hard-delete.
     const updated = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.userId },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+      ])
+      if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) {
+        throw new Error('FOUNDER_ACCESS_REVOKED')
+      }
+
 const updated = kind === 'chatBubble'
       ? await tx.chatBubble.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
       : kind === 'bannerEffect'
