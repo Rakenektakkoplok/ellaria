@@ -322,6 +322,45 @@ export async function POST(req: Request) {
       )
     }
 
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || ''
+    const tripayCallbackUrl =
+      process.env.TRIPAY_CALLBACK_URL?.trim() ||
+      (appUrl ? `${appUrl.replace(/\/$/, '')}/api/webhooks/payment` : '')
+    const tripayReturnUrl =
+      process.env.TRIPAY_RETURN_URL?.trim() ||
+      (appUrl ? `${appUrl.replace(/\/$/, '')}/coins` : '')
+
+    const isSecurePublicUrl = (value: string) => {
+      try {
+        const parsed = new URL(value)
+        return (
+          parsed.protocol === 'https:' &&
+          !['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
+        )
+      } catch {
+        return false
+      }
+    }
+
+    if (
+      !process.env.TRIPAY_API_KEY?.trim() ||
+      !process.env.TRIPAY_PRIVATE_KEY?.trim() ||
+      !process.env.TRIPAY_MERCHANT_CODE?.trim() ||
+      !appUrl ||
+      (process.env.NODE_ENV === 'production' &&
+        (!isSecurePublicUrl(appUrl) ||
+          !isSecurePublicUrl(tripayCallbackUrl) ||
+          !isSecurePublicUrl(tripayReturnUrl)))
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Konfigurasi pembayaran TriPay belum lengkap atau URL callback belum publik dan aman.',
+        },
+        { status: 503 }
+      )
+    }
+
     const merchantRef = `ELLARIA-${Date.now()}-${Math.random()
       .toString(36)
       .substring(2, 10)
@@ -347,8 +386,8 @@ export async function POST(req: Request) {
         customerName: user.username || 'Ellaria User',
         customerEmail: user.email || '',
         itemName: coinPackage.name,
-        callbackUrl: process.env.TRIPAY_CALLBACK_URL,
-        returnUrl: process.env.TRIPAY_RETURN_URL,
+        callbackUrl: tripayCallbackUrl,
+        returnUrl: tripayReturnUrl,
       })
 
       if (
