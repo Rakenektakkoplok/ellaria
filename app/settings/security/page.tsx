@@ -106,7 +106,7 @@ export default function AccountSecurityPage() {
             <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Password baru (8–72 karakter)" required aria-describedby="password-requirements" className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#e7a9c6]/40"/>
             <p id="password-requirements" className="text-[11px] leading-5 text-white/40">Gunakan minimal 8 karakter, huruf besar, huruf kecil, dan angka.</p>
             <input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" required className="w-full rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-sm outline-none focus:border-[#e7a9c6]/40"/>
-            {passwordMessage && <p role="status" className={passwordError ? "text-xs text-rose-300" : "text-xs text-emerald-200"}>{passwordMessage}</p>}
+            {passwordMessage && <p role="status" className={passwordError ? "text-xs text-sky-300" : "text-xs text-emerald-200"}>{passwordMessage}</p>}
             <button type="submit" disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword} className="w-full rounded-xl border border-[#e7a9c6]/25 bg-[#e7a9c6]/10 px-4 py-3 text-sm font-semibold text-[#f3e4ee] disabled:cursor-not-allowed disabled:opacity-40">{savingPassword ? 'Menyimpan...' : 'Ganti password dan keluar dari semua sesi'}</button>
           </form>
         </section>
