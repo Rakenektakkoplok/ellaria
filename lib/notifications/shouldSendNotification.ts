@@ -30,6 +30,8 @@ const CATEGORY_BY_TYPE: Record<string, string> = {
   ANNOUNCEMENT: 'announcements',
   SYSTEM: 'announcements',
   TOPUP_COMPLETED: 'shopTransactions',
+  PAYMENT_APPROVED: 'shopTransactions',
+  PAYMENT_REJECTED: 'shopTransactions',
   VIP_ACTIVATED: 'shopTransactions',
   VIP_EXPIRED: 'shopTransactions',
 }
