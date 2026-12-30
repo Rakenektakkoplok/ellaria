@@ -5,6 +5,7 @@ import {
   GetObjectCommand,
   DeleteObjectCommand,
   ListObjectsV2Command,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import type { StorageProvider, StorageFile } from './StorageProvider'
@@ -133,6 +134,29 @@ export class R2StorageProvider implements StorageProvider {
       }),
       { expiresIn: duration }
     )
+  }
+
+  async exists(key: string): Promise<boolean> {
+    const safeKey = validateKey(key)
+    try {
+      await this.client.send(
+        new HeadObjectCommand({
+          Bucket: this.bucket,
+          Key: safeKey,
+        })
+      )
+      return true
+    } catch (error) {
+      const details = error as { name?: string; $metadata?: { httpStatusCode?: number } }
+      if (
+        details.name === 'NotFound' ||
+        details.name === 'NoSuchKey' ||
+        details.$metadata?.httpStatusCode === 404
+      ) {
+        return false
+      }
+      throw error
+    }
   }
 
   async delete(key: string): Promise<void> {
