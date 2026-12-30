@@ -240,7 +240,7 @@ export async function POST(req: Request) {
           email: user.email || '',
           callbackUrl: process.env.PAYMENT_CALLBACK_URL,
           returnUrl: process.env.NEXT_PUBLIC_APP_URL
-            ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/payment/success`
+            ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/coins`
             : undefined,
         }
       )
