@@ -274,7 +274,7 @@ export class PaymentService {
             : callbackResult === '01'
               ? 'REJECTED'
               : statusResult === '02'
-                ? 'EXPIRED'
+                ? 'CANCELLED'
                 : 'PENDING'
         break
       }
