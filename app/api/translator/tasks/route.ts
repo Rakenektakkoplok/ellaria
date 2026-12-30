@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
+import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
   try {
@@ -25,11 +26,11 @@ export async function GET() {
         },
       })
 
-      if (!actor || actor.isBanned) {
+      if (!actor || actor.isBanned || !(await isActiveUser(session.user.id))) {
         return { tasks: null, reason: 'ACCESS' as const }
       }
 
-      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)]
+      const roles = [actor.role, ...actor.userRoles.map((item) => item.role)].map((role) => String(role).toUpperCase())
       const canManageAll = roles.some((role) =>
         ['ADMIN', 'FOUNDER'].includes(role)
       )
