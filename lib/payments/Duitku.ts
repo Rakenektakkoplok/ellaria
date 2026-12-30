@@ -41,6 +41,18 @@ export class DuitkuProvider implements PaymentProvider {
       throw new Error('URL callback Duitku belum dikonfigurasi.')
     }
 
+    const supportedMethods = new Set([
+      'VC', 'BC', 'M2', 'VA', 'I1', 'B1', 'BT', 'A1', 'AG', 'NC',
+      'BR', 'S1', 'DM', 'BV', 'FT', 'IR', 'OV', 'SA', 'LF', 'LA',
+      'DA', 'SL', 'OL', 'SP', 'NQ', 'SQ', 'DN', 'AT', 'JP', 'T1',
+      'T2', 'T3',
+    ])
+    const requestedMethod = params.method?.trim().toUpperCase()
+    const paymentMethod =
+      requestedMethod && supportedMethods.has(requestedMethod)
+        ? requestedMethod
+        : 'SP'
+
     const payload = {
       merchantCode: this.merchantCode,
       merchantOrderId,
@@ -49,7 +61,7 @@ export class DuitkuProvider implements PaymentProvider {
       email: params.customerEmail || 'user@ellaria.com',
       phoneNumber: params.customerPhone || '',
       customerVaName: (params.customerName || 'Ellaria User').slice(0, 20),
-      paymentMethod: 'QRIS',
+      paymentMethod,
       callbackUrl,
       returnUrl:
         params.returnUrl ||
