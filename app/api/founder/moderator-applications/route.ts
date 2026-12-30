@@ -27,7 +27,7 @@ async function requireFounder() {
     },
   })
 
-  if (!user) {
+  if (!user || user.isBanned) {
     return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
 
