@@ -92,22 +92,54 @@ export class DuitkuProvider implements PaymentProvider {
     }
   }
 
-  verifyWebhookSignature(body: unknown, signature: string): boolean {
-    if (!body || typeof body !== 'object' || Array.isArray(body)) return false
+  verifyWebhookSignature(body: unknown, signature?: string): boolean {
+    if (!body || typeof body !== 'object' || Array.isArray(body) || typeof signature !== 'string') {
+      return false
+    }
 
     const payload = body as Record<string, unknown>
     const merchantOrderId = payload.merchantOrderId
-    const paymentAmount = payload.paymentAmount
+    const amount = payload.amount
+    const reference = payload.reference
+    const paymentCode = payload.paymentCode
+    const resultCode = payload.resultCode
+    const publisherOrderId = payload.publisherOrderId
+
     if (
       typeof merchantOrderId !== 'string' ||
-      (typeof paymentAmount !== 'string' && typeof paymentAmount !== 'number')
-    ) return false
+      (typeof amount !== 'string' && typeof amount !== 'number') ||
+      !this.merchantCode ||
+      !this.apiKey
+    ) {
+      return false
+    }
 
-    const expectedSignature = crypto
-      .createHash('md5')
-      .update(`${this.merchantCode}${merchantOrderId}${paymentAmount}${this.apiKey}`)
-      .digest('hex')
+    // Duitku callback V1 signs merchantCode + amount + merchantOrderId.
+    const candidates = [
+      `${this.merchantCode}${amount}${merchantOrderId}`,
+    ]
 
-    return signature === expectedSignature
+    // V2 adds reference, paymentCode, resultCode, and publisherOrderId.
+    if (
+      typeof reference === 'string' &&
+      typeof paymentCode === 'string' &&
+      typeof resultCode === 'string' &&
+      typeof publisherOrderId === 'string'
+    ) {
+      candidates.push(
+        `${this.merchantCode}${amount}${merchantOrderId}${reference}${paymentCode}${resultCode}${publisherOrderId}`
+      )
+    }
+
+    const received = Buffer.from(signature.toLowerCase(), 'utf8')
+    return candidates.some((stringToSign) => {
+      const expected = crypto
+        .createHmac('sha256', this.apiKey)
+        .update(stringToSign)
+        .digest('hex')
+      const expectedBuffer = Buffer.from(expected, 'utf8')
+      return received.length === expectedBuffer.length &&
+        crypto.timingSafeEqual(received, expectedBuffer)
+    })
   }
 }
