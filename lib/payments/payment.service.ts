@@ -262,19 +262,21 @@ export class PaymentService {
               ? payload.Reference
               : ''
 
-        const value =
-          typeof payload.resultCode === 'string'
-            ? payload.resultCode
-            : typeof payload.statusCode === 'string'
-              ? payload.statusCode
-              : ''
+        const callbackResult = typeof payload.resultCode === 'string'
+          ? payload.resultCode
+          : ''
+        const statusResult = typeof payload.statusCode === 'string'
+          ? payload.statusCode
+          : ''
 
         status =
-          value === '00'
+          callbackResult === '00' || statusResult === '00'
             ? 'PAID'
-            : value === '02'
-              ? 'EXPIRED'
-              : 'PENDING'
+            : callbackResult === '01'
+              ? 'REJECTED'
+              : statusResult === '02'
+                ? 'EXPIRED'
+                : 'PENDING'
         break
       }
     }
@@ -314,14 +316,14 @@ export class PaymentService {
       }
     }
 
-    if (status === 'EXPIRED' && providerReference) {
+    if ((status === 'EXPIRED' || status === 'REJECTED') && providerReference) {
       await prisma.payment.updateMany({
         where: {
           providerRef: providerReference,
           provider: normalizedProvider,
           status: 'PENDING',
         },
-        data: { status: 'EXPIRED' },
+        data: { status },
       })
     }
 
