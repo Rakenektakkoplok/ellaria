@@ -44,6 +44,7 @@ type Preferences = {
     start: string
     end: string
   }
+  timeZone: string
   sound: boolean
   vibration: boolean
   hideContent: boolean
@@ -67,6 +68,7 @@ const DEFAULT_PREFERENCES: Preferences = {
     start: '22:00',
     end: '07:00',
   },
+  timeZone: 'UTC',
   sound: false,
   vibration: false,
   hideContent: true,
@@ -194,6 +196,7 @@ export default function NotificationSettingsPage() {
       }
 
       if (requestId !== loadRequestRef.current) return
+      const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
       setPreferences({
         ...DEFAULT_PREFERENCES,
         ...result.data,
@@ -205,6 +208,7 @@ export default function NotificationSettingsPage() {
           ...DEFAULT_PREFERENCES.doNotDisturb,
           ...result.data.doNotDisturb,
         },
+        timeZone: typeof result.data.timeZone === 'string' ? result.data.timeZone : browserTimeZone,
       })
     } catch (err) {
       if (requestId === loadRequestRef.current) setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
@@ -268,7 +272,10 @@ export default function NotificationSettingsPage() {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(preferences),
+          body: JSON.stringify({
+            ...preferences,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || preferences.timeZone || 'UTC',
+          }),
         }
       )
 
