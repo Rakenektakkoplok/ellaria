@@ -44,7 +44,10 @@ export class ManualQRISProvider implements PaymentProvider {
               provider: 'manual',
               status: 'PENDING',
               amount: candidate,
-              expiresAt: { gt: new Date() },
+              OR: [
+                { expiresAt: null },
+                { expiresAt: { gt: new Date() } },
+              ],
             },
             select: { id: true },
           })
