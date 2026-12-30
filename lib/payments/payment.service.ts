@@ -381,14 +381,20 @@ export class PaymentService {
         `Auto topup ${payment.package.name} via ${provider}`
       )
 
-      await tx.notification.create({
-        data: {
-          userId: payment.userId,
-          type: 'PAYMENT_APPROVED',
-          title: 'Payment Berhasil',
-          message: `${payment.package.coins} koin telah ditambahkan ke akun Anda melalui ${provider}`,
-        },
-      })
+      const shouldNotify = await shouldSendNotification(
+        payment.userId,
+        'PAYMENT_APPROVED'
+      )
+      if (shouldNotify) {
+        await tx.notification.create({
+          data: {
+            userId: payment.userId,
+            type: 'PAYMENT_APPROVED',
+            title: 'Payment Berhasil',
+            message: `${payment.package.coins} koin telah ditambahkan ke akun Anda melalui ${provider}`,
+          },
+        })
+      }
 
       return {
         success: true,
