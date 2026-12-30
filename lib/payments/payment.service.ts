@@ -286,7 +286,7 @@ export class PaymentService {
 
     if (normalizedProvider === 'duitku') {
       const amountText = String(payload.amount ?? '').trim()
-      if (!/^\\d+$/.test(amountText)) {
+      if (!/^\d+$/.test(amountText)) {
         throw new Error('Nominal callback Duitku tidak valid')
       }
 
