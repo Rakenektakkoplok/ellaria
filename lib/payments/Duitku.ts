@@ -56,13 +56,21 @@ export class DuitkuProvider implements PaymentProvider {
     }
 
     const supportedMethods = new Set([
-      'VC', 'BC', 'M2', 'VA', 'I1', 'B1', 'BT', 'A1', 'AG', 'NC',
+      'BC', 'M2', 'VA', 'I1', 'B1', 'BT', 'A1', 'AG', 'NC',
       'BR', 'S1', 'DM', 'BV', 'FT', 'IR', 'OV', 'SA', 'LF', 'LA',
-      'DA', 'SL', 'OL', 'SP', 'NQ', 'SQ', 'DN', 'AT', 'JP', 'T1',
-      'T2', 'T3',
+      'DA', 'SL', 'OL', 'SP', 'NQ', 'SQ', 'JP', 'T1', 'T2', 'T3',
     ])
     const requestedMethod = params.method?.trim().toUpperCase()
     const configuredMethod = process.env.DUITKU_PAYMENT_METHOD?.trim().toUpperCase()
+    const restrictedMethods = new Set(['VC', 'DN', 'AT'])
+
+    if (
+      (requestedMethod && restrictedMethods.has(requestedMethod)) ||
+      (configuredMethod && restrictedMethods.has(configuredMethod))
+    ) {
+      throw new Error('Metode pembayaran kredit dan PayLater tidak tersedia di Ellaria.')
+    }
+
     const paymentMethod =
       requestedMethod && supportedMethods.has(requestedMethod)
         ? requestedMethod
