@@ -62,18 +62,6 @@ export async function POST(
     const userId = session.user.id
     const conversationId = routeParams.id
 
-    const requestState = await prisma.conversation.findUnique({
-      where: { id: conversationId },
-      select: { requestStatus: true, isGroup: true },
-    })
-
-    if (!requestState || requestState.requestStatus !== 'ACCEPTED') {
-      return respond(
-        { success: false, message: 'Media baru bisa dikirim setelah permintaan pesan diterima.' },
-        403
-      )
-    }
-
     if (!conversationId) {
       return respond(
         { success: false, message: 'Percakapan tidak valid' },
@@ -81,58 +69,78 @@ export async function POST(
       )
     }
 
-    const participant =
-      await prisma.conversationParticipant.findFirst({
-        where: {
-          conversationId,
-          userId,
-        },
-        select: { id: true },
-      })
+    const access = await prisma.$transaction(
+      async (tx) => {
+        const currentUser = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
 
-    if (!participant) {
-      return respond(
-        { success: false, message: 'Akses percakapan ditolak' },
-        403
-      )
-    }
+        if (!currentUser || currentUser.isBanned) {
+          return { allowed: false as const, reason: 'USER' }
+        }
 
-    const others =
-      await prisma.conversationParticipant.findMany({
-        where: {
-          conversationId,
-          userId: { not: userId },
-        },
-        select: { userId: true },
-        take: 2,
-      })
+        const conversation = await tx.conversation.findUnique({
+          where: { id: conversationId },
+          select: { requestStatus: true, isGroup: true },
+        })
 
-    if (!requestState.isGroup && others.length !== 1) {
-      return respond(
-        { success: false, message: 'Percakapan tidak valid' },
-        403
-      )
-    }
+        if (!conversation || conversation.requestStatus !== 'ACCEPTED') {
+          return { allowed: false as const, reason: 'REQUEST' }
+        }
 
-    const blocked = requestState.isGroup ? null : await prisma.userBlock.findFirst({
-      where: {
-        OR: [
-          {
-            blockerId: userId,
-            blockedId: others[0].userId,
-          },
-          {
-            blockerId: others[0].userId,
-            blockedId: userId,
-          },
-        ],
+        const participant = await tx.conversationParticipant.findFirst({
+          where: { conversationId, userId },
+          select: { id: true },
+        })
+
+        if (!participant) {
+          return { allowed: false as const, reason: 'MEMBERSHIP' }
+        }
+
+        if (!conversation.isGroup) {
+          const others = await tx.conversationParticipant.findMany({
+            where: { conversationId, userId: { not: userId } },
+            select: { userId: true },
+            take: 2,
+          })
+
+          if (others.length !== 1) {
+            return { allowed: false as const, reason: 'MEMBERSHIP' }
+          }
+
+          const blocked = await tx.userBlock.findFirst({
+            where: {
+              OR: [
+                { blockerId: userId, blockedId: others[0].userId },
+                { blockerId: others[0].userId, blockedId: userId },
+              ],
+            },
+            select: { id: true },
+          })
+
+          if (blocked) {
+            return { allowed: false as const, reason: 'BLOCKED' }
+          }
+        }
+
+        return { allowed: true as const }
       },
-      select: { id: true },
-    })
+      { isolationLevel: 'Serializable' }
+    )
 
-    if (blocked) {
+    if (!access.allowed) {
       return respond(
-        { success: false, message: 'Pengiriman media tidak diizinkan' },
+        {
+          success: false,
+          message: access.reason === 'USER'
+            ? 'Akun Anda dibatasi.'
+            : access.reason === 'REQUEST'
+              ? 'Media baru bisa dikirim setelah permintaan pesan diterima.'
+              : access.reason === 'BLOCKED'
+                ? 'Pengiriman media tidak diizinkan'
+                : 'Akses percakapan ditolak',
+        },
         403
       )
     }
@@ -190,6 +198,18 @@ export async function POST(
       },
     })
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return respond(
+        { success: false, message: 'Akses percakapan berubah. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
     console.error('CREATE_DM_UPLOAD_URL_ERROR:', error)
 
     return respond(

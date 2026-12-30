@@ -11,7 +11,7 @@ type RevenueScheme = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#A8C9EE]'
+  'w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#B8CDE2]'
 
 const emptyScheme = (): RevenueScheme => ({
   key: '',
@@ -67,12 +67,17 @@ export default function AdminSettingsPage() {
 
             setSchemes(
               Array.isArray(policy.schemes)
-                ? policy.schemes.map((scheme: any) => ({
-                    key: String(scheme.key ?? ''),
-                    name: String(scheme.name ?? ''),
-                    creatorSharePercent: String(scheme.creatorSharePercent ?? ''),
-                    active: Boolean(scheme.active),
-                  }))
+                ? policy.schemes.map((scheme: unknown) => {
+                    const item = scheme && typeof scheme === 'object' && !Array.isArray(scheme)
+                      ? scheme as Record<string, unknown>
+                      : {}
+                    return {
+                      key: String(item.key ?? ''),
+                      name: String(item.name ?? ''),
+                      creatorSharePercent: String(item.creatorSharePercent ?? ''),
+                      active: Boolean(item.active),
+                    }
+                  })
                 : []
             )
           }
@@ -232,8 +237,8 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-3 py-5 text-white">
-        <div className="mx-auto max-w-3xl text-sm text-gray-400">
+      <main className="min-h-screen bg-[#1B2A3D] px-3 py-5 text-white">
+        <div className="mx-auto max-w-3xl text-sm text-white/45">
           Memuat pengaturan Ellaria...
         </div>
       </main>
@@ -241,11 +246,11 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="mb-4">
-          <h1 className="text-xl font-bold">Admin Settings</h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">Admin Settings</h1>
+          <p className="mt-1 text-sm text-white/45">
             Pengaturan utama Ellaria.
           </p>
         </div>
@@ -254,7 +259,7 @@ export default function AdminSettingsPage() {
           <h2 className="text-lg font-semibold">Pengaturan Website</h2>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Nama Website
             </label>
             <input
@@ -265,7 +270,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Waktu Tunggu Unlock Gratis (detik)
             </label>
             <input
@@ -278,7 +283,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-gray-400">
+            <label className="mb-2 block text-sm text-white/45">
               Harga 1 Chapter Premium
             </label>
             <input
@@ -288,24 +293,24 @@ export default function AdminSettingsPage() {
               onChange={event => setCoinPrice(event.target.value)}
               className={inputClass}
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-white/35">
               Harga dalam Coin Ellaria.
             </p>
           </div>
         </section>
 
         {isFounder && (
-          <section className="mt-4 space-y-4 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/[0.04] p-4">
+          <section className="mt-4 space-y-4 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.04] p-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-semibold">
                   Kebijakan Pendapatan Creator
                 </h2>
-                <span className="rounded-full bg-[#A8C9EE]/15 px-2 py-1 text-xs text-[#D6E8FA]">
+                <span className="rounded-full bg-[#B8CDE2]/15 px-2 py-1 text-xs text-[#DCE7F2]">
                   Founder
                 </span>
               </div>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-white/45">
                 Founder menentukan batas persentase. Creator nantinya memilih
                 salah satu skema yang tersedia.
               </p>
@@ -313,7 +318,7 @@ export default function AdminSettingsPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm text-gray-400">
+                <label className="mb-2 block text-sm text-white/45">
                   Batas Minimum Creator (%)
                 </label>
                 <input
@@ -328,7 +333,7 @@ export default function AdminSettingsPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-400">
+                <label className="mb-2 block text-sm text-white/45">
                   Batas Maksimum Creator (%)
                 </label>
                 <input
@@ -343,7 +348,7 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-relaxed text-gray-400">
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-relaxed text-white/45">
               Persentase skema Creator wajib berada di antara batas minimum
               dan maksimum. Skema yang dinonaktifkan tidak boleh ditawarkan
               kepada Creator.
@@ -352,7 +357,7 @@ export default function AdminSettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-semibold">Daftar Skema</h3>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-white/35">
                   {schemes.length}/20 skema
                 </span>
               </div>
@@ -376,7 +381,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Nama Skema
                     </label>
                     <input
@@ -390,7 +395,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Key Unik
                     </label>
                     <input
@@ -408,7 +413,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs text-gray-400">
+                    <label className="mb-1 block text-xs text-white/45">
                       Bagian Creator (%)
                     </label>
                     <input
@@ -431,7 +436,7 @@ export default function AdminSettingsPage() {
                       onChange={event =>
                         updateScheme(index, 'active', event.target.checked)
                       }
-                      className="accent-[#A8C9EE]"
+                      className="accent-[#B8CDE2]"
                     />
                     Skema aktif dan tersedia untuk Creator
                   </label>
@@ -442,7 +447,7 @@ export default function AdminSettingsPage() {
                 type="button"
                 onClick={addScheme}
                 disabled={schemes.length >= 20}
-                className="w-full rounded-xl border border-dashed border-[#A8C9EE]/40 px-4 py-3 text-sm font-medium text-[#D6E8FA] hover:bg-[#A8C9EE]/10 disabled:opacity-40"
+                className="w-full rounded-xl border border-dashed border-[#B8CDE2]/40 px-4 py-3 text-sm font-medium text-[#DCE7F2] hover:bg-[#B8CDE2]/10 disabled:opacity-40"
               >
                 + Tambah Skema
               </button>
@@ -453,7 +458,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={saveSettings}
           disabled={saving}
-          className="mt-5 w-full rounded-xl bg-[#A8C9EE] px-6 py-3 font-semibold text-black disabled:opacity-50"
+          className="mt-5 w-full rounded-xl bg-[#B8CDE2] px-6 py-3 font-semibold text-black disabled:opacity-50"
         >
           {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
         </button>

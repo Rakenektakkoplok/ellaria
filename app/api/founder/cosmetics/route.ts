@@ -33,6 +33,24 @@ const schema = z.object({
   isAvailable: z.boolean(),
 })
 
+function isOwnedCosmeticImage(value: string): boolean {
+  try {
+    const url = new URL(value)
+    const parts = url.pathname.split('/').filter(Boolean)
+    return url.protocol === 'https:' &&
+      url.hostname === 'res.cloudinary.com' &&
+      !url.search &&
+      !url.hash &&
+      Boolean(process.env.CLOUDINARY_CLOUD_NAME) &&
+      parts[0] === process.env.CLOUDINARY_CLOUD_NAME &&
+      parts[1] === 'image' &&
+      parts[2] === 'upload' &&
+      parts.some((part, index) => part === 'ellaria' && parts[index + 1] === 'cosmetics')
+  } catch {
+    return false
+  }
+}
+
 function fail(message: string, status = 400) {
   return NextResponse.json({ success: false, message }, { status })
 }
@@ -63,33 +81,48 @@ export async function POST(req: Request) {
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
+    if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail('Pilih gaya kosmetik.')
-    const created = data.kind === 'chatBubble'
-      ? await prisma.chatBubble.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+    const created = await prisma.$transaction(async (tx) => {
+  const actor = await tx.user.findUnique({
+    where: { id: auth.userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const actorRoles = new Set([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) throw new Error('FOUNDER_ACCESS_REVOKED')
+const created = data.kind === 'chatBubble'
+      ? await tx.chatBubble.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'bannerEffect'
-      ? await prisma.bannerEffect.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+      ? await tx.bannerEffect.create({ data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'frame'
-      ? await prisma.avatarFrame.create({ data: {
+      ? await tx.avatarFrame.create({ data: {
           name: data.name, description: data.description || null,
           category: data.category || 'GENERAL', image: data.image || null, price: data.price, isAvailable: data.isAvailable,
         } })
       : data.kind === 'title'
-        ? await prisma.title.create({ data: {
+        ? await tx.title.create({ data: {
             name: data.name, description: data.description || null,
             color: data.color || null, price: data.price, isAvailable: data.isAvailable,
           } })
-        : await prisma.profileBanner.create({ data: {
+        : await tx.profileBanner.create({ data: {
             name: data.name, description: data.description || null,
             image: data.image!, price: data.price, isAvailable: data.isAvailable,
           } })
-    await prisma.auditLog.create({ data: {
+    await tx.auditLog.create({ data: {
       userId: auth.userId, action: 'COSMETIC_CREATED',
       targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : data.kind === 'bannerEffect' ? 'BANNER_EFFECT' : data.kind === 'chatBubble' ? 'CHAT_BUBBLE' : 'PROFILE_BANNER',
       targetId: created.id,
       details: { name: data.name, price: data.price, isAvailable: data.isAvailable },
     } })
+    
+  return created
+})
     return NextResponse.json({ success: true, data: created, message: 'Kosmetik berhasil dibuat.' }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_POST:', error)
     return fail('Gagal membuat kosmetik.', 500)
   }
@@ -105,33 +138,48 @@ export async function PATCH(req: Request) {
     if (!id.success || !parsed.success) return fail('Data perubahan kosmetik tidak valid.')
     const data = parsed.data
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
+    if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail(data.kind === 'chatBubble' ? 'Pilih gaya chat bubble.' : 'Pilih gaya efek banner.')
-    const updated = data.kind === 'chatBubble'
-      ? await prisma.chatBubble.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+    const updated = await prisma.$transaction(async (tx) => {
+  const actor = await tx.user.findUnique({
+    where: { id: auth.userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const actorRoles = new Set([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) throw new Error('FOUNDER_ACCESS_REVOKED')
+const updated = data.kind === 'chatBubble'
+      ? await tx.chatBubble.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'bannerEffect'
-      ? await prisma.bannerEffect.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
+      ? await tx.bannerEffect.update({ where: { id: id.data }, data: { name: data.name, description: data.description || null, style: data.style!, price: data.price, isAvailable: data.isAvailable } })
       : data.kind === 'frame'
-      ? await prisma.avatarFrame.update({ where: { id: id.data }, data: {
+      ? await tx.avatarFrame.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null,
           category: data.category || 'GENERAL', image: data.image || null, price: data.price, isAvailable: data.isAvailable,
         } })
       : data.kind === 'title'
-        ? await prisma.title.update({ where: { id: id.data }, data: {
+        ? await tx.title.update({ where: { id: id.data }, data: {
             name: data.name, description: data.description || null,
             color: data.color || null, price: data.price, isAvailable: data.isAvailable,
           } })
-        : await prisma.profileBanner.update({ where: { id: id.data }, data: {
+        : await tx.profileBanner.update({ where: { id: id.data }, data: {
             name: data.name, description: data.description || null,
             image: data.image!, price: data.price, isAvailable: data.isAvailable,
           } })
-    await prisma.auditLog.create({ data: {
+    await tx.auditLog.create({ data: {
       userId: auth.userId, action: 'COSMETIC_UPDATED',
       targetType: data.kind === 'frame' ? 'AVATAR_FRAME' : data.kind === 'title' ? 'TITLE' : data.kind === 'bannerEffect' ? 'BANNER_EFFECT' : data.kind === 'chatBubble' ? 'CHAT_BUBBLE' : 'PROFILE_BANNER',
       targetId: updated.id,
       details: { name: data.name, price: data.price, isAvailable: data.isAvailable },
     } })
+    
+  return updated
+})
     return NextResponse.json({ success: true, data: updated, message: 'Kosmetik berhasil diperbarui.' })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_PATCH:', error)
     return fail('Gagal memperbarui kosmetik.', 500)
   }
@@ -150,25 +198,38 @@ export async function DELETE(req: Request) {
     const { kind, id } = parsed.data
 
     // Keep ownership and purchase history intact: archive instead of hard-delete.
-    const updated = kind === 'chatBubble'
-      ? await prisma.chatBubble.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
+    const updated = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.userId },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((entry) => entry.role) ?? []),
+      ])
+      if (!actor || actor.isBanned || !actorRoles.has('FOUNDER')) {
+        throw new Error('FOUNDER_ACCESS_REVOKED')
+      }
+
+const updated = kind === 'chatBubble'
+      ? await tx.chatBubble.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
       : kind === 'bannerEffect'
-      ? await prisma.bannerEffect.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
+      ? await tx.bannerEffect.update({ where: { id }, data: { isAvailable: false }, select: { id: true, name: true } })
       : kind === 'frame'
-      ? await prisma.avatarFrame.update({
+      ? await tx.avatarFrame.update({
           where: { id },
           data: { isAvailable: false },
           select: { id: true, name: true },
         })
       : kind === 'title'
-        ? await prisma.title.update({
+        ? await tx.title.update({
             where: { id }, data: { isAvailable: false }, select: { id: true, name: true },
           })
-        : await prisma.profileBanner.update({
+        : await tx.profileBanner.update({
             where: { id }, data: { isAvailable: false }, select: { id: true, name: true },
           })
 
-    await prisma.auditLog.create({
+    await tx.auditLog.create({
       data: {
         userId: auth.userId,
         action: 'COSMETIC_ARCHIVED',
@@ -178,11 +239,15 @@ export async function DELETE(req: Request) {
       },
     })
 
+    
+  return updated
+})
     return NextResponse.json({
       success: true,
       message: 'Kosmetik diarsipkan dari Shop. Item yang sudah dimiliki pengguna tetap tersimpan.',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
     console.error('FOUNDER_COSMETICS_DELETE:', error)
     return fail('Gagal mengarsipkan kosmetik.', 500)
   }

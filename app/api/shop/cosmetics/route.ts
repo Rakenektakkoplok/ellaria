@@ -56,125 +56,149 @@ export async function POST(req: Request) {
     const userId = session.user.id
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
 
-    const body = await req.json()
-    const kind = body?.kind
-    const id = typeof body?.id === 'string' ? body.id.trim() : ''
-    if (!['frame', 'title', 'banner', 'bannerEffect', 'chatBubble', 'item'].includes(kind) || !id || id.length > 191) {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
+    }
+    const input = body as Record<string, unknown>
+    const kind = input.kind
+    const id = typeof input.id === 'string' ? input.id.trim() : ''
+    if (typeof kind !== 'string' || !['frame', 'title', 'banner', 'bannerEffect', 'chatBubble', 'item'].includes(kind) || !id || id.length > 191) {
       return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
     }
 
     const isUnlimited = await hasUnlimitedCoins(userId)
     const result = await prisma.$transaction(async (tx) => {
+      const account = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      if (!account || account.isBanned) throw new Error('SHOP_ACCESS_REVOKED')
+      const transactionUnlimited = account.role === 'FOUNDER' || account.userRoles.some((item) => item.role === 'FOUNDER')
 
       if (kind === 'item') {
-        const product = await tx.inventoryItem.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        const product = await tx.inventoryItem.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userInventory.findFirst({ where: { userId, itemId: id }, select: { id: true } })
-        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-        if (!isUnlimited) {
+        if (!transactionUnlimited) {
           const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
           if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Item: ' + product.name } })
+        if (product.price > 0 && !transactionUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Item: ' + product.name } })
         await tx.userInventory.create({ data: { userId, itemId: id } })
-        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
       }
 
       if (kind === 'banner') {
-        const product = await tx.profileBanner.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        const product = await tx.profileBanner.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userProfileBanner.findUnique({ where: { userId_bannerId: { userId, bannerId: id } } })
-        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-        if (!isUnlimited) {
+        if (!transactionUnlimited) {
           const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
           if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Profile Banner: ' + product.name } })
+        if (product.price > 0 && !transactionUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Profile Banner: ' + product.name } })
         await tx.userProfileBanner.create({ data: { userId, bannerId: id } })
-        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
       }
 
       if (kind === 'bannerEffect') {
-        const product = await tx.bannerEffect.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        const product = await tx.bannerEffect.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userBannerEffect.findUnique({ where: { userId_effectId: { userId, effectId: id } } })
-        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-        if (!isUnlimited) {
+        if (!transactionUnlimited) {
           const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
           if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Banner Effect: ' + product.name } })
+        if (product.price > 0 && !transactionUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Banner Effect: ' + product.name } })
         await tx.userBannerEffect.create({ data: { userId, effectId: id } })
-        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
       }
 
       if (kind === 'chatBubble') {
-        const product = await tx.chatBubble.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        const product = await tx.chatBubble.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userChatBubble.findUnique({ where: { userId_bubbleId: { userId, bubbleId: id } } })
-        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-        if (!isUnlimited) {
+        if (!transactionUnlimited) {
           const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
           if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0 && !isUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Chat Bubble: ' + product.name } })
+        if (product.price > 0 && !transactionUnlimited) await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Chat Bubble: ' + product.name } })
         await tx.userChatBubble.create({ data: { userId, bubbleId: id } })
-        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
       }
 
       if (kind === 'frame') {
-        const product = await tx.avatarFrame.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+        const product = await tx.avatarFrame.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
         if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
         const existing = await tx.userAvatarFrame.findUnique({ where: { userId_frameId: { userId, frameId: id } } })
-        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+        if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-        if (!isUnlimited) {
+        if (!transactionUnlimited) {
           const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
           if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
           await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
         }
         const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-        if (product.price > 0 && !isUnlimited) {
+        if (product.price > 0 && !transactionUnlimited) {
           await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Avatar Frame: ' + product.name } })
         }
         await tx.userAvatarFrame.create({ data: { userId, frameId: id } })
-        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
+        return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
       }
 
-      const product = await tx.title.findFirst({ where: isUnlimited ? { id } : { id, isAvailable: true } })
+      const product = await tx.title.findFirst({ where: transactionUnlimited ? { id } : { id, isAvailable: true } })
       if (!product) throw new Error('PRODUCT_NOT_AVAILABLE')
+        if (!Number.isSafeInteger(product.price) || product.price < 0) throw new Error('INVALID_PRODUCT_PRICE')
       const existing = await tx.userTitle.findUnique({ where: { userId_titleId: { userId, titleId: id } } })
-      if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited }
+      if (existing) return { alreadyOwned: true, balance: (await tx.coinWallet.findUnique({ where: { userId } }))?.balance ?? 0, isUnlimited: transactionUnlimited }
       await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
-      if (!isUnlimited) {
+      if (!transactionUnlimited) {
         const charged = await tx.coinWallet.updateMany({ where: { userId, balance: { gte: product.price } }, data: { balance: { decrement: product.price } } })
         if (charged.count !== 1) throw new Error('INSUFFICIENT_COINS')
         await tx.user.update({ where: { id: userId }, data: { coins: { decrement: product.price } } })
       }
       const wallet = await tx.coinWallet.findUniqueOrThrow({ where: { userId }, select: { balance: true } })
-      if (product.price > 0 && !isUnlimited) {
+      if (product.price > 0 && !transactionUnlimited) {
         await tx.coinTransaction.create({ data: { userId, type: 'PURCHASE', amount: -product.price, balance: wallet.balance, referenceId: product.id, description: 'Shop Title: ' + product.name } })
       }
       await tx.userTitle.create({ data: { userId, titleId: id } })
-      return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited }
-    })
+      return { alreadyOwned: false, balance: wallet.balance, productName: product.name, isUnlimited: transactionUnlimited }
+    }, { isolationLevel: 'Serializable' })
 
-    return NextResponse.json({ success: true, data: result, message: result.alreadyOwned ? 'Item sudah ada di inventory.' : 'Pembelian berhasil. Item masuk ke inventory.' })
+    return NextResponse.json({ success: true, data: result, message: result.alreadyOwned ? 'Item sudah ada di inventory.' : 'Pembelian berhasil. Item masuk ke inventory.' }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
+    if (error instanceof Error && error.message === 'SHOP_ACCESS_REVOKED') return NextResponse.json({ success: false, message: 'Akun atau akses Shop tidak lagi tersedia.' }, { status: 403 })
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') return NextResponse.json({ success: false, message: 'Data pembelian berubah. Muat ulang Shop lalu coba lagi.' }, { status: 409 })
     if (error instanceof Error && error.message === 'INSUFFICIENT_COINS') return NextResponse.json({ success: false, message: 'Coins tidak cukup.' }, { status: 409 })
     if (error instanceof Error && error.message === 'PRODUCT_NOT_AVAILABLE') return NextResponse.json({ success: false, message: 'Produk tidak tersedia.' }, { status: 404 })
+    if (error instanceof Error && error.message === 'INVALID_PRODUCT_PRICE') return NextResponse.json({ success: false, message: 'Harga produk tidak valid. Hubungi admin.' }, { status: 409 })
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return NextResponse.json({ success: false, message: 'Produk sudah dimiliki.' }, { status: 409 })
     console.error('SHOP_COSMETICS_POST:', error)
     return NextResponse.json({ success: false, message: 'Pembelian gagal diproses.' }, { status: 500 })

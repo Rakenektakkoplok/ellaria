@@ -1,4 +1,5 @@
 
+import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import type {
@@ -10,6 +11,7 @@ import { ManualQRISProvider } from './ManualQRIS'
 import { MidtransProvider } from './Midtrans'
 import { XenditProvider } from './Xendit'
 import { TripayProvider } from './Tripay'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { DuitkuProvider } from './Duitku'
 import type {
   Prisma,
@@ -19,6 +21,22 @@ import type {
 export class PaymentService {
   private static provider?: PaymentProvider
 
+  private static createProvider(providerName: string): PaymentProvider {
+    switch (providerName.toLowerCase()) {
+      case 'midtrans':
+        return new MidtransProvider()
+      case 'xendit':
+        return new XenditProvider()
+      case 'tripay':
+        return new TripayProvider()
+      case 'duitku':
+        return new DuitkuProvider()
+      case 'manual':
+      default:
+        return new ManualQRISProvider()
+    }
+  }
+
   static getProvider(): PaymentProvider {
     if (this.provider) return this.provider
 
@@ -26,25 +44,7 @@ export class PaymentService {
       process.env.PAYMENT_PROVIDER || 'manual'
     ).toLowerCase()
 
-    switch (providerName) {
-      case 'midtrans':
-        this.provider = new MidtransProvider()
-        break
-      case 'xendit':
-        this.provider = new XenditProvider()
-        break
-      case 'tripay':
-        this.provider = new TripayProvider()
-        break
-      case 'duitku':
-        this.provider = new DuitkuProvider()
-        break
-      case 'manual':
-      default:
-        this.provider = new ManualQRISProvider()
-        break
-    }
-
+    this.provider = this.createProvider(providerName)
     return this.provider
   }
 
@@ -63,7 +63,7 @@ export class PaymentService {
       throw new Error('Paket tidak ditemukan')
     }
 
-    const merchantRef = `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
+    const merchantRef = `ELLARIA-${Date.now()}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
 
     const params: CreatePaymentParams = {
       merchantRef,
@@ -88,7 +88,9 @@ export class PaymentService {
       callbackUrl:
         typeof metadata?.callbackUrl === 'string'
           ? metadata.callbackUrl
-          : process.env.PAYMENT_CALLBACK_URL || undefined,
+          : provider.name === 'duitku'
+            ? process.env.DUITKU_CALLBACK_URL || undefined
+            : process.env.PAYMENT_CALLBACK_URL || undefined,
       returnUrl:
         typeof metadata?.returnUrl === 'string'
           ? metadata.returnUrl
@@ -107,6 +109,7 @@ export class PaymentService {
         provider: provider.name,
       },
     })
+    params.paymentRecordId = payment.id
 
     try {
       const providerResult: PaymentResult =
@@ -117,6 +120,29 @@ export class PaymentService {
         providerResult.reference ||
         providerResult.merchantRef ||
         merchantRef
+
+      const providerMetadata =
+        providerResult.metadata &&
+        typeof providerResult.metadata === 'object' &&
+        !Array.isArray(providerResult.metadata)
+          ? providerResult.metadata as Record<string, unknown>
+          : {}
+
+      const checkoutDetails = {
+        provider: provider.name,
+        instructions:
+          typeof providerMetadata.instructions === 'string'
+            ? providerMetadata.instructions
+            : undefined,
+        paymentUrl:
+          typeof providerResult.paymentUrl === 'string'
+            ? providerResult.paymentUrl
+            : undefined,
+        qrImage:
+          typeof providerResult.qrImage === 'string'
+            ? providerResult.qrImage
+            : undefined,
+      }
 
       await prisma.payment.update({
         where: { id: payment.id },
@@ -132,6 +158,12 @@ export class PaymentService {
               ? new Date(providerResult.expiresAt)
               : providerResult.expiresAt
             : undefined,
+          adminNote:
+            checkoutDetails.instructions ||
+            checkoutDetails.paymentUrl ||
+            checkoutDetails.qrImage
+              ? JSON.stringify(checkoutDetails)
+              : undefined,
         },
       })
 
@@ -166,7 +198,7 @@ export class PaymentService {
       throw new Error('Provider webhook tidak didukung')
     }
 
-    const providerInstance = this.getProvider()
+    const providerInstance = this.createProvider(normalizedProvider)
 
     if (providerInstance.name.toLowerCase() !== normalizedProvider) {
       throw new Error('Provider webhook tidak cocok')
@@ -252,33 +284,62 @@ export class PaymentService {
       }
 
       case 'duitku': {
+        // The merchant order ID is the canonical local payment lookup key.
+        // Duitku's separate reference is retained in provider metadata.
         providerReference =
           typeof payload.merchantOrderId === 'string'
             ? payload.merchantOrderId
-            : typeof payload.Reference === 'string'
-              ? payload.Reference
-              : ''
-
-        const value =
-          typeof payload.statusCode === 'string'
-            ? payload.statusCode
             : ''
 
+        const callbackResult = typeof payload.resultCode === 'string'
+          ? payload.resultCode
+          : ''
+        const statusResult = typeof payload.statusCode === 'string'
+          ? payload.statusCode
+          : ''
+
         status =
-          value === '00'
+          callbackResult === '00' || statusResult === '00'
             ? 'PAID'
-            : value === '02'
-              ? 'EXPIRED'
-              : 'PENDING'
+            : callbackResult === '01'
+              ? 'REJECTED'
+              : statusResult === '02'
+                ? 'CANCELLED'
+                : 'PENDING'
         break
       }
     }
 
-    if (status === 'PAID') {
-      if (!providerReference) {
-        throw new Error('Provider reference tidak ditemukan')
+    if (!providerReference) {
+      throw new Error('Provider reference tidak ditemukan')
+    }
+
+    if (normalizedProvider === 'duitku') {
+      const amountText = String(payload.amount ?? '').trim()
+      if (!/^\d+$/.test(amountText)) {
+        throw new Error('Nominal callback Duitku tidak valid')
       }
 
+      const callbackAmount = Number(amountText)
+      const matchingPayment = await prisma.payment.findFirst({
+        where: {
+          providerRef: providerReference,
+          provider: normalizedProvider,
+        },
+        select: { amount: true },
+      })
+
+      if (
+        !Number.isSafeInteger(callbackAmount) ||
+        callbackAmount <= 0 ||
+        !matchingPayment ||
+        matchingPayment.amount !== callbackAmount
+      ) {
+        throw new Error('Nominal callback Duitku tidak cocok')
+      }
+    }
+
+    if (status === 'PAID') {
       const result = await this.processPaymentInternal(
         providerReference,
         normalizedProvider
@@ -290,14 +351,18 @@ export class PaymentService {
       }
     }
 
-    if (status === 'EXPIRED' && providerReference) {
+    if (
+      status === 'EXPIRED' ||
+      status === 'REJECTED' ||
+      status === 'CANCELLED'
+    ) {
       await prisma.payment.updateMany({
         where: {
           providerRef: providerReference,
           provider: normalizedProvider,
           status: 'PENDING',
         },
-        data: { status: 'EXPIRED' },
+        data: { status },
       })
     }
 
@@ -334,28 +399,38 @@ export class PaymentService {
         }
       }
 
-      if (payment.status !== 'PENDING') {
+      if (payment.status !== 'PENDING' && payment.status !== 'EXPIRED') {
         return {
           success: false,
           message: `Payment status is ${payment.status}`,
         }
       }
 
+      // A signed callback or authenticated provider status is authoritative.
+      // It may arrive after the local expiry cron has marked the row EXPIRED.
+      const now = new Date()
       const transition = await tx.payment.updateMany({
         where: {
           id: payment.id,
-          status: 'PENDING',
+          status: { in: ['PENDING', 'EXPIRED'] },
         },
         data: {
           status: 'PAID',
-          reviewedAt: new Date(),
+          reviewedAt: now,
         },
       })
 
       if (transition.count === 0) {
+        const latest = await tx.payment.findUnique({
+          where: { id: payment.id },
+          select: { status: true },
+        })
+
         return {
-          success: true,
-          message: 'Payment already processed',
+          success: latest?.status === 'PAID',
+          message: latest?.status === 'PAID'
+            ? 'Payment already processed'
+            : `Payment status is ${latest?.status || 'UNKNOWN'}`,
         }
       }
 
@@ -368,14 +443,20 @@ export class PaymentService {
         `Auto topup ${payment.package.name} via ${provider}`
       )
 
-      await tx.notification.create({
-        data: {
-          userId: payment.userId,
-          type: 'PAYMENT_APPROVED',
-          title: 'Payment Berhasil',
-          message: `${payment.package.coins} koin telah ditambahkan ke akun Anda melalui ${provider}`,
-        },
-      })
+      const shouldNotify = await shouldSendNotification(
+        payment.userId,
+        'PAYMENT_APPROVED'
+      )
+      if (shouldNotify) {
+        await tx.notification.create({
+          data: {
+            userId: payment.userId,
+            type: 'PAYMENT_APPROVED',
+            title: 'Payment Berhasil',
+            message: `${payment.package.coins} koin telah ditambahkan ke akun Anda melalui ${provider}`,
+          },
+        })
+      }
 
       return {
         success: true,
@@ -407,17 +488,13 @@ export class PaymentService {
     if (
       !payment.provider ||
       payment.provider === 'manual' ||
-      payment.status !== 'PENDING' ||
+      !['PENDING', 'EXPIRED'].includes(payment.status) ||
       !payment.providerRef
     ) {
       return payment
     }
 
-    const provider = this.getProvider()
-
-    if (provider.name.toLowerCase() !== payment.provider.toLowerCase()) {
-      return payment
-    }
+    const provider = this.createProvider(payment.provider.toLowerCase())
 
     try {
       let result:
@@ -432,12 +509,59 @@ export class PaymentService {
         result = await provider.getPaymentStatus(payment.providerRef)
       }
 
-      if (result?.status?.toUpperCase() === 'PAID') {
+      // Providers without a status lookup must leave the stored payment state unchanged.
+      if (!result) return payment
+
+      const verifiedStatus = result.status.toUpperCase()
+
+      if (verifiedStatus === 'PAID') {
+        if (payment.provider === 'duitku') {
+          const verified = (
+            result.metadata &&
+            typeof result.metadata === 'object' &&
+            !Array.isArray(result.metadata)
+          )
+            ? result.metadata as Record<string, unknown>
+            : null
+          const verifiedAmount = Number(verified?.amount)
+          const verifiedOrderId = verified?.merchantOrderId
+
+          if (
+            !Number.isSafeInteger(verifiedAmount) ||
+            verifiedAmount !== payment.amount ||
+            verifiedOrderId !== payment.providerRef
+          ) {
+            return payment
+          }
+        }
+
         await this.processPaymentInternal(
           payment.providerRef,
           payment.provider
         )
+      } else if (
+        verifiedStatus === 'EXPIRED' ||
+        verifiedStatus === 'REJECTED' ||
+        verifiedStatus === 'CANCELLED'
+      ) {
+        await prisma.payment.updateMany({
+          where: {
+            id: payment.id,
+            status: 'PENDING',
+          },
+          data: {
+            status: verifiedStatus as PrismaPaymentStatus,
+            reviewedAt: new Date(),
+          },
+        })
+      }
 
+      if (
+        verifiedStatus === 'PAID' ||
+        verifiedStatus === 'EXPIRED' ||
+        verifiedStatus === 'REJECTED' ||
+        verifiedStatus === 'CANCELLED'
+      ) {
         return await prisma.payment.findUnique({
           where: { id: paymentId },
           include: {
@@ -486,15 +610,24 @@ export class PaymentService {
         )
       }
 
+      const now = new Date()
+      if (payment.expiresAt && payment.expiresAt.getTime() <= now.getTime()) {
+        throw new Error('Payment sudah kedaluwarsa')
+      }
+
       const transition = await tx.payment.updateMany({
         where: {
           id: paymentId,
           status: 'PENDING',
           provider: 'manual',
+          OR: [
+            { expiresAt: null },
+            { expiresAt: { gt: now } },
+          ],
         },
         data: {
           status: 'PAID',
-          reviewedAt: new Date(),
+          reviewedAt: now,
           adminNote: note,
         },
       })

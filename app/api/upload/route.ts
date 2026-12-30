@@ -209,7 +209,33 @@ export async function POST(req: Request) {
     let body: unknown
 
     try {
-      body = await req.json()
+      if (req.headers.get('content-type')?.toLowerCase().includes('multipart/form-data')) {
+        const formData = await req.formData()
+        const uploadedFile = formData.get('file')
+        if (!(uploadedFile instanceof File)) {
+          return NextResponse.json(
+            { success: false, message: 'File upload tidak ditemukan.' },
+            { status: 400 }
+          )
+        }
+        if (uploadedFile.size <= 0 || uploadedFile.size > MAX_FILE_SIZE) {
+          return NextResponse.json(
+            { success: false, message: 'Ukuran file tidak valid atau melebihi batas upload.' },
+            { status: 413 }
+          )
+        }
+
+        const fileBuffer = Buffer.from(await uploadedFile.arrayBuffer())
+        body = {
+          file: fileBuffer.toString('base64'),
+          fileName: formData.get('fileName') || uploadedFile.name,
+          mimeType: formData.get('mimeType') || uploadedFile.type,
+          folder: formData.get('folder') || 'proofs',
+          chapterId: formData.get('chapterId') || undefined,
+        }
+      } else {
+        body = await req.json()
+      }
     } catch {
       return NextResponse.json(
         {
@@ -297,9 +323,11 @@ export async function POST(req: Request) {
           series: {
             select: {
               ownerId: true,
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
               creator: {
                 select: {
                   userId: true,
+                  user: { select: { role: true, userRoles: { select: { role: true } } } },
                 },
               },
             },
@@ -336,6 +364,19 @@ export async function POST(req: Request) {
           { status: 403 }
         )
       }
+
+      const ownerRoles = [
+        ...(chapter.series.owner ? [chapter.series.owner.role] : []),
+        ...(chapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(chapter.series.creator?.user ? [chapter.series.creator.user.role] : []),
+        ...(chapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes(Role.FOUNDER) && !roles?.includes(Role.FOUNDER)) {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
+          { status: 403 }
+        )
+      }
     }
 
     const isVideo = data.mimeType === 'video/mp4' || data.mimeType === 'video/webm'
@@ -343,7 +384,7 @@ export async function POST(req: Request) {
 
     if (isGif && !['avatars', 'covers', 'cosmetics', 'banners'].includes(data.folder)) {
       return NextResponse.json(
-        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, dan kosmetik.' },
+        { success: false, message: 'GIF hanya diizinkan untuk avatar, cover, kosmetik, dan banner.' },
         { status: 400 }
       )
     }
@@ -383,6 +424,75 @@ export async function POST(req: Request) {
       )
     }
 
+    if (data.folder === 'chapters' && data.chapterId) {
+      const stillAllowed = await prisma.$transaction(async (tx) => {
+        const actor = await tx.user.findUnique({
+          where: { id: user.id },
+          select: {
+            isBanned: true,
+            role: true,
+            userRoles: { select: { role: true } },
+          },
+        })
+        if (!actor || actor.isBanned) return false
+
+        const currentRoles = [
+          actor.role,
+          ...actor.userRoles.map((item) => item.role),
+        ]
+        const canManageAllNow = currentRoles.some((role) =>
+          ['ADMIN', 'FOUNDER'].includes(role)
+        )
+        const canCreateNow = currentRoles.some((role) =>
+          ['CREATOR', 'ADMIN', 'FOUNDER'].includes(role)
+        )
+        if (!canCreateNow) return false
+
+        const currentChapter = await tx.chapter.findFirst({
+          where: {
+            id: data.chapterId,
+            ...(canManageAllNow
+              ? {}
+              : {
+                  series: {
+                    OR: [
+                      { ownerId: user.id },
+                      { creator: { is: { userId: user.id } } },
+                    ],
+                  },
+                }),
+          },
+          select: {
+            id: true,
+            series: {
+              select: {
+                owner: { select: { role: true, userRoles: { select: { role: true } } } },
+                creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+              },
+            },
+          },
+        })
+        if (!currentChapter) return false
+        const currentOwnerRoles = [
+          ...(currentChapter.series.owner ? [currentChapter.series.owner.role] : []),
+          ...(currentChapter.series.owner?.userRoles.map((item) => item.role) ?? []),
+          ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+          ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+        ]
+        return !currentOwnerRoles.includes(Role.FOUNDER) || currentRoles.includes(Role.FOUNDER)
+      }, { isolationLevel: 'Serializable' })
+
+      if (!stillAllowed) {
+        return NextResponse.json(
+          { success: false, message: 'Akses upload chapter sudah tidak tersedia.' },
+          {
+            status: 403,
+            headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+          }
+        )
+      }
+    }
+
     if (
       data.folder === 'avatars' ||
       data.folder === 'covers' ||
@@ -407,6 +517,8 @@ export async function POST(req: Request) {
           mimeType: data.mimeType,
           size: buffer.length,
         },
+      }, {
+        headers: { 'Cache-Control': 'private, no-store, max-age=0' },
       })
     }
 
@@ -437,8 +549,24 @@ export async function POST(req: Request) {
         mimeType: data.mimeType,
         size: buffer.length,
       },
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Hak akses sedang diperbarui. Muat ulang lalu coba lagi.' },
+        {
+          status: 409,
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        }
+      )
+    }
     console.error('POST /api/upload:', error)
 
     return NextResponse.json(

@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -15,9 +16,18 @@ async function getReaderAccess(
   userId: string,
   roles: string[],
   chapterId: string,
-  seriesId: string
+  seriesId: string,
+  client: typeof prisma | Prisma.TransactionClient = prisma
 ) {
-  const chapter = await prisma.chapter.findUnique({
+  const account = await client.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true },
+  })
+  if (!account || account.isBanned) {
+    return { allowed: false, status: 403 }
+  }
+
+  const chapter = await client.chapter.findUnique({
     where: { id: chapterId },
     select: {
       id: true,
@@ -64,7 +74,7 @@ async function getReaderAccess(
     Number(chapter.coinPrice || 0) > 0
 
   if (requiresUnlock && !isOwner && !isPrivileged) {
-    const entitlement = await prisma.chapterEntitlement.findUnique({
+    const entitlement = await client.chapterEntitlement.findUnique({
       where: {
         userId_chapterId: {
           userId,
@@ -125,14 +135,24 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: Record<string, unknown>
+    try {
+      const parsed: unknown = await req.json()
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Invalid JSON body')
+      }
+      body = parsed as Record<string, unknown>
+    } catch {
+      return privateJson(
+        { success: false, message: 'Format JSON tidak valid' },
+        { status: 400 }
+      )
+    }
 
-    if (
-      typeof body.seriesId !== 'string' ||
-      typeof body.chapterId !== 'string' ||
-      !body.seriesId ||
-      !body.chapterId
-    ) {
+    const seriesId = typeof body.seriesId === 'string' ? body.seriesId.trim() : ''
+    const chapterId = typeof body.chapterId === 'string' ? body.chapterId.trim() : ''
+
+    if (!seriesId || !chapterId) {
       return privateJson(
         {
           success: false,
@@ -145,8 +165,8 @@ export async function POST(req: Request) {
     const access = await getReaderAccess(
       reader.userId,
       reader.roles,
-      body.chapterId,
-      body.seriesId
+      chapterId,
+      seriesId
     )
 
     if (!access.allowed) {
@@ -162,12 +182,17 @@ export async function POST(req: Request) {
       )
     }
 
-    const rawLastPage = Number(body.lastPage ?? 0)
-    const rawProgress = Number(body.progress ?? 0)
+    const rawLastPage = body.lastPage === undefined ? 0 : body.lastPage
+    const rawProgress = body.progress === undefined ? 0 : body.progress
 
     if (
+      typeof rawLastPage !== 'number' ||
       !Number.isFinite(rawLastPage) ||
-      !Number.isFinite(rawProgress)
+      rawLastPage < 0 ||
+      typeof rawProgress !== 'number' ||
+      !Number.isFinite(rawProgress) ||
+      rawProgress < 0 ||
+      rawProgress > 100
     ) {
       return privateJson(
         { success: false, message: 'Progress tidak valid' },
@@ -175,30 +200,75 @@ export async function POST(req: Request) {
       )
     }
 
-    const lastPage = Math.max(0, Math.floor(rawLastPage))
-    const progress = Math.max(0, Math.min(100, rawProgress))
+    const lastPage = Math.floor(rawLastPage)
+    const progress = rawProgress
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentAccess = await getReaderAccess(
+        reader.userId,
+        reader.roles,
+        chapterId,
+        seriesId,
+        tx
+      )
+      if (!currentAccess.allowed) {
+        throw new Error(
+          currentAccess.status === 403
+            ? 'READING_ACCESS_REVOKED_PREMIUM'
+            : 'READING_ACCESS_REVOKED'
+        )
+      }
+
       const now = new Date()
+      const [existingProgress, existingHistory] = await Promise.all([
+        tx.readingProgress.findUnique({
+          where: {
+            userId_seriesId_chapterId: {
+              userId: reader.userId,
+              seriesId,
+              chapterId,
+            },
+          },
+          select: { lastPage: true, progress: true },
+        }),
+        tx.readingHistory.findUnique({
+          where: {
+            userId_chapterId: {
+              userId: reader.userId,
+              chapterId,
+            },
+          },
+          select: { progress: true },
+        }),
+      ])
+
+      // Progress hanya bergerak maju agar request lama tidak menimpa posisi terbaru.
+      const safeLastPage = Math.max(existingProgress?.lastPage ?? 0, lastPage)
+      const safeProgress = Math.max(
+        existingProgress?.progress ?? 0,
+        existingHistory?.progress ?? 0,
+        progress
+      )
+
       const savedProgress = await tx.readingProgress.upsert({
         where: {
           userId_seriesId_chapterId: {
             userId: reader.userId,
-            seriesId: body.seriesId,
-            chapterId: body.chapterId,
+            seriesId,
+            chapterId,
           },
         },
         update: {
-          lastPage,
-          progress,
+          lastPage: safeLastPage,
+          progress: safeProgress,
           lastReadAt: now,
         },
         create: {
           userId: reader.userId,
-          seriesId: body.seriesId,
-          chapterId: body.chapterId,
-          lastPage,
-          progress,
+          seriesId,
+          chapterId,
+          lastPage: safeLastPage,
+          progress: safeProgress,
           lastReadAt: now,
         },
       })
@@ -207,31 +277,49 @@ export async function POST(req: Request) {
         where: {
           userId_chapterId: {
             userId: reader.userId,
-            chapterId: body.chapterId,
+            chapterId,
           },
         },
         update: {
-          seriesId: body.seriesId,
-          progress,
+          seriesId,
+          progress: safeProgress,
           lastReadAt: now,
         },
         create: {
           userId: reader.userId,
-          seriesId: body.seriesId,
-          chapterId: body.chapterId,
-          progress,
+          seriesId,
+          chapterId,
+          progress: safeProgress,
           lastReadAt: now,
         },
       })
 
       return savedProgress
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return privateJson({
       success: true,
       data: result,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'READING_ACCESS_REVOKED_PREMIUM') {
+      return privateJson(
+        { success: false, message: 'Chapter Premium belum dibuka' },
+        { status: 403 }
+      )
+    }
+    if (error instanceof Error && error.message === 'READING_ACCESS_REVOKED') {
+      return privateJson(
+        { success: false, message: 'Chapter tidak tersedia' },
+        { status: 404 }
+      )
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return privateJson(
+        { success: false, message: 'Status akses berubah. Muat ulang chapter lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
     console.error('READING_PROGRESS_ERROR:', error)
 
     return privateJson(

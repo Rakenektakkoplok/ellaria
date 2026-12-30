@@ -34,8 +34,11 @@ export function rateLimit(
   return { allowed: true }
 }
 
-export function withRateLimit(handler: Function, config?: RateLimitConfig) {
-  return async (req: Request, ...args: any[]) => {
+export function withRateLimit<Args extends unknown[]>(
+  handler: (req: Request, ...args: Args) => Response | Promise<Response>,
+  config?: RateLimitConfig
+) {
+  return async (req: Request, ...args: Args): Promise<Response> => {
     const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
     const result = rateLimit(ip, config)
 

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
+import type { Prisma } from '@prisma/client'
 
 export class AuditService {
   static async log(
@@ -6,7 +7,7 @@ export class AuditService {
     action: string,
     targetId?: string,
     targetType?: string,
-    details?: any,
+    details?: Prisma.InputJsonValue,
     ipAddress?: string,
     userAgent?: string
   ) {
@@ -34,7 +35,7 @@ export class AuditService {
     userId?: string,
     action?: string
   ) {
-    const where: any = {}
+    const where: Prisma.AuditLogWhereInput = {}
     if (userId) where.userId = userId
     if (action) where.action = action
 

@@ -46,7 +46,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-3 py-10 text-white">
+    <main className="relative flex min-h-[calc(100dvh-64px)] items-center justify-center overflow-hidden px-3 py-10 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(168,201,238,0.13),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(84,129,174,0.12),transparent_35%)]" />
 
       <section className="glass-card relative z-10 w-full max-w-md rounded-2xl border border-white/10 p-4 shadow-md shadow-slate-950/15 sm:p-5">
@@ -80,7 +80,7 @@ export default function RegisterPage() {
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Contoh: Rαvyn"
               autoComplete="nickname"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#1b141d]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#f0bfd3]/60 focus:ring-2 focus:ring-[#f0bfd3]/15"
               required
               minLength={2}
               maxLength={30}
@@ -94,7 +94,7 @@ export default function RegisterPage() {
             <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-white/80">
               Username
             </label>
-            <div className="flex items-center rounded-xl border border-white/10 bg-[#101d2b]/60 px-4 focus-within:border-[#A8C9EE]/60 focus-within:ring-2 focus-within:ring-[#A8C9EE]/15">
+            <div className="flex items-center rounded-xl border border-white/10 bg-[#1b141d]/60 px-4 focus-within:border-[#f0bfd3]/60 focus-within:ring-2 focus-within:ring-[#f0bfd3]/15">
               <span className="mr-1 text-white/40">@</span>
               <input
                 id="username"
@@ -127,7 +127,7 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
               autoComplete="email"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#1b141d]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#f0bfd3]/60 focus:ring-2 focus:ring-[#f0bfd3]/15"
               required
             />
           </div>
@@ -143,7 +143,7 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
               autoComplete="new-password"
-              className="w-full rounded-xl border border-white/10 bg-[#101d2b]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#A8C9EE]/60 focus:ring-2 focus:ring-[#A8C9EE]/15"
+              className="w-full rounded-xl border border-white/10 bg-[#1b141d]/60 px-3 py-2.5 text-white outline-none transition placeholder:text-white/25 focus:border-[#f0bfd3]/60 focus:ring-2 focus:ring-[#f0bfd3]/15"
               required
               minLength={8}
             />
@@ -152,7 +152,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-[#739AC7] to-[#A8C9EE] px-4 py-3 font-semibold text-[#142337] shadow-lg shadow-slate-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-gradient-to-r from-[#d98eae] to-[#f0bfd3] px-4 py-3 font-semibold text-[#241d27] shadow-lg shadow-slate-950/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? 'Membuat akun...' : 'Daftar'}
           </button>
@@ -160,7 +160,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-white/45">
           Sudah punya akun?{' '}
-          <Link href="/login" className="font-medium text-[#D6E8FA] transition hover:text-white">
+          <Link href="/login" className="font-medium text-[#f3dce8] transition hover:text-white">
             Masuk
           </Link>
         </p>

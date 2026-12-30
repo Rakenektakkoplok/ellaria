@@ -9,13 +9,17 @@ export function getStorageProvider(): StorageProvider {
   if (storageProvider) return storageProvider
 
   const configuredProvider = process.env.STORAGE_PROVIDER?.trim().toLowerCase()
+  const isDeployedEnvironment =
+    process.env.NETLIFY === 'true' ||
+    process.env.VERCEL === '1' ||
+    process.env.VERCEL === 'true'
 
-  // Netlify Functions do not provide persistent writable local storage.
-  // Keep the local provider as the development default, but require an
-  // explicit remote provider in deployed Netlify environments.
-  if (!configuredProvider && process.env.NETLIFY === 'true') {
+  // Serverless deployments do not provide persistent writable local storage.
+  // Require an explicit remote provider instead of silently falling back to
+  // an ephemeral filesystem that can lose uploaded files between instances.
+  if (!configuredProvider && isDeployedEnvironment) {
     throw new Error(
-      'STORAGE_PROVIDER must be configured as "r2" or "b2" on Netlify. Local storage is not persistent in Netlify Functions.'
+      'STORAGE_PROVIDER must be configured as "r2" or "b2" in deployed environments. Local storage is only supported for development.'
     )
   }
 

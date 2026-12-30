@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Role } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -92,6 +92,7 @@ async function getAuthorizedModerator() {
   const active = user ? await isActiveUser(user.id) : false
   const authorized = Boolean(
     user &&
+    !user.isBanned &&
     active &&
     ALLOWED_ROLES.some((role) => roles.has(role))
   )
@@ -112,6 +113,20 @@ async function getAuthorizedModerator() {
   return {
     user,
     response: null,
+  }
+}
+
+async function assertModeratorInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(user ? [user.role] : []),
+    ...(user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!user || user.isBanned || !ALLOWED_ROLES.some((role) => roles.has(role))) {
+    throw new Error('MODERATOR_ACCESS_REVOKED')
   }
 }
 
@@ -465,11 +480,13 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
-          select: { id: true, targetId: true, targetType: true, reason: true },
+          select: { id: true, targetId: true, targetType: true, reason: true, status: true },
         })
         if (!report || report.targetType !== 'USER') return { notFound: true as const }
+        if (report.status !== 'PENDING' && report.status !== 'REVIEWED') return { conflict: true as const }
         if (report.targetId === currentUser.id) return { protected: true as const }
         const target = await tx.user.findUnique({
           where: { id: report.targetId },
@@ -480,10 +497,11 @@ export async function PATCH(req: Request) {
         if (targetRoles.has(Role.FOUNDER) || targetRoles.has(Role.ADMIN) || targetRoles.has(Role.MODERATOR)) return { protected: true as const }
         const shouldSuspend = rawAction === 'SUSPEND_ACCOUNT'
         if (target.isBanned === shouldSuspend) {
-          await tx.report.update({
-            where: { id: report.id },
+          const finalized = await tx.report.updateMany({
+            where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
             data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
           })
+          if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
           return { notFound: false as const, unchanged: true as const, isBanned: target.isBanned }
         }
         const updated = await tx.user.update({
@@ -500,14 +518,16 @@ export async function PATCH(req: Request) {
             details: { reportId: report.id, reason: report.reason, previousIsBanned: target.isBanned, newIsBanned: updated.isBanned },
           },
         })
-        await tx.report.update({
-          where: { id: report.id },
-          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
-        })
+        const finalized = await tx.report.updateMany({
+            where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
+            data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+          })
+          if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
         return { notFound: false as const, unchanged: false as const, isBanned: updated.isBanned }
       })
       if ('protected' in result) return privateJson({ success: false, message: 'Akun ini dilindungi dan tidak dapat dibatasi melalui panel Moderator.' }, { status: 403 })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau akun tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({
         success: true,
         unchanged: result.unchanged,
@@ -522,11 +542,13 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
-          select: { id: true, targetId: true, targetType: true, reason: true },
+          select: { id: true, targetId: true, targetType: true, reason: true, status: true },
         })
         if (!report || report.targetType !== 'STORY') return { notFound: true as const }
+        if (report.status !== 'PENDING' && report.status !== 'REVIEWED') return { conflict: true as const }
         const story = await tx.story.findUnique({
           where: { id: report.targetId },
           select: { id: true, isArchived: true },
@@ -534,10 +556,11 @@ export async function PATCH(req: Request) {
         if (!story) return { notFound: true as const }
         const shouldArchive = rawAction === 'ARCHIVE_STORY'
         if (story.isArchived === shouldArchive) {
-          await tx.report.update({
-            where: { id: report.id },
+          const finalized = await tx.report.updateMany({
+            where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
             data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
           })
+          if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
           return { notFound: false as const, unchanged: true as const, isArchived: story.isArchived }
         }
         const updated = await tx.story.update({
@@ -554,13 +577,15 @@ export async function PATCH(req: Request) {
             details: { reportId: report.id, reason: report.reason, previousIsArchived: story.isArchived, newIsArchived: updated.isArchived },
           },
         })
-        await tx.report.update({
-          where: { id: report.id },
-          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
-        })
+        const finalized = await tx.report.updateMany({
+            where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
+            data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+          })
+          if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
         return { notFound: false as const, unchanged: false as const, isArchived: updated.isArchived }
       })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau Story tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({
         success: true,
         unchanged: result.unchanged,
@@ -575,21 +600,24 @@ export async function PATCH(req: Request) {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
       }
       const result = await prisma.$transaction(async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
-          select: { id: true, targetId: true, targetType: true, reason: true },
+          select: { id: true, targetId: true, targetType: true, reason: true, status: true },
         })
         if (!report || report.targetType !== 'POST_COMMENT') return { notFound: true as const }
+        if (report.status !== 'PENDING' && report.status !== 'REVIEWED') return { conflict: true as const }
         const comment = await tx.postComment.findUnique({
           where: { id: report.targetId },
           select: { id: true },
         })
         if (!comment) return { notFound: true as const }
         await tx.postComment.delete({ where: { id: comment.id } })
-        await tx.report.update({
-          where: { id: report.id },
-          data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
-        })
+        const finalized = await tx.report.updateMany({
+            where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
+            data: { status: 'RESOLVED', resolvedBy: currentUser.id, resolvedAt: new Date() },
+          })
+          if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
         await tx.auditLog.create({
           data: {
             userId: currentUser.id,
@@ -602,6 +630,7 @@ export async function PATCH(req: Request) {
         return { notFound: false as const }
       })
       if (result.notFound) return privateJson({ success: false, message: 'Laporan atau komentar postingan tidak ditemukan' }, { status: 404 })
+      if ('conflict' in result) return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       return privateJson({ success: true, message: 'Komentar postingan dihapus dan tindakan tercatat di audit log.' })
     }
 
@@ -637,6 +666,7 @@ export async function PATCH(req: Request) {
 
       const result = await prisma.$transaction(
         async (tx) => {
+          await assertModeratorInTransaction(tx, currentUser.id)
           const report =
             await tx.commentReport.findUnique({
               where: {
@@ -646,14 +676,14 @@ export async function PATCH(req: Request) {
                 id: true,
                 commentId: true,
                 reason: true,
+                status: true,
               },
             })
 
           if (!report) {
-            return {
-              notFound: true as const,
-            }
+            return { notFound: true as const }
           }
+          if (report.status !== 'PENDING' && report.status !== 'REVIEWED') return { conflict: true as const }
 
           const comment =
             await tx.comment.findUnique({
@@ -676,10 +706,11 @@ export async function PATCH(req: Request) {
             action === 'HIDE_COMMENT'
 
           if (comment.isHidden === shouldHide) {
-            await tx.commentReport.update({
-              where: { id: report.id },
+            const finalized = await tx.commentReport.updateMany({
+              where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
               data: { status: 'RESOLVED' },
             })
+            if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
             return {
               notFound: false as const,
               unchanged: true as const,
@@ -716,10 +747,11 @@ export async function PATCH(req: Request) {
               },
             },
           })
-          await tx.commentReport.update({
-            where: { id: report.id },
-            data: { status: 'RESOLVED' },
-          })
+          const finalized = await tx.commentReport.updateMany({
+              where: { id: report.id, status: { in: ['PENDING', 'REVIEWED'] } },
+              data: { status: 'RESOLVED' },
+            })
+            if (finalized.count !== 1) throw new Error('REPORT_ALREADY_FINALIZED')
 
           return {
             notFound: false as const,
@@ -747,6 +779,9 @@ export async function PATCH(req: Request) {
           },
           { status: 404 }
         )
+      }
+      if ('conflict' in result) {
+        return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
       }
 
       return privateJson({
@@ -794,6 +829,7 @@ export async function PATCH(req: Request) {
 
     const result = await prisma.$transaction(
       async (tx) => {
+        await assertModeratorInTransaction(tx, currentUser.id)
         if (reportType === 'REPORT') {
           const existingReport =
             await tx.report.findUnique({
@@ -810,26 +846,31 @@ export async function PATCH(req: Request) {
             })
 
           if (!existingReport) {
-            return {
-              notFound: true as const,
-            }
+            return { notFound: true as const }
           }
 
-          const updatedReport =
-            await tx.report.update({
-              where: {
-                id,
-              },
-              data: {
-                status,
-                resolvedBy: isFinalStatus
-                  ? currentUser.id
-                  : null,
-                resolvedAt: isFinalStatus
-                  ? now
-                  : null,
-              },
-            })
+          if (existingReport.status === 'RESOLVED' || existingReport.status === 'REJECTED') {
+            return { conflict: true as const }
+          }
+          if (existingReport.status === status) {
+            return { conflict: true as const }
+          }
+          if (existingReport.status === 'PENDING' && status === 'REVIEWED' || existingReport.status === 'REVIEWED' && (status === 'RESOLVED' || status === 'REJECTED') || existingReport.status === 'PENDING' && (status === 'RESOLVED' || status === 'REJECTED')) {
+            // Allowed forward-only transition.
+          } else {
+            return { conflict: true as const }
+          }
+
+          const changed = await tx.report.updateMany({
+            where: { id, status: existingReport.status },
+            data: {
+              status,
+              resolvedBy: isFinalStatus ? currentUser.id : null,
+              resolvedAt: isFinalStatus ? now : null,
+            },
+          })
+          if (changed.count !== 1) return { conflict: true as const }
+          const updatedReport = await tx.report.findUniqueOrThrow({ where: { id } })
 
           await tx.auditLog.create({
             data: {
@@ -880,15 +921,22 @@ export async function PATCH(req: Request) {
           }
         }
 
-        const updatedCommentReport =
-          await tx.commentReport.update({
-            where: {
-              id,
-            },
-            data: {
-              status,
-            },
-          })
+        if (existingCommentReport.status === 'RESOLVED' || existingCommentReport.status === 'REJECTED' || existingCommentReport.status === status) {
+          return { conflict: true as const }
+        }
+        const allowedTransition =
+          existingCommentReport.status === 'PENDING' &&
+            (status === 'REVIEWED' || status === 'RESOLVED' || status === 'REJECTED') ||
+          existingCommentReport.status === 'REVIEWED' &&
+            (status === 'RESOLVED' || status === 'REJECTED')
+        if (!allowedTransition) return { conflict: true as const }
+
+        const changed = await tx.commentReport.updateMany({
+          where: { id, status: existingCommentReport.status },
+          data: { status },
+        })
+        if (changed.count !== 1) return { conflict: true as const }
+        const updatedCommentReport = await tx.commentReport.findUniqueOrThrow({ where: { id } })
 
         await tx.auditLog.create({
           data: {
@@ -924,13 +972,10 @@ export async function PATCH(req: Request) {
     )
 
     if (result.notFound) {
-      return privateJson(
-        {
-          success: false,
-          message: 'Laporan tidak ditemukan',
-        },
-        { status: 404 }
-      )
+      return privateJson({ success: false, message: 'Laporan tidak ditemukan' }, { status: 404 })
+    }
+    if ('conflict' in result) {
+      return privateJson({ success: false, message: 'Status laporan sudah berubah atau sudah final. Muat ulang daftar laporan.' }, { status: 409 })
     }
 
     return privateJson({
@@ -939,6 +984,15 @@ export async function PATCH(req: Request) {
       report: result.report,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'MODERATOR_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Izin moderasi sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'REPORT_ALREADY_FINALIZED') {
+      return privateJson({ success: false, message: 'Laporan sudah diproses oleh moderator lain. Muat ulang daftar laporan.' }, { status: 409 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Data laporan berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
     console.error(
       'MODERATOR REPORTS PATCH ERROR:',
       error

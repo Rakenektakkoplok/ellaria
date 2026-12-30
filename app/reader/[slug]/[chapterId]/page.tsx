@@ -9,6 +9,7 @@ import MangaReader from '@/components/reader/MangaReader'
 import NovelReader from '@/components/reader/NovelReader'
 import CommentsSection from '@/components/reader/CommentsSection'
 import UnlockChapter from '@/components/reader/UnlockChapter'
+import ViewTracker from '@/components/series/ViewTracker'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { getReadingMaintenance } from '@/lib/maintenance/reading'
 import { ROUTES } from '@/lib/routes'
@@ -184,6 +185,7 @@ export default async function ReaderPage({ params }: PageProps) {
 
   return (
     <>
+      <ViewTracker chapterId={chapter.id} />
       {type === 'NOVEL' ? (
         <NovelReader
           key={chapter.id}
@@ -192,6 +194,8 @@ export default async function ReaderPage({ params }: PageProps) {
           title={`${chapter.series.title} — Chapter ${chapter.chapterNumber}`}
           content={chapter.content ?? ''}
           backHref={`/series/${encodeURIComponent(slug)}`}
+          previousChapterHref={previousChapter ? `/reader/${encodeURIComponent(slug)}/${previousChapter.id}` : null}
+          nextChapterHref={nextChapter ? `/reader/${encodeURIComponent(slug)}/${nextChapter.id}` : null}
         />
       ) : (
         <MangaReader
@@ -201,6 +205,8 @@ export default async function ReaderPage({ params }: PageProps) {
           images={orderedImages}
           coinPrice={coinPrice}
           backHref={`/series/${encodeURIComponent(slug)}`}
+          previousChapterHref={previousChapter ? `/reader/${encodeURIComponent(slug)}/${previousChapter.id}` : null}
+          nextChapterHref={nextChapter ? `/reader/${encodeURIComponent(slug)}/${nextChapter.id}` : null}
         />
       )}
 
@@ -215,12 +221,12 @@ export default async function ReaderPage({ params }: PageProps) {
         </div>
       )}
 
-      <nav className="border-t border-sky-100/10 bg-[#101d2b] px-4 py-6">
+      <nav className="border-t border-pink-100/10 bg-[#302331] px-4 py-6">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           {previousChapter ? (
             <Link
               href={`/reader/${slug}/${previousChapter.id}`}
-              className="flex-1 rounded-xl border border-sky-100/10 bg-sky-100/[0.05] px-4 py-3 text-center text-sm text-white transition hover:bg-sky-100/[0.10]"
+              className="flex-1 rounded-xl border border-pink-100/10 bg-[#382b37] px-4 py-3 text-center text-sm text-white transition hover:border-pink-200/25 hover:bg-pink-100/[0.10]"
             >
               <span className="block text-xs text-white/40">
                 Chapter Sebelumnya
@@ -238,7 +244,7 @@ export default async function ReaderPage({ params }: PageProps) {
           {nextChapter ? (
             <Link
               href={`/reader/${slug}/${nextChapter.id}`}
-              className="flex-1 rounded-xl bg-sky-200 px-4 py-3 text-center text-sm font-semibold text-[#101d2b] transition hover:bg-sky-100"
+              className="flex-1 rounded-xl bg-pink-200 px-4 py-3 text-center text-sm font-semibold text-[#302331] shadow-[0_6px_18px_rgba(231,169,198,0.12)] transition hover:bg-pink-100"
             >
               <span className="block text-xs opacity-65">
                 Chapter Berikutnya

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import type { Prisma, SeriesStatus, SeriesType } from '@prisma/client'
 
 export async function GET(req: Request) {
   try {
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
     const status = searchParams.get('status')
     const genre = searchParams.get('genre')
 
-    const where: any = {
+    const where: Prisma.SeriesWhereInput = {
       published: true,
       is18Plus: false,
     }
@@ -48,12 +49,15 @@ export async function GET(req: Request) {
       ]
     }
 
-    if (type) {
-      where.type = type
+    const validTypes: SeriesType[] = ['MANGA', 'MANHWA', 'MANHUA', 'NOVEL', 'ONE_SHOT']
+    const validStatuses: SeriesStatus[] = ['ONGOING', 'COMPLETED', 'HIATUS']
+
+    if (type && validTypes.includes(type as SeriesType)) {
+      where.type = type as SeriesType
     }
 
-    if (status) {
-      where.status = status
+    if (status && validStatuses.includes(status as SeriesStatus)) {
+      where.status = status as SeriesStatus
     }
 
     if (genre) {
@@ -79,9 +83,11 @@ export async function GET(req: Request) {
             where: {
               isPublished: true,
             },
-            orderBy: {
-              chapterNumber: 'desc',
-            },
+            orderBy: [
+              { chapterNumber: 'desc' },
+              { createdAt: 'desc' },
+              { id: 'desc' },
+            ],
             take: 1,
             select: {
               id: true,

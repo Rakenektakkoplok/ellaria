@@ -90,6 +90,23 @@ async function getCurrentUser() {
   }
 }
 
+async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string, requiresFounder: boolean) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(user ? [user.role] : []),
+    ...(user?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!user || user.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
+    throw new Error('ADMIN_ACCESS_REVOKED')
+  }
+  if (requiresFounder && !roles.has(Role.FOUNDER)) {
+    throw new Error('FOUNDER_ACCESS_REVOKED')
+  }
+}
+
 export async function GET() {
   try {
     const access = await getCurrentUser()
@@ -150,7 +167,12 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
     const parsed = settingsSchema.safeParse(body)
 
     if (!parsed.success) {
@@ -180,6 +202,7 @@ export async function POST(req: Request) {
     const userAgent = req.headers.get('user-agent') || null
 
     await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, access.userId, data.creatorRevenuePolicy !== undefined)
       if (data.siteName !== undefined) {
         await tx.siteSetting.upsert({
           where: { key: 'site_name' },
@@ -263,6 +286,25 @@ export async function POST(req: Request) {
           })
         }
       }
+      const changedKeys = [
+        data.siteName !== undefined ? 'site_name' : null,
+        data.waitSeconds !== undefined ? 'wait_seconds' : null,
+        data.coinPrice !== undefined ? 'coin_price' : null,
+        data.creatorRevenuePolicy !== undefined ? 'creator_revenue_policy' : null,
+      ].filter((key): key is string => key !== null)
+
+      if (changedKeys.length) {
+        await tx.auditLog.create({
+          data: {
+            userId: access.userId,
+            action: 'SITE_SETTINGS_UPDATED',
+            targetType: 'SITE_SETTINGS',
+            details: { changedKeys },
+            ipAddress,
+            userAgent,
+          },
+        })
+      }
     })
 
     return NextResponse.json({
@@ -270,6 +312,12 @@ export async function POST(req: Request) {
       message: 'Pengaturan berhasil disimpan.',
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Hanya Founder yang boleh mengatur pembagian pendapatan Creator.' }, { status: 403 })
+    }
     console.error('ADMIN_SETTINGS_SAVE_ERROR:', error)
 
     return NextResponse.json(

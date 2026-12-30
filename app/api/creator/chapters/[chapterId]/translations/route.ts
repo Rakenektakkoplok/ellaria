@@ -31,7 +31,7 @@ async function getRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned) return null
+  if (!user || user.isBanned || !(await isActiveUser(userId))) return null
 
   return Array.from(
     new Set([
@@ -77,9 +77,17 @@ export async function POST(
       )
     }
 
-    const parsed = assignmentSchema.safeParse(
-      await request.json()
-    )
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const parsed = assignmentSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -123,7 +131,10 @@ export async function POST(
           ? {}
           : {
               series: {
-                ownerId: session.user.id,
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
               },
             }),
       },
@@ -205,81 +216,186 @@ export async function POST(
       )
     }
 
-    const existing = await prisma.translationAssignment.findUnique({
-      where: {
-        chapterId_translatorId: {
-          chapterId: chapter.id,
-          translatorId,
+    const assignmentResult = await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-      },
-      select: {
-        id: true,
-        status: true,
-        sourceSnapshot: true,
-        translatedContent: true,
-      },
-    })
+      })
+      const actorRoles = currentActor
+        ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+        : []
+      const canManageAllNow =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        actorRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canManageNow =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        (canManageAllNow || actorRoles.includes('CREATOR'))
 
-    if (
-      existing &&
-      existing.sourceSnapshot !== chapter.content &&
-      (
-        existing.translatedContent.trim().length > 0 ||
-        ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED', 'APPROVED'].includes(existing.status)
-      )
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            'Naskah sumber sudah berubah sementara tugas ini memiliki hasil terjemahan. Buat penugasan kepada Translator lain agar hasil lama tetap aman.',
+      if (!canManageNow) {
+        return { ok: false as const, reason: 'ACCESS' as const }
+      }
+
+      const currentChapter = await tx.chapter.findFirst({
+        where: {
+          id: routeParams.chapterId,
+          ...(canManageAllNow
+            ? {}
+            : {
+                series: {
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
+                },
+              }),
         },
-        { status: 409 }
+        select: {
+          id: true,
+          chapterNumber: true,
+          title: true,
+          content: true,
+          contentType: true,
+          series: { select: { type: true, title: true } },
+        },
+      })
+
+      if (!currentChapter) {
+        return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+
+      const currentIsNovel =
+        String(currentChapter.contentType || currentChapter.series.type)
+          .toUpperCase() === 'NOVEL'
+      if (!currentIsNovel || !currentChapter.content?.trim()) {
+        return { ok: false as const, reason: 'SOURCE_CHANGED' as const }
+      }
+
+      const currentTranslator = await tx.user.findUnique({
+        where: { id: translatorId },
+        select: {
+          id: true,
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentTranslatorRoles = currentTranslator
+        ? [currentTranslator.role, ...currentTranslator.userRoles.map((item) => item.role)]
+        : []
+
+      if (
+        !currentTranslator ||
+        currentTranslator.isBanned ||
+        !currentTranslatorRoles.includes('TRANSLATOR')
+      ) {
+        return { ok: false as const, reason: 'TRANSLATOR' as const }
+      }
+
+      const existing = await tx.translationAssignment.findUnique({
+        where: {
+          chapterId_translatorId: {
+            chapterId: currentChapter.id,
+            translatorId,
+          },
+        },
+        select: {
+          id: true,
+          status: true,
+          sourceSnapshot: true,
+          translatedContent: true,
+        },
+      })
+
+      if (
+        existing &&
+        existing.sourceSnapshot !== currentChapter.content &&
+        (
+          existing.translatedContent.trim().length > 0 ||
+          ['IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED', 'APPROVED'].includes(existing.status)
+        )
+      ) {
+        return { ok: false as const, reason: 'SOURCE_CHANGED' as const }
+      }
+
+      const assignment = existing
+        ? await tx.translationAssignment.update({
+            where: { id: existing.id },
+            data: {
+              assignedById: session.user.id,
+              sourceLanguage,
+              targetLanguage,
+              ...(existing.translatedContent.trim().length === 0
+                ? { sourceSnapshot: currentChapter.content }
+                : {}),
+            },
+            select: {
+              id: true,
+              chapterId: true,
+              translatorId: true,
+              sourceLanguage: true,
+              targetLanguage: true,
+              status: true,
+              assignedAt: true,
+            },
+          })
+        : await tx.translationAssignment.create({
+            data: {
+              chapterId: currentChapter.id,
+              translatorId,
+              assignedById: session.user.id,
+              sourceLanguage,
+              targetLanguage,
+              sourceSnapshot: currentChapter.content,
+              translatedContent: '',
+              status: 'ASSIGNED',
+            },
+            select: {
+              id: true,
+              chapterId: true,
+              translatorId: true,
+              sourceLanguage: true,
+              targetLanguage: true,
+              status: true,
+              assignedAt: true,
+            },
+          })
+
+      return {
+        ok: true as const,
+        existing: !!existing,
+        assignment,
+        chapter: currentChapter,
+      }
+    }, { isolationLevel: 'Serializable' })
+
+    if (!assignmentResult.ok) {
+      const status =
+        assignmentResult.reason === 'ACCESS' ? 403 :
+        assignmentResult.reason === 'NOT_FOUND' ? 404 :
+        assignmentResult.reason === 'TRANSLATOR' ? 404 : 409
+      const message =
+        assignmentResult.reason === 'ACCESS'
+          ? 'Akses Creator sudah tidak tersedia.'
+          : assignmentResult.reason === 'NOT_FOUND'
+            ? 'Chapter tidak ditemukan atau akses ditolak.'
+            : assignmentResult.reason === 'TRANSLATOR'
+              ? 'Akun Translator tidak lagi tersedia.'
+              : 'Naskah sumber berubah atau tugas memiliki hasil terjemahan. Periksa kembali sebelum membuat penugasan baru.'
+
+      return NextResponse.json(
+        { success: false, message },
+        { status, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const assignment = existing
-      ? await prisma.translationAssignment.update({
-          where: { id: existing.id },
-          data: {
-            assignedById: session.user.id,
-            sourceLanguage,
-            targetLanguage,
-            ...(existing.translatedContent.trim().length === 0
-              ? { sourceSnapshot: chapter.content }
-              : {}),
-          },
-          select: {
-            id: true,
-            chapterId: true,
-            translatorId: true,
-            sourceLanguage: true,
-            targetLanguage: true,
-            status: true,
-            assignedAt: true,
-          },
-        })
-      : await prisma.translationAssignment.create({
-          data: {
-            chapterId: chapter.id,
-            translatorId,
-            assignedById: session.user.id,
-            sourceLanguage,
-            targetLanguage,
-            sourceSnapshot: chapter.content,
-            translatedContent: '',
-            status: 'ASSIGNED',
-          },
-          select: {
-            id: true,
-            chapterId: true,
-            translatorId: true,
-            sourceLanguage: true,
-            targetLanguage: true,
-            status: true,
-            assignedAt: true,
-          },
-        })
+    const { assignment, chapter: currentChapter } = assignmentResult
+    const wasExisting = assignmentResult.existing
 
     try {
       const shouldNotify = await shouldSendNotification(
@@ -292,11 +408,11 @@ export async function POST(
             userId: translatorId,
             type: 'TRANSLATION_ASSIGNED',
             title: 'Tugas Terjemahan Baru',
-            message: `${chapter.series.title} — Chapter ${chapter.chapterNumber} menunggumu untuk diterjemahkan.`,
+            message: `${currentChapter.series.title} — Chapter ${currentChapter.chapterNumber} menunggumu untuk diterjemahkan.`,
             data: {
               assignmentId: assignment.id,
-              chapterId: chapter.id,
-              seriesTitle: chapter.series.title,
+              chapterId: currentChapter.id,
+              seriesTitle: currentChapter.series.title,
             },
           },
         })
@@ -307,13 +423,25 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: existing
+      message: wasExisting
         ? 'Penugasan diperbarui tanpa menghapus draft Translator.'
         : 'Tugas berhasil diberikan kepada Translator.',
       data: assignment,
     })
   } catch (error) {
     console.error('TRANSLATION_ASSIGNMENT_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error.code === 'P2034' || error.code === 'P2002')
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Penugasan sedang diperbarui atau sudah dibuat. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
 
     return NextResponse.json(
       {

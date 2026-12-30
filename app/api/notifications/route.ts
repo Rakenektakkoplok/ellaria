@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { Prisma } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -71,19 +71,24 @@ async function getAuthenticatedSession() {
   return session
 }
 
-function hasNotificationPermission(
-  session: NonNullable<
-    Awaited<ReturnType<typeof getAuthenticatedSession>>
-  >
-) {
-  const roles = new Set<string>([
-    session.user.role,
-    ...(Array.isArray(session.user.roles)
-      ? session.user.roles
-      : []),
+async function hasNotificationPermission(userId: string) {
+  const actor = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      isBanned: true,
+      role: true,
+      userRoles: { select: { role: true } },
+    },
+  })
+
+  if (!actor || actor.isBanned) return false
+
+  const roles = new Set<Role>([
+    actor.role,
+    ...actor.userRoles.map((item) => item.role),
   ])
 
-  return ['FOUNDER', 'ADMIN', 'MODERATOR'].some((role) =>
+  return [Role.FOUNDER, Role.ADMIN, Role.MODERATOR].some((role) =>
     roles.has(role)
   )
 }
@@ -199,7 +204,7 @@ export async function POST(req: Request) {
       return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
-    if (!hasNotificationPermission(session)) {
+    if (!(await hasNotificationPermission(session.user.id))) {
       return jsonResponse(
         {
           success: false,
@@ -327,30 +332,62 @@ export async function POST(req: Request) {
       safeData = body.data
     }
 
-    const recipient = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true },
-    })
+    const created = await prisma.$transaction(async (tx) => {
+      // Recheck the sender's live account and roles at write time; session
+      // claims can outlive a permission change.
+      const [actor, recipient] = await Promise.all([
+        tx.user.findUnique({
+          where: { id: session.user.id },
+          select: {
+            isBanned: true,
+            role: true,
+            userRoles: { select: { role: true } },
+          },
+        }),
+        tx.user.findUnique({
+          where: { id: userId },
+          select: { id: true },
+        }),
+      ])
 
-    if (!recipient) {
+      const roles = new Set<Role>([
+        ...(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : []),
+      ])
+      const allowed = Boolean(
+        actor &&
+        !actor.isBanned &&
+        [Role.FOUNDER, Role.ADMIN, Role.MODERATOR].some((role) => roles.has(role))
+      )
+
+      if (!allowed) return { error: 'FORBIDDEN' as const }
+      if (!recipient) return { error: 'RECIPIENT_NOT_FOUND' as const }
+
+      const notification = await tx.notification.create({
+        data: {
+          userId: recipient.id,
+          type,
+          title,
+          message,
+          ...(safeData !== undefined ? { data: safeData } : {}),
+        },
+      })
+
+      return { notification }
+    }, { isolationLevel: 'Serializable' })
+
+    if ('error' in created) {
       return jsonResponse(
         {
           success: false,
-          message: 'Penerima tidak ditemukan.',
+          message: created.error === 'FORBIDDEN'
+            ? 'Izin membuat notifikasi sudah tidak tersedia.'
+            : 'Penerima tidak ditemukan.',
         },
-        404
+        created.error === 'FORBIDDEN' ? 403 : 404
       )
     }
 
-    const notification = await prisma.notification.create({
-      data: {
-        userId: recipient.id,
-        type,
-        title,
-        message,
-        ...(safeData !== undefined ? { data: safeData } : {}),
-      },
-    })
+    const notification = created.notification
 
     return jsonResponse(
       {
@@ -360,6 +397,19 @@ export async function POST(req: Request) {
       201
     )
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2034'
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          message: 'Permintaan notifikasi sedang diproses. Periksa kembali sebelum mencoba lagi.',
+        },
+        409
+      )
+    }
+
     console.error('CREATE NOTIFICATION ERROR:', error)
 
     return jsonResponse(

@@ -89,7 +89,7 @@ export default function ContinueReading() {
               href={`/reader/${item.series.slug}/${item.chapterId}`}
               className="group w-[120px] shrink-0 snap-start sm:w-[140px]"
             >
-              <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-sky-100/10">
+              <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-slate-100/10">
                 {item.series.cover ? (
                   <img
                     src={item.series.cover}
@@ -105,7 +105,7 @@ export default function ContinueReading() {
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                <span className="absolute bottom-2 left-2 rounded-lg border border-white/15 bg-slate-950/60 px-2 py-1 text-[9px] font-medium text-sky-100 backdrop-blur-xl">
+                <span className="absolute bottom-2 left-2 rounded-lg border border-white/15 bg-[#241d27]/75 px-2 py-1 text-[9px] font-medium text-slate-100 backdrop-blur-xl">
                   Chapter {item.chapter.chapterNumber}
                 </span>
               </div>

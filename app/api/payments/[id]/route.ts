@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { PaymentService } from '@/lib/payments/payment.service'
+import { getStorageProvider } from '@/lib/storage/provider'
+import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
 import { Role } from '@prisma/client'
 
 type RouteContext = {
@@ -95,10 +97,15 @@ export async function GET(
       )
     }
 
+    const checkoutDetails = parsePaymentCheckoutDetails(payment.adminNote)
+
     return NextResponse.json({
       success: true,
       data: {
         id: payment.id,
+        checkoutUrl: checkoutDetails.paymentUrl || null,
+        qrUrl: checkoutDetails.qrImage || null,
+        instructions: checkoutDetails.instructions || null,
         userId: payment.userId,
         packageId: payment.packageId,
         amount: payment.amount,
@@ -209,6 +216,13 @@ export async function POST(
       )
     }
 
+    if (!(await getStorageProvider().exists(storageKey))) {
+      return NextResponse.json(
+        { success: false, message: 'File bukti pembayaran tidak ditemukan di penyimpanan.' },
+        { status: 400 }
+      )
+    }
+
     const payment = await prisma.payment.findFirst({
       where: {
         id: paymentId,
@@ -267,6 +281,7 @@ export async function POST(
       )
     }
 
+    const proofSubmittedAt = new Date()
     const updated = await prisma.payment.updateMany({
       where: {
         id: payment.id,
@@ -274,6 +289,10 @@ export async function POST(
         status: 'PENDING',
         provider: 'manual',
         proofImage: null,
+        OR: [
+          { expiresAt: null },
+          { expiresAt: { gt: proofSubmittedAt } },
+        ],
       },
       data: {
         proofImage: storageKey,
@@ -281,10 +300,24 @@ export async function POST(
     })
 
     if (updated.count !== 1) {
+      const latestPayment = await prisma.payment.findUnique({
+        where: { id: payment.id },
+        select: { status: true, expiresAt: true, proofImage: true },
+      })
+
+      const isExpired =
+        latestPayment?.status === 'PENDING' &&
+        latestPayment.expiresAt !== null &&
+        latestPayment.expiresAt.getTime() <= Date.now()
+
       return NextResponse.json(
         {
           success: false,
-          message: 'Pembayaran berubah. Muat ulang dan coba lagi.',
+          message: isExpired
+            ? 'Masa pembayaran sudah berakhir.'
+            : latestPayment?.proofImage
+              ? 'Bukti pembayaran sudah pernah dikirim.'
+              : 'Pembayaran berubah. Muat ulang dan coba lagi.',
         },
         { status: 409 }
       )

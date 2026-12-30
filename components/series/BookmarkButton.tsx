@@ -118,7 +118,7 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
             }
           )
 
-      let payload: { message?: string } | null = null
+      let payload: { message?: string; created?: boolean; deleted?: number } | null = null
 
       try {
         payload = await response.json()
@@ -149,6 +149,14 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
       }
 
       setIsBookmarked(targetBookmarked)
+      const countDelta = targetBookmarked
+        ? (payload?.created ? 1 : 0)
+        : -Math.max(0, payload?.deleted ?? 0)
+      if (countDelta !== 0) {
+        window.dispatchEvent(new CustomEvent('ellaria:bookmark-change', {
+          detail: { seriesId, delta: countDelta },
+        }))
+      }
 
       setFeedback({
         type: 'success',
@@ -178,21 +186,21 @@ export default function BookmarkButton({ seriesId }: BookmarkButtonProps) {
         disabled={isBusy}
         aria-pressed={isBookmarked}
         aria-busy={isBusy}
-        className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8] disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2] disabled:cursor-not-allowed disabled:opacity-60 ${
           isBookmarked
-            ? 'border-[#9CC8E8]/50 bg-[#9CC8E8]/15 text-[#b9dcf5] hover:bg-[#9CC8E8]/20'
-            : 'border-[#9bbbd5]/15 bg-[#20364b]/65 text-[#c1d0df] hover:border-[#9CC8E8]/40 hover:bg-[#29445c]/80 hover:text-white'
+            ? 'border-[#B8CDE2]/50 bg-[#B8CDE2]/15 text-[#E5EDF4] hover:bg-[#B8CDE2]/20'
+            : 'border-[#9FB8D4]/15 bg-[#1B2A3D]/65 text-[#B8CDE2] hover:border-[#B8CDE2]/40 hover:bg-[#1B2A3D]/80 hover:text-white'
         }`}
       >
         {isBusy ? (
           <Loader2
-            className="h-4 w-4 animate-spin text-[#9CC8E8]"
+            className="h-4 w-4 animate-spin text-[#B8CDE2]"
             aria-hidden="true"
           />
         ) : (
           <Bookmark
             className={`h-4 w-4 ${
-              isBookmarked ? 'fill-current text-[#9CC8E8]' : ''
+              isBookmarked ? 'fill-current text-[#B8CDE2]' : ''
             }`}
             aria-hidden="true"
           />

@@ -96,7 +96,7 @@ function Avatar({
         />
       ) : (
         <div
-          className={`flex ${dimension} items-center justify-center rounded-full border border-sky-200/10 bg-sky-300/[0.09] font-semibold text-sky-200`}
+          className={`flex ${dimension} items-center justify-center rounded-full border border-[#f3dce8]/10 bg-[#e7a9c6]/[0.09] font-semibold text-[#f3dce8]`}
         >
           {(user.displayName || user.username)
             .charAt(0)
@@ -563,11 +563,11 @@ export default function PostDetailPage() {
           <Avatar user={comment.user} size="small" />
 
           <div className="min-w-0 flex-1">
-            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.035] p-3">
+            <div className="rounded-xl border border-white/[0.07] bg-[#211923]/35 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/profile/${comment.user.username}`}
-                  className="truncate text-xs font-semibold hover:text-sky-200"
+                  className="truncate text-xs font-semibold hover:text-[#f3dce8]"
                 >
                   {comment.user.displayName || comment.user.username}
                 </Link>
@@ -586,7 +586,7 @@ export default function PostDetailPage() {
                     }
                     maxLength={2000}
                     rows={3}
-                    className="w-full resize-y rounded-xl border border-white/10 bg-[#192838] p-2 text-sm leading-6 outline-none focus:border-sky-300/50"
+                    className="w-full resize-y rounded-xl border border-white/10 bg-[#211923] p-2 text-sm leading-6 outline-none focus:border-[#e7a9c6]/50"
                   />
 
                   <div className="mt-2 flex justify-end gap-2">
@@ -608,7 +608,7 @@ export default function PostDetailPage() {
                       disabled={
                         !editingCommentContent.trim() || savingComment
                       }
-                      className="flex items-center gap-1 rounded-lg bg-sky-300 px-3 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                      className="flex items-center gap-1 rounded-lg bg-[#e7a9c6] px-3 py-2 text-xs font-semibold text-[#211923] disabled:opacity-40"
                     >
                       <Check size={13} />
                       {savingComment ? 'Menyimpan...' : 'Simpan'}
@@ -634,7 +634,7 @@ export default function PostDetailPage() {
               {comment.mentions && comment.mentions.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {comment.mentions.map(({ mentionedUser }) => (
-                    <Link key={mentionedUser.id} href={`/profile/${mentionedUser.username}`} className="rounded-full border border-sky-200/10 bg-sky-200/[0.06] px-2 py-1 text-[10px] text-sky-200">@{mentionedUser.username}</Link>
+                    <Link key={mentionedUser.id} href={`/profile/${mentionedUser.username}`} className="rounded-full border border-[#f3dce8]/10 bg-[#f3dce8]/[0.06] px-2 py-1 text-[10px] text-[#f3dce8]">@{mentionedUser.username}</Link>
                   ))}
                 </div>
               )}
@@ -645,14 +645,14 @@ export default function PostDetailPage() {
                 const symbols: Record<string, string> = { LIKE: '👍', LOVE: '❤️', LAUGH: '😂', WOW: '😮', SAD: '😢', SUPPORT: '🤝' }
                 const active = comment.myReaction === reaction
                 const count = comment.reactionCounts?.[reaction] || 0
-                return <button key={reaction} type="button" title={reaction} disabled={busyAction === `reaction-${comment.id}`} onClick={() => toggleCommentReaction(comment.id, active ? null : reaction)} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 transition ${active ? 'border-sky-200/30 bg-sky-200/10 text-sky-100' : 'border-white/[0.06] hover:bg-white/[0.06]'}`}><span>{symbols[reaction]}</span>{count > 0 && <span>{count}</span>}</button>
+                return <button key={reaction} type="button" title={reaction} disabled={busyAction === `reaction-${comment.id}`} onClick={() => toggleCommentReaction(comment.id, active ? null : reaction)} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 transition ${active ? 'border-[#f3dce8]/30 bg-[#f3dce8]/10 text-[#fff7fa]' : 'border-white/[0.06] hover:bg-white/[0.06]'}`}><span>{symbols[reaction]}</span>{count > 0 && <span>{count}</span>}</button>
               })}
               <button type="button" disabled={busyAction === `comment-${comment.id}`} onClick={() => toggleCommentLike(comment.id, comment.isLiked)} className="inline-flex items-center gap-1 hover:text-pink-200"><Heart size={13} fill={comment.isLiked ? 'currentColor' : 'none'} />{comment._count.likes}</button>
 
               <button
                 type="button"
                 onClick={() => setReplyTo(comment)}
-                className="transition hover:text-sky-200"
+                className="transition hover:text-[#f3dce8]"
               >
                 Balas
               </button>
@@ -672,7 +672,7 @@ export default function PostDetailPage() {
                       setEditingCommentId(comment.id)
                       setEditingCommentContent(comment.content)
                     }}
-                    className="inline-flex items-center gap-1 transition hover:text-sky-300"
+                    className="inline-flex items-center gap-1 transition hover:text-[#e7a9c6]"
                   >
                     <Pencil size={12} />
                     Edit
@@ -702,10 +702,10 @@ export default function PostDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white">
+      <main className="min-h-screen bg-[#211923] px-4 pb-24 pt-6 text-white">
         <div className="mx-auto max-w-2xl animate-pulse space-y-4">
           <div className="h-8 w-32 rounded-lg bg-white/[0.06]" />
-          <div className="rounded-2xl border border-white/[0.08] bg-[#192638] p-4">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#4b3042] p-4">
             <div className="flex items-center gap-3">
               <div className="h-11 w-11 rounded-full bg-white/[0.07]" />
               <div className="flex-1 space-y-2">
@@ -724,10 +724,10 @@ export default function PostDetailPage() {
 
   if (!post) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 pb-24 pt-6 text-white">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/[0.08] bg-[#192638] px-5 py-16 text-center">
+      <main className="min-h-screen bg-[#211923] px-4 pb-24 pt-6 text-white">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-white/[0.08] bg-[#4b3042] px-5 py-16 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.04]">
-            <MessageCircle size={24} className="text-sky-200/60" />
+            <MessageCircle size={24} className="text-[#f3dce8]/60" />
           </div>
 
           <h1 className="font-semibold">Postingan tidak tersedia</h1>
@@ -738,7 +738,7 @@ export default function PostDetailPage() {
 
           <Link
             href="/discover/posts"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923]"
           >
             <ArrowLeft size={14} />
             Kembali ke Posts
@@ -749,12 +749,12 @@ export default function PostDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-4 pb-28 pt-6 text-white sm:px-6">
+    <main className="min-h-screen bg-[#211923] px-4 pb-28 pt-6 text-white sm:px-6">
       <div className="mx-auto max-w-2xl">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href="/discover/posts"
-            className="inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-sky-200"
+            className="inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#f3dce8]"
           >
             <ArrowLeft size={17} />
             Kembali ke Posts
@@ -763,7 +763,7 @@ export default function PostDetailPage() {
           <button
             type="button"
             onClick={loadData}
-            className="rounded-xl border border-white/[0.08] bg-white/[0.035] p-2 text-white/50 transition hover:text-sky-200"
+            className="rounded-xl border border-white/[0.08] bg-white/[0.035] p-2 text-white/50 transition hover:text-[#f3dce8]"
             aria-label="Muat ulang"
           >
             <RefreshCw size={16} />
@@ -784,14 +784,14 @@ export default function PostDetailPage() {
           </div>
         )}
 
-        <article className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#192638]/95 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
-          <div className="flex items-center gap-3 p-4">
+        <article className="overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/95 shadow-[0_8px_28px_rgba(0,0,0,0.14)]">
+          <div className="flex items-center gap-3 border-b border-white/[0.06] bg-[#211923]/25 px-4 py-4 sm:px-5">
             <Avatar user={post.user} />
 
             <div className="min-w-0 flex-1">
               <Link
                 href={`/profile/${post.user.username}`}
-                className="block truncate text-sm font-semibold transition hover:text-sky-200"
+                className="block truncate font-[Cambria] text-base font-semibold transition hover:text-[#f3dce8]"
               >
                 {post.user.displayName || post.user.username}
               </Link>
@@ -818,7 +818,7 @@ export default function PostDetailPage() {
                   }}
                   disabled={deleting || savingEdit}
                   aria-label="Edit postingan"
-                  className="rounded-xl p-2 text-white/55 transition hover:bg-white/10 hover:text-sky-300 disabled:opacity-40"
+                  className="rounded-xl p-2 text-white/55 transition hover:bg-white/10 hover:text-[#e7a9c6] disabled:opacity-40"
                 >
                   {editing ? <X size={18} /> : <Pencil size={18} />}
                 </button>
@@ -844,7 +844,7 @@ export default function PostDetailPage() {
                 maxLength={5000}
                 rows={5}
                 placeholder="Tulis sesuatu..."
-                className="w-full resize-y rounded-xl border border-white/10 bg-[#192838] p-3 text-sm leading-7 outline-none focus:border-sky-300/50"
+                className="w-full resize-y rounded-xl border border-white/10 bg-[#211923] p-3 text-sm leading-7 outline-none focus:border-[#e7a9c6]/50"
               />
 
               <div className="mt-2 flex items-center justify-between">
@@ -869,7 +869,7 @@ export default function PostDetailPage() {
                     type="button"
                     onClick={saveEdit}
                     disabled={savingEdit}
-                    className="flex items-center gap-2 rounded-xl bg-sky-300 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-40"
+                    className="flex items-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2 text-xs font-semibold text-[#211923] disabled:opacity-40"
                   >
                     <Check size={14} />
                     {savingEdit ? 'Menyimpan...' : 'Simpan'}
@@ -879,7 +879,7 @@ export default function PostDetailPage() {
             </div>
           ) : (
             post.content && (
-              <p className="whitespace-pre-wrap break-words px-4 pb-4 text-sm leading-7 text-white/85">
+              <p className="whitespace-pre-wrap break-words px-4 pb-5 font-[Times_New_Roman,serif] text-[15px] leading-7 text-white/85 sm:px-5">
                 {post.content}
               </p>
             )
@@ -887,7 +887,7 @@ export default function PostDetailPage() {
 
           {post.mediaUrls.length > 0 && (
             <div
-              className={`grid gap-1 ${
+              className={`grid gap-1.5 bg-[#211923]/35 ${
                 post.mediaUrls.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
               }`}
             >
@@ -907,7 +907,7 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-5 border-t border-white/[0.07] px-4 py-4">
+          <div className="flex flex-wrap items-center gap-5 border-t border-white/[0.07] bg-[#211923]/20 px-4 py-4 sm:px-5">
             <button
               type="button"
               onClick={togglePostLike}
@@ -946,8 +946,8 @@ export default function PostDetailPage() {
               }
               className={`ml-auto transition disabled:opacity-40 ${
                 post.isBookmarked
-                  ? 'text-sky-300'
-                  : 'text-white/55 hover:text-sky-200'
+                  ? 'text-[#e7a9c6]'
+                  : 'text-white/55 hover:text-[#f3dce8]'
               }`}
             >
               <Bookmark
@@ -961,16 +961,16 @@ export default function PostDetailPage() {
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold">Komentar</h2>
+              <h2 className="font-[Cambria] text-lg font-semibold text-[#f6d9e7]">Komentar</h2>
               <p className="mt-1 text-xs text-white/40">
                 {post._count.comments} komentar dan balasan
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.09] bg-[#192638]/95 p-3 sm:p-4">
+          <div className="rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/85 p-3 sm:p-4">
             {replyTo && (
-              <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-sky-200/10 bg-sky-200/[0.055] px-3 py-2 text-xs text-sky-200">
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.055] px-3 py-2 text-xs text-[#f3dce8]">
                 <span className="truncate">
                   Membalas @{replyTo.user.username}
                 </span>
@@ -993,12 +993,12 @@ export default function PostDetailPage() {
               }
               maxLength={2000}
               rows={3}
-              className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#192838]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-sky-300/30"
+              className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#211923]/70 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-[#e7a9c6]/30"
             />
 
             {mentionUsers.length > 0 && (
-              <div className="mb-2 overflow-hidden rounded-xl border border-sky-200/10 bg-[#192838]">
-                {mentionUsers.map(user => <button key={user.id} type="button" onClick={() => chooseMention(user)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-white/[0.06]">{user.avatar ? <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-200/10">{user.username[0]?.toUpperCase()}</span>}<span><b>{user.displayName || user.username}</b><span className="block text-white/40">@{user.username}</span></span></button>)}
+              <div className="mb-2 overflow-hidden rounded-xl border border-[#f3dce8]/10 bg-[#211923]">
+                {mentionUsers.map(user => <button key={user.id} type="button" onClick={() => chooseMention(user)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-white/[0.06]">{user.avatar ? <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f3dce8]/10">{user.username[0]?.toUpperCase()}</span>}<span><b>{user.displayName || user.username}</b><span className="block text-white/40">@{user.username}</span></span></button>)}
               </div>
             )}
 
@@ -1016,7 +1016,7 @@ export default function PostDetailPage() {
             <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-[10px] text-white/35">{content.length}/2000</span>
-                <button type="button" onClick={() => commentImageInputRef.current?.click()} disabled={sending || commentImages.length >= 4} className="inline-flex items-center gap-1.5 text-[11px] text-sky-200/75 transition hover:text-sky-100 disabled:opacity-40"><ImagePlus size={14} /> Foto {commentImages.length}/4</button>
+                <button type="button" onClick={() => commentImageInputRef.current?.click()} disabled={sending || commentImages.length >= 4} className="inline-flex items-center gap-1.5 text-[11px] text-[#f3dce8]/75 transition hover:text-[#fff7fa] disabled:opacity-40"><ImagePlus size={14} /> Foto {commentImages.length}/4</button>
                 <input ref={commentImageInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={event => { addCommentImages(event.target.files); event.target.value = '' }} />
               </div>
 
@@ -1024,7 +1024,7 @@ export default function PostDetailPage() {
                 type="button"
                 onClick={submitComment}
                 disabled={(!content.trim() && commentImages.length === 0) || sending}
-                className="flex items-center gap-2 rounded-xl bg-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-200 disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] transition hover:bg-[#f3dce8] disabled:opacity-40"
               >
                 <Send size={14} />
                 {sending ? 'Mengirim...' : 'Kirim'}
@@ -1035,7 +1035,7 @@ export default function PostDetailPage() {
           {comments.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] px-5 py-12 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04]">
-                <MessageCircle size={21} className="text-sky-200/60" />
+                <MessageCircle size={21} className="text-[#f3dce8]/60" />
               </div>
 
               <p className="text-sm font-medium text-white/75">
@@ -1050,7 +1050,7 @@ export default function PostDetailPage() {
             <div className="mt-5">
               {comments.map((comment) => renderComment(comment))}
               {commentsHasMore && (
-                <button type="button" onClick={loadMoreComments} disabled={loadingMoreComments} className="mt-3 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-medium text-sky-200 transition hover:bg-white/[0.07] disabled:opacity-50">
+                <button type="button" onClick={loadMoreComments} disabled={loadingMoreComments} className="mt-3 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-medium text-[#f3dce8] transition hover:bg-white/[0.07] disabled:opacity-50">
                   {loadingMoreComments ? 'Memuat komentar...' : 'Muat komentar sebelumnya'}
                 </button>
               )}

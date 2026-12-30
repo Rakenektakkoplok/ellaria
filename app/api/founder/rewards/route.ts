@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
@@ -30,6 +31,19 @@ async function requireFounder() {
   }
 
   return { ok: true as const, userId: session.user.id }
+}
+
+async function assertFounderInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const actor = await tx.user.findUnique({
+    where: { id: userId },
+    select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+  })
+  const allowed = Boolean(
+    actor &&
+    !actor.isBanned &&
+    (actor.role === 'FOUNDER' || actor.userRoles.some((item) => item.role === 'FOUNDER'))
+  )
+  if (!allowed) throw new Error('FOUNDER_ACCESS_REVOKED')
 }
 
 const missionSchema = z.object({
@@ -78,7 +92,7 @@ export async function GET() {
 
     const [missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners] = await Promise.all([
       prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.dailyReward.findMany({ orderBy: { day: 'asc' } }),
+      prisma.dailyReward.findMany({ orderBy: [{ day: 'asc' }, { createdAt: 'asc' }] }),
       prisma.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, price: true, isAvailable: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
       prisma.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
@@ -100,12 +114,22 @@ export async function POST(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    const body = await req.json()
-    if (body?.kind === 'inventoryItem') {
-      const parsed = inventoryItemSchema.safeParse(body.data)
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return fail('Format permintaan tidak valid.')
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return fail('Format permintaan tidak valid.')
+    }
+    const input = body as Record<string, unknown>
+    if (input.kind === 'inventoryItem') {
+      const parsed = inventoryItemSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.inventoryItem.create({ data: {
           name: data.name,
           description: data.description || null,
@@ -124,8 +148,8 @@ export async function POST(req: Request) {
       })
       return NextResponse.json({ success: true, message: 'Item hadiah berhasil dibuat.', data: item }, { status: 201 })
     }
-    if (body?.kind === 'mission') {
-      const parsed = missionSchema.safeParse(body.data)
+    if (input.kind === 'mission') {
+      const parsed = missionSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data misi tidak valid.')
 
       const data = parsed.data
@@ -141,6 +165,7 @@ export async function POST(req: Request) {
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.mission.create({
           data: {
             title: data.title,
@@ -171,8 +196,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Misi berhasil dibuat.', data: mission }, { status: 201 })
     }
 
-    if (body?.kind === 'dailyReward') {
-      const parsed = dailyRewardSchema.safeParse(body.data)
+    if (input.kind === 'dailyReward') {
+      const parsed = dailyRewardSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data hadiah harian tidak valid.')
 
       const data = parsed.data
@@ -187,7 +212,17 @@ export async function POST(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
-        const existing = await tx.dailyReward.findFirst({ where: { day: data.day }, orderBy: { createdAt: 'asc' } })
+        await assertFounderInTransaction(tx, auth.userId)
+        const matchingRewards = await tx.dailyReward.findMany({
+          where: { day: data.day },
+          select: { id: true },
+          orderBy: { createdAt: 'asc' },
+          take: 2,
+        })
+        if (matchingRewards.length > 1) {
+          throw new Error('DUPLICATE_DAILY_REWARD_DAY')
+        }
+        const existing = matchingRewards[0] ?? null
         const saved = existing
           ? await tx.dailyReward.update({ where: { id: existing.id }, data: { coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
           : await tx.dailyReward.create({ data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null } })
@@ -202,13 +237,20 @@ export async function POST(req: Request) {
           },
         })
         return saved
-      })
+      }, { isolationLevel: 'Serializable' })
 
       return NextResponse.json({ success: true, message: 'Hadiah harian berhasil disimpan.', data: reward })
     }
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
+    if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
+      return fail('Hari tersebut memiliki konfigurasi hadiah ganda. Periksa data hadiah harian terlebih dahulu.', 409)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return fail('Konfigurasi hadiah berubah bersamaan. Muat ulang lalu coba lagi.', 409)
+    }
     console.error('FOUNDER_REWARDS_POST_ERROR:', error)
     return fail('Gagal menyimpan pengaturan hadiah.', 500)
   }
@@ -219,13 +261,23 @@ export async function PATCH(req: Request) {
     const auth = await requireFounder()
     if (!auth.ok) return fail(auth.message, auth.status)
 
-    const body = await req.json()
-    if (body?.kind === 'inventoryItem') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = inventoryItemSchema.safeParse(body.data)
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return fail('Format permintaan tidak valid.')
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return fail('Format permintaan tidak valid.')
+    }
+    const input = body as Record<string, unknown>
+    if (input.kind === 'inventoryItem') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = inventoryItemSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data perubahan item tidak valid.')
       const data = parsed.data
       const item = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const updated = await tx.inventoryItem.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null, type: data.type,
           itemId: data.itemId || null, value: data.value || null, price: data.price, isAvailable: data.isAvailable, isTransferable: data.isTransferable,
@@ -238,9 +290,9 @@ export async function PATCH(req: Request) {
       })
       return NextResponse.json({ success: true, message: 'Item hadiah berhasil diperbarui.', data: item })
     }
-    if (body?.kind === 'mission') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = missionSchema.safeParse(body.data)
+    if (input.kind === 'mission') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = missionSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data perubahan misi tidak valid.')
 
       const data = parsed.data
@@ -256,6 +308,7 @@ export async function PATCH(req: Request) {
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
       const mission = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
         const saved = await tx.mission.update({
           where: { id: id.data },
           data: {
@@ -287,9 +340,9 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: true, message: 'Misi berhasil diperbarui.', data: mission })
     }
 
-    if (body?.kind === 'dailyReward') {
-      const id = z.string().min(1).safeParse(body.id)
-      const parsed = dailyRewardSchema.safeParse(body.data)
+    if (input.kind === 'dailyReward') {
+      const id = z.string().min(1).safeParse(input.id)
+      const parsed = dailyRewardSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data hadiah harian tidak valid.')
 
       const data = parsed.data
@@ -304,6 +357,18 @@ export async function PATCH(req: Request) {
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
       const reward = await prisma.$transaction(async (tx) => {
+        await assertFounderInTransaction(tx, auth.userId)
+        const duplicateDay = await tx.dailyReward.findFirst({
+          where: {
+            day: data.day,
+            id: { not: id.data },
+          },
+          select: { id: true },
+        })
+        if (duplicateDay) {
+          throw new Error('DUPLICATE_DAILY_REWARD_DAY')
+        }
+
         const saved = await tx.dailyReward.update({
           where: { id: id.data },
           data: { day: data.day, coins: data.coins, exp: data.exp, item: data.item || null, frame: data.frame || null, title: data.title || null, banner: data.banner || null },
@@ -318,13 +383,20 @@ export async function PATCH(req: Request) {
           },
         })
         return saved
-      })
+      }, { isolationLevel: 'Serializable' })
 
       return NextResponse.json({ success: true, message: 'Hadiah harian berhasil diperbarui.', data: reward })
     }
 
     return fail('Jenis pengaturan tidak dikenali.')
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') return fail('Izin Founder sudah tidak tersedia.', 403)
+    if (error instanceof Error && error.message === 'DUPLICATE_DAILY_REWARD_DAY') {
+      return fail('Hari tersebut sudah memiliki konfigurasi hadiah. Pilih hari lain atau perbarui konfigurasi yang sudah ada.', 409)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return fail('Konfigurasi hadiah berubah bersamaan. Muat ulang lalu coba lagi.', 409)
+    }
     console.error('FOUNDER_REWARDS_PATCH_ERROR:', error)
     return fail('Gagal memperbarui pengaturan hadiah.', 500)
   }

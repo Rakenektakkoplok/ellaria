@@ -100,7 +100,16 @@ export async function removeCoins(
         update: {},
       })
       await tx.coinTransaction.create({
-        data: { userId, type, amount: -amount, balance: wallet.balance, description: description ? 'Founder unlimited: ' + description : 'Founder unlimited Coin usage', referenceId },
+        data: {
+          userId,
+          type,
+          // Founder usage is unlimited; record the activity without pretending
+          // that spendable wallet Coins were deducted.
+          amount: 0,
+          balance: wallet.balance,
+          description: description ? 'Founder unlimited: ' + description : 'Founder unlimited Coin usage',
+          referenceId,
+        },
       })
       return wallet
     }

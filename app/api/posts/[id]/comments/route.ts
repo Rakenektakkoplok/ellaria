@@ -2,13 +2,28 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
+import type { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 
 type Context = {
   params: Promise<{ id: string }>
+}
+
+type CommentTreeNode = {
+  id: string
+  parentId: string | null
+  createdAt: Date
+  replies: CommentTreeNode[]
+  [key: string]: unknown
 }
 
 const userSelect = {
@@ -101,7 +116,7 @@ export async function GET(req: Request, { params }: Context) {
     const allowed = await canAccessPost(routeParams.id, userId)
 
     if (!allowed) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Postingan tidak tersedia' },
         { status: 404 }
       )
@@ -130,11 +145,11 @@ export async function GET(req: Request, { params }: Context) {
         }
         cursor = { createdAt: parsed.createdAt, id: parsed.id }
       } catch {
-        return NextResponse.json({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
+        return privateJson({ success: false, message: 'Penanda halaman komentar tidak valid' }, { status: 400 })
       }
     }
 
-    const rootWhere: any = { postId: routeParams.id, parentId: null }
+    const rootWhere: Prisma.PostCommentWhereInput = { postId: routeParams.id, parentId: null }
     if (cursor) {
       rootWhere.OR = [
         { createdAt: { lt: new Date(cursor.createdAt) } },
@@ -183,38 +198,44 @@ export async function GET(req: Request, { params }: Context) {
         })
       : []
 
-    const commentMap = new Map<string, any>()
+    const commentMap = new Map<string, CommentTreeNode>()
     for (const comment of comments) {
-      commentMap.set(comment.id, {
+      const node: CommentTreeNode = {
         ...comment,
         isOwner: Boolean(userId && comment.userId === userId),
         isLiked: 'likes' in comment ? comment.likes.length > 0 : false,
-        myReaction: userId ? comment.reactions.find((item: any) => item.userId === userId)?.reaction || null : null,
-        reactionCounts: comment.reactions.reduce((counts: Record<string, number>, item: any) => {
+        myReaction: userId
+          ? comment.reactions.find((item) => item.userId === userId)?.reaction ?? null
+          : null,
+        reactionCounts: comment.reactions.reduce<Record<string, number>>((counts, item) => {
           counts[item.reaction] = (counts[item.reaction] || 0) + 1
           return counts
         }, {}),
         replies: [],
-      })
+      }
+      commentMap.set(comment.id, node)
     }
 
-    const roots: any[] = []
+    const roots: CommentTreeNode[] = []
     for (const comment of comments) {
       const current = commentMap.get(comment.id)
-      if (comment.parentId && commentMap.has(comment.parentId)) {
-        commentMap.get(comment.parentId).replies.push(current)
-      } else if (!comment.parentId) {
+      if (!current) continue
+
+      if (comment.parentId) {
+        const parent = commentMap.get(comment.parentId)
+        if (parent) parent.replies.push(current)
+      } else {
         roots.push(current)
       }
     }
 
-    roots.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id))
+    roots.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id))
     const oldestRoot = selectedRoots[selectedRoots.length - 1]
     const nextCursor = hasMore && oldestRoot
       ? Buffer.from(JSON.stringify({ createdAt: oldestRoot.createdAt.toISOString(), id: oldestRoot.id })).toString('base64url')
       : null
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       comments: roots,
       total: totalRoots,
@@ -223,7 +244,7 @@ export async function GET(req: Request, { params }: Context) {
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET POST COMMENTS ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal mengambil komentar' },
       { status: 500 }
     )

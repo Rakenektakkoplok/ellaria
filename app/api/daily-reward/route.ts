@@ -11,6 +11,12 @@ import { shouldSendNotification } from '@/lib/notifications/shouldSendNotificati
 const DEFAULT_TIMEZONE = 'Asia/Jakarta'
 const DAY_MS = 24 * 60 * 60 * 1000
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 function getValidTimezone(timezone?: string | null): string {
   if (!timezone) return DEFAULT_TIMEZONE
 
@@ -116,14 +122,14 @@ export async function GET() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
       )
@@ -148,7 +154,7 @@ export async function GET() {
       // Include today's claim when calculating the current streak.
       const streak = await getStreak(session.user.id, today)
 
-      return NextResponse.json({
+      return privateJson({
         success: true,
         data: {
           claimed: true,
@@ -165,9 +171,10 @@ export async function GET() {
 
     const reward = await prisma.dailyReward.findFirst({
       where: { day },
+      orderBy: { createdAt: 'asc' },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: {
         claimed: false,
@@ -180,7 +187,7 @@ export async function GET() {
   } catch (error) {
     console.error('Daily reward GET error:', error)
 
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal memuat daily reward' },
       { status: 500 }
     )
@@ -192,14 +199,14 @@ export async function POST() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
       )
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
       )
@@ -209,6 +216,12 @@ export async function POST() {
     const today = getLocalClaimDate(timezone)
 
     const result = await prisma.$transaction(async (tx) => {
+      const account = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { isBanned: true },
+      })
+      if (!account || account.isBanned) throw new Error('DAILY_REWARD_ACCESS_REVOKED')
+
       const existingClaim = await tx.userDailyReward.findUnique({
         where: {
           userId_claimDate: {
@@ -227,10 +240,18 @@ export async function POST() {
 
       const reward = await tx.dailyReward.findFirst({
         where: { day },
+        orderBy: { createdAt: 'asc' },
       })
 
       if (!reward) {
         throw new Error('REWARD_NOT_FOUND')
+      }
+
+      if (
+        !Number.isSafeInteger(reward.coins) || reward.coins < 0 ||
+        !Number.isSafeInteger(reward.exp) || reward.exp < 0
+      ) {
+        throw new Error('INVALID_REWARD_CONFIG')
       }
 
       await tx.userDailyReward.create({
@@ -325,7 +346,7 @@ export async function POST() {
       console.error('Daily reward notification error:', notificationError)
     }
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Daily reward berhasil diklaim',
       data: {
@@ -337,29 +358,39 @@ export async function POST() {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'DAILY_REWARD_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akun tidak dapat mengklaim Daily Reward.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'ALREADY_CLAIMED') {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Kamu sudah mengklaim reward hari ini' },
         { status: 409 }
       )
     }
 
     if (error instanceof Error && error.message === 'REWARD_ITEM_NOT_FOUND') {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Item hadiah sudah tidak tersedia.' },
         { status: 409 }
       )
     }
 
+    if (error instanceof Error && error.message === 'INVALID_REWARD_CONFIG') {
+      return privateJson(
+        { success: false, message: 'Konfigurasi hadiah tidak valid. Silakan hubungi admin.' },
+        { status: 409 }
+      )
+    }
+
     if (error instanceof Error && error.message === 'REWARD_NOT_FOUND') {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Reward tidak ditemukan' },
         { status: 404 }
       )
     }
 
     if (isUniqueConstraintError(error)) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Kamu sudah mengklaim reward hari ini' },
         { status: 409 }
       )
@@ -367,7 +398,7 @@ export async function POST() {
 
     console.error('Daily reward POST error:', error)
 
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal mengklaim daily reward' },
       { status: 500 }
     )

@@ -5,31 +5,31 @@
 
 @layer base {
   :root {
-    --background: #192838;
-    --foreground: #f5f7fb;
-    --primary: #a8c9ee;
-    --primary-dark: #739ac7;
+    --background: #172536;
+    --foreground: #F3F7FC;
+    --primary: #B8CDE2;
+    --primary-dark: #829BB8;
 
-    --glass-bg: rgba(55, 78, 104, 0.55);
-    --glass-border: rgba(174, 202, 235, 0.16);
-    --glass-highlight: rgba(225, 239, 255, 0.12);
-    --dark-400: #22364b;
-    --dark-500: #192838;
+    --glass-bg: rgba(43, 62, 82, 0.58);
+    --glass-border: rgba(177, 199, 222, 0.17);
+    --glass-highlight: rgba(225, 236, 248, 0.12);
+    --dark-400: #26384B;
+    --dark-500: #172536;
   }
 
   * {
-    border-color: rgba(174, 202, 235, 0.1);
+    border-color: rgba(177, 199, 222, 0.12);
   }
 
   html {
-    background: #192838;
+    background: #172536;
     color-scheme: dark;
   }
 
   body {
     position: relative;
     min-height: 100vh;
-    background: #192838;
+    background: #172536;
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,16 +41,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #192838;
+    background: #172536;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(145, 178, 215, 0.35);
+    background: rgba(142, 169, 199, 0.38);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(165, 199, 235, 0.58);
+    background: rgba(185, 207, 230, 0.62);
   }
 }
 
@@ -61,9 +61,9 @@
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(132, 164, 201, 0.13),
-      rgba(55, 78, 104, 0.24) 48%,
-      rgba(31, 49, 69, 0.38)
+      rgba(137, 166, 197, 0.14),
+      rgba(43, 62, 82, 0.26) 48%,
+      rgba(25, 39, 55, 0.4)
     );
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -86,15 +86,15 @@
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(145, 180, 218, 0.15),
-      rgba(58, 80, 107, 0.24) 48%,
-      rgba(31, 48, 68, 0.4)
+      rgba(145, 175, 207, 0.16),
+      rgba(47, 68, 91, 0.26) 48%,
+      rgba(25, 39, 55, 0.42)
     );
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(181, 210, 244, 0.18);
+    border: 1px solid rgba(180, 204, 230, 0.19);
     box-shadow:
-      inset 0 1px 0 rgba(238, 247, 255, 0.18),
+      inset 0 1px 0 rgba(231, 241, 252, 0.18),
       0 3px 14px rgba(0, 0, 0, 0.11);
   }
 
@@ -106,23 +106,23 @@
     border-radius: inherit;
     background: linear-gradient(
       120deg,
-      rgba(225, 240, 255, 0.09),
+      rgba(225, 238, 252, 0.09),
       transparent 35%,
       transparent 70%,
-      rgba(126, 174, 226, 0.05)
+      rgba(133, 166, 202, 0.06)
     );
   }
 
   input,
   textarea,
   select {
-    color: #f5f7fb;
+    color: #F3F7FC;
     color-scheme: dark;
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: #aab8c8;
+    color: #AFC1D5;
     opacity: 1;
   }
 
@@ -131,15 +131,15 @@
   input:-webkit-autofill:focus,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    -webkit-text-fill-color: #f5f7fb !important;
-    -webkit-box-shadow: 0 0 0 1000px #22364b inset !important;
-    box-shadow: 0 0 0 1000px #22364b inset !important;
-    caret-color: #f5f7fb;
+    -webkit-text-fill-color: #F3F7FC !important;
+    -webkit-box-shadow: 0 0 0 1000px #26384B inset !important;
+    box-shadow: 0 0 0 1000px #26384B inset !important;
+    caret-color: #F3F7FC;
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #c3dcf7, #82a9d5);
-    color: #101a29;
+    background: linear-gradient(135deg, #C9D9EB, #8EAAC9);
+    color: #172536;
     font-weight: 600;
     padding: 0.625rem 1.5rem;
     border-radius: 0.75rem;
@@ -147,24 +147,24 @@
   }
 
   .btn-primary:hover {
-    background: linear-gradient(135deg, #d6e8fa, #9bbce2);
+    background: linear-gradient(135deg, #E3EDF8, #B7CBE2);
   }
 
   .btn-secondary {
-    background: rgba(111, 145, 185, 0.13);
+    background: rgba(115, 145, 178, 0.14);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(174, 202, 235, 0.18);
-    color: #f5f7fb;
+    border: 1px solid rgba(177, 199, 222, 0.18);
+    color: #F3F7FC;
     font-weight: 500;
     padding: 0.625rem 1.5rem;
     border-radius: 0.75rem;
-    box-shadow: inset 0 1px 0 rgba(225, 239, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(225, 236, 248, 0.12);
     transition: all 200ms;
   }
 
   .btn-secondary:hover {
-    background: rgba(125, 163, 207, 0.2);
+    background: rgba(133, 164, 198, 0.2);
   }
 }
 
@@ -189,7 +189,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(to right, #d4e7fb, #82acd8, #a6c7e9);
+    background: linear-gradient(to right, #E5EEF8, #8EAAC9, #B8CDE2);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
@@ -287,8 +287,7 @@
   }
 }
 
-/* Keep all page surfaces on the agreed Ellaria blue-gray base, even where
-   older route-level utility classes still declare near-black backgrounds. */
+/* Shared page surface fallback for routes with older utility classes. */
 main.min-h-screen {
   min-width: 0;
   background-color: var(--background);
@@ -305,7 +304,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(168, 201, 238, 0.8);
+  outline: 2px solid rgba(169, 199, 230, 0.9);
   outline-offset: 3px;
 }
 
@@ -322,7 +321,7 @@ a {
 }
 .profile-banner--aurora::after {
   opacity: 1;
-  background: linear-gradient(115deg, transparent 12%, rgba(117,190,255,.05) 32%, rgba(185,224,255,.42) 50%, rgba(117,190,255,.08) 67%, transparent 88%);
+  background: linear-gradient(115deg, transparent 12%, rgba(145,175,207,.05) 32%, rgba(220,235,250,.42) 50%, rgba(145,175,207,.08) 67%, transparent 88%);
   background-size: 220% 100%;
   animation: ellaria-banner-aurora 7s ease-in-out infinite;
 }
@@ -334,13 +333,13 @@ a {
 }
 .profile-banner--ice-flow::after {
   opacity: 1;
-  background: linear-gradient(90deg, transparent, rgba(158,218,255,.2), rgba(222,244,255,.45), rgba(158,218,255,.16), transparent);
+  background: linear-gradient(90deg, transparent, rgba(145,175,207,.2), rgba(220,235,250,.45), rgba(145,175,207,.16), transparent);
   background-size: 200% 100%;
   animation: ellaria-banner-flow 8s linear infinite;
 }
 .profile-banner--soft-glow::after {
   opacity: 1;
-  box-shadow: inset 0 0 22px rgba(156,207,255,.48);
+  box-shadow: inset 0 0 22px rgba(145,175,207,.48);
   animation: ellaria-banner-glow 3.8s ease-in-out infinite;
 }
 @keyframes ellaria-banner-aurora { 0%,100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
@@ -363,22 +362,22 @@ a {
   font-size: .75rem;
 }
 .chat-bubble--ice-glass {
-  border: 1px solid rgba(190,225,255,.62) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 14px rgba(132,195,255,.12);
+  border: 1px solid rgba(180,205,232,.62) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 14px rgba(145,175,207,.12);
 }
 .chat-bubble--frost-line {
-  border: 1px solid rgba(167,215,255,.5) !important;
-  box-shadow: inset 0 0 0 1px rgba(225,243,255,.12);
-  background-image: linear-gradient(135deg, rgba(174,220,255,.08), transparent 55%);
+  border: 1px solid rgba(180,205,232,.5) !important;
+  box-shadow: inset 0 0 0 1px rgba(220,235,250,.12);
+  background-image: linear-gradient(135deg, rgba(145,175,207,.08), transparent 55%);
 }
 .chat-bubble--silver-wave {
   border: 1px solid transparent !important;
   background: linear-gradient(rgba(255,255,255,.055), rgba(255,255,255,.055)) padding-box,
-    linear-gradient(115deg, rgba(220,236,250,.3), rgba(143,190,230,.8), rgba(220,236,250,.35)) border-box !important;
+    linear-gradient(115deg, rgba(220,235,250,.3), rgba(145,175,207,.8), rgba(220,235,250,.35)) border-box !important;
 }
 .chat-bubble--midnight {
-  border: 1px solid rgba(116,164,210,.48) !important;
-  box-shadow: inset 0 0 16px rgba(44,91,137,.16), 0 0 10px rgba(71,127,179,.08);
+  border: 1px solid rgba(145,175,207,.48) !important;
+  box-shadow: inset 0 0 16px rgba(55,82,112,.16), 0 0 10px rgba(145,175,207,.08);
 }
 
 
@@ -401,8 +400,74 @@ a {
 
 
 @layer utilities {
-  .font-ellaria-title { font-family: Cambria, 'Times New Roman', serif; font-weight: 700; letter-spacing: -0.015em; }
+  .font-ellaria-title { font-family: Cambria, 'Times New Roman', serif; font-weight: 700; letter-spacing: -0.02em; }
   .font-times { font-family: 'Times New Roman', Times, serif; }
   .font-cambria { font-family: Cambria, Georgia, serif; }
   .font-lucida-bright { font-family: 'Lucida Bright', 'Book Antiqua', Georgia, serif; }
+}
+
+/* Shared editorial typography and compact page rhythm. */
+@layer base {
+  h1, h2 { font-family: "DM Serif Display", Georgia, "Times New Roman", serif; }
+  h3, h4 { font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif; }
+}
+
+@layer utilities {
+  .ellaria-section-title { font-family: Cambria, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
+  .ellaria-meta { color: rgba(190, 208, 228, 0.72); font-size: 0.6875rem; line-height: 1.35; }
+  .ellaria-panel { border: 1px solid rgba(177, 199, 222, 0.17); background: rgba(43, 62, 82, 0.56); border-radius: 1rem; }
+}
+
+
+/* Ellaria global UI foundation: blue-grey liquid glass, responsive and accessible. */
+@layer base {
+  html, body { background: #172536; }
+  body {
+    font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #F3F7FC;
+  }
+  button, input, textarea, select { font: inherit; }
+  button:disabled { cursor: not-allowed; }
+  input, textarea, select {
+    border-color: rgba(177,199,222,.18);
+    background-color: rgba(21,35,51,.72);
+  }
+  ::selection { background: rgba(157,190,224,.32); color: #fff; }
+}
+@layer components {
+  .glass, .glass-card, .liquid-glass, .ellaria-panel {
+    border-color: rgba(177,199,222,.18);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg,#D8E5F3,#91ABC9);
+    color: #172536;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg,#E8F1FA,#AFC5DF); }
+  .btn-secondary {
+    background: rgba(119,151,187,.14);
+    border-color: rgba(177,199,222,.2);
+  }
+  .btn-secondary:hover { background: rgba(139,171,207,.22); }
+}
+main { min-width: 0; }
+main.min-h-screen { background-color: #172536; }
+@media (max-width: 767px) {
+  main { scroll-margin-top: 5rem; }
+  main > section, main > article { min-width: 0; }
+  button, [role="button"], a { touch-action: manipulation; }
+}
+
+@layer base {
+  button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid rgba(169,199,230,.82); outline-offset: 2px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  pre, code { max-width: 100%; overflow-wrap: anywhere; }
+}
+@layer utilities {
+  .ellaria-surface { background: linear-gradient(145deg,rgba(64,88,116,.42),rgba(25,41,59,.72)); border: 1px solid rgba(177,199,222,.18); backdrop-filter: blur(12px); }
+  .ellaria-muted { color: rgba(218,230,244,.62); }
+}
+@media (max-width: 640px) {
+  input, select, textarea { max-width: 100%; }
+  .overflow-x-auto { overscroll-behavior-inline: contain; scrollbar-width: thin; }
 }

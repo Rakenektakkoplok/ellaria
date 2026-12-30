@@ -145,28 +145,28 @@ export default function ChapterSettingsPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
-        <Loader2 size={28} className="animate-spin text-sky-200" />
+      <main className="flex min-h-screen items-center justify-center bg-[#1B2A3D] text-white">
+        <Loader2 size={28} className="animate-spin text-[#d9a0bd]" />
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/create/${seriesId}/chapters/${chapterId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 hover:text-sky-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 hover:text-[#d9a0bd]"
         >
           <ArrowLeft size={17} />
           Kembali ke Editor Chapter
         </Link>
 
-        <section className="rounded-2xl border border-white/10 bg-[#192838]/85 p-4 sm:p-5">
-          <p className="text-xs font-semibold tracking-[0.18em] text-sky-200/60">
+        <section className="rounded-2xl border border-white/10 bg-[#243A52]/90 p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-[0.18em] text-[#d9a0bd]/60">
             ELLARIA CREATOR STUDIO
           </p>
-          <h1 className="mt-2 text-xl font-bold">Pengaturan Chapter</h1>
+          <h1 className="mt-2 text-xl font-bold [font-family:Cambria,serif]">Pengaturan Chapter</h1>
           <p className="mt-2 text-sm text-white/45">
             Ubah informasi dan akses chapter tanpa mengubah halaman gambar yang sudah diunggah.
           </p>
@@ -195,7 +195,7 @@ export default function ChapterSettingsPage() {
                 step="0.1"
                 value={form.chapterNumber}
                 onChange={(e) => change('chapterNumber', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#1B2A3D] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d9a0bd]/50"
               />
             </label>
 
@@ -205,12 +205,12 @@ export default function ChapterSettingsPage() {
                 maxLength={200}
                 value={form.title}
                 onChange={(e) => change('title', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#1B2A3D] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d9a0bd]/50"
               />
             </label>
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-              <h2 className="mb-4 font-semibold">Akses dan Premium</h2>
+              <h2 className="mb-4 font-['Cambria'] font-semibold">Akses dan Premium</h2>
 
               <label className="flex items-center justify-between gap-4 py-2 text-sm">
                 <span>Chapter Premium</span>
@@ -225,7 +225,7 @@ export default function ChapterSettingsPage() {
                       waitEnabled: isPremium || current.isLocked ? current.waitEnabled : false,
                     }))
                   }}
-                  className="h-5 w-5 accent-sky-300"
+                  className="h-5 w-5 accent-[#B8CDE2]"
                 />
               </label>
 
@@ -245,7 +245,7 @@ export default function ChapterSettingsPage() {
                         waitEnabled: Number(coinPrice) > 0 ? current.waitEnabled : false,
                       }))
                     }}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#1B2A3D] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d9a0bd]/50"
                   />
                 </label>
               )}
@@ -265,7 +265,7 @@ export default function ChapterSettingsPage() {
                       waitEnabled: current.isPremium || isLocked ? current.waitEnabled : false,
                     }))
                   }}
-                  className="h-5 w-5 accent-sky-300"
+                  className="h-5 w-5 accent-[#B8CDE2]"
                 />
               </label>
 
@@ -276,7 +276,7 @@ export default function ChapterSettingsPage() {
                   checked={form.waitEnabled}
                   disabled={(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0}
                   onChange={(e) => change('waitEnabled', e.target.checked)}
-                  className="h-5 w-5 accent-sky-300 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-5 w-5 accent-[#B8CDE2] disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </label>
               {(!form.isPremium && !form.isLocked) || Number(form.coinPrice) <= 0 ? (
@@ -294,20 +294,20 @@ export default function ChapterSettingsPage() {
                     max="31536000"
                     value={form.waitSeconds}
                     onChange={(e) => change('waitSeconds', e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#192838] px-4 py-3 text-white outline-none focus:border-sky-200/50"
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#1B2A3D] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d9a0bd]/50"
                   />
                 </label>
               )}
             </div>
 
-            <p className="rounded-xl border border-sky-200/10 bg-sky-200/[0.05] p-3 text-xs leading-5 text-white/45">
+            <p className="rounded-xl border border-[#d9a0bd]/10 bg-[#d9a0bd]/[0.05] p-3 text-xs leading-5 text-white/45">
               Status publikasi tidak diubah di sini. Gambar, riwayat baca, dan data chapter lainnya tetap dipertahankan.
             </p>
 
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3.5 text-sm font-bold text-[#102033] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d9a0bd] px-5 py-3.5 text-sm font-bold text-[#1B2A3D] disabled:opacity-50"
             >
               {saving ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}

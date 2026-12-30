@@ -84,7 +84,7 @@ export default function RankingPodium() {
 
           <Link
             href="/leaderboard"
-            className="liquid-glass inline-flex shrink-0 items-center rounded-xl border border-sky-100/15 bg-sky-100/[0.06] px-3 py-2 text-[10px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px] transition-colors hover:bg-sky-100/[0.13] sm:text-[11px]"
+            className="liquid-glass inline-flex shrink-0 items-center rounded-xl border border-slate-100/15 bg-slate-100/[0.06] px-3 py-2 text-[10px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-[4px] transition-colors hover:bg-slate-100/[0.13] sm:text-[11px]"
           >
             Lihat detail ranking
           </Link>
@@ -99,9 +99,9 @@ export default function RankingPodium() {
               onClick={() => setCategory(item.id)}
               className={`liquid-glass shrink-0 rounded-xl border px-3 py-2 text-[10px] font-medium backdrop-blur-[3px] transition-colors ${
                 category === item.id
-                  ? 'border-sky-200/30 bg-sky-200/[0.16] text-sky-100'
+                  ? 'border-sky-200/30 bg-sky-200/[0.16] text-slate-100'
                   : item.active
-                    ? 'border-sky-100/10 bg-sky-100/[0.045] text-white/60 hover:bg-sky-100/[0.1]'
+                    ? 'border-slate-100/10 bg-slate-100/[0.045] text-white/60 hover:bg-slate-100/[0.1]'
                     : 'cursor-not-allowed border-white/5 bg-white/[0.02] text-white/25'
               }`}
             >
@@ -116,11 +116,11 @@ export default function RankingPodium() {
         </div>
 
         {loading ? (
-          <div className="liquid-glass rounded-2xl border border-sky-100/10 bg-sky-100/[0.045] p-6 text-center text-xs text-white/50 backdrop-blur-[3px]">
+          <div className="liquid-glass rounded-2xl border border-slate-100/10 bg-slate-100/[0.045] p-6 text-center text-xs text-white/50 backdrop-blur-[3px]">
             Memuat ranking...
           </div>
         ) : entries.length === 0 ? (
-          <div className="liquid-glass rounded-2xl border border-sky-100/10 bg-sky-100/[0.045] p-6 text-center backdrop-blur-[3px]">
+          <div className="liquid-glass rounded-2xl border border-slate-100/10 bg-slate-100/[0.045] p-6 text-center backdrop-blur-[3px]">
             <Trophy size={23} className="mx-auto mb-2 text-sky-200/75" />
             <p className="text-xs font-semibold text-white/80">
               Ranking belum tersedia
@@ -139,10 +139,10 @@ export default function RankingPodium() {
                 <Link
                   key={entry.user.id}
                   href={`/profile/${encodeURIComponent(entry.user.username)}`}
-                  className={`liquid-glass relative flex flex-col items-center overflow-hidden rounded-2xl border px-2 pb-3 pt-3 text-center shadow-[0_6px_18px_rgba(0,0,0,0.10)] backdrop-blur-[4px] transition-colors hover:bg-sky-100/[0.1] ${positionClass} ${
+                  className={`liquid-glass relative flex flex-col items-center overflow-hidden rounded-2xl border px-2 pb-3 pt-3 text-center shadow-[0_6px_18px_rgba(0,0,0,0.10)] backdrop-blur-[4px] transition-colors hover:bg-slate-100/[0.1] ${positionClass} ${
                     isFirst
-                      ? 'min-h-[158px] border-sky-200/30 bg-sky-100/[0.09] sm:min-h-[190px]'
-                      : 'min-h-[138px] border-sky-100/12 bg-sky-100/[0.045] sm:min-h-[160px]'
+                      ? 'min-h-[158px] border-sky-200/30 bg-slate-100/[0.09] sm:min-h-[190px]'
+                      : 'min-h-[138px] border-slate-100/12 bg-slate-100/[0.045] sm:min-h-[160px]'
                   }`}
                 >
                   <div className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
@@ -156,7 +156,7 @@ export default function RankingPodium() {
                     TOP {entry.rank}
                   </span>
 
-                  <div className="mb-1.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100/20 bg-sky-100/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] sm:h-14 sm:w-14">
+                  <div className="mb-1.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-100/20 bg-slate-100/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] sm:h-14 sm:w-14">
                     <div className="h-full w-full overflow-hidden rounded-xl bg-white/10">
                       {entry.user.avatar ? (
                         <img

@@ -38,7 +38,13 @@ export async function DELETE(_req: Request, { params }: Context) {
     const chapter = await prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
-        series: { select: { id: true, title: true, ownerId: true, creator: { select: { userId: true } } } },
+        series: {
+          select: {
+            id: true, title: true, ownerId: true,
+            owner: { select: { role: true, userRoles: { select: { role: true } } } },
+            creator: { select: { userId: true, user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+          },
+        },
         images: { select: { storageKey: true } },
       },
     })
@@ -51,19 +57,82 @@ export async function DELETE(_req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Kamu tidak memiliki akses ke chapter ini.' }, { status: 403 })
     }
 
-    const [earningsCount, entitlementCount] = await Promise.all([
-      prisma.creatorEarning.count({ where: { chapterId } }),
-      prisma.chapterEntitlement.count({ where: { chapterId } }),
-    ])
-    if (earningsCount > 0 || entitlementCount > 0) {
-      return NextResponse.json({
-        success: false,
-        code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
-        message: 'Chapter memiliki riwayat pendapatan atau pembukaan Premium. Jadikan Draft agar riwayat pembaca dan transaksi tetap aman.',
-      }, { status: 409 })
-    }
-
     await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentRoles = new Set<Role>(
+        currentActor
+          ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+          : []
+      )
+      const canManageAllNow =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        (currentRoles.has(Role.ADMIN) || currentRoles.has(Role.FOUNDER))
+      const canManageNow =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        (canManageAllNow || currentRoles.has(Role.CREATOR))
+
+      if (!canManageNow) {
+        throw new Error('CHAPTER_ACCESS_REVOKED')
+      }
+
+      const currentChapter = await tx.chapter.findFirst({
+        where: {
+          id: chapterId,
+          ...(canManageAllNow
+            ? {}
+            : {
+                series: {
+                  OR: [
+                    { ownerId: userId },
+                    { creator: { is: { userId } } },
+                  ],
+                },
+              }),
+        },
+        select: {
+          id: true,
+          series: {
+            select: {
+              owner: { select: { role: true, userRoles: { select: { role: true } } } },
+              creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+            },
+          },
+        },
+      })
+
+      if (!currentChapter) {
+        throw new Error('CHAPTER_ACCESS_REVOKED')
+      }
+
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentChapter.series.owner
+          ? [currentChapter.series.owner.role, ...currentChapter.series.owner.userRoles.map((item) => item.role)]
+          : []),
+        ...(currentChapter.series.creator?.user ? [currentChapter.series.creator.user.role] : []),
+        ...(currentChapter.series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
+        throw new Error('CHAPTER_OWNER_PROTECTED')
+      }
+
+      const [earningsCount, entitlementCount] = await Promise.all([
+        tx.creatorEarning.count({ where: { chapterId } }),
+        tx.chapterEntitlement.count({ where: { chapterId } }),
+      ])
+
+      if (earningsCount > 0 || entitlementCount > 0) {
+        throw new Error('CHAPTER_HAS_FINANCIAL_HISTORY')
+      }
+
       await tx.auditLog.create({
         data: {
           userId,
@@ -80,7 +149,7 @@ export async function DELETE(_req: Request, { params }: Context) {
         },
       })
       await tx.chapter.delete({ where: { id: chapterId } })
-    })
+    }, { isolationLevel: 'Serializable' })
 
     const keys = chapter.images.map((image) => image.storageKey).filter(Boolean)
     let warning: string | null = null
@@ -98,6 +167,40 @@ export async function DELETE(_req: Request, { params }: Context) {
 
     return NextResponse.json({ success: true, message: 'Chapter berhasil dihapus.', warning })
   } catch (error) {
+    if (error instanceof Error && error.message === 'CHAPTER_ACCESS_REVOKED') {
+      return NextResponse.json({
+        success: false,
+        message: 'Akses Creator sudah tidak tersedia.',
+      }, { status: 403 })
+    }
+
+    if (error instanceof Error && error.message === 'CHAPTER_OWNER_PROTECTED') {
+      return NextResponse.json({
+        success: false,
+        message: 'Karya milik Founder hanya dapat dihapus oleh Founder.',
+      }, { status: 403 })
+    }
+
+    if (error instanceof Error && error.message === 'CHAPTER_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'CHAPTER_HAS_FINANCIAL_HISTORY',
+        message: 'Chapter memiliki riwayat pendapatan atau pembukaan Premium. Jadikan Draft agar riwayat pembaca dan transaksi tetap aman.',
+      }, { status: 409 })
+    }
+
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json({
+        success: false,
+        message: 'Chapter sedang diproses oleh transaksi lain. Coba kembali.',
+      }, { status: 409 })
+    }
+
     console.error('CREATOR_CHAPTER_DELETE_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }

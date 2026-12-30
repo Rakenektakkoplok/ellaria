@@ -98,6 +98,18 @@ export async function GET(_req: Request, { params }: Context) {
     const userId = session.user.id
     const conversationId = routeParams.id
 
+    const conversation = await prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { isGroup: true, requestStatus: true },
+    })
+
+    if (!conversation || conversation.isGroup || conversation.requestStatus !== 'ACCEPTED') {
+      return jsonResponse(
+        { success: false, message: 'Streak hanya tersedia pada percakapan pribadi yang sudah diterima.' },
+        403
+      )
+    }
+
     const participants = await prisma.conversationParticipant.findMany({
       where: { conversationId },
       orderBy: { joinedAt: 'asc' },

@@ -234,16 +234,16 @@ export default function AdminBannersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-4 text-white md:px-6">
+    <main className="min-h-screen bg-[#172536] px-3 py-4 text-white md:px-6">
       <div className="mx-auto max-w-7xl">
 
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">
+            <h1 className="font-[Cambria,Georgia,serif] text-2xl font-bold">
               Admin Banners
             </h1>
 
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-white/45">
               Kelola banner utama Ellaria.
             </p>
           </div>
@@ -253,7 +253,7 @@ export default function AdminBannersPage() {
               if (showForm) resetForm()
               setShowForm(current => !current)
             }}
-            className="rounded-xl border border-sky-200/20 bg-sky-200/10 px-5 py-3 text-sm font-semibold text-sky-100 transition hover:bg-sky-200/15"
+            className="rounded-xl border border-[#9FB8D4]/20 bg-[#9FB8D4]/10 px-5 py-3 text-sm font-semibold text-[#DCE7F2] transition hover:bg-[#9FB8D4]/15"
           >
             {showForm
               ? 'Tutup Form'
@@ -294,17 +294,17 @@ export default function AdminBannersPage() {
               />
               <p className="-mt-3 text-right text-xs text-white/40">{form.description.length}/280</p>
 
-              <div className="rounded-lg border border-white/10 bg-[#192838]/70 p-3">
-                <label className="mb-2 block text-sm font-medium text-slate-200">Gambar banner</label>
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-200/10 file:px-3 file:py-2 file:text-sky-100" />
-                <p className="mt-2 text-xs text-slate-400">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>
-                {uploading && <p className="mt-2 text-xs text-sky-200">Mengunggah gambar...</p>}
+              <div className="rounded-lg border border-white/10 bg-[#172536]/70 p-3">
+                <label className="mb-2 block text-sm font-medium text-[#DCE7F2]">Gambar banner</label>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadBannerImage} disabled={uploading || saving} className="block w-full text-sm text-[#9FB8D4] file:mr-3 file:rounded-lg file:border-0 file:bg-[#9FB8D4]/10 file:px-3 file:py-2 file:text-[#DCE7F2]" />
+                <p className="mt-2 text-xs text-[#B8CDE2]">JPG, PNG, atau WEBP · Maksimal 5 MB.</p>
+                {uploading && <p className="mt-2 text-xs text-[#9FB8D4]">Mengunggah gambar...</p>}
                 {imagePreview && <img src={imagePreview} alt="Pratinjau banner" className="mt-3 aspect-video max-h-56 w-full rounded-lg object-cover" />}
                 {form.image && !imagePreview && <p className="mt-2 break-all text-xs text-emerald-300">Gambar berhasil diunggah.</p>}
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-200">Tujuan tombol “Baca Sekarang”</label>
+                <label className="mb-2 block text-sm font-medium text-[#DCE7F2]">Tujuan tombol “Baca Sekarang”</label>
                 <select
                   value={form.link}
                   onChange={event => setForm(current => ({ ...current, link: event.target.value }))}
@@ -344,7 +344,7 @@ export default function AdminBannersPage() {
             <button
               type="submit"
               disabled={saving || uploading || !form.image}
-              className="mt-5 rounded-xl bg-sky-200 px-6 py-3 text-sm font-semibold text-[#192838] disabled:opacity-50"
+              className="mt-5 rounded-xl bg-[#9FB8D4] px-6 py-3 text-sm font-semibold text-[#172536] disabled:opacity-50"
             >
               {saving
                 ? 'Menyimpan...'
@@ -362,11 +362,11 @@ export default function AdminBannersPage() {
         <div className="grid gap-5 md:grid-cols-2">
 
           {loading ? (
-            <div className="text-gray-400">
+            <div className="text-white/45">
               Memuat banner...
             </div>
           ) : banners.length === 0 ? (
-            <div className="text-gray-400">
+            <div className="text-white/45">
               Belum ada banner.
             </div>
           ) : (
@@ -388,13 +388,13 @@ export default function AdminBannersPage() {
                     {banner.title || 'Tanpa judul'}
                   </h3>
 
-                  {banner.description && <p className="mt-2 line-clamp-2 text-sm text-slate-300">{banner.description}</p>}
-                  <p className="mt-1 text-xs text-gray-500">Tujuan: {banner.link || 'Belum diatur'}</p>
-                  <p className="mt-1 text-xs text-gray-500">
+                  {banner.description && <p className="mt-2 line-clamp-2 text-sm text-[#9FB8D4]">{banner.description}</p>}
+                  <p className="mt-1 text-xs text-white/35">Tujuan: {banner.link || 'Belum diatur'}</p>
+                  <p className="mt-1 text-xs text-white/35">
                     Order: {banner.order}
                   </p>
 
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-white/35">
                     {banner.isActive
                       ? 'Aktif'
                       : 'Nonaktif'}
@@ -404,14 +404,14 @@ export default function AdminBannersPage() {
                     <button
                       type="button"
                       onClick={() => startEditing(banner)}
-                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => updateBannerStatus(banner.id, !banner.isActive)}
-                      className="rounded-lg border border-sky-200/20 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-100 transition hover:bg-sky-200/15"
+                      className="rounded-lg border border-[#9FB8D4]/20 bg-[#9FB8D4]/10 px-3 py-2 text-xs font-semibold text-[#DCE7F2] transition hover:bg-[#9FB8D4]/15"
                     >
                       {banner.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                     </button>

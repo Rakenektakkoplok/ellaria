@@ -27,7 +27,7 @@ async function requireFounder() {
     },
   })
 
-  if (!user) {
+  if (!user || user.isBanned) {
     return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
 
@@ -135,6 +135,17 @@ export async function PATCH(req: Request) {
     const { applicationId, decision, reviewNote } = parsed.data
 
     await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.userId },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      const actorHasFounder = Boolean(
+        actor &&
+        !actor.isBanned &&
+        (actor.role === 'FOUNDER' || actor.userRoles.some((item) => item.role === 'FOUNDER'))
+      )
+      if (!actorHasFounder) throw new Error('FOUNDER_ACCESS_REVOKED')
+
       const rows = await tx.$queryRaw<
         Array<{ id: string; userId: string; status: string }>
       >`
@@ -205,7 +216,7 @@ export async function PATCH(req: Request) {
           },
         },
       })
-    })
+    }, { isolationLevel: 'Serializable' })
 
     return NextResponse.json({
       success: true,
@@ -215,6 +226,12 @@ export async function PATCH(req: Request) {
     })
   } catch (error) {
     const code = error instanceof Error ? error.message : ''
+    if (code === 'FOUNDER_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Izin Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data pengajuan berubah. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
 
     if (code === 'APPLICATION_NOT_FOUND' || code === 'APPLICANT_NOT_FOUND') {
       return NextResponse.json({ success: false, message: 'Pengajuan atau akun pemohon tidak ditemukan.' }, { status: 404 })

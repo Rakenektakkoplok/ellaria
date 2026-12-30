@@ -102,7 +102,16 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format JSON tidak valid.' },
+        { status: 400 },
+      )
+    }
+
     const parsed = updateSchema.safeParse(body)
 
     if (!parsed.success) {
@@ -137,6 +146,17 @@ export async function PATCH(req: Request) {
     }
 
     const saved = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.userId },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      const actorHasFounder = Boolean(
+        actor &&
+        !actor.isBanned &&
+        (actor.role === 'FOUNDER' || actor.userRoles.some((item) => item.role === 'FOUNDER'))
+      )
+      if (!actorHasFounder) throw new Error('FOUNDER_ACCESS_REVOKED')
+
       const setting = await tx.siteSetting.upsert({
         where: { key: READING_MAINTENANCE_KEY },
         create: {
@@ -176,6 +196,12 @@ export async function PATCH(req: Request) {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'FOUNDER_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Izin Founder sudah tidak tersedia.' },
+        { status: 403 },
+      )
+    }
     console.error('FOUNDER_READING_MAINTENANCE_PATCH_ERROR:', error)
 
     return NextResponse.json(

@@ -16,7 +16,21 @@ const createStorySchema = z.object({
     .max(2048)
     .refine((value) => {
       try {
-        return new URL(value).protocol === 'https:'
+        const url = new URL(value)
+        const cloudName = process.env.CLOUDINARY_CLOUD_NAME
+        if (
+          url.protocol !== 'https:' ||
+          url.hostname !== 'res.cloudinary.com' ||
+          !cloudName
+        ) return false
+
+        const segments = url.pathname.split('/').filter(Boolean)
+        const uploadIndex = segments.indexOf('upload')
+        return (
+          segments[0] === cloudName &&
+          uploadIndex === 2 &&
+          ['image', 'video'].includes(segments[1])
+        )
       } catch {
         return false
       }
@@ -27,6 +41,35 @@ const createStorySchema = z.object({
     .enum(['PUBLIC', 'FOLLOWERS', 'PRIVATE'])
     .default('PUBLIC'),
   allowSave: z.boolean().default(false),
+}).superRefine((data, ctx) => {
+  try {
+    const url = new URL(data.mediaUrl)
+    const segments = url.pathname.split('/').filter(Boolean)
+    const resourceType = data.mediaType === 'VIDEO' ? 'video' : 'image'
+    const uploadIndex = segments.indexOf('upload')
+    const hasEllariaPostsFolder = segments.some(
+      (segment, index) =>
+        segment === 'ellaria' && segments[index + 1] === 'posts'
+    )
+
+    if (
+      segments[1] !== resourceType ||
+      uploadIndex !== 2 ||
+      !hasEllariaPostsFolder
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['mediaUrl'],
+        message: 'Media Story harus berasal dari folder upload Ellaria yang sesuai.',
+      })
+    }
+  } catch {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['mediaUrl'],
+      message: 'URL media Story tidak valid.',
+    })
+  }
 })
 
 const userSelect = {
@@ -195,7 +238,7 @@ export async function GET(req: Request) {
         success: false,
         message: 'Gagal mengambil Stories',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
 }
@@ -251,28 +294,36 @@ export async function POST(req: Request) {
 
     const data = createStorySchema.parse(body)
 
-    const story = await prisma.story.create({
-      data: {
-        userId: currentUser.id,
-        mediaUrl: data.mediaUrl,
-        mediaType: data.mediaType,
-        caption: data.caption?.trim() || null,
-        visibility: data.visibility,
-        allowSave: data.allowSave,
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      },
-      include: {
-        user: {
-          select: userSelect,
+    const story = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: currentUser.id },
+        select: { isBanned: true },
+      })
+      if (!actor || actor.isBanned) throw new Error('STORY_CREATOR_ACCESS_REVOKED')
+
+      return tx.story.create({
+        data: {
+          userId: currentUser.id,
+          mediaUrl: data.mediaUrl,
+          mediaType: data.mediaType,
+          caption: data.caption?.trim() || null,
+          visibility: data.visibility,
+          allowSave: data.allowSave,
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         },
-        _count: {
-          select: {
-            views: true,
-            saves: true,
+        include: {
+          user: {
+            select: userSelect,
+          },
+          _count: {
+            select: {
+              views: true,
+              saves: true,
+            },
           },
         },
-      },
-    })
+      })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return NextResponse.json(
       {
@@ -283,6 +334,18 @@ export async function POST(req: Request) {
       { status: 201 }
     )
   } catch (error) {
+    if (error instanceof Error && error.message === 'STORY_CREATOR_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat menerbitkan Story.' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json(
+        { success: false, message: 'Status akun berubah bersamaan. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {

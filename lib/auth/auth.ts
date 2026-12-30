@@ -25,10 +25,10 @@ export const authOptions: NextAuthOptions = {
 
         const normalizedEmail = credentials.email.toLowerCase().trim()
         const forwardedFor = request.headers?.['x-forwarded-for']
-        const clientIp = (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0] : '') || request.headers?.['x-real-ip'] || 'unknown'
+        const clientIp = request.headers?.['x-real-ip'] || (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : '') || 'unknown'
         const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
-        const canAttempt = await BruteForceProtection.checkAttempts(attemptIdentifier)
+        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp)
         if (!canAttempt) {
           throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
         }
@@ -45,7 +45,6 @@ export const authOptions: NextAuthOptions = {
         })
 
         if (!user) {
-          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
           throw new Error('Email atau password salah')
         }
         if (user.isBanned) throw new Error('Akun Anda telah diblokir')
@@ -57,7 +56,6 @@ export const authOptions: NextAuthOptions = {
         )
 
         if (!validPassword) {
-          await BruteForceProtection.recordAttempt(attemptIdentifier, false)
           throw new Error('Email atau password salah')
         }
 
@@ -132,28 +130,32 @@ export const authOptions: NextAuthOptions = {
           },
         })
 
-        if (currentUser) {
-          if (typeof token.sessionVersion === 'number' && token.sessionVersion !== currentUser.sessionVersion) {
-            token.id = ''
-            token.sub = ''
-            token.sessionInvalid = true
-            return token
-          }
-          token.sessionVersion = currentUser.sessionVersion
-          token.username = currentUser.username
-          token.avatar = currentUser.avatar
-          token.role = currentUser.role
-          token.roles = Array.from(
-            new Set([
-              currentUser.role,
-              ...currentUser.userRoles.map((item) => item.role),
-            ])
-          )
-          token.coins = currentUser.coins
-          token.userExp = currentUser.exp
-          token.level = currentUser.level
-          token.isBanned = currentUser.isBanned
+        // Cabut sesi jika akun sudah dihapus atau sessionVersion berubah.
+        if (
+          !currentUser ||
+          (typeof token.sessionVersion === 'number' &&
+            token.sessionVersion !== currentUser.sessionVersion)
+        ) {
+          token.id = ''
+          token.sub = ''
+          token.sessionInvalid = true
+          return token
         }
+
+        token.sessionVersion = currentUser.sessionVersion
+        token.username = currentUser.username
+        token.avatar = currentUser.avatar
+        token.role = currentUser.role
+        token.roles = Array.from(
+          new Set([
+            currentUser.role,
+            ...currentUser.userRoles.map((item) => item.role),
+          ])
+        )
+        token.coins = currentUser.coins
+        token.userExp = currentUser.exp
+        token.level = currentUser.level
+        token.isBanned = currentUser.isBanned
       }
 
       return token

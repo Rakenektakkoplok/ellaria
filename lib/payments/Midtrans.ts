@@ -57,7 +57,10 @@ export class MidtransProvider implements PaymentProvider {
 
     return {
       paymentId: orderId,
-      providerReference: (data.transaction_id as string) || orderId,
+      // Webhook identifies Midtrans transactions by order_id. Keep the same
+      // canonical reference in the payment row so callback processing and
+      // status verification can locate the pending payment.
+      providerReference: orderId,
       paymentUrl: (data.redirect_url as string) || (data.payment_url as string) || undefined,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       metadata: data,
@@ -93,10 +96,19 @@ export class MidtransProvider implements PaymentProvider {
     }
   }
 
-  verifyWebhookSignature(body: any, signature: string): boolean {
+  verifyWebhookSignature(body: unknown, signature: string): boolean {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return false
+
+    const payload = body as Record<string, unknown>
+    const orderId = payload.order_id
+    const statusCode = payload.status_code
+    const grossAmount = payload.gross_amount
+    const isScalar = (value: unknown) => typeof value === 'string' || typeof value === 'number'
+    if (!isScalar(orderId) || !isScalar(statusCode) || !isScalar(grossAmount)) return false
+
     const expectedSignature = crypto
       .createHash('sha512')
-      .update(`${body.order_id}${body.status_code}${body.gross_amount}${this.serverKey}`)
+      .update(`${orderId}${statusCode}${grossAmount}${this.serverKey}`)
       .digest('hex')
 
     return signature === expectedSignature

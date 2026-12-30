@@ -53,7 +53,7 @@ export async function GET() {
         expiresAt: vip.expiresAt,
         autoRenew: vip.autoRenew,
       },
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('GET /api/vip/status:', error)
 

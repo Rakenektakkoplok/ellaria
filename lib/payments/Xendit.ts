@@ -75,7 +75,7 @@ export class XenditProvider implements PaymentProvider {
     }
   }
 
-  verifyWebhookSignature(body: any, signature: string): boolean {
+  verifyWebhookSignature(body: unknown, signature: string): boolean {
     const expectedSignature = crypto.createHmac('sha256', this.apiKey).update(JSON.stringify(body)).digest('hex')
     return signature === expectedSignature
   }

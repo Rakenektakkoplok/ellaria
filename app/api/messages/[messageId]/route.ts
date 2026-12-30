@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
+import { deleteDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,10 +54,12 @@ async function getAccess(messageId: string, userId: string) {
 
   const conversation = await prisma.conversation.findUnique({
     where: { id: message.conversationId },
-    select: { isGroup: true },
+    select: { isGroup: true, requestStatus: true },
   })
 
   if (!conversation) return null
+
+  if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') return null
 
   if (!conversation.isGroup) {
     const others = await prisma.conversationParticipant.findMany({
@@ -84,6 +87,65 @@ async function getAccess(messageId: string, userId: string) {
   }
 
   return message
+}
+
+async function updateMessageWithAccess(messageId: string, userId: string, data: { content: string; isEdited: boolean } | { content: ''; isDeleted: true }) {
+  return prisma.$transaction(async (tx) => {
+    const actor = await tx.user.findUnique({
+      where: { id: userId },
+      select: { isBanned: true },
+    })
+    if (!actor || actor.isBanned) throw new Error('MESSAGE_ACCESS_REVOKED')
+
+    const message = await tx.directMessage.findUnique({
+      where: { id: messageId },
+      select: { id: true, senderId: true, conversationId: true, isDeleted: true },
+    })
+    if (!message || message.senderId !== userId || message.isDeleted) throw new Error('MESSAGE_ACCESS_REVOKED')
+
+    const participant = await tx.conversationParticipant.findFirst({
+      where: { conversationId: message.conversationId, userId },
+      select: { id: true },
+    })
+    if (!participant) throw new Error('MESSAGE_ACCESS_REVOKED')
+
+    const conversation = await tx.conversation.findUnique({
+      where: { id: message.conversationId },
+      select: { isGroup: true, requestStatus: true },
+    })
+    if (!conversation || (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED')) {
+      throw new Error('MESSAGE_ACCESS_REVOKED')
+    }
+
+    if (!conversation.isGroup) {
+      const others = await tx.conversationParticipant.findMany({
+        where: { conversationId: message.conversationId, userId: { not: userId } },
+        select: { userId: true },
+        take: 2,
+      })
+      if (others.length !== 1) throw new Error('MESSAGE_ACCESS_REVOKED')
+      const blocked = await tx.userBlock.findFirst({
+        where: {
+          OR: [
+            { blockerId: userId, blockedId: others[0].userId },
+            { blockerId: others[0].userId, blockedId: userId },
+          ],
+        },
+        select: { id: true },
+      })
+      if (blocked) throw new Error('MESSAGE_ACCESS_REVOKED')
+    }
+
+    return tx.directMessage.update({
+      where: { id: message.id },
+      data,
+      include: {
+        sender: { select: { id: true, username: true, displayName: true, avatar: true } },
+        media: true,
+        reactions: true,
+      },
+    })
+  }, { isolationLevel: 'Serializable' })
 }
 
 async function publishUpdate(
@@ -163,24 +225,9 @@ export async function PATCH(req: Request, { params }: Context) {
       )
     }
 
-    const updated = await prisma.directMessage.update({
-      where: { id: message.id },
-      data: {
-        content: content.trim(),
-        isEdited: true,
-      },
-      include: {
-        sender: {
-          select: {
-            id: true,
-            username: true,
-            displayName: true,
-            avatar: true,
-          },
-        },
-        media: true,
-        reactions: true,
-      },
+    const updated = await updateMessageWithAccess(routeParams.messageId, userId, {
+      content: content.trim(),
+      isEdited: true,
     })
 
     await publishUpdate(
@@ -194,6 +241,12 @@ export async function PATCH(req: Request, { params }: Context) {
       data: updated,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'MESSAGE_ACCESS_REVOKED') {
+      return jsonResponse({ success: false, message: 'Akses pesan sudah berubah.' }, 403)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return jsonResponse({ success: false, message: 'Percakapan berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('EDIT_DIRECT_MESSAGE_ERROR:', error)
 
     return jsonResponse(
@@ -233,19 +286,26 @@ export async function DELETE(_req: Request, { params }: Context) {
       )
     }
 
-    const deleted = await prisma.directMessage.update({
-      where: { id: message.id },
-      data: {
-        content: '',
-        isDeleted: true,
-      },
-      select: {
-        id: true,
-        conversationId: true,
-        senderId: true,
-        isDeleted: true,
-        updatedAt: true,
-      },
+    const deleted = await updateMessageWithAccess(routeParams.messageId, userId, {
+      content: '',
+      isDeleted: true,
+    })
+
+    // The message is already inaccessible after the soft-delete. Remove its
+    // private objects as a best-effort cleanup so deleted attachments do not
+    // consume remote storage indefinitely.
+    const mediaKeys = Array.isArray(deleted.media)
+      ? deleted.media
+          .map((media) => media.url)
+          .filter((key): key is string => typeof key === 'string' && key.startsWith('dm/'))
+      : []
+    const cleanupResults = await Promise.allSettled(
+      mediaKeys.map((key) => deleteDirectMessageUpload(key))
+    )
+    cleanupResults.forEach((result) => {
+      if (result.status === 'rejected') {
+        console.error('DELETE_DIRECT_MESSAGE_MEDIA_CLEANUP_ERROR:', result.reason)
+      }
     })
 
     await publishUpdate(
@@ -259,6 +319,12 @@ export async function DELETE(_req: Request, { params }: Context) {
       data: deleted,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'MESSAGE_ACCESS_REVOKED') {
+      return jsonResponse({ success: false, message: 'Akses pesan sudah berubah.' }, 403)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return jsonResponse({ success: false, message: 'Percakapan berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('DELETE_DIRECT_MESSAGE_ERROR:', error)
 
     return jsonResponse(

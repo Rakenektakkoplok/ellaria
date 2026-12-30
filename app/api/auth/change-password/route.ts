@@ -42,8 +42,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data tidak valid.' }, { status: 400 })
     }
 
+    const forwardedFor = request.headers.get('x-forwarded-for')
+    const clientIp = (request.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
     const attemptIdentifier = `${userId}:change-password`
-    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
@@ -60,7 +62,6 @@ export async function POST(request: Request) {
 
     const validPassword = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash)
     if (!validPassword) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
       return NextResponse.json({ success: false, message: 'Password saat ini salah.' }, { status: 400 })
     }
 

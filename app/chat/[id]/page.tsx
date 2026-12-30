@@ -95,6 +95,34 @@ type Conversation = {
   } | null
 }
 
+type AblyEvent = {
+  data?: Record<string, unknown>
+}
+
+type AblyPresenceMember = {
+  clientId?: string | null
+}
+
+type AblyChannel = {
+  subscribe: (event: string, listener: (event: AblyEvent) => void) => void
+  unsubscribe: () => void
+  presence: {
+    get: () => Promise<AblyPresenceMember[]>
+    subscribe: (event: string, listener: () => void) => void
+    enter: () => Promise<unknown>
+    leave: () => Promise<unknown>
+  }
+}
+
+type AblyRealtimeClient = {
+  channels: {
+    get: (name: string) => AblyChannel
+  }
+  close: () => void
+}
+
+type AblyTokenCallback = (error: Error | null, tokenRequest: unknown | null) => void
+
 const mediaLimits: Record<string, number> = {
   'image/jpeg': 10 * 1024 * 1024,
   'image/png': 10 * 1024 * 1024,
@@ -283,7 +311,7 @@ export default function DirectMessagePage() {
     if (!found) {
       const requestResponse = await fetch('/api/messages/requests', { cache: 'no-store' })
       const requestResult = await requestResponse.json()
-      const request = (requestResult.data || []).find((item: any) => item.id === conversationId)
+      const request = (requestResult.data || []).find((item: { id?: string; requester?: ChatUser }) => item.id === conversationId)
       if (request?.requester) {
         found = {
           id: request.id,
@@ -388,8 +416,8 @@ export default function DirectMessagePage() {
     if (!conversationId || !ownId || status !== 'authenticated') return
 
     let cancelled = false
-    let channel: any = null
-    let realtime: any = null
+    let channel: AblyChannel | null = null
+    let realtime: AblyRealtimeClient | null = null
     let presenceRefreshVersion = 0
 
     async function connect() {
@@ -399,7 +427,7 @@ export default function DirectMessagePage() {
 
         realtime = sdk.createClient({
           clientId: ownId,
-          authCallback: async (_tokenParams: any, callback: any) => {
+          authCallback: async (_tokenParams: unknown, callback: AblyTokenCallback) => {
             try {
               const response = await fetch('/api/realtime/token', {
                 method: 'POST',
@@ -424,18 +452,19 @@ export default function DirectMessagePage() {
               )
             }
           },
-        })
+        }) as AblyRealtimeClient
 
         if (cancelled) {
           realtime.close()
           return
         }
 
-        channel = realtime.channels.get(
+        const activeChannel = realtime.channels.get(
           `private-conversation:${conversationId}`
         )
+        channel = activeChannel
 
-        channel.subscribe('message:new', (event: any) => {
+        activeChannel.subscribe('message:new', (event: AblyEvent) => {
           const incoming = event.data?.message as Message | undefined
           if (!incoming?.id) return
 
@@ -453,9 +482,9 @@ export default function DirectMessagePage() {
           setStreakRefreshKey((key) => key + 1)
         })
 
-        channel.subscribe('message:updated', (event: any) => {
-          const payload = event.data
-          const updated = payload?.message as Message | undefined
+        activeChannel.subscribe('message:updated', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const updated = payload.message as Message | undefined
           if (!updated?.id) return
 
           setMessages((current) =>
@@ -476,8 +505,10 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:reaction', (event: any) => {
-          const { action, reaction } = event.data || {}
+        activeChannel.subscribe('message:reaction', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const action = payload.action
+          const reaction = payload.reaction as Reaction | undefined
           if (!reaction?.messageId) return
 
           setMessages((current) =>
@@ -508,21 +539,23 @@ export default function DirectMessagePage() {
           )
         })
 
-        channel.subscribe('message:read', (event: any) => {
-          const payload = event.data || {}
+        activeChannel.subscribe('message:read', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const userId = typeof payload.userId === 'string' ? payload.userId : ''
+          const readAt = typeof payload.readAt === 'string' ? payload.readAt : ''
 
-          if (payload.userId === ownId || !payload.readAt) return
+          if (!userId || userId === ownId || !readAt) return
 
-          const nextReadAt = new Date(payload.readAt)
+          const nextReadAt = new Date(readAt)
 
           if (Number.isNaN(nextReadAt.getTime())) return
 
           setGroupReadAt((current) => {
-            const previous = current[payload.userId]
+            const previous = current[userId]
             if (previous && new Date(previous).getTime() >= nextReadAt.getTime()) {
               return current
             }
-            return { ...current, [payload.userId]: nextReadAt.toISOString() }
+            return { ...current, [userId]: nextReadAt.toISOString() }
           })
 
           setOtherReadAt((current) => {
@@ -536,16 +569,18 @@ export default function DirectMessagePage() {
           })
         })
 
-        channel.subscribe('typing:update', (event: any) => {
-          const payload = event.data
-          if (!payload?.userId || payload.userId === ownId) return
+        activeChannel.subscribe('typing:update', (event: AblyEvent) => {
+          const payload = event.data ?? {}
+          const userId = typeof payload.userId === 'string' ? payload.userId : ''
+          const isTyping = payload.isTyping === true
+          if (!userId || userId === ownId) return
 
-          setTyping(Boolean(payload.isTyping))
+          setTyping(isTyping)
           setTypingUsers((current) => {
-            if (!payload.isTyping) {
-              if (!(payload.userId in current)) return current
+            if (!isTyping) {
+              if (!(userId in current)) return current
               const next = { ...current }
-              delete next[payload.userId]
+              delete next[userId]
               return next
             }
 
@@ -556,15 +591,16 @@ export default function DirectMessagePage() {
                   ? payload.username.trim()
                   : 'Anggota'
 
-            return { ...current, [payload.userId]: displayName }
+            return { ...current, [userId]: displayName }
           })
         })
 
-        channel.subscribe('streak:updated', (event: any) => {
-          if (event.data?.streak) {
+        activeChannel.subscribe('streak:updated', (event: AblyEvent) => {
+          const streak = event.data?.streak
+          if (streak && typeof streak === 'object' && !Array.isArray(streak)) {
             setConversation((current) =>
               current
-                ? { ...current, streak: event.data.streak }
+                ? { ...current, streak: streak as Conversation['streak'] }
                 : current
             )
           }
@@ -576,7 +612,7 @@ export default function DirectMessagePage() {
           const requestVersion = ++presenceRefreshVersion
 
           try {
-            const members = await channel.presence.get()
+            const members = await activeChannel.presence.get()
 
             if (
               cancelled ||
@@ -586,8 +622,8 @@ export default function DirectMessagePage() {
             }
 
             const activeIds = members
-              .map((member: any) => String(member.clientId || ''))
-              .filter((id: string) => id && id !== ownId)
+              .map((member) => member.clientId || '')
+              .filter((id): id is string => Boolean(id) && id !== ownId)
             setOnline(activeIds.length > 0)
             setOnlineMemberIds(activeIds)
           } catch (cause) {
@@ -595,15 +631,15 @@ export default function DirectMessagePage() {
           }
         }
 
-        channel.presence.subscribe('enter', () => {
+        activeChannel.presence.subscribe('enter', () => {
           void refreshPresence()
         })
 
-        channel.presence.subscribe('leave', () => {
+        activeChannel.presence.subscribe('leave', () => {
           void refreshPresence()
         })
 
-        await channel.presence.enter()
+        await activeChannel.presence.enter()
         await refreshPresence()
       } catch (cause) {
         console.error('DM_REALTIME_CONNECTION_ERROR:', cause)
@@ -1010,8 +1046,8 @@ export default function DirectMessagePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
-        <Loader2 className="h-5 w-5 animate-spin text-sky-200" />
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#241d27] text-white">
+        <Loader2 className="h-5 w-5 animate-spin text-rose-200" />
         <span className="ml-2 text-sm text-white/50">
           Membuka percakapan...
         </span>
@@ -1021,8 +1057,8 @@ export default function DirectMessagePage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#192838] text-white">
-        <a href="/login" className="text-sm text-sky-200 underline">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#241d27] text-white">
+        <a href="/login" className="text-sm text-rose-200 underline">
           Login untuk membuka pesan
         </a>
       </main>
@@ -1031,14 +1067,14 @@ export default function DirectMessagePage() {
 
   if (!conversation || (!user && !conversation.isGroup)) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#192838] px-5 text-center text-white">
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#241d27] px-5 text-center text-white">
         <p className="text-sm text-white/60">
           {error || 'Percakapan tidak ditemukan.'}
         </p>
         <button
           type="button"
           onClick={() => router.push('/chat')}
-          className="mt-4 rounded-xl bg-sky-200 px-4 py-2 text-sm font-semibold text-[#0c1421]"
+          className="mt-4 rounded-xl bg-rose-200 px-4 py-2 text-sm font-semibold text-[#241d27]"
         >
           Kembali ke Chat
         </button>
@@ -1047,8 +1083,8 @@ export default function DirectMessagePage() {
   }
 
   return (
-    <main className="fixed inset-0 z-[120] flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#192838] text-white">
-      <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#192838]/95 px-3 py-3">
+    <main className="fixed inset-0 z-[120] flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#241d27] text-white">
+      <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#241d27]/95 px-3 py-3">
         <button
           type="button"
           onClick={() => router.push('/chat')}
@@ -1058,7 +1094,7 @@ export default function DirectMessagePage() {
           <ArrowLeft size={19} />
         </button>
 
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-100/15 bg-sky-100/10 text-sm font-semibold text-sky-100">
+        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-100/15 bg-rose-100/10 text-sm font-semibold text-rose-100">
           {conversation.isGroup ? <Users size={18} /> : user?.avatar ? (
             <img
               src={user.avatar}
@@ -1070,7 +1106,7 @@ export default function DirectMessagePage() {
           )}
           {user?.frames?.[0]?.frame?.image && <img src={user.frames[0].frame.image} alt={user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
           {online && (
-            <span className="absolute bottom-0 left-[58%] h-3 w-3 rounded-full border-2 border-[#0c1421] bg-emerald-400" />
+            <span className="absolute bottom-0 left-[58%] h-3 w-3 rounded-full border-2 border-[#241d27] bg-emerald-400" />
           )}
         </span>
 
@@ -1098,7 +1134,7 @@ export default function DirectMessagePage() {
           {!conversation.isGroup && getRoleBadges(user).length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {getRoleBadges(user).map(({ role, label, Icon }) => (
-                <span key={role} className="inline-flex items-center gap-1 rounded-md border border-sky-100/15 bg-sky-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-sky-100/75">
+                <span key={role} className="inline-flex items-center gap-1 rounded-md border border-rose-100/15 bg-rose-100/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-rose-100/75">
                   <Icon size={10} />
                   {label}
                 </span>
@@ -1142,7 +1178,7 @@ export default function DirectMessagePage() {
         className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
       >
         {(isIncomingPending || isOutgoingPending) && (
-          <div className="mx-auto mb-4 max-w-2xl rounded-xl border border-sky-100/15 bg-sky-100/[0.05] px-4 py-3 text-xs leading-5 text-sky-100/75">
+          <div className="mx-auto mb-4 max-w-2xl rounded-xl border border-rose-100/15 bg-rose-100/[0.05] px-4 py-3 text-xs leading-5 text-rose-100/75">
             {isIncomingPending
               ? 'Ini adalah pesan pembuka. Terima permintaan dari halaman Chat untuk mulai membalas.'
               : messages.length > 0
@@ -1162,7 +1198,7 @@ export default function DirectMessagePage() {
 
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100/[0.07] text-sky-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100/[0.07] text-rose-100">
               <Send size={20} />
             </div>
             <p className="mt-3 text-sm text-white/65">
@@ -1180,7 +1216,7 @@ export default function DirectMessagePage() {
                   type="button"
                   onClick={() => void loadOlderMessages()}
                   disabled={loadingOlder}
-                  className="inline-flex items-center gap-2 rounded-full border border-sky-200/10 bg-sky-200/[0.06] px-4 py-2 text-[11px] font-medium text-sky-100/75 transition hover:bg-sky-200/[0.12] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-full border border-rose-200/10 bg-rose-200/[0.06] px-4 py-2 text-[11px] font-medium text-rose-100/75 transition hover:bg-rose-200/[0.12] disabled:opacity-50"
                 >
                   {loadingOlder && (
                     <Loader2 size={13} className="animate-spin" />
@@ -1200,16 +1236,16 @@ export default function DirectMessagePage() {
               return (
                 <article key={message.id} className={`flex items-end gap-2 ${own ? 'flex-row-reverse' : 'flex-row'}`}>
                   <div className="relative h-9 w-9 shrink-0">
-                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-sky-100/15 bg-sky-100/[0.08] text-[11px] font-semibold text-sky-100">
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-rose-100/15 bg-rose-100/[0.08] text-[11px] font-semibold text-rose-100">
                       {message.sender?.avatar ? <img src={message.sender.avatar} alt="" className="h-full w-full object-cover" /> : nameOf(message.sender).slice(0, 1).toUpperCase()}
                     </div>
                     {message.sender?.frames?.[0]?.frame?.image && <img src={message.sender.frames[0].frame.image} alt={message.sender.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
                   </div>
                   <div className="group relative min-w-0 max-w-[calc(100%-2.75rem)] sm:max-w-[72%]">
-                    <p className={`mb-1 px-1 text-[10px] font-medium text-sky-100/65 ${own ? 'text-right' : 'text-left'}`}>{nameOf(message.sender)}</p>
+                    <p className={`mb-1 px-1 text-[10px] font-medium text-rose-100/65 ${own ? 'text-right' : 'text-left'}`}>{nameOf(message.sender)}</p>
                     {message.replyTo && (
-                      <div className="mb-1 rounded-lg border-l-2 border-sky-200/50 bg-white/[0.04] px-2.5 py-1.5 text-[10px] text-white/45">
-                        <span className="mb-0.5 block font-semibold text-sky-100/65">{nameOf(messages.find((item) => item.id === message.replyTo?.id)?.sender)}</span>
+                      <div className="mb-1 rounded-lg border-l-2 border-rose-200/50 bg-white/[0.04] px-2.5 py-1.5 text-[10px] text-white/45">
+                        <span className="mb-0.5 block font-semibold text-rose-100/65">{nameOf(messages.find((item) => item.id === message.replyTo?.id)?.sender)}</span>
                         {message.replyTo.isDeleted ? 'Pesan telah dihapus' : message.replyTo.content}
                       </div>
                     )}
@@ -1217,7 +1253,7 @@ export default function DirectMessagePage() {
                     <div
                       className={`rounded-2xl px-3.5 py-2.5 ${
                         own
-                          ? 'rounded-br-md bg-sky-200 text-[#0c1421]'
+                          ? 'rounded-br-md bg-rose-200 text-[#241d27]'
                           : 'rounded-bl-md border border-white/[0.08] bg-white/[0.055] text-white/90'
                       } ${message.sender?.chatBubbles?.[0]?.bubble?.style ? `chat-bubble--${message.sender.chatBubbles[0].bubble.style}` : ''}`}
                     >
@@ -1244,7 +1280,7 @@ export default function DirectMessagePage() {
 
                       <div
                         className={`mt-1 flex items-center justify-end gap-1.5 text-[9px] ${
-                          own ? 'text-[#0c1421]/55' : 'text-white/35'
+                          own ? 'text-[#241d27]/55' : 'text-white/35'
                         }`}
                       >
                         {message.isEdited && <span>Diedit</span>}
@@ -1254,7 +1290,7 @@ export default function DirectMessagePage() {
                     </div>
 
                     {isLastReadMessage && !conversation.isGroup && (
-                      <p className="mt-1 text-right text-[10px] font-medium text-sky-200/65">
+                      <p className="mt-1 text-right text-[10px] font-medium text-rose-200/65">
                         Dilihat
                       </p>
                     )}
@@ -1263,7 +1299,7 @@ export default function DirectMessagePage() {
                         (readAt) => new Date(readAt).getTime() >= new Date(message.createdAt).getTime()
                       ).length
                       return readCount > 0 ? (
-                        <p className="mt-1 text-right text-[10px] font-medium text-sky-200/65">
+                        <p className="mt-1 text-right text-[10px] font-medium text-rose-200/65">
                           Dibaca {readCount}/{Math.max(0, (conversation.memberCount || 1) - 1)}
                         </p>
                       ) : null
@@ -1287,7 +1323,7 @@ export default function DirectMessagePage() {
                             }
                             className={`rounded-full border px-1.5 py-0.5 text-[11px] ${
                               reaction.userId === ownId
-                                ? 'border-sky-200/30 bg-sky-200/10'
+                                ? 'border-rose-200/30 bg-rose-200/10'
                                 : 'border-white/10 bg-white/[0.04]'
                             }`}
                           >
@@ -1305,7 +1341,7 @@ export default function DirectMessagePage() {
                         <button
                           type="button"
                           onClick={() => setReplyTo(message)}
-                          className="hover:text-sky-200"
+                          className="hover:text-rose-200"
                         >
                           Balas
                         </button>
@@ -1314,7 +1350,7 @@ export default function DirectMessagePage() {
                           onClick={() =>
                             void reactToMessage(message.id, '❤️')
                           }
-                          className="hover:text-sky-200"
+                          className="hover:text-rose-200"
                         >
                           ❤️
                         </button>
@@ -1323,7 +1359,7 @@ export default function DirectMessagePage() {
                           onClick={() =>
                             void reactToMessage(message.id, '😂')
                           }
-                          className="hover:text-sky-200"
+                          className="hover:text-rose-200"
                         >
                           😂
                         </button>
@@ -1332,7 +1368,7 @@ export default function DirectMessagePage() {
                           onClick={() =>
                             void reactToMessage(message.id, '👍')
                           }
-                          className="hover:text-sky-200"
+                          className="hover:text-rose-200"
                         >
                           👍
                         </button>
@@ -1341,7 +1377,7 @@ export default function DirectMessagePage() {
                             <button
                               type="button"
                               onClick={() => void editMessage(message)}
-                              className="hover:text-sky-200"
+                              className="hover:text-rose-200"
                             >
                               Edit
                             </button>
@@ -1366,9 +1402,9 @@ export default function DirectMessagePage() {
       </section>
 
       {!isIncomingPending && !(isOutgoingPending && messages.length > 0) ? (
-      <footer className="shrink-0 border-t border-white/[0.08] bg-[#192838] px-3 py-3 sm:px-5">
+      <footer className="shrink-0 border-t border-white/[0.08] bg-[#241d27] px-3 py-3 sm:px-5">
         {replyTo && (
-          <div className="mx-auto mb-2 flex max-w-2xl items-center justify-between rounded-lg border border-sky-100/10 bg-sky-100/[0.05] px-3 py-2 text-xs text-white/55">
+          <div className="mx-auto mb-2 flex max-w-2xl items-center justify-between rounded-lg border border-rose-100/10 bg-rose-100/[0.05] px-3 py-2 text-xs text-white/55">
             <span className="truncate">
               Membalas: {replyTo.content || 'Media'}
             </span>
@@ -1376,7 +1412,7 @@ export default function DirectMessagePage() {
               type="button"
               onClick={() => setReplyTo(null)}
               aria-label="Batalkan balasan"
-              className="ml-2 text-sky-200"
+              className="ml-2 text-rose-200"
             >
               <X size={14} />
             </button>
@@ -1422,14 +1458,14 @@ export default function DirectMessagePage() {
             rows={1}
             maxLength={5000}
             placeholder="Tulis pesan..."
-            className="max-h-28 min-h-10 flex-1 resize-y rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-sky-100/30"
+            className="max-h-28 min-h-10 flex-1 resize-y rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-100/30"
           />
 
           <button
             type="submit"
             disabled={!content.trim() || sending}
             aria-label="Kirim pesan"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-200 text-[#0c1421] disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-200 text-[#241d27] disabled:opacity-40"
           >
             {sending ? (
               <Loader2 size={17} className="animate-spin" />
@@ -1440,7 +1476,7 @@ export default function DirectMessagePage() {
         </form>
       </footer>
       ) : (
-        <div className="shrink-0 border-t border-white/[0.08] bg-[#192838] px-4 py-4 text-center text-xs text-white/40">
+        <div className="shrink-0 border-t border-white/[0.08] bg-[#241d27] px-4 py-4 text-center text-xs text-white/40">
           {isIncomingPending ? 'Terima permintaan pesan untuk mulai membalas.' : 'Menunggu penerima menerima permintaan pesan.'}
         </div>
       )}

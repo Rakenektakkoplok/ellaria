@@ -70,7 +70,19 @@ export async function POST(_req: Request, { params }: Context) {
       })
     }
 
-    await prisma.$transaction(async (tx) => {
+    const created = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({ where: { id: blockerId }, select: { isBanned: true } })
+      if (!actor || actor.isBanned) throw new Error('BLOCK_ACCESS_REVOKED')
+
+      const currentTarget = await tx.user.findUnique({ where: { id: blockedId }, select: { id: true } })
+      if (!currentTarget) throw new Error('BLOCK_TARGET_NOT_FOUND')
+
+      const currentBlock = await tx.userBlock.findUnique({
+        where: { blockerId_blockedId: { blockerId, blockedId } },
+        select: { id: true },
+      })
+      if (currentBlock) return false
+
       await tx.userBlock.create({
         data: {
           blockerId,
@@ -153,14 +165,27 @@ export async function POST(_req: Request, { params }: Context) {
           })
         }
       }
-    })
+      return true
+    }, { isolationLevel: 'Serializable' })
 
     return NextResponse.json({
       success: true,
       blocked: true,
-      message: 'User berhasil diblokir',
-    })
+      message: created ? 'User berhasil diblokir' : 'User sudah diblokir',
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
+    if (error instanceof Error && error.message === 'BLOCK_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah pengaturan blokir.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'BLOCK_TARGET_NOT_FOUND') {
+      return NextResponse.json({ success: false, message: 'User tidak ditemukan.' }, { status: 404 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Data blokir berubah. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+      return NextResponse.json({ success: true, blocked: true, message: 'User sudah diblokir.' }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
+    }
     console.error('USER_BLOCK_ERROR:', error)
 
     return NextResponse.json(

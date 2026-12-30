@@ -34,11 +34,23 @@ const avatarSchema = z
     }
   }, 'Alamat foto profil tidak valid.')
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 const updateSchema = z.object({
   username: z
     .string()
-    .min(3)
-    .max(30)
+    .trim()
+    .min(3, 'Username minimal 3 karakter')
+    .max(30, 'Username maksimal 30 karakter')
+    .regex(
+      /^[a-zA-Z0-9](?:[a-zA-Z0-9._]*[a-zA-Z0-9])$/,
+      'Username hanya boleh berisi huruf, angka, titik, dan underscore; tidak boleh diawali atau diakhiri simbol'
+    )
+    .transform((value) => value.toLowerCase())
     .optional(),
 
   avatar: avatarSchema
@@ -70,7 +82,7 @@ export async function PATCH(req: Request) {
       await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Unauthorized',
@@ -80,7 +92,7 @@ export async function PATCH(req: Request) {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak aktif dan tidak dapat mengubah profil.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -90,7 +102,7 @@ export async function PATCH(req: Request) {
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Format permintaan tidak valid.' },
         { status: 400, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
@@ -99,7 +111,7 @@ export async function PATCH(req: Request) {
     const data = updateSchema.parse(body)
 
     if (data.show18Plus === true) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Pengaturan konten berlabel 18+ belum tersedia.' },
         { status: 403 }
       )
@@ -109,7 +121,7 @@ export async function PATCH(req: Request) {
       const existing =
         await prisma.user.findFirst({
           where: {
-            username: data.username,
+            username: { equals: data.username, mode: 'insensitive' },
             NOT: {
               id: session.user.id,
             },
@@ -117,7 +129,7 @@ export async function PATCH(req: Request) {
         })
 
       if (existing) {
-        return NextResponse.json(
+        return privateJson(
           {
             success: false,
             message: 'Username sudah digunakan',
@@ -158,7 +170,7 @@ export async function PATCH(req: Request) {
         },
       })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Profile berhasil diperbarui',
       data: {
@@ -180,14 +192,14 @@ export async function PATCH(req: Request) {
       'code' in error &&
       error.code === 'P2002'
     ) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Username sudah digunakan.' },
         { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Data profile tidak valid',
@@ -202,7 +214,7 @@ export async function PATCH(req: Request) {
       error
     )
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal memperbarui profile',

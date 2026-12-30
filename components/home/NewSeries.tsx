@@ -45,9 +45,9 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
               <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
-                className="group w-[124px] shrink-0 snap-start sm:w-[148px]"
+                className="group w-[116px] shrink-0 snap-start sm:w-[136px]"
               >
-                <div className="liquid-glass relative aspect-[2/3] overflow-hidden rounded-2xl border border-sky-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
+                <div className="liquid-glass relative aspect-[9/14] overflow-hidden rounded-2xl border border-slate-100/15 shadow-[0_5px_16px_rgba(0,0,0,0.18)]">
                   {item.cover ? (
                     <img
                       src={item.cover}
@@ -61,9 +61,9 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071321]/85 via-transparent to-[#071321]/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/85 via-transparent to-[#241d27]/20" />
 
-                  <span className="absolute left-2 top-2 rounded-lg border border-sky-200/35 bg-sky-200/85 px-1.5 py-0.5 text-[8px] font-bold text-slate-950 backdrop-blur-xl">
+                  <span className="absolute left-2 top-2 rounded-lg border border-sky-200/35 bg-sky-200/85 px-1.5 py-0.5 text-[8px] font-bold text-[#241d27] backdrop-blur-xl">
                     NEW
                   </span>
 
@@ -74,14 +74,17 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   )}
 
                   {item.type && (
-                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-slate-950/50 px-2 py-1 text-[9px] font-medium text-white/90 backdrop-blur-xl">
+                    <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/70 px-2 py-1 text-[9px] font-medium text-white/90 backdrop-blur-xl">
                       {item.type}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
                   {item.title}
+                </p>
+                <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
+                  {item.description?.trim() || 'Kenali seri terbaru yang baru hadir di Ellaria.'}
                 </p>
               </Link>
             ))}

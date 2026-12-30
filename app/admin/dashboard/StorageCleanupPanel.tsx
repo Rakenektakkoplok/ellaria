@@ -110,14 +110,14 @@ export function StorageCleanupPanel() {
   }
 
   return (
-    <section className="glass-card mt-8 rounded-2xl border border-sky-300/10 bg-slate-900/50 p-5">
+    <section id="storage-cleanup" className="glass-card mt-8 rounded-2xl border border-[#B8CDE2]/15 bg-[#26384B]/70 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">
-            Storage Cleanup
+            Pembersihan Storage
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            File chapter tanpa referensi database dan berumur minimal 24 jam.
+          <p className="mt-1 text-sm text-white/45">
+            Periksa file chapter yang tidak lagi memiliki referensi database dan sudah berumur minimal 24 jam.
           </p>
         </div>
 
@@ -125,14 +125,14 @@ export function StorageCleanupPanel() {
           type="button"
           onClick={() => void loadFiles()}
           disabled={loading || deleting}
-          className="rounded-xl border border-sky-200/15 bg-sky-300/10 px-4 py-2 text-sm text-sky-100 transition hover:bg-sky-300/15 disabled:opacity-50"
+          className="rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-4 py-2 text-sm text-[#DCE7F2] transition hover:bg-rose-300/15 disabled:opacity-50"
         >
           Periksa ulang
         </button>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-white/65">
           {loading ? 'Memeriksa file...' : `${files.length} kandidat ditemukan`}
         </p>
 
@@ -141,7 +141,7 @@ export function StorageCleanupPanel() {
             type="button"
             onClick={toggleAll}
             disabled={loading || deleting || files.length === 0}
-            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 disabled:opacity-40"
+            className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 disabled:opacity-40"
           >
             {selected.length === files.length && files.length > 0
               ? 'Batalkan pilihan'
@@ -154,20 +154,20 @@ export function StorageCleanupPanel() {
             disabled={!selected.length || deleting}
             className="rounded-lg border border-red-300/20 bg-red-400/10 px-3 py-2 text-xs text-red-200 transition hover:bg-red-400/15 disabled:opacity-40"
           >
-            {deleting ? 'Menghapus...' : `Hapus pilihan (${selected.length})`}
+            {deleting ? 'Menghapus...' : `Hapus file terpilih (${selected.length})`}
           </button>
         </div>
       </div>
 
       {message && (
-        <p className="mt-4 rounded-xl border border-sky-200/10 bg-sky-300/5 p-3 text-sm text-slate-200">
+        <p className="mt-4 rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.06] p-3 text-sm text-[#DCE7F2]/80">
           {message}
         </p>
       )}
 
       <div className="mt-4 space-y-2">
         {!loading && files.length === 0 && (
-          <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5 text-center text-sm text-slate-400">
+          <div className="rounded-xl border border-white/5 bg-white/[0.02] p-5 text-center text-sm text-white/45">
             Tidak ada file yatim yang memenuhi syarat.
           </div>
         )}
@@ -175,21 +175,21 @@ export function StorageCleanupPanel() {
         {files.map(file => (
           <label
             key={file.key}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-sky-200/15 hover:bg-sky-300/[0.04]"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/5 bg-white/[0.025] p-3 transition hover:border-[#B8CDE2]/20 hover:bg-[#B8CDE2]/[0.04]"
           >
             <input
               type="checkbox"
               checked={selected.includes(file.key)}
               onChange={() => toggleFile(file.key)}
               disabled={deleting}
-              className="mt-1 accent-sky-400"
+              className="mt-1 accent-sky-300"
             />
 
             <span className="min-w-0 flex-1">
-              <span className="block break-all text-sm text-slate-200">
+              <span className="block break-all text-sm text-[#DCE7F2]/80">
                 {file.key}
               </span>
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-white/35">
                 {formatSize(file.size)}
                 {file.lastModified
                   ? ` · ${new Date(file.lastModified).toLocaleString('id-ID')}`
@@ -200,8 +200,8 @@ export function StorageCleanupPanel() {
         ))}
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-slate-500">
-        File yang masih dipakai chapter tidak ditampilkan. Penghapusan
+      <p className="mt-4 text-xs leading-relaxed text-white/35">
+        File yang masih dipakai chapter tidak ditampilkan. Periksa daftar sebelum menghapus karena tindakan ini permanen. Penghapusan
         dibatasi maksimal 100 file per proses dan dicatat di Audit Log.
       </p>
     </section>

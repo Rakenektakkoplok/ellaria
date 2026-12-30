@@ -5,6 +5,12 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 type Context = {
   params: Promise<{ id: string }>
 }
@@ -71,14 +77,14 @@ export async function POST(req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
       )
     }
 
     if (!(await isActivePostUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
         { status: 403 }
       )
@@ -87,7 +93,7 @@ export async function POST(req: Request, { params }: Context) {
     const access = await canAccessPost(routeParams.id, session.user.id)
 
     if (!access.allowed) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message:
@@ -113,10 +119,10 @@ export async function POST(req: Request, { params }: Context) {
       update: {},
     })
 
-    return NextResponse.json({ success: true, liked: true })
+    return privateJson({ success: true, liked: true })
   } catch (error) {
     console.error('LIKE POST ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal menyukai postingan' },
       { status: 500 }
     )
@@ -130,14 +136,14 @@ export async function DELETE(req: Request, { params }: Context) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu' },
         { status: 401 }
       )
     }
 
     if (!(await isActivePostUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
         { status: 403 }
       )
@@ -145,7 +151,7 @@ export async function DELETE(req: Request, { params }: Context) {
 
     const access = await canAccessPost(routeParams.id, session.user.id)
     if (!access.allowed) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Postingan tidak tersedia' },
         { status: access.status }
       )
@@ -158,10 +164,10 @@ export async function DELETE(req: Request, { params }: Context) {
       },
     })
 
-    return NextResponse.json({ success: true, liked: false })
+    return privateJson({ success: true, liked: false })
   } catch (error) {
     console.error('UNLIKE POST ERROR:', error)
-    return NextResponse.json(
+    return privateJson(
       { success: false, message: 'Gagal membatalkan suka' },
       { status: 500 }
     )

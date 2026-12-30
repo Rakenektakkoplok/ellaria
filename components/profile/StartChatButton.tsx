@@ -40,12 +40,12 @@ export default function StartChatButton({ userId }: { userId: string }) {
         type="button"
         onClick={() => void startChat()}
         disabled={busy}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#A8C9EE]/25 bg-[#A8C9EE] px-5 py-2.5 text-sm font-semibold text-[#192838] transition hover:bg-[#C3DCF7] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#B8CDE2]/35 bg-[#B8CDE2] px-5 py-2.5 text-sm font-semibold text-[#302331] transition hover:bg-[#f0bfd5] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
         {busy ? 'Membuka Chat...' : 'Kirim Pesan'}
       </button>
-      {error && <p role="status" className="mt-2 text-xs text-rose-200">{error}</p>}
+      {error && <p role="status" className="mt-2 text-xs text-sky-200">{error}</p>}
     </div>
   )
 }

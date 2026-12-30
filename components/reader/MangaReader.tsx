@@ -11,6 +11,8 @@ type MangaReaderProps = {
   images?: Array<{ url: string; width?: number | null; height?: number | null }>
   coinPrice?: number
   backHref?: string
+  previousChapterHref?: string | null
+  nextChapterHref?: string | null
 }
 
 type ChapterRequestState = {
@@ -34,6 +36,76 @@ function makeChapterKey(sId: string, cId: string): string {
   return `${sId}::${cId}`
 }
 
+function ReaderPageImage({
+  src,
+  alt,
+  width,
+  height,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  brightness = 100,
+  pageIndex,
+  paged = false,
+}: {
+  src: string
+  alt: string
+  width?: number | null
+  height?: number | null
+  loading?: 'eager' | 'lazy'
+  fetchPriority?: 'high' | 'low' | 'auto'
+  brightness?: number
+  pageIndex?: number
+  paged?: boolean
+}) {
+  const [failed, setFailed] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
+  const ratio = width && height ? `${width} / ${height}` : undefined
+
+  if (!src || failed) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt} — gambar tidak dapat dimuat`}
+        data-reader-page-index={pageIndex}
+        style={ratio ? { aspectRatio: ratio } : undefined}
+        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-slate-100/10 bg-[#382b37] px-4 text-center text-xs text-slate-100/55"
+      >
+        <span>Halaman ini gagal dimuat.</span>
+        <button
+          type="button"
+          onClick={() => {
+            setFailed(false)
+            setRetryKey((value) => value + 1)
+          }}
+          className="rounded-lg border border-slate-100/20 px-3 py-2 text-slate-100 transition hover:bg-slate-100/10"
+        >
+          Coba muat ulang gambar
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <img
+      key={retryKey}
+      src={src}
+      alt={alt}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
+      data-reader-page-index={pageIndex}
+      width={width ?? undefined}
+      height={height ?? undefined}
+      onError={() => setFailed(true)}
+      style={{
+        ...(ratio ? { aspectRatio: ratio } : {}),
+        filter: `brightness(${brightness}%)`,
+      }}
+      className={'mx-auto block h-auto w-full max-w-full object-contain ' + (paged ? 'max-h-[calc(100dvh-140px)] max-w-4xl' : '')}
+    />
+  )
+}
+
 export default function MangaReader({
   seriesId,
   chapterId,
@@ -41,6 +113,8 @@ export default function MangaReader({
   images = [],
   coinPrice = 0,
   backHref = '/discover',
+  previousChapterHref = null,
+  nextChapterHref = null,
 }: MangaReaderProps) {
   const [brightness, setBrightness] = useState(100)
   const [viewMode, setViewMode] = useState<'scroll' | 'paged'>(
@@ -48,6 +122,7 @@ export default function MangaReader({
   )
   const [currentPage, setCurrentPage] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [controlsVisible, setControlsVisible] = useState(true)
 
   const scrollContentRef = useRef<HTMLDivElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -553,7 +628,17 @@ dispatchSaveRef.current(
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         })
-        if (cancelled || viewMode !== 'scroll') return
+        if (cancelled) return
+
+        if (viewMode === 'paged' && images.length > 0) {
+          setCurrentPage(
+            Math.min(
+              images.length - 1,
+              Math.max(0, Math.ceil((progress / 100) * images.length) - 1)
+            )
+          )
+          return
+        }
 
         const element = scrollContentRef.current
         if (!element) return
@@ -896,6 +981,31 @@ dispatchSaveRef.current(
   }
 
   useEffect(() => {
+    if (!controlsVisible || loading) return
+
+    let timer: ReturnType<typeof setTimeout>
+    const hideControls = () => setControlsVisible(false)
+    const resetTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(hideControls, 4200)
+    }
+
+    resetTimer()
+    window.addEventListener('scroll', resetTimer, { passive: true })
+    window.addEventListener('pointermove', resetTimer, { passive: true })
+    window.addEventListener('touchstart', resetTimer, { passive: true })
+    window.addEventListener('keydown', resetTimer)
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', resetTimer)
+      window.removeEventListener('pointermove', resetTimer)
+      window.removeEventListener('touchstart', resetTimer)
+      window.removeEventListener('keydown', resetTimer)
+    }
+  }, [controlsVisible, loading])
+
+  useEffect(() => {
     if (viewMode !== 'paged' || images.length === 0) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -953,26 +1063,34 @@ dispatchSaveRef.current(
     warmImage(currentPage - 1)
   }, [viewMode, currentPage, images])
 
+  const safeCurrentPage = Math.min(
+    Math.max(currentPage, 0),
+    Math.max(0, images.length - 1)
+  )
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#142638] text-white/55">
+      <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
         Memuat chapter...
       </div>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#142638] font-times text-white">
+    <main
+      className="min-h-screen bg-[#302331] font-times text-white selection:bg-sky-200/30"
+      onClick={() => setControlsVisible((visible) => !visible)}
+    >
 
       {/* READER HEADER */}
 
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#142638]/95 px-2.5 py-2 sm:px-4">
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-slate-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
 
           <Link
             href={backHref}
             aria-label="Kembali ke detail karya"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft size={18} />
           </Link>
@@ -984,8 +1102,8 @@ dispatchSaveRef.current(
 
             <p className="font-lucida-bright text-[10px] text-white/45">
               {viewMode === 'scroll'
-                ? 'Continuous Scroll'
-                : `Page ${currentPage + 1} / ${images.length}`}
+                ? 'Gulir panjang'
+                : `Halaman ${safeCurrentPage + 1} / ${images.length}`}
             </p>
           </div>
 
@@ -1000,7 +1118,7 @@ dispatchSaveRef.current(
                   : 'bg-white/[0.06]'
               }`}
             >
-              Scroll
+              Gulir
             </button>
 
             <button
@@ -1012,21 +1130,31 @@ dispatchSaveRef.current(
                   : 'bg-white/[0.06]'
               }`}
             >
-              Page
+              Halaman
             </button>
 
           </div>
 
         </div>
-      </header>
+        {(previousChapterHref || nextChapterHref) && (
+          <nav aria-label="Navigasi chapter" onClick={(event) => event.stopPropagation()} className="mx-auto mt-2 flex max-w-4xl gap-2 px-1">
+            {previousChapterHref ? (
+              <Link href={previousChapterHref} className="flex-1 rounded-lg border border-slate-100/15 bg-white/[0.05] px-2 py-2 text-center text-[11px] text-slate-100 transition hover:bg-white/10">Chapter sebelumnya</Link>
+            ) : <span className="flex-1" />}
+            {nextChapterHref ? (
+              <Link href={nextChapterHref} className="flex-1 rounded-lg bg-sky-200 px-2 py-2 text-center text-[11px] font-semibold text-[#241d27] transition hover:bg-slate-100">Chapter berikutnya</Link>
+            ) : <span className="flex-1" />}
+          </nav>
+        )}
+      </header>}
 
       {/* CONTROLS */}
 
-      <div className="sticky top-[53px] z-40 border-b border-white/5 bg-[#142638]/95 px-3 py-1.5 sm:px-4">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-slate-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center gap-3">
 
           <span className="text-xs text-white/45">
-            Brightness
+            Kecerahan
           </span>
 
           <input
@@ -1045,7 +1173,7 @@ dispatchSaveRef.current(
           </span>
 
         </div>
-      </div>
+      </div>}
 
       {/* READER */}
 
@@ -1057,25 +1185,19 @@ dispatchSaveRef.current(
           </div>
         ) : viewMode === 'scroll' ? (
 
-          <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-1 sm:px-2">
+          <div ref={scrollContentRef} className="mx-auto w-full max-w-[820px] px-0 sm:px-2">
 
             {images.map((image, index) => (
-              <img
+              <ReaderPageImage
                 key={`${chapterId}-${index}`}
                 src={image.url}
                 alt={`${title} page ${index + 1}`}
                 loading={index < 2 ? 'eager' : 'lazy'}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
-                decoding="async"
-                data-reader-page-index={index}
-                width={image.width ?? undefined}
-                height={image.height ?? undefined}
-                style={{
-                  ...(image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : {}),
-                  filter: `brightness(${brightness}%)`,
-                  contentVisibility: 'auto',
-                }}
-                className="mx-auto block h-auto w-full max-w-full object-contain [content-visibility:auto]"
+                brightness={brightness}
+                width={image.width}
+                height={image.height}
+                pageIndex={index}
               />
             ))}
 
@@ -1084,21 +1206,22 @@ dispatchSaveRef.current(
         ) : (
 
           <div
-            className="flex min-h-[calc(100svh-108px)] w-full items-center justify-center px-1 touch-pan-y sm:px-3"
+            className="flex min-h-[calc(100svh-108px)] w-full items-center justify-center px-0 touch-pan-y sm:px-3"
             onTouchStart={handlePagedTouchStart}
             onTouchEnd={handlePagedTouchEnd}
             aria-label="Halaman komik. Geser ke kiri atau kanan untuk berpindah halaman."
           >
 
-  <img
-    src={images[currentPage].url}
-    alt={`${title} page ${currentPage + 1}`}
-    decoding="async"
+  <ReaderPageImage
+    src={images[safeCurrentPage].url}
+    alt={`${title} page ${safeCurrentPage + 1}`}
+    loading="eager"
     fetchPriority="high"
-    width={images[currentPage].width ?? undefined}
-    height={images[currentPage].height ?? undefined}
-    style={{ filter: `brightness(${brightness}%)` }}
-    className="max-h-[calc(100dvh-140px)] w-full max-w-4xl object-contain"
+    width={images[safeCurrentPage].width}
+    height={images[safeCurrentPage].height}
+    brightness={brightness}
+    pageIndex={safeCurrentPage}
+    paged
   />
 
 </div>
@@ -1109,8 +1232,8 @@ dispatchSaveRef.current(
 
       {/* PAGE NAVIGATION */}
 
-      {viewMode === 'paged' && images.length > 0 && (
-        <div className="sticky bottom-0 z-40 border-t border-sky-100/10 bg-[#142638]/95 px-3 py-2.5">
+      {controlsVisible && viewMode === 'paged' && images.length > 0 && (
+        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-slate-100/10 bg-[#302331]/95 px-3 py-2.5">
           <div className="mx-auto flex max-w-4xl items-center justify-between">
 
             <button
@@ -1123,7 +1246,7 @@ dispatchSaveRef.current(
             </button>
 
             <span className="text-xs text-white/55">
-              {currentPage + 1} / {images.length}
+              {safeCurrentPage + 1} / {images.length}
             </span>
 
             <button
@@ -1143,8 +1266,8 @@ dispatchSaveRef.current(
 
       {/* COIN INFO */}
 
-      {coinPrice > 0 && (
-        <div className="border-t border-sky-100/10 bg-[#102235] px-4 py-5 text-center text-xs text-white/45">
+      {controlsVisible && coinPrice > 0 && (
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-slate-100/10 bg-[#302331] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}

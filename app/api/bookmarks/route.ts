@@ -4,12 +4,18 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers)
+  headers.set('Cache-Control', 'private, no-store, max-age=0')
+  return NextResponse.json(body, { ...init, headers })
+}
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Unauthorized',
@@ -19,7 +25,7 @@ export async function GET() {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
       )
@@ -28,6 +34,10 @@ export async function GET() {
     const bookmarks = await prisma.bookmark.findMany({
       where: {
         userId: session.user.id,
+        series: {
+          published: true,
+          is18Plus: false,
+        },
       },
 
       include: {
@@ -47,14 +57,14 @@ export async function GET() {
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: bookmarks,
     })
   } catch (error) {
     console.error('BOOKMARK_GET_ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal mengambil bookmark',
@@ -69,7 +79,7 @@ export async function POST(req: Request) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Unauthorized',
@@ -79,7 +89,7 @@ export async function POST(req: Request) {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
       )
@@ -89,7 +99,7 @@ export async function POST(req: Request) {
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+      return privateJson({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
 
     const seriesId = body && typeof body === 'object' && 'seriesId' in body && typeof body.seriesId === 'string'
@@ -97,7 +107,7 @@ export async function POST(req: Request) {
       : ''
 
     if (!seriesId) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'seriesId diperlukan',
@@ -106,14 +116,17 @@ export async function POST(req: Request) {
       )
     }
 
-    const series = await prisma.series.findUnique({
+    const series = await prisma.series.findFirst({
       where: {
         id: seriesId,
+        published: true,
+        is18Plus: false,
       },
+      select: { id: true },
     })
 
     if (!series) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Series tidak ditemukan',
@@ -121,6 +134,16 @@ export async function POST(req: Request) {
         { status: 404 }
       )
     }
+
+    const existingBookmark = await prisma.bookmark.findUnique({
+      where: {
+        userId_seriesId: {
+          userId: session.user.id,
+          seriesId,
+        },
+      },
+      select: { id: true },
+    })
 
     const bookmark = await prisma.bookmark.upsert({
       where: {
@@ -138,14 +161,15 @@ export async function POST(req: Request) {
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       data: bookmark,
+      created: !existingBookmark,
     })
   } catch (error) {
     console.error('BOOKMARK_POST_ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal menambahkan bookmark',
@@ -160,7 +184,7 @@ export async function DELETE(req: Request) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'Unauthorized',
@@ -170,7 +194,7 @@ export async function DELETE(req: Request) {
     }
 
     if (!(await isActiveUser(session.user.id))) {
-      return NextResponse.json(
+      return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
       )
@@ -180,7 +204,7 @@ export async function DELETE(req: Request) {
     const seriesId = searchParams.get('seriesId')
 
     if (!seriesId) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: 'seriesId diperlukan',
@@ -189,21 +213,22 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.bookmark.deleteMany({
+    const deleted = await prisma.bookmark.deleteMany({
       where: {
         userId: session.user.id,
         seriesId,
       },
     })
 
-    return NextResponse.json({
+    return privateJson({
       success: true,
       message: 'Bookmark dihapus',
+      deleted: deleted.count,
     })
   } catch (error) {
     console.error('BOOKMARK_DELETE_ERROR:', error)
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: 'Gagal menghapus bookmark',

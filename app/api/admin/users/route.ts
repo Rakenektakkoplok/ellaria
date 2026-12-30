@@ -50,7 +50,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
       user &&
       active &&
       !user.isBanned &&
-      (isFounder || roles.has(Role.ADMIN) || roles.has(Role.MODERATOR))
+      (isFounder || roles.has(Role.ADMIN))
     ),
     isFounder,
     isAdmin: roles.has(Role.ADMIN),
@@ -73,8 +73,14 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
     const search = searchParams.get('search')?.trim() || ''
     const role = searchParams.get('role') || ''
-    const page = Math.max(Number.parseInt(searchParams.get('page') || '1', 10), 1)
-    const limit = Math.min(Math.max(Number.parseInt(searchParams.get('limit') || '20', 10), 1), 100)
+    const requestedPage = Number(searchParams.get('page') || '1')
+    const requestedLimit = Number(searchParams.get('limit') || '20')
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, 1000000)
+      : 1
+    const limit = Number.isSafeInteger(requestedLimit)
+      ? Math.min(Math.max(requestedLimit, 1), 100)
+      : 20
 
     const where: Prisma.UserWhereInput = {}
 
@@ -234,8 +240,38 @@ export async function PATCH(req: Request) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: auth.session!.user.id },
+        select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      const actorRoles = new Set<Role>([
+        ...(actor ? [actor.role] : []),
+        ...(actor?.userRoles.map((item) => item.role) ?? []),
+      ])
+      const actorIsFounder = Boolean(actor && !actor.isBanned && actorRoles.has(Role.FOUNDER))
+      const actorIsAdmin = Boolean(actor && !actor.isBanned && actorRoles.has(Role.ADMIN))
+      if (!actorIsFounder && !actorIsAdmin) throw new Error('ADMIN_ACCESS_REVOKED')
+
+      const currentTarget = await tx.user.findUnique({
+        where: { id: userId },
+        select: { id: true, role: true, isBanned: true, userRoles: { select: { role: true } } },
+      })
+      if (!currentTarget) throw new Error('USER_NOT_FOUND')
+      const currentTargetRoles = new Set<Role>([
+        currentTarget.role,
+        ...currentTarget.userRoles.map((item) => item.role),
+      ])
+      const currentTargetIsPrivileged = privilegedRoles.some((role) => currentTargetRoles.has(role))
+      if (currentTargetIsPrivileged && !actorIsFounder) throw new Error('PRIVILEGED_USER_PROTECTED')
+      if (requestedRole && privilegedRoles.includes(requestedRole) && !actorIsFounder) {
+        throw new Error('FOUNDER_ROLE_REQUIRED')
+      }
+      if (banValue === true && currentTargetRoles.has(Role.FOUNDER)) {
+        throw new Error('FOUNDER_BAN_PROTECTED')
+      }
+
       if (requestedRole) {
-        const alreadyHasRole = targetRoles.has(requestedRole)
+        const alreadyHasRole = currentTargetRoles.has(requestedRole)
 
         if (roleAction === 'ADD' && !alreadyHasRole) {
           await tx.userRole.create({ data: { userId, role: requestedRole } })
@@ -248,13 +284,13 @@ export async function PATCH(req: Request) {
 
           await tx.userRole.deleteMany({ where: { userId, role: requestedRole } })
 
-          if (target.role === requestedRole) {
-            const remainingRole = Array.from(targetRoles).find((role) => role !== requestedRole) || Role.USER
+          if (currentTarget.role === requestedRole) {
+            const remainingRole = Array.from(currentTargetRoles).find((role) => role !== requestedRole) || Role.USER
             await tx.user.update({ where: { id: userId }, data: { role: remainingRole } })
           }
         }
 
-        if (roleAction === 'ADD' && !alreadyHasRole && target.role === Role.USER) {
+        if (roleAction === 'ADD' && !alreadyHasRole && currentTarget.role === Role.USER) {
           await tx.user.update({ where: { id: userId }, data: { role: requestedRole } })
         }
 
@@ -268,8 +304,8 @@ export async function PATCH(req: Request) {
               details: {
                 role: requestedRole,
                 roleAction,
-                previousRoles: Array.from(targetRoles),
-                requestedByRole: auth.isFounder ? 'FOUNDER' : 'ADMIN',
+                previousRoles: Array.from(currentTargetRoles),
+                requestedByRole: actorIsFounder ? 'FOUNDER' : 'ADMIN',
               },
             },
           })
@@ -321,14 +357,14 @@ export async function PATCH(req: Request) {
 
       if (Object.keys(updateData).length) {
         await tx.user.update({ where: { id: userId }, data: updateData })
-        if (banValue !== undefined && banValue !== target.isBanned) {
+        if (banValue !== undefined && banValue !== currentTarget.isBanned) {
           await tx.auditLog.create({
             data: {
               userId: auth.session!.user.id,
               action: banValue ? 'ADMIN_BAN_USER' : 'ADMIN_UNBAN_USER',
               targetId: userId,
               targetType: 'USER',
-              details: { previousIsBanned: target.isBanned, newIsBanned: banValue },
+              details: { previousIsBanned: currentTarget.isBanned, newIsBanned: banValue },
             },
           })
         }
@@ -363,7 +399,7 @@ export async function PATCH(req: Request) {
           updatedAt: true,
         },
       })
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     const result = { ...updated, roles: normalizeRoles(updated.role, updated.userRoles) }
 
@@ -373,11 +409,29 @@ export async function PATCH(req: Request) {
       data: result,
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return privateJson({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'USER_NOT_FOUND') {
+      return privateJson({ success: false, message: 'User tidak ditemukan.' }, { status: 404 })
+    }
+    if (error instanceof Error && error.message === 'PRIVILEGED_USER_PROTECTED') {
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengelola akun dengan role istimewa.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_ROLE_REQUIRED') {
+      return privateJson({ success: false, message: 'Hanya Founder yang dapat mengatur Admin, Moderator, atau Founder.' }, { status: 403 })
+    }
+    if (error instanceof Error && error.message === 'FOUNDER_BAN_PROTECTED') {
+      return privateJson({ success: false, message: 'Akun Founder tidak dapat diblokir dari panel ini.' }, { status: 403 })
+    }
     if (error instanceof Error && error.message === 'ADMIN_COIN_BALANCE_INSUFFICIENT') {
       return privateJson({ success: false, message: 'Saldo Coin tidak mencukupi untuk pengurangan ini.' }, { status: 409 })
     }
     if (error instanceof Error && error.message === 'FOUNDER_ROLE_PROTECTED') {
       return privateJson({ success: false, message: 'Role Founder tidak dapat dicabut langsung' }, { status: 403 })
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return privateJson({ success: false, message: 'Data akun berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
     }
     console.error('ADMIN USERS PATCH ERROR:', error)
     return privateJson({ success: false, message: 'Gagal memperbarui user' }, { status: 500 })

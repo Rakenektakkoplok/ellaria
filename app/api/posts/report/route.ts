@@ -1,5 +1,6 @@
 
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { authOptions } from '@/lib/auth/auth'
@@ -52,69 +53,77 @@ export async function POST(req: Request) {
 
     const data = reportSchema.parse(body)
 
-    if (data.targetType === 'POST') {
-      const post = await prisma.post.findUnique({
-        where: { id: data.targetId },
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const targetExists = data.targetType === 'POST'
+        ? await tx.post.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
+        : await tx.postComment.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
+
+      if (!targetExists) return { missing: true as const }
+      if (targetExists.userId === session.user.id) return { self: true as const }
+
+      const existing = await tx.report.findFirst({
+        where: {
+          userId: session.user.id,
+          targetId: data.targetId,
+          targetType: data.targetType,
+          status: 'PENDING',
+        },
         select: { id: true },
       })
 
-      if (!post) {
-        return NextResponse.json(
-          { success: false, message: 'Postingan tidak ditemukan' },
-          { status: 404 }
-        )
-      }
-    } else {
-      const comment = await prisma.postComment.findUnique({
-        where: { id: data.targetId },
-        select: { id: true },
+      if (existing) return { duplicate: true as const }
+
+      const created = await tx.report.create({
+        data: {
+          userId: session.user.id,
+          targetId: data.targetId,
+          targetType: data.targetType,
+          reason: data.reason,
+          details: data.details?.trim() || null,
+          status: 'PENDING',
+        },
       })
-
-      if (!comment) {
-        return NextResponse.json(
-          { success: false, message: 'Komentar tidak ditemukan' },
-          { status: 404 }
-        )
-      }
-    }
-
-    const existing = await prisma.report.findFirst({
-      where: {
-        userId: session.user.id,
-        targetId: data.targetId,
-        targetType: data.targetType,
-        status: 'PENDING',
-      },
-      select: { id: true },
+      return { report: created }
+    }, {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     })
 
-    if (existing) {
+    if ('missing' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: data.targetType === 'POST' ? 'Postingan tidak ditemukan' : 'Komentar tidak ditemukan' },
+        { status: 404 }
+      )
+    }
+
+    if ('self' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu tidak dapat melaporkan konten milik sendiri.' },
+        { status: 400 }
+      )
+    }
+
+    if ('duplicate' in reportResult) {
       return NextResponse.json(
         { success: false, message: 'Kamu sudah melaporkan konten ini' },
         { status: 409 }
       )
     }
 
-    const report = await prisma.report.create({
-      data: {
-        userId: session.user.id,
-        targetId: data.targetId,
-        targetType: data.targetType,
-        reason: data.reason,
-        details: data.details?.trim() || null,
-        status: 'PENDING',
-      },
-    })
-
     return NextResponse.json(
       {
         success: true,
         message: 'Laporan berhasil dikirim',
-        reportId: report.id,
+        reportId: reportResult.report.id,
       },
       { status: 201 }
     )
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return NextResponse.json(
+        { success: false, message: 'Laporan sedang diproses. Periksa kembali sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, message: 'Data laporan tidak valid' },

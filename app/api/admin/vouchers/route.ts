@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server'
-import { Role } from '@prisma/client'
+import { Prisma, Role } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -21,6 +21,20 @@ async function requireAdmin() {
 
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
   return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? user : null
+}
+
+async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: string) {
+  const actor = await tx.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
+  })
+  const roles = new Set<Role>([
+    ...(actor ? [actor.role] : []),
+    ...(actor?.userRoles.map((item) => item.role) ?? []),
+  ])
+  if (!actor || actor.isBanned || (!roles.has(Role.ADMIN) && !roles.has(Role.FOUNDER))) {
+    throw new Error('ADMIN_ACCESS_REVOKED')
+  }
 }
 
 export async function GET() {
@@ -52,10 +66,14 @@ export async function POST(request: Request) {
     const admin = await requireAdmin()
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
-    let body: Record<string, unknown>
-    try { body = await request.json() } catch {
+    let parsedBody: unknown
+    try { parsedBody = await request.json() } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
 
     const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
     const coins = Number(body.coins)
@@ -77,6 +95,7 @@ export async function POST(request: Request) {
     }
 
     const created = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
       const voucher = await tx.voucher.create({
         data: { code, type: 'COINS', value: { coins }, maxUses, expiresAt },
       })
@@ -94,6 +113,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, message: 'Kode redeem berhasil dibuat.', data: created }, { status: 201 })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
       return NextResponse.json({ success: false, message: 'Kode tersebut sudah digunakan. Pilih kode lain.' }, { status: 409 })
     }
@@ -107,16 +129,21 @@ export async function PATCH(request: Request) {
     const admin = await requireAdmin()
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
-    let body: Record<string, unknown>
-    try { body = await request.json() } catch {
+    let parsedBody: unknown
+    try { parsedBody = await request.json() } catch {
       return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
     }
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
+    const body = parsedBody as Record<string, unknown>
     const id = typeof body.id === 'string' ? body.id.trim() : ''
     if (!id || typeof body.isActive !== 'boolean') {
       return NextResponse.json({ success: false, message: 'Data perubahan tidak valid.' }, { status: 400 })
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      await assertAdminInTransaction(tx, admin.id)
       const voucher = await tx.voucher.update({
         where: { id },
         data: { isActive: body.isActive as boolean },
@@ -134,6 +161,12 @@ export async function PATCH(request: Request) {
     })
     return NextResponse.json({ success: true, message: 'Status kode redeem diperbarui.', data: updated })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Admin/Founder sudah tidak tersedia.' }, { status: 403 })
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2025') {
+      return NextResponse.json({ success: false, message: 'Kode redeem tidak ditemukan.' }, { status: 404 })
+    }
     console.error('ADMIN VOUCHERS PATCH ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui kode redeem.' }, { status: 500 })
   }

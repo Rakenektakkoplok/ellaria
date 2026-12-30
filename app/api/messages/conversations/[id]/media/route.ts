@@ -5,7 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
-import { verifyDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
+import { deleteDirectMessageUpload, verifyDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -44,6 +44,7 @@ export async function POST(
   { params }: Context
 ) {
   const routeParams = await params
+  let pendingStorageKey: string | null = null
 
   try {
     const session = await getServerSession(authOptions)
@@ -218,12 +219,20 @@ export async function POST(
       })
 
       if (!repliedMessage) {
+        try {
+          await deleteDirectMessageUpload(storageKey)
+        } catch (cleanupError) {
+          console.error('CLEANUP_FAILED_DM_MEDIA_UPLOAD:', cleanupError)
+        }
         return respond(
           { success: false, message: 'Pesan yang dibalas tidak ditemukan' },
           404
         )
       }
     }
+
+    // From this point onward, any failure must clean up the uploaded object.
+    pendingStorageKey = storageKey
 
     const verified = await verifyDirectMessageUpload(
       storageKey,
@@ -232,6 +241,46 @@ export async function POST(
     )
 
     const message = await prisma.$transaction(async (tx) => {
+      const currentUser = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!currentUser || currentUser.isBanned) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+
+      const [currentConversation, currentParticipant] = await Promise.all([
+        tx.conversation.findUnique({
+          where: { id: conversationId },
+          select: { requestStatus: true, isGroup: true },
+        }),
+        tx.conversationParticipant.findFirst({
+          where: { conversationId, userId },
+          select: { id: true },
+        }),
+      ])
+
+      if (!currentConversation || currentConversation.requestStatus !== 'ACCEPTED' || !currentParticipant) {
+        throw new Error('DM_MEDIA_ACCESS_REVOKED')
+      }
+
+      if (!currentConversation.isGroup) {
+        const currentOther = await tx.conversationParticipant.findFirst({
+          where: { conversationId, userId: { not: userId } },
+          select: { userId: true },
+        })
+        if (!currentOther) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+
+        const currentBlock = await tx.userBlock.findFirst({
+          where: {
+            OR: [
+              { blockerId: userId, blockedId: currentOther.userId },
+              { blockerId: currentOther.userId, blockedId: userId },
+            ],
+          },
+          select: { id: true },
+        })
+        if (currentBlock) throw new Error('DM_MEDIA_ACCESS_REVOKED')
+      }
+
       const created = await tx.directMessage.create({
         data: {
           conversationId,
@@ -274,7 +323,9 @@ export async function POST(
       })
 
       return created
-    })
+    }, { isolationLevel: 'Serializable' })
+
+    pendingStorageKey = null
 
     let realtimePublished = true
 
@@ -298,6 +349,31 @@ export async function POST(
       201
     )
   } catch (error) {
+    if (pendingStorageKey) {
+      try {
+        await deleteDirectMessageUpload(pendingStorageKey)
+      } catch (cleanupError) {
+        console.error('CLEANUP_FAILED_DM_MEDIA_UPLOAD:', cleanupError)
+      }
+    }
+
+    if (
+      typeof error === 'object' && error !== null &&
+      'code' in error && error.code === 'P2034'
+    ) {
+      return respond(
+        { success: false, message: 'Akses percakapan berubah. Muat ulang lalu coba lagi.' },
+        409
+      )
+    }
+
+    if (error instanceof Error && error.message === 'DM_MEDIA_ACCESS_REVOKED') {
+      return respond(
+        { success: false, message: 'Akses percakapan sudah tidak tersedia.' },
+        403
+      )
+    }
+
     console.error('SEND_DM_MEDIA_ERROR:', error)
 
     return respond(

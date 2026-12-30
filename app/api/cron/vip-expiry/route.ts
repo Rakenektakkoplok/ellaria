@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function GET(req: Request) {
   try {
@@ -13,34 +14,93 @@ export async function GET(req: Request) {
     }
 
     const now = new Date()
-
-    // Find expired VIPs
     const expiredVIPs = await prisma.userVIP.findMany({
-      where: {
-        expiresAt: { lte: now },
-      },
-      include: {
-        user: true,
+      where: { expiresAt: { lte: now } },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
       },
     })
 
-    // Notify users
+    let notified = 0
+    let alreadyNotified = 0
+    let skippedByPreference = 0
+
     for (const vip of expiredVIPs) {
-      await prisma.notification.create({
-        data: {
-          userId: vip.userId,
-          type: 'VIP_EXPIRED',
-          title: 'VIP Berakhir',
-          message: 'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
-        },
-      })
+      if (!(await shouldSendNotification(vip.userId, 'VIP_EXPIRED'))) {
+        skippedByPreference++
+        continue
+      }
+
+      try {
+        const result = await prisma.$transaction(async (tx) => {
+          // Recheck that this exact VIP period is still expired; it may have
+          // been renewed after the initial batch query.
+          const currentVIP = await tx.userVIP.findFirst({
+            where: {
+              id: vip.id,
+              userId: vip.userId,
+              expiresAt: { lte: now },
+            },
+            select: { expiresAt: true },
+          })
+
+          if (!currentVIP || currentVIP.expiresAt.getTime() !== vip.expiresAt.getTime()) {
+            return 'RENEWED' as const
+          }
+
+          const existingNotice = await tx.notification.findFirst({
+            where: {
+              userId: vip.userId,
+              type: 'VIP_EXPIRED',
+              createdAt: { gte: currentVIP.expiresAt },
+            },
+            select: { id: true },
+          })
+
+          if (existingNotice) return 'EXISTS' as const
+
+          await tx.notification.create({
+            data: {
+              userId: vip.userId,
+              type: 'VIP_EXPIRED',
+              title: 'VIP Berakhir',
+              message:
+                'Masa VIP Anda telah berakhir. Perpanjang sekarang untuk mendapatkan kembali akses eksklusif.',
+              data: { vipId: vip.id, expiresAt: currentVIP.expiresAt.toISOString() },
+            },
+          })
+
+          return 'CREATED' as const
+        }, { isolationLevel: 'Serializable' })
+
+        if (result === 'CREATED') notified++
+        else alreadyNotified++
+      } catch (error) {
+        // Concurrent cron workers can race on the same notification. A
+        // serialization conflict means another worker may have won; the next
+        // run will observe its committed notification.
+        if (
+          typeof error === 'object' && error !== null &&
+          'code' in error && error.code === 'P2034'
+        ) {
+          alreadyNotified++
+          continue
+        }
+        throw error
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: `Processed ${expiredVIPs.length} expired VIPs`,
+      processed: expiredVIPs.length,
+      notified,
+      alreadyNotified,
+      skippedByPreference,
     })
   } catch (error) {
+    console.error('VIP expiry cron error:', error)
     return NextResponse.json(
       { success: false, message: 'Internal server error' },
       { status: 500 }

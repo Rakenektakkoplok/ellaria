@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -59,44 +60,70 @@ export async function POST(req: Request) {
       )
     }
 
-    const existingReport = await prisma.report.findFirst({
-      where: {
-        targetId: series.id,
-        targetType: 'SERIES',
-        userId: session.user.id,
-        status: 'PENDING',
-      },
-    })
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const currentSeries = await tx.series.findFirst({
+        where: { id: data.seriesId, published: true },
+        select: { id: true, ownerId: true, creator: { select: { userId: true } } },
+      })
+      if (!currentSeries) return { missing: true as const }
+      if (
+        currentSeries.ownerId === session.user.id ||
+        currentSeries.creator?.userId === session.user.id
+      ) return { self: true as const }
 
-    if (existingReport) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Kamu sudah melaporkan karya ini',
+      const existingReport = await tx.report.findFirst({
+        where: {
+          targetId: currentSeries.id,
+          targetType: 'SERIES',
+          userId: session.user.id,
+          status: 'PENDING',
         },
+        select: { id: true },
+      })
+      if (existingReport) return { duplicate: true as const }
+      const created = await tx.report.create({
+        data: {
+          userId: session.user.id,
+          targetId: currentSeries.id,
+          targetType: 'SERIES',
+          reason: data.reason,
+          status: 'PENDING',
+        },
+      })
+      return { report: created }
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+
+    if ('missing' in reportResult) {
+      return NextResponse.json({ success: false, message: 'Karya tidak ditemukan' }, { status: 404 })
+    }
+    if ('self' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu tidak dapat melaporkan karya milik sendiri.' },
+        { status: 400 }
+      )
+    }
+    if ('duplicate' in reportResult) {
+      return NextResponse.json(
+        { success: false, message: 'Kamu sudah melaporkan karya ini' },
         { status: 409 }
       )
     }
-
-    const report = await prisma.report.create({
-      data: {
-        userId: session.user.id,
-        targetId: series.id,
-        targetType: 'SERIES',
-        reason: data.reason,
-        status: 'PENDING',
-      },
-    })
 
     return NextResponse.json(
       {
         success: true,
         message: 'Karya berhasil dilaporkan',
-        reportId: report.id,
+        reportId: reportResult.report.id,
       },
       { status: 201 }
     )
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      return NextResponse.json(
+        { success: false, message: 'Laporan sedang diproses. Periksa kembali sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {

@@ -42,61 +42,64 @@ export async function POST(req: Request) {
       return json({ success: false, message: 'Masukkan 2 sampai 19 username anggota.' }, 400)
     }
 
-    const users = await prisma.user.findMany({
-      where: {
-        OR: usernames.map((username: string) => ({
-          username: { equals: username, mode: 'insensitive' as const },
-        })),
-        isBanned: false,
-      },
-      select: { id: true, username: true, displayName: true, avatar: true },
-    })
+    const conversation = await prisma.$transaction(async (tx) => {
+      const creator = await tx.user.findUnique({
+        where: { id: userId },
+        select: { isBanned: true },
+      })
+      if (!creator || creator.isBanned) throw new Error('GROUP_CREATOR_UNAVAILABLE')
 
-    const found = new Set(users.map((user) => user.username.toLowerCase()))
-    const missing = usernames.filter((username) => !found.has(username))
-    if (missing.length) {
-      return json({ success: false, message: `Username tidak ditemukan: ${missing.join(', ')}` }, 404)
-    }
-
-    if (users.some((user) => user.id === userId)) {
-      return json({ success: false, message: 'Username sendiri tidak perlu dimasukkan.' }, 400)
-    }
-
-    const groupMemberIds = [userId, ...users.map((user) => user.id)]
-    const blockedMember = await prisma.userBlock.findFirst({
-      where: {
-        blockerId: { in: groupMemberIds },
-        blockedId: { in: groupMemberIds },
-      },
-      select: { id: true },
-    })
-    if (blockedMember) {
-      return json({ success: false, message: 'Grup tidak dapat dibuat karena ada anggota dengan hubungan blokir.' }, 403)
-    }
-
-    const conversation = await prisma.conversation.create({
-      data: {
-        isGroup: true,
-        groupName: name,
-        createdById: userId,
-        requestStatus: 'ACCEPTED',
-        participants: {
-          create: [
-            { userId },
-            ...users.map((user) => ({ userId: user.id })),
-          ],
+      const users = await tx.user.findMany({
+        where: {
+          OR: usernames.map((username: string) => ({
+            username: { equals: username, mode: 'insensitive' as const },
+          })),
+          isBanned: false,
         },
-      },
-      include: {
-        participants: {
-          include: {
-            user: {
-              select: { id: true, username: true, displayName: true, avatar: true },
+        select: { id: true, username: true, displayName: true, avatar: true },
+      })
+
+      const found = new Set(users.map((user) => user.username.toLowerCase()))
+      const missing = usernames.filter((username) => !found.has(username))
+      if (missing.length) throw new Error('GROUP_MEMBERS_NOT_FOUND')
+      if (users.some((user) => user.id === userId)) {
+        throw new Error('GROUP_CONTAINS_CREATOR')
+      }
+
+      const groupMemberIds = [userId, ...users.map((user) => user.id)]
+      const blockedMember = await tx.userBlock.findFirst({
+        where: {
+          blockerId: { in: groupMemberIds },
+          blockedId: { in: groupMemberIds },
+        },
+        select: { id: true },
+      })
+      if (blockedMember) throw new Error('GROUP_MEMBER_BLOCKED')
+
+      return tx.conversation.create({
+        data: {
+          isGroup: true,
+          groupName: name,
+          createdById: userId,
+          requestStatus: 'ACCEPTED',
+          participants: {
+            create: [
+              { userId },
+              ...users.map((user) => ({ userId: user.id })),
+            ],
+          },
+        },
+        include: {
+          participants: {
+            include: {
+              user: {
+                select: { id: true, username: true, displayName: true, avatar: true },
+              },
             },
           },
         },
-      },
-    })
+      })
+    }, { isolationLevel: 'Serializable' })
 
     return json({
       success: true,
@@ -113,6 +116,22 @@ export async function POST(req: Request) {
       },
     }, 201)
   } catch (error) {
+    const code = error instanceof Error ? error.message : ''
+    if (code === 'GROUP_CREATOR_UNAVAILABLE') {
+      return json({ success: false, message: 'Akun Anda dibatasi atau tidak tersedia.' }, 403)
+    }
+    if (code === 'GROUP_MEMBERS_NOT_FOUND') {
+      return json({ success: false, message: 'Salah satu username tidak ditemukan atau akunnya tidak aktif.' }, 404)
+    }
+    if (code === 'GROUP_CONTAINS_CREATOR') {
+      return json({ success: false, message: 'Username sendiri tidak perlu dimasukkan.' }, 400)
+    }
+    if (code === 'GROUP_MEMBER_BLOCKED') {
+      return json({ success: false, message: 'Grup tidak dapat dibuat karena ada anggota dengan hubungan blokir.' }, 403)
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return json({ success: false, message: 'Keanggotaan atau hubungan blokir berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('CREATE_MESSAGE_GROUP_ERROR:', error)
     return json({ success: false, message: 'Grup gagal dibuat.' }, 500)
   }

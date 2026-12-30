@@ -26,9 +26,12 @@ import StartChatButton from '@/components/profile/StartChatButton'
 import FollowButton from '@/components/profile/FollowButton'
 import ReportUserButton from '@/components/profile/ReportUserButton'
 import BlockUserButton from '@/components/profile/BlockUserButton'
+import FollowStats from '@/components/profile/FollowStats'
+import ShareProfileButton from '@/components/profile/ShareProfileButton'
 
 type Props = {
   params: Promise<{ username: string }>
+  searchParams: Promise<{ tab?: string; filter?: string }>
 }
 
 const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
@@ -40,8 +43,8 @@ const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
   USER: { label: 'Reader', Icon: BookOpen },
 }
 
-export default async function PublicProfilePage({ params }: Props) {
-  const { username } = await params
+export default async function PublicProfilePage({ params, searchParams }: Props) {
+  const [{ username }, query] = await Promise.all([params, searchParams])
   const decodedUsername = decodeURIComponent(username)
   const session = await getServerSession(authOptions)
   const viewerId = session?.user?.id ?? null
@@ -196,6 +199,44 @@ export default async function PublicProfilePage({ params }: Props) {
       })
     : []
 
+  const allowedTabs = ['posts', 'series', 'shared', 'liked', 'favorites'] as const
+  const allowedFilters = ['all', 'photos', 'text', 'mixed'] as const
+  const requestedFilter = query.filter?.toLowerCase() || 'all'
+  const activeFilter = allowedFilters.includes(requestedFilter as typeof allowedFilters[number]) ? requestedFilter : 'all'
+  const requestedTab = query.tab?.toLowerCase() || 'posts'
+  const activeTab = allowedTabs.includes(requestedTab as typeof allowedTabs[number])
+    ? requestedTab
+    : 'posts'
+  const canSeeFavorites = isOwner
+  const canSeeProfilePosts = isOwner || !hasBlock
+  const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
+    ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
+    : activeTab === 'favorites' && canSeeFavorites
+      ? { bookmarks: { some: { userId: user.id } }, visibility: isOwner ? { in: ['PUBLIC', 'FOLLOWERS', 'PRIVATE'] } : 'PUBLIC' }
+      : activeTab === 'shared'
+        ? { userId: user.id, sharingGiveaway: { isNot: null }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
+        : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
+  const profilePosts = !canSeeProfilePosts || activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
+    ? []
+    : await prisma.post.findMany({
+        where: {
+          ...postWhere,
+          ...(activeFilter === 'photos' ? { type: 'IMAGE' } : {}),
+          ...(activeFilter === 'text' ? { type: 'TEXT' } : {}),
+          ...(activeFilter === 'mixed' ? { type: 'MIXED' } : {}),
+        },
+        select: {
+          id: true,
+          content: true,
+          mediaUrls: true,
+          type: true,
+          createdAt: true,
+          _count: { select: { likes: true, comments: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+      })
+
   const displayName =
     user.displayName?.trim() ||
     user.creatorProfile?.displayName ||
@@ -220,19 +261,19 @@ export default async function PublicProfilePage({ params }: Props) {
   const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/search"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/70 px-3 py-2 text-sm text-white/65 transition hover:border-[#A8C9EE]/30 hover:text-[#D6E8FA]"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/70 px-3 py-2 text-sm text-white/65 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Pencarian
         </Link>
 
-        <section className="overflow-hidden rounded-2xl border border-[#A8C9EE]/15 bg-[#22364B]/85 shadow-md shadow-black/10 backdrop-blur-md">
-          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#A8C9EE]/25 via-[#A8C9EE]/10 to-[#172A3D] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(10,20,32,.25), rgba(10,20,32,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-            {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,201,238,0.22),transparent_35%)]" />}
+        <section className="overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#4b3042]/85 shadow-md shadow-black/10 backdrop-blur-md">
+          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#211923] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+            {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
           </div>
 
           <div className="px-4 pb-5 md:px-6">
@@ -242,10 +283,10 @@ export default async function PublicProfilePage({ params }: Props) {
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className="h-full w-full rounded-full border-2 border-[#22364B] bg-[#172A3D] object-cover"
+                    className="h-full w-full rounded-full border-2 border-[#4b3042] bg-[#211923] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#22364B] bg-[#172A3D] text-3xl font-bold text-[#A8C9EE]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#4b3042] bg-[#211923] text-3xl font-bold text-[#e7a9c6]">
                     {initial}
                   </div>
                 )}
@@ -260,7 +301,7 @@ export default async function PublicProfilePage({ params }: Props) {
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl">{displayName}</h1>
                 {visibleRoles.map(role => {
@@ -269,7 +310,7 @@ export default async function PublicProfilePage({ params }: Props) {
                   return (
                     <span
                       key={role}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#C3DCF7]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#f3dce8]"
                     >
                       <RoleIcon size={11} />
                       {meta.label}
@@ -279,8 +320,8 @@ export default async function PublicProfilePage({ params }: Props) {
                 {user.titles.map(({ title }) => (
                   <span
                     key={title.id}
-                    style={{ color: title.color || '#C3DCF7', borderColor: title.color ? `${title.color}55` : undefined }}
-                    className="rounded-lg border bg-[#A8C9EE]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
+                    style={{ color: title.color || '#f3dce8', borderColor: title.color ? `${title.color}55` : undefined }}
+                    className="rounded-lg border bg-[#e7a9c6]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
                   >
                     {title.name}
                   </span>
@@ -288,6 +329,15 @@ export default async function PublicProfilePage({ params }: Props) {
               </div>
 
               <p className="mt-1 text-sm text-white/40">@{user.username}</p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ShareProfileButton username={user.username} />
+                {isOwner && (
+                  <Link href="/settings/profile" className="inline-flex items-center rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white/70 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]">
+                    Edit Profile
+                  </Link>
+                )}
+              </div>
 
               {profileBio ? (
                 <p className="mt-4 max-w-2xl text-sm leading-6 text-white/65">
@@ -324,23 +374,26 @@ export default async function PublicProfilePage({ params }: Props) {
               </div>
             </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
               <StatCard icon={<User className="h-3.5 w-3.5" />} label="Level" value={user.level.toLocaleString('id-ID')} />
               <StatCard icon={<FileText className="h-3.5 w-3.5" />} label="EXP" value={user.exp.toLocaleString('id-ID')} />
-              <StatCard icon={<Users className="h-3.5 w-3.5" />} label="Following" value={user.followingCount.toLocaleString('id-ID')} />
-              <StatCard icon={<Users className="h-3.5 w-3.5" />} label="Followers" value={user.followersCount.toLocaleString('id-ID')} />
+              <FollowStats
+                userId={user.id}
+                followersCount={user.followersCount}
+                followingCount={user.followingCount}
+              />
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#A8C9EE]/10 bg-[#172A3D]/65 p-4">
+            <div className="mt-4 rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-medium text-white/45">Level {user.level}</span>
-                <span className="text-xs font-semibold text-[#C3DCF7]">
+                <span className="text-xs font-semibold text-[#f3dce8]">
                   {user.exp.toLocaleString('id-ID')} EXP
                 </span>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#A8C9EE] transition-all"
+                  className="h-full rounded-full bg-[#e7a9c6] transition-all"
                   style={{ width: `${expProgress}%` }}
                 />
               </div>
@@ -348,35 +401,118 @@ export default async function PublicProfilePage({ params }: Props) {
           </div>
         </section>
 
-        <ProfileStories
-          stories={stories.map(story => ({
-            ...story,
-            createdAt: story.createdAt.toISOString(),
-          }))}
-          isOwner={isOwner}
-        />
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/75 shadow-sm shadow-black/10">
+          <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-white/10 px-2 [scrollbar-width:none]">
+            {[
+              ['posts', 'Postingan'],
+              ['series', 'Series'],
+              ['shared', 'Dibagikan'],
+              ['liked', 'Disukai'],
+              ...(canSeeFavorites ? [['favorites', 'Favorit']] : []),
+            ].map(([tab, label]) => (
+              <Link
+                key={tab}
+                href={`/profile/${encodeURIComponent(user.username)}?tab=${tab}`}
+                aria-current={activeTab === tab ? 'page' : undefined}
+                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#e7a9c6] text-[#f6d9e7]' : 'border-transparent text-white/45 hover:text-white/80'}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {activeTab === 'series' ? (
+            <div className="flex items-center justify-between gap-3 p-4 text-sm text-white/55">
+              <span>Menampilkan karya yang sudah dipublikasikan.</span>
+              <a href="#profile-series-library" className="shrink-0 rounded-lg border border-[#e7a9c6]/20 px-3 py-2 text-xs font-semibold text-[#f3dce8] hover:bg-[#e7a9c6]/10">Lihat karya</a>
+            </div>
+          ) : (
+            <>
+              <div className="flex gap-2 overflow-x-auto border-b border-white/[0.06] px-3 py-2 [scrollbar-width:none]">
+                {[
+                  ['all', 'Semua'],
+                  ['photos', 'Foto'],
+                  ['text', 'Teks'],
+                  ['mixed', 'Media campuran'],
+                ].map(([filter, label]) => (
+                  <Link
+                    key={filter}
+                    href={`/profile/${encodeURIComponent(user.username)}?tab=${activeTab}&filter=${filter}`}
+                    aria-current={activeFilter === filter ? 'page' : undefined}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${activeFilter === filter ? 'border-[#e7a9c6]/35 bg-[#e7a9c6]/15 text-[#f6d9e7]' : 'border-white/10 text-white/45 hover:text-white/80'}`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+              {profilePosts.length === 0 ? (
+            <div className="px-5 py-12 text-center">
+              <FileText className="mx-auto h-7 w-7 text-white/25" />
+              <h3 className="mt-3 font-semibold text-white/75">
+                {!canSeeProfilePosts ? 'Konten profil tidak tersedia' : activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
+              </h3>
+              <p className="mt-1 text-xs text-white/35">{!canSeeProfilePosts ? 'Interaksi blokir membatasi akses ke konten profil.' : 'Konten yang tersedia akan muncul di sini.'}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
+              {profilePosts.map(post => (
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#211923]/55 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
+                  {post.mediaUrls[0] ? (
+                    <div className="aspect-[4/5] overflow-hidden bg-black/20">
+                      <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#211923] p-4">
+                      <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#f3dce8]/85">{post.content || "Postingan media"}</p>
+                    </div>
+                  )}
+                  <div className="p-2.5">
+                    <p className="line-clamp-3 min-h-10 break-words text-xs leading-5 text-white/75">{post.content || 'Postingan media'}</p>
+                    <div className="mt-2 flex items-center gap-3 text-[10px] text-white/40">
+                      <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" />{post._count.likes}</span>
+                      <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />{post._count.comments}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+              </div>
+              )}
+            </>
+          )}
+        </section>
 
-        {isOwner && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              href="/discover/stories/create"
-              className="rounded-xl border border-[#A8C9EE]/20 bg-[#22364B]/70 px-3 py-2 text-xs text-[#C3DCF7]"
-            >
-              Buat Story
-            </Link>
-            <Link
-              href="/settings/story-privacy"
-              className="rounded-xl border border-[#A8C9EE]/20 bg-[#22364B]/70 px-3 py-2 text-xs text-[#C3DCF7]"
-            >
-              Kelola privasi Story
-            </Link>
-          </div>
+        {activeTab === 'posts' && (
+          <>
+            <ProfileStories
+              stories={stories.map(story => ({
+                ...story,
+                createdAt: story.createdAt.toISOString(),
+              }))}
+              isOwner={isOwner}
+            />
+
+            {isOwner && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href="/discover/stories/create"
+                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                >
+                  Buat Story
+                </Link>
+                <Link
+                  href="/settings/story-privacy"
+                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                >
+                  Kelola privasi Story
+                </Link>
+              </div>
+            )}
+          </>
         )}
 
-        <section className="mt-8">
+        {activeTab === 'series' && <section id="profile-series-library" className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A8C9EE]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
                 Library
               </p>
               <h2 className="mt-1 text-lg font-bold md:text-xl">
@@ -389,7 +525,7 @@ export default async function PublicProfilePage({ params }: Props) {
           </div>
 
           {series.length === 0 ? (
-            <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/65 px-5 py-12 text-center">
+            <div className="rounded-2xl border border-[#e7a9c6]/10 bg-[#4b3042]/65 px-5 py-12 text-center">
               <BookOpen className="mx-auto h-7 w-7 text-white/25" />
               <h3 className="mt-4 font-semibold text-white/80">Belum ada karya</h3>
               <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-white/35">
@@ -402,9 +538,9 @@ export default async function PublicProfilePage({ params }: Props) {
                 <Link
                   key={item.id}
                   href={`/series/${item.slug}`}
-                  className="group overflow-hidden rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/80 transition hover:-translate-y-1 hover:border-[#A8C9EE]/30"
+                  className="group min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/75 transition hover:-translate-y-0.5 hover:border-[#e7a9c6]/30"
                 >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-[#172A3D]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#211923]">
                     {item.cover ? (
                       <img
                         src={item.cover}
@@ -432,7 +568,7 @@ export default async function PublicProfilePage({ params }: Props) {
                   </div>
 
                   <div className="p-3">
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white/90 group-hover:text-[#C3DCF7]">
+                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white/90 group-hover:text-[#f3dce8]">
                       {item.title}
                     </h3>
                     <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/40">
@@ -457,7 +593,7 @@ export default async function PublicProfilePage({ params }: Props) {
               ))}
             </div>
           )}
-        </section>
+        </section>}
       </div>
     </main>
   )
@@ -473,9 +609,9 @@ function StatCard({
   value: string
 }) {
   return (
-    <div className="rounded-2xl border border-[#A8C9EE]/10 bg-[#172A3D]/65 p-4">
+    <div className="rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-4">
       <div className="flex items-center gap-2">
-        <span className="text-[#A8C9EE]/80">{icon}</span>
+        <span className="text-[#e7a9c6]/80">{icon}</span>
         <p className="text-xs text-white/45">{label}</p>
       </div>
       <p className="mt-2 text-xl font-bold text-white">{value}</p>

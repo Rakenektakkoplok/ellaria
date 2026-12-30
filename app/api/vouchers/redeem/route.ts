@@ -38,6 +38,12 @@ export async function POST(request: Request) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
+      const account = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { isBanned: true },
+      })
+      if (!account || account.isBanned) throw new Error('VOUCHER_ACCESS_REVOKED')
+
       const voucher = await tx.voucher.findUnique({ where: { code } })
       if (!voucher || !voucher.isActive) throw new Error('VOUCHER_INVALID')
       if (voucher.expiresAt && voucher.expiresAt.getTime() <= Date.now()) {
@@ -90,6 +96,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Kode ini sudah pernah kamu gunakan.' }, { status: 409 })
     }
     const reason = error instanceof Error ? error.message : ''
+    if (reason === 'VOUCHER_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akun tidak dapat menukarkan kode.' }, { status: 403 })
+    }
     const messages: Record<string, string> = {
       VOUCHER_INVALID: 'Kode tidak ditemukan atau sedang dinonaktifkan.',
       VOUCHER_EXPIRED: 'Masa berlaku kode sudah berakhir.',

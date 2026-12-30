@@ -26,24 +26,62 @@ export class ManualQRISProvider implements PaymentProvider {
       throw new Error('Top up belum tersedia. Pengelola perlu mengatur rekening transfer resmi atau QRIS Ellaria terlebih dahulu.')
     }
 
+    const paymentRecordId = params.paymentRecordId
+    if (!paymentRecordId) {
+      throw new Error('ID pembayaran tidak tersedia untuk reservasi nominal unik.')
+    }
+
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
     let totalAmount = Math.round(params.amount)
     let uniqueAmountFound = false
 
     for (let attempt = 0; attempt < 30; attempt += 1) {
       const candidate = Math.round(params.amount) + randomInt(100, 1000)
-      const existing = await prisma.payment.findFirst({
-        where: {
-          provider: 'manual',
-          status: 'PENDING',
-          amount: candidate,
-          expiresAt: { gt: new Date() },
-        },
-        select: { id: true },
-      })
-      if (!existing) {
-        totalAmount = candidate
-        uniqueAmountFound = true
-        break
+
+      try {
+        const reserved = await prisma.$transaction(async (tx) => {
+          const existing = await tx.payment.findFirst({
+            where: {
+              provider: 'manual',
+              status: 'PENDING',
+              amount: candidate,
+              OR: [
+                { expiresAt: null },
+                { expiresAt: { gt: new Date() } },
+              ],
+            },
+            select: { id: true },
+          })
+
+          if (existing) return false
+
+          const updated = await tx.payment.updateMany({
+            where: {
+              id: paymentRecordId,
+              provider: 'manual',
+              status: 'PENDING',
+              amount: Math.round(params.amount),
+            },
+            data: {
+              amount: candidate,
+              expiresAt,
+            },
+          })
+
+          return updated.count === 1
+        }, { isolationLevel: 'Serializable' })
+
+        if (reserved) {
+          totalAmount = candidate
+          uniqueAmountFound = true
+          break
+        }
+      } catch (error) {
+        const code =
+          typeof error === 'object' && error !== null && 'code' in error
+            ? error.code
+            : undefined
+        if (code !== 'P2034') throw error
       }
     }
 
@@ -73,7 +111,7 @@ export class ManualQRISProvider implements PaymentProvider {
       amount: totalAmount,
       qrImage: useQr ? qrImage : undefined,
       metadata: { instructions, bankName: bankName || null, bankAccount: bankAccount || null, bankHolder: bankHolder || null },
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      expiresAt,
       success: true,
     }
   }

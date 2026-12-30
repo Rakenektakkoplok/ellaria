@@ -24,9 +24,20 @@ export async function POST(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
     const followerId = session.user.id
-    const followingId = body.followingId
+    const followingId =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).followingId
+        : undefined
 
     if (!followingId || typeof followingId !== 'string') {
       return NextResponse.json(
@@ -100,10 +111,12 @@ export async function POST(req: Request) {
       'FOLLOW'
     )
 
-    await prisma.$transaction(async (tx) => {
-      await tx.follow.create({
-        data: { followerId, followingId },
+    const created = await prisma.$transaction(async (tx) => {
+      const inserted = await tx.follow.createMany({
+        data: [{ followerId, followingId }],
+        skipDuplicates: true,
       })
+      if (inserted.count === 0) return false
 
       await tx.user.update({
         where: { id: followerId },
@@ -129,12 +142,15 @@ export async function POST(req: Request) {
           },
         })
       }
+      return true
     })
 
     return NextResponse.json({
       success: true,
       following: true,
-      message: `Sekarang mengikuti ${targetUser.username}`,
+      message: created
+        ? `Sekarang mengikuti ${targetUser.username}`
+        : `Sudah mengikuti ${targetUser.username}`,
     })
   } catch (error) {
     console.error('FOLLOW_ERROR:', error)
@@ -164,9 +180,20 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format permintaan tidak valid.' },
+        { status: 400 }
+      )
+    }
     const followerId = session.user.id
-    const followingId = body.followingId
+    const followingId =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? (body as Record<string, unknown>).followingId
+        : undefined
 
     if (!followingId || typeof followingId !== 'string') {
       return NextResponse.json(
@@ -193,14 +220,10 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.follow.delete({
-        where: {
-          followerId_followingId: {
-            followerId,
-            followingId,
-          },
-        },
+      const deleted = await tx.follow.deleteMany({
+        where: { followerId, followingId },
       })
+      if (deleted.count === 0) return
 
       await tx.user.update({
         where: { id: followerId },
@@ -230,29 +253,83 @@ export async function DELETE(req: Request) {
 
 export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url)
+    const userId = searchParams.get('userId')
+    const list = searchParams.get('list')
     const session = await getServerSession(authOptions)
+    const viewerId = session?.user?.id ?? null
 
-    if (!session?.user?.id) {
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, message: 'userId diperlukan' },
+        { status: 400 }
+      )
+    }
+
+    // Public profile lists are readable without login. Block relationships are
+    // still respected whenever a signed-in viewer is available.
+    if (list === 'followers' || list === 'following') {
+      const target = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true },
+      })
+      if (!target) {
+        return NextResponse.json(
+          { success: false, message: 'User tidak ditemukan' },
+          { status: 404 }
+        )
+      }
+
+      const relationWhere = list === 'followers'
+        ? { followingId: userId }
+        : { followerId: userId }
+      const relations = await prisma.follow.findMany({
+        where: relationWhere,
+        select: {
+          follower: {
+            select: { id: true, username: true, displayName: true, avatar: true, isBanned: true },
+          },
+          following: {
+            select: { id: true, username: true, displayName: true, avatar: true, isBanned: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      })
+      const candidates = relations
+        .map((relation) => list === 'followers' ? relation.follower : relation.following)
+        .filter((item) => !item.isBanned && item.id !== viewerId)
+      const blocked = viewerId && candidates.length
+        ? await prisma.userBlock.findMany({
+            where: {
+              OR: [
+                { blockerId: viewerId, blockedId: { in: candidates.map((item) => item.id) } },
+                { blockerId: { in: candidates.map((item) => item.id) }, blockedId: viewerId },
+              ],
+            },
+            select: { blockerId: true, blockedId: true },
+          })
+        : []
+      const blockedIds = new Set(blocked.flatMap((item) => [item.blockerId, item.blockedId]))
+      return NextResponse.json({
+        success: true,
+        users: candidates
+          .filter((item) => !blockedIds.has(item.id))
+          .map(({ id, username, displayName, avatar }) => ({ id, username, displayName, avatar })),
+      }, { headers: { 'Cache-Control': 'private, no-store' } })
+    }
+
+    if (!viewerId) {
       return NextResponse.json(
         { success: false, message: 'Anda harus login' },
         { status: 401 }
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(viewerId))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
-      )
-    }
-
-    const { searchParams } = new URL(req.url)
-    const userId = searchParams.get('userId')
-
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, message: 'userId diperlukan' },
-        { status: 400 }
       )
     }
 
@@ -277,7 +354,7 @@ export async function GET(req: Request) {
       prisma.follow.findUnique({
         where: {
           followerId_followingId: {
-            followerId: session.user.id,
+            followerId: viewerId,
             followingId: userId,
           },
         },
@@ -285,8 +362,8 @@ export async function GET(req: Request) {
       prisma.userBlock.findFirst({
         where: {
           OR: [
-            { blockerId: session.user.id, blockedId: userId },
-            { blockerId: userId, blockedId: session.user.id },
+            { blockerId: viewerId, blockedId: userId },
+            { blockerId: userId, blockedId: viewerId },
           ],
         },
         select: { id: true },
@@ -298,7 +375,7 @@ export async function GET(req: Request) {
       following: !!follow && !blocked,
       blocked: !!blocked,
       user,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     console.error('FOLLOW_STATUS_ERROR:', error)
 

@@ -35,7 +35,7 @@ async function getConversationAccess(
   const [conversation, ownParticipant] = await Promise.all([
     prisma.conversation.findUnique({
       where: { id: conversationId },
-      select: { isGroup: true },
+      select: { isGroup: true, requestStatus: true },
     }),
     prisma.conversationParticipant.findFirst({
       where: { conversationId, userId },
@@ -44,6 +44,7 @@ async function getConversationAccess(
   ])
 
   if (!conversation || !ownParticipant) return null
+  if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') return null
   if (conversation.isGroup) {
     return { ownParticipant, otherParticipant: null }
   }

@@ -28,6 +28,12 @@ jobs:
       - name: Prisma Generate
         run: npx prisma generate
 
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit Tests
+        run: npm test
+
       - name: TypeScript Check
         run: npx tsc --noEmit
 

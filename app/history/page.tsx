@@ -271,18 +271,18 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+      <div className="min-h-screen bg-[#211923] px-3 py-5 text-white sm:px-5">
         <div className="flex justify-center py-12">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-200/20 border-t-sky-200" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-rose-200/20 border-t-rose-200" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#192838] px-3 py-5 text-white sm:px-5">
+    <div className="min-h-screen bg-[#211923] px-3 py-5 text-white sm:px-5">
       <div className="mx-auto mb-4 flex max-w-5xl items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
+        <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold tracking-tight sm:text-2xl">Riwayat Membaca</h1>
         {history.length > 0 && (
           <button
             type="button"
@@ -310,19 +310,19 @@ export default function HistoryPage() {
       )}
 
       {errorMessage ? (
-        <div className="mx-auto max-w-5xl rounded-xl border border-sky-100/10 bg-white/[0.04] p-6 text-center backdrop-blur-md">
+        <div className="mx-auto max-w-5xl rounded-xl border border-rose-100/10 bg-white/[0.04] p-6 text-center backdrop-blur-md">
           <p className="text-red-300 text-sm mb-4">{errorMessage}</p>
           <button
             type="button"
             onClick={() => loadHistory()}
-            className="rounded-xl border border-sky-100/15 bg-white/[0.06] px-4 py-2 text-sm text-sky-100 transition hover:bg-white/10"
+            className="rounded-xl border border-rose-100/15 bg-white/[0.06] px-4 py-2 text-sm text-rose-100 transition hover:bg-white/10"
           >
             Coba Lagi
           </button>
         </div>
       ) : history.length === 0 ? (
-        <div className="mx-auto max-w-5xl rounded-2xl border border-sky-100/10 bg-white/[0.03] py-8 text-center">
-          <p className="text-gray-400">Belum ada riwayat membaca</p>
+        <div className="mx-auto max-w-5xl rounded-2xl border border-rose-100/10 bg-white/[0.03] py-8 text-center">
+          <p className="text-white/45">Belum ada riwayat membaca</p>
         </div>
       ) : (
         <div className="mx-auto max-w-5xl space-y-3">
@@ -337,7 +337,7 @@ export default function HistoryPage() {
             return (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-sky-100/10 bg-white/[0.04] p-3 shadow-sm shadow-black/10 backdrop-blur-md sm:p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-rose-100/10 bg-white/[0.04] p-3 shadow-sm shadow-black/10 backdrop-blur-md sm:p-3"
               >
                 <Link
                   href={`/reader/${item.series.slug}/${item.chapterId}`}
@@ -347,23 +347,40 @@ export default function HistoryPage() {
                     <img
                       src={item.series.cover || '/images/placeholder-cover.jpg'}
                       alt={item.series.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-medium truncate">{item.series.title}</h3>
-                    <p className="text-sm text-gray-400 truncate">
+                    <p className="text-sm text-white/45 truncate">
                       Chapter {item.chapter.chapterNumber}
                       {item.chapter.title && ` - ${item.chapter.title}`}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-white/35">
                         {new Date(item.lastReadAt).toLocaleDateString()}
                       </p>
                       {displayProgress !== null && (
-                        <span className="text-xs font-medium text-sky-200">
-                          Progres {displayProgress}%
-                        </span>
+                        <div className="flex min-w-24 items-center gap-2">
+                          <div
+                            role="progressbar"
+                            aria-label={`Progres membaca ${item.series.title}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={displayProgress}
+                            className="h-1.5 w-14 overflow-hidden rounded-full bg-rose-100/10"
+                          >
+                            <div
+                              className="h-full rounded-full bg-rose-200"
+                              style={{ width: `${displayProgress}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-medium tabular-nums text-rose-200">
+                            {displayProgress}%
+                          </span>
+                        </div>
                       )}
                     </div>
                   </div>

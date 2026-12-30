@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { PaymentService } from '@/lib/payments/payment.service'
 import { tripayProvider } from '@/lib/payments/Tripay'
+import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
           status: true,
           provider: true,
           proofImage: true,
+          adminNote: true,
           expiresAt: true,
           createdAt: true,
           reviewedAt: true,
@@ -53,7 +55,15 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
-      data: payments,
+      data: payments.map(({ adminNote, ...payment }) => {
+        const details = parsePaymentCheckoutDetails(adminNote)
+        return {
+          ...payment,
+          checkoutUrl: details.paymentUrl || null,
+          qrUrl: details.qrImage || null,
+          instructions: details.instructions || null,
+        }
+      }),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
@@ -230,11 +240,122 @@ export async function POST(req: Request) {
       })
     }
 
+    if (providerName === 'duitku') {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || ''
+      const callbackUrl =
+        process.env.DUITKU_CALLBACK_URL?.trim() ||
+        (appUrl ? `${appUrl.replace(/\/$/, '')}/api/webhooks/duitku` : '')
+
+      const isSecurePublicUrl = (value: string) => {
+        try {
+          const parsed = new URL(value)
+          return (
+            parsed.protocol === 'https:' &&
+            !['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
+          )
+        } catch {
+          return false
+        }
+      }
+
+      if (
+        !process.env.DUITKU_API_KEY?.trim() ||
+        !process.env.DUITKU_MERCHANT_CODE?.trim() ||
+        !appUrl ||
+        (process.env.NODE_ENV === 'production' &&
+          (!isSecurePublicUrl(appUrl) || !isSecurePublicUrl(callbackUrl)))
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Konfigurasi pembayaran Duitku belum lengkap atau URL callback belum publik dan aman.',
+          },
+          { status: 503 }
+        )
+      }
+
+      if (coinPackage.price < 10000) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Nominal paket belum memenuhi minimum pembayaran Duitku.',
+          },
+          { status: 400 }
+        )
+      }
+
+      const payment = await PaymentService.createPayment(
+        user.id,
+        coinPackage.id,
+        {
+          method,
+          username: user.username || 'Ellaria User',
+          email: user.email || '',
+          callbackUrl: process.env.DUITKU_CALLBACK_URL,
+          returnUrl: process.env.NEXT_PUBLIC_APP_URL
+            ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/coins`
+            : undefined,
+        }
+      )
+
+      paymentId = payment.id
+
+      return NextResponse.json({
+        success: true,
+        paymentId: payment.id,
+        amount: payment.amount,
+        status: payment.status,
+        provider: 'duitku',
+        checkoutUrl: payment.paymentUrl || null,
+        qrUrl: payment.qrImage || null,
+        expiredAt: payment.expiresAt || null,
+      })
+    }
+
     if (providerName !== 'tripay') {
       return NextResponse.json(
         {
           success: false,
           message: 'Provider pembayaran ini belum dihubungkan ke alur pembayaran Ellaria.',
+        },
+        { status: 503 }
+      )
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || ''
+    const tripayCallbackUrl =
+      process.env.TRIPAY_CALLBACK_URL?.trim() ||
+      (appUrl ? `${appUrl.replace(/\/$/, '')}/api/webhooks/payment` : '')
+    const tripayReturnUrl =
+      process.env.TRIPAY_RETURN_URL?.trim() ||
+      (appUrl ? `${appUrl.replace(/\/$/, '')}/coins` : '')
+
+    const isSecurePublicUrl = (value: string) => {
+      try {
+        const parsed = new URL(value)
+        return (
+          parsed.protocol === 'https:' &&
+          !['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
+        )
+      } catch {
+        return false
+      }
+    }
+
+    if (
+      !process.env.TRIPAY_API_KEY?.trim() ||
+      !process.env.TRIPAY_PRIVATE_KEY?.trim() ||
+      !process.env.TRIPAY_MERCHANT_CODE?.trim() ||
+      !appUrl ||
+      (process.env.NODE_ENV === 'production' &&
+        (!isSecurePublicUrl(appUrl) ||
+          !isSecurePublicUrl(tripayCallbackUrl) ||
+          !isSecurePublicUrl(tripayReturnUrl)))
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Konfigurasi pembayaran TriPay belum lengkap atau URL callback belum publik dan aman.',
         },
         { status: 503 }
       )
@@ -265,8 +386,8 @@ export async function POST(req: Request) {
         customerName: user.username || 'Ellaria User',
         customerEmail: user.email || '',
         itemName: coinPackage.name,
-        callbackUrl: process.env.TRIPAY_CALLBACK_URL,
-        returnUrl: process.env.TRIPAY_RETURN_URL,
+        callbackUrl: tripayCallbackUrl,
+        returnUrl: tripayReturnUrl,
       })
 
       if (

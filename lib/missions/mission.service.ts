@@ -18,13 +18,54 @@ export class MissionService {
     for (const userMission of pendingMissions) {
       if (userMission.progress < userMission.mission.requirement) continue
 
+      const { requirement, rewardCoins, rewardExp } = userMission.mission
+      if (
+        !Number.isSafeInteger(requirement) || requirement <= 0 ||
+        !Number.isSafeInteger(rewardCoins) || rewardCoins < 0 ||
+        !Number.isSafeInteger(rewardExp) || rewardExp < 0
+      ) {
+        console.error('Skipping mission with invalid reward configuration:', userMission.missionId)
+        continue
+      }
+
       const completedNow = await prisma.$transaction(async (tx) => {
+        const account = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
+        if (!account || account.isBanned) return false
+
+        const currentMission = await tx.mission.findUnique({
+          where: { id: userMission.missionId },
+          select: {
+            title: true,
+            isActive: true,
+            requirement: true,
+            rewardCoins: true,
+            rewardExp: true,
+            rewardItem: true,
+            rewardFrame: true,
+            rewardTitle: true,
+            rewardBanner: true,
+          },
+        })
+        if (
+          !currentMission ||
+          !currentMission.isActive ||
+          !Number.isSafeInteger(currentMission.requirement) ||
+          currentMission.requirement <= 0 ||
+          !Number.isSafeInteger(currentMission.rewardCoins) ||
+          currentMission.rewardCoins < 0 ||
+          !Number.isSafeInteger(currentMission.rewardExp) ||
+          currentMission.rewardExp < 0
+        ) return false
+
         const updated = await tx.userMission.updateMany({
           where: {
             id: userMission.id,
             userId,
             completed: false,
-            progress: { gte: userMission.mission.requirement },
+            progress: { gte: currentMission.requirement },
           },
           data: {
             completed: true,
@@ -34,51 +75,51 @@ export class MissionService {
 
         if (updated.count !== 1) return false
 
-        if (userMission.mission.rewardCoins > 0) {
+        if (currentMission.rewardCoins > 0) {
           await WalletService.addCoinsInTransaction(
             tx,
             userId,
-            userMission.mission.rewardCoins,
+            currentMission.rewardCoins,
             'REWARD',
             userMission.id,
-            `Mission: ${userMission.mission.title}`
+            `Mission: ${currentMission.title}`
           )
         }
 
-        if (userMission.mission.rewardExp > 0) {
+        if (currentMission.rewardExp > 0) {
           await tx.user.update({
             where: { id: userId },
-            data: { exp: { increment: userMission.mission.rewardExp } },
+            data: { exp: { increment: currentMission.rewardExp } },
           })
         }
 
-        if (userMission.mission.rewardItem) {
+        if (currentMission.rewardItem) {
           await tx.userInventory.create({
             data: {
               userId,
-              itemId: userMission.mission.rewardItem,
+              itemId: currentMission.rewardItem,
             },
           })
         }
 
-        if (userMission.mission.rewardFrame) {
+        if (currentMission.rewardFrame) {
           await tx.userAvatarFrame.upsert({
-            where: { userId_frameId: { userId, frameId: userMission.mission.rewardFrame } },
-            create: { userId, frameId: userMission.mission.rewardFrame },
+            where: { userId_frameId: { userId, frameId: currentMission.rewardFrame } },
+            create: { userId, frameId: currentMission.rewardFrame },
             update: {},
           })
         }
-        if (userMission.mission.rewardTitle) {
+        if (currentMission.rewardTitle) {
           await tx.userTitle.upsert({
-            where: { userId_titleId: { userId, titleId: userMission.mission.rewardTitle } },
-            create: { userId, titleId: userMission.mission.rewardTitle },
+            where: { userId_titleId: { userId, titleId: currentMission.rewardTitle } },
+            create: { userId, titleId: currentMission.rewardTitle },
             update: {},
           })
         }
-        if (userMission.mission.rewardBanner) {
+        if (currentMission.rewardBanner) {
           await tx.userProfileBanner.upsert({
-            where: { userId_bannerId: { userId, bannerId: userMission.mission.rewardBanner } },
-            create: { userId, bannerId: userMission.mission.rewardBanner },
+            where: { userId_bannerId: { userId, bannerId: currentMission.rewardBanner } },
+            create: { userId, bannerId: currentMission.rewardBanner },
             update: {},
           })
         }

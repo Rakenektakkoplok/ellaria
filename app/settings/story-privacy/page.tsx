@@ -161,9 +161,9 @@ export default function StoryPrivacyPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#211923] text-white">
         <div className="flex items-center gap-3 text-sm text-white/55">
-          <Loader2 className="h-5 w-5 animate-spin text-[#A8C9EE]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#e7a9c6]" />
           Memuat pengaturan Story...
         </div>
       </main>
@@ -171,20 +171,20 @@ export default function StoryPrivacyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#A8C9EE]/10 bg-[#22364B]/70 px-4 py-2.5 text-sm text-white/70 transition hover:border-[#A8C9EE]/30 hover:text-white"
+          className="mb-6 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/10 bg-[#302331]/70 px-4 py-2.5 text-sm text-white/70 transition hover:border-[#e7a9c6]/30 hover:text-white"
         >
           <ArrowLeft size={16} />
           Kembali ke Beranda
         </Link>
 
-        <section className="rounded-xl border border-[#A8C9EE]/15 bg-[#22364B]/85 p-4 shadow-md shadow-black/10 backdrop-blur-md sm:p-5">
+        <section className="rounded-xl border border-[#e7a9c6]/15 bg-[#302331]/85 p-4 shadow-md shadow-black/10 backdrop-blur-md sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-lg font-bold">
+              <h1 className="font-[Cambria,Georgia,serif] text-lg font-bold">
                 Privasi Story
               </h1>
 
@@ -200,7 +200,7 @@ export default function StoryPrivacyPage() {
               onClick={() => void loadStories()}
               disabled={loading}
               aria-label="Muat ulang"
-              className="rounded-xl border border-white/10 p-2 text-[#A8C9EE] transition hover:bg-white/5 disabled:opacity-40"
+              className="rounded-xl border border-white/10 p-2 text-[#e7a9c6] transition hover:bg-white/5 disabled:opacity-40"
             >
               <RefreshCw size={17} />
             </button>
@@ -209,14 +209,14 @@ export default function StoryPrivacyPage() {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/discover/stories/create"
-              className="rounded-xl bg-[#A8C9EE] px-4 py-2.5 text-xs font-semibold text-[#192838] transition hover:bg-[#C3DCF7]"
+              className="rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] transition hover:bg-[#f3dce8]"
             >
               Buat Story
             </Link>
 
             <Link
               href="/settings/story-archive"
-              className="rounded-xl border border-[#A8C9EE]/20 px-4 py-2.5 text-xs text-[#C3DCF7] transition hover:bg-[#A8C9EE]/10"
+              className="rounded-xl border border-[#e7a9c6]/20 px-4 py-2.5 text-xs text-[#f3dce8] transition hover:bg-[#e7a9c6]/10"
             >
               Buka Arsip
             </Link>
@@ -229,14 +229,14 @@ export default function StoryPrivacyPage() {
           )}
 
           {message && (
-            <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#A8C9EE]/20 bg-[#A8C9EE]/10 p-3 text-xs text-[#D6E8FA]">
+            <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 p-3 text-xs text-[#f3e4ee]">
               <Check size={15} />
               {message}
             </div>
           )}
 
           {stories.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-[#A8C9EE]/20 bg-[#192838]/60 px-5 py-14 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-[#e7a9c6]/20 bg-[#211923]/60 px-5 py-14 text-center">
               <Eye className="mx-auto h-7 w-7 text-white/25" />
 
               <h2 className="mt-4 text-sm font-semibold">
@@ -252,10 +252,10 @@ export default function StoryPrivacyPage() {
               {stories.map(story => (
                 <article
                   key={story.id}
-                  className="rounded-2xl border border-[#A8C9EE]/10 bg-[#192838]/65 p-3 sm:p-4"
+                  className="rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-3 sm:p-4"
                 >
                   <div className="flex gap-3">
-                    <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-[#101D2C]">
+                    <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-[#1b141d]">
                       {story.mediaType === 'VIDEO' ? (
                         <video
                           src={story.mediaUrl}
@@ -310,8 +310,8 @@ export default function StoryPrivacyPage() {
                           }
                           className={`flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition disabled:opacity-50 ${
                             selected
-                              ? 'border-[#A8C9EE]/50 bg-[#A8C9EE]/15 text-[#D6E8FA]'
-                              : 'border-white/10 bg-[#101D2C]/60 text-white/50 hover:border-[#A8C9EE]/25'
+                              ? 'border-[#e7a9c6]/50 bg-[#e7a9c6]/15 text-[#f3e4ee]'
+                              : 'border-white/10 bg-[#1b141d]/60 text-white/50 hover:border-[#e7a9c6]/25'
                           }`}
                         >
                           {isSaving && selected ? (

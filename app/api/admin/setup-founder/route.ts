@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
+import { timingSafeEqual } from 'crypto'
 import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 const founderSchema = z.object({
@@ -9,16 +10,16 @@ const founderSchema = z.object({
   displayName: z.string().trim().min(2, 'Nama utama minimal 2 karakter').max(30, 'Nama utama maksimal 30 karakter').refine((value) => !/[\u0000-\u001F\u007F]/.test(value), 'Nama utama tidak valid'),
   username: z.string().trim().toLowerCase().min(3, 'Username minimal 3 karakter').max(30, 'Username maksimal 30 karakter').regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9._]*[a-zA-Z0-9])$/, 'Username hanya boleh berisi huruf, angka, titik, dan underscore'),
   email: z.string().trim().toLowerCase().email('Email tidak valid'),
-  password: z.string().min(8, 'Password minimal 8 karakter'),
+  password: z.string().min(8, 'Password minimal 8 karakter').max(72, 'Password maksimal 72 karakter'),
 })
 
 export async function POST(req: Request) {
   try {
     const forwardedFor = req.headers.get('x-forwarded-for')
-    const clientIp = (forwardedFor?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim()
+    const clientIp = (req.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
     const attemptIdentifier = `founder-setup:${clientIp}`
 
-    if (!(await BruteForceProtection.checkAttempts(attemptIdentifier))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan setup. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
@@ -27,15 +28,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'FOUNDER_SETUP_SECRET belum dikonfigurasi di Vercel.' }, { status: 500 })
     }
 
-    const body = await req.json()
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 })
+    }
     const parsed = founderSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data pendaftaran tidak valid.' }, { status: 400 })
     }
 
     const data = parsed.data
-    if (data.secret !== setupSecret) {
-      await BruteForceProtection.recordAttempt(attemptIdentifier, false)
+    const providedSecret = Buffer.from(data.secret, 'utf8')
+    const expectedSecret = Buffer.from(setupSecret, 'utf8')
+    const validSecret = providedSecret.length === expectedSecret.length &&
+      timingSafeEqual(providedSecret, expectedSecret)
+    if (!validSecret) {
       return NextResponse.json({ success: false, message: 'Secret setup tidak valid.' }, { status: 401 })
     }
 

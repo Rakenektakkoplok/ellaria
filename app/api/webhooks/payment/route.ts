@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!tripayProvider.validateCallback(payload, signature)) {
+    if (!tripayProvider.validateCallback(rawBody, signature)) {
       return NextResponse.json(
         { success: false, message: 'Invalid signature' },
         { status: 403 }
@@ -51,46 +51,46 @@ export async function POST(req: Request) {
       typeof reference !== 'string' ||
       !reference ||
       typeof status !== 'string' ||
-      !['PAID', 'FAILED', 'EXPIRED', 'REFUND'].includes(status) ||
+      !['PAID', 'FAILED', 'EXPIRED'].includes(status) ||
       typeof totalAmount !== 'number' ||
       !Number.isSafeInteger(totalAmount) ||
       totalAmount <= 0
     ) {
       return NextResponse.json(
-        { success: false, message: 'Data callback tidak valid' },
+        { success: false, message: status === 'REFUND' ? 'Callback refund harus diproses melalui prosedur refund terpisah.' : 'Data callback tidak valid' },
         { status: 400 }
       )
     }
 
-    const payments = await prisma.payment.findMany({
+    const payment = await prisma.payment.findFirst({
       where: {
-        status: {
-          in: ['PENDING', 'PAID'],
-        },
         provider: 'TRIPAY',
+        providerRef: reference,
+
       },
       include: {
         package: true,
       },
     })
 
-    const payment = payments.find((item) => {
-      if (!item.adminNote) return false
-
+    let paymentMetadata: Record<string, unknown> | null = null
+    if (payment?.adminNote) {
       try {
-        const metadata = JSON.parse(item.adminNote)
-
-        return (
-          metadata.merchantRef === merchantRef &&
-          metadata.reference === reference &&
-          metadata.provider === 'TRIPAY'
-        )
+        const parsed = JSON.parse(payment.adminNote)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          paymentMetadata = parsed as Record<string, unknown>
+        }
       } catch {
-        return false
+        paymentMetadata = null
       }
-    })
+    }
 
-    if (!payment) {
+    if (
+      !payment ||
+      paymentMetadata?.merchantRef !== merchantRef ||
+      paymentMetadata?.reference !== reference ||
+      paymentMetadata?.provider !== 'TRIPAY'
+    ) {
       return NextResponse.json(
         { success: false, message: 'Payment tidak ditemukan' },
         { status: 404 }
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
       })
     }
 
-    if (payment.status !== 'PENDING') {
+    if (payment.status !== 'PENDING' && payment.status !== 'EXPIRED') {
       return NextResponse.json({
         success: true,
         message: 'Status pembayaran sudah tidak pending',
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
         const updated = await tx.payment.updateMany({
           where: {
             id: payment.id,
-            status: 'PENDING',
+            status: { in: ['PENDING', 'EXPIRED'] },
           },
           data: {
             status: 'PAID',
@@ -145,7 +145,11 @@ export async function POST(req: Request) {
         })
 
         if (updated.count !== 1) {
-          return false
+          const latest = await tx.payment.findUnique({
+            where: { id: payment.id },
+            select: { status: true },
+          })
+          return latest?.status === 'PAID'
         }
 
         await addCoinsInTransaction(

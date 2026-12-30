@@ -34,6 +34,20 @@ type ChapterImage = {
   height?: number | null
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+}
+
+function isChapterImage(value: unknown): value is ChapterImage {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.pageNumber === 'number' &&
+    typeof value.storageKey === 'string' &&
+    (value.url === null || typeof value.url === 'string')
+  )
+}
+
 export default function ChapterEditorPage() {
   const params = useParams()
   const seriesId = String(params.seriesId ?? '')
@@ -102,27 +116,6 @@ export default function ChapterEditorPage() {
     void loadData()
   }, [loadData])
 
-  function readFile(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-
-      reader.onload = () => {
-        if (typeof reader.result !== 'string') {
-          reject(new Error('Gagal membaca gambar.'))
-          return
-        }
-
-        resolve(reader.result)
-      }
-
-      reader.onerror = () => {
-        reject(new Error('Gagal membaca gambar.'))
-      }
-
-      reader.readAsDataURL(file)
-    })
-  }
-
   function getDimensions(
     file: File
   ): Promise<{ width: number; height: number }> {
@@ -149,7 +142,7 @@ export default function ChapterEditorPage() {
   }
 
   async function uploadImages(files: FileList | null) {
-    if (!files || files.length === 0) return
+    if (!files || files.length === 0 || uploading) return
 
     setError('')
     setSuccess('')
@@ -157,6 +150,11 @@ export default function ChapterEditorPage() {
     const selected = Array.from(files).sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     )
+
+    if (images.length + selected.length > 500) {
+      setError('Maksimal 500 halaman per chapter. Hapus halaman yang tidak digunakan sebelum menambah file.')
+      return
+    }
 
     if (
       selected.some(
@@ -198,26 +196,20 @@ export default function ChapterEditorPage() {
 
     try {
       for (const file of selected) {
-        const [base64, dimensions] = await Promise.all([
-          readFile(file),
-          getDimensions(file),
-        ])
+        const dimensions = await getDimensions(file)
+        const formData = new FormData()
+        formData.append('file', file, file.name)
+        formData.append('fileName', file.name)
+        formData.append('mimeType', file.type)
+        formData.append('folder', 'chapters')
+        formData.append('chapterId', chapterId)
 
         const uploadResponse = await fetch('/api/upload', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            file: base64,
-            fileName: file.name,
-            mimeType: file.type,
-            folder: 'chapters',
-            chapterId,
-          }),
+          body: formData,
         })
 
-        let uploadResult: any
+        let uploadResult: unknown
         try {
           uploadResult = await uploadResponse.json()
         } catch {
@@ -227,17 +219,24 @@ export default function ChapterEditorPage() {
           throw new Error('Server tidak memberikan respons upload yang valid. Coba lagi.')
         }
 
+        const uploadPayload = isRecord(uploadResult) ? uploadResult : null
+        const uploadData = uploadPayload && isRecord(uploadPayload.data)
+          ? uploadPayload.data
+          : null
         if (
           !uploadResponse.ok ||
-          !uploadResult.success
+          !uploadPayload ||
+          uploadPayload.success !== true ||
+          !uploadData ||
+          typeof uploadData.storageKey !== 'string'
         ) {
-          throw new Error(
-            uploadResult.message ||
-              `Upload ${file.name} gagal.`
-          )
+          const message = uploadPayload && typeof uploadPayload.message === 'string'
+            ? uploadPayload.message
+            : `Upload ${file.name} gagal.`
+          throw new Error(message)
         }
 
-        const uploadedStorageKey = uploadResult.data.storageKey
+        const uploadedStorageKey = uploadData.storageKey
         const saveResponse = await fetch(
           `/api/creator/chapters/${encodeURIComponent(chapterId)}/images`,
           {
@@ -254,14 +253,20 @@ export default function ChapterEditorPage() {
           }
         )
 
-        let saveResult: any
+        let saveResult: unknown = null
         try {
           saveResult = await saveResponse.json()
         } catch {
           saveResult = null
         }
 
-        if (!saveResponse.ok || !saveResult?.success) {
+        const savePayload = isRecord(saveResult) ? saveResult : null
+        if (
+          !saveResponse.ok ||
+          !savePayload ||
+          savePayload.success !== true ||
+          !isChapterImage(savePayload.data)
+        ) {
           // The file is already in storage at this point. Remove it when
           // the database record could not be created, so retries do not
           // leave orphaned chapter pages behind.
@@ -282,11 +287,26 @@ export default function ChapterEditorPage() {
             throw new Error('Data halaman terlalu besar untuk disimpan. Coba unggah gambar yang lebih kecil.')
           }
 
-          throw new Error(
-            saveResult?.message ||
-              `Gagal menyimpan ${file.name}. File sementara sudah dicoba dibersihkan.`
-          )
+          const message = savePayload && typeof savePayload.message === 'string'
+            ? savePayload.message
+            : `Gagal menyimpan ${file.name}. File sementara sudah dicoba dibersihkan.`
+          throw new Error(message)
         }
+
+        // Keep each confirmed database save visible immediately. If the
+        // follow-up refresh fails, successfully uploaded pages must not
+        // disappear from the editor's local state.
+        const savedImage = savePayload.data
+        setImages((current) => {
+          const withoutSamePage = current.filter(
+            (image) =>
+              image.id !== savedImage.id &&
+              image.pageNumber !== savedImage.pageNumber
+          )
+          return [...withoutSamePage, savedImage].sort(
+            (a, b) => a.pageNumber - b.pageNumber
+          )
+        })
 
         nextPage += 1
         uploadedCount += 1
@@ -301,11 +321,13 @@ export default function ChapterEditorPage() {
         `${uploadedCount} halaman berhasil diunggah.`
       )
 
-      await loadData(true)
     } catch (err) {
       const uploadError = err instanceof Error ? err.message : 'Upload gagal.'
-      await loadData(true)
-      setError(uploadError)
+      setError(
+        uploadedCount > 0
+          ? `${uploadedCount} dari ${selected.length} halaman berhasil disimpan. Upload berhenti: ${uploadError}`
+          : uploadError
+      )
     } finally {
       setUploading(false)
       setProgress({
@@ -406,9 +428,9 @@ export default function ChapterEditorPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#192838] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#1B2A3D] text-white">
         <Loader2
-          className="animate-spin text-sky-200"
+          className="animate-spin text-[#B8CDE2]"
           size={28}
         />
       </main>
@@ -417,14 +439,14 @@ export default function ChapterEditorPage() {
 
   if (!chapter) {
     return (
-      <main className="min-h-screen bg-[#192838] px-4 py-12 text-white">
-        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#101d2b] p-5 text-center">
+      <main className="min-h-screen bg-[#1B2A3D] px-4 py-12 text-white">
+        <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-[#243A52] p-5 text-center">
           <AlertCircle
             className="mx-auto mb-3 text-red-200"
             size={30}
           />
 
-          <h1 className="text-xl font-bold">
+          <h1 className="font-['Cambria'] text-xl font-bold">
             Chapter tidak tersedia
           </h1>
 
@@ -434,7 +456,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}`}
-            className="mt-5 inline-flex rounded-xl bg-sky-200 px-4 py-3 font-semibold text-[#102033]"
+            className="mt-5 inline-flex rounded-xl bg-[#B8CDE2] px-4 py-3 font-semibold text-[#1B2A3D]"
           >
             Kembali
           </Link>
@@ -458,11 +480,11 @@ export default function ChapterEditorPage() {
 
   // Editor gambar untuk Image Comic.
   return (
-    <main className="min-h-screen bg-[#192838] px-3 pb-24 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#1B2A3D] px-3 pb-24 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link
           href={`/create/${seriesId}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-sky-200"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#B8CDE2]"
         >
           <ArrowLeft size={17} />
           Kembali ke Series
@@ -470,7 +492,7 @@ export default function ChapterEditorPage() {
 
         <header className="mb-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1 text-xs text-sky-200">
+            <span className="rounded-full border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-3 py-1 text-xs text-[#B8CDE2]">
               Image Comic
             </span>
 
@@ -481,7 +503,7 @@ export default function ChapterEditorPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 text-xl font-bold sm:text-3xl">
+          <h1 className="mt-4 font-['Cambria'] text-xl font-bold sm:text-3xl">
             Chapter {chapter.chapterNumber}
           </h1>
 
@@ -497,7 +519,7 @@ export default function ChapterEditorPage() {
 
           <Link
             href={`/create/${seriesId}/chapters/${chapterId}/settings`}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-sky-200/20 bg-sky-200/[0.07] px-4 py-3 text-sm font-semibold text-sky-200 transition hover:bg-sky-200/15"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.07] px-4 py-3 text-sm font-semibold text-[#B8CDE2] transition hover:bg-[#B8CDE2]/15"
           >
             <Pencil size={16} />
             Pengaturan Chapter
@@ -524,10 +546,10 @@ export default function ChapterEditorPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#101d2b] p-5 sm:p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#243A52] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-semibold">
+              <h2 className="font-['Cambria'] text-base font-bold">
                 Halaman Komik
               </h2>
 
@@ -540,7 +562,7 @@ export default function ChapterEditorPage() {
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-200 px-5 py-3 text-sm font-semibold text-[#102033] transition hover:bg-sky-100 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8CDE2] px-5 py-3 text-sm font-semibold text-[#1B2A3D] transition hover:bg-[#DCE7F2] disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -579,7 +601,7 @@ export default function ChapterEditorPage() {
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-sky-200 transition-all"
+                  className="h-full rounded-full bg-[#B8CDE2] transition-all"
                   style={{
                     width: `${
                       progress.total
@@ -601,7 +623,7 @@ export default function ChapterEditorPage() {
 
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">
+            <h2 className="font-['Cambria'] text-base font-bold">
               Daftar Halaman
             </h2>
 
@@ -617,7 +639,7 @@ export default function ChapterEditorPage() {
                 size={36}
               />
 
-              <h3 className="font-semibold">
+              <h3 className="font-['Cambria'] text-base font-bold">
                 Belum ada halaman
               </h3>
 
@@ -630,9 +652,9 @@ export default function ChapterEditorPage() {
               {images.map((image, index) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#243A52]"
                 >
-                  <div className="relative aspect-[3/4] bg-[#0b1622]">
+                  <div className="relative aspect-[3/4] bg-[#17141c]">
                     {image.url ? (
                       <img
                         src={image.url}
@@ -658,7 +680,7 @@ export default function ChapterEditorPage() {
                         disabled={index === 0 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, -1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke atas`}
-                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-[#B8CDE2]/70 transition hover:bg-[#B8CDE2]/10 disabled:opacity-25"
                       >
                         <ChevronUp size={15} />
                       </button>
@@ -667,7 +689,7 @@ export default function ChapterEditorPage() {
                         disabled={index === images.length - 1 || reordering || uploading || deleting !== null}
                         onClick={() => moveImage(index, 1)}
                         aria-label={`Pindahkan halaman ${image.pageNumber} ke bawah`}
-                        className="rounded-lg p-2 text-sky-200/70 transition hover:bg-sky-200/10 disabled:opacity-25"
+                        className="rounded-lg p-2 text-[#B8CDE2]/70 transition hover:bg-[#B8CDE2]/10 disabled:opacity-25"
                       >
                         <ChevronDown size={15} />
                       </button>

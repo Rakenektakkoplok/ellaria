@@ -6,6 +6,8 @@ import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { PaymentStatus, Role } from '@prisma/client'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
+import { getStorageProvider } from '@/lib/storage/provider'
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions)
@@ -219,11 +221,28 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (action === 'APPROVE') {
+      if (payment.expiresAt && payment.expiresAt.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { success: false, message: 'Masa pembayaran sudah berakhir.' },
+          { status: 409 }
+        )
+      }
+
       if (!payment.proofImage) {
         return NextResponse.json(
           {
             success: false,
             message: 'Bukti pembayaran belum diunggah',
+          },
+          { status: 400 }
+        )
+      }
+
+      if (!(await getStorageProvider().exists(payment.proofImage))) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'File bukti pembayaran tidak ditemukan di penyimpanan.',
           },
           { status: 400 }
         )
@@ -245,6 +264,20 @@ export async function PATCH(request: NextRequest) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentAdmin = await tx.user.findUnique({
+        where: { id: admin.id },
+        select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
+      })
+      const currentRoles = currentAdmin
+        ? [currentAdmin.role, ...currentAdmin.userRoles.map((item) => item.role)]
+        : []
+      const stillAuthorized = Boolean(
+        currentAdmin &&
+        !currentAdmin.isBanned &&
+        currentRoles.some((role) => role === Role.ADMIN || role === Role.FOUNDER)
+      )
+      if (!stillAuthorized) throw new Error('ADMIN_ACCESS_REVOKED')
+
       const newStatus =
         action === 'APPROVE'
           ? PaymentStatus.PAID
@@ -255,6 +288,9 @@ export async function PATCH(request: NextRequest) {
           id: paymentId,
           status: PaymentStatus.PENDING,
           provider: 'manual',
+          ...(action === 'APPROVE'
+            ? { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }
+            : {}),
         },
         data: {
           status: newStatus,
@@ -264,6 +300,15 @@ export async function PATCH(request: NextRequest) {
       })
 
       if (updated.count !== 1) {
+        const latestPayment = await tx.payment.findUnique({
+          where: { id: paymentId },
+          select: { status: true, expiresAt: true },
+        })
+        if (latestPayment?.status === PaymentStatus.PENDING &&
+          latestPayment.expiresAt &&
+          latestPayment.expiresAt.getTime() <= Date.now()) {
+          throw new Error('PAYMENT_EXPIRED')
+        }
         throw new Error('PAYMENT_ALREADY_PROCESSED')
       }
 
@@ -290,25 +335,7 @@ export async function PATCH(request: NextRequest) {
 
         newBalance = wallet?.balance ?? null
 
-        await tx.notification.create({
-          data: {
-            userId: payment.userId,
-            type: 'PAYMENT_APPROVED',
-            title: 'Pembayaran Disetujui',
-            message: `${payment.package.coins} koin berhasil ditambahkan ke akun Anda.`,
-          },
-        })
       } else {
-        await tx.notification.create({
-          data: {
-            userId: payment.userId,
-            type: 'PAYMENT_REJECTED',
-            title: 'Pembayaran Ditolak',
-            message:
-              adminNote ||
-              'Pembayaran Anda ditolak. Silakan hubungi admin.',
-          },
-        })
       }
 
       await tx.auditLog.create({
@@ -340,6 +367,25 @@ export async function PATCH(request: NextRequest) {
       }
     })
 
+    try {
+      const notificationType = action === 'APPROVE' ? 'PAYMENT_APPROVED' : 'PAYMENT_REJECTED'
+      const shouldNotify = await shouldSendNotification(payment.userId, notificationType)
+      if (shouldNotify) {
+        await prisma.notification.create({
+          data: {
+            userId: payment.userId,
+            type: notificationType,
+            title: action === 'APPROVE' ? 'Pembayaran Disetujui' : 'Pembayaran Ditolak',
+            message: action === 'APPROVE'
+              ? `${payment.package.coins} koin berhasil ditambahkan ke akun Anda.`
+              : adminNote || 'Pembayaran Anda ditolak. Silakan hubungi admin.',
+          },
+        })
+      }
+    } catch (notificationError) {
+      console.error('ADMIN_PAYMENT_NOTIFICATION_ERROR:', notificationError)
+    }
+
     return NextResponse.json({
       success: true,
       message:
@@ -353,6 +399,20 @@ export async function PATCH(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (error instanceof Error && error.message === 'ADMIN_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Izin Admin sudah tidak tersedia.' },
+        { status: 403 }
+      )
+    }
+
+    if (error instanceof Error && error.message === 'PAYMENT_EXPIRED') {
+      return NextResponse.json(
+        { success: false, message: 'Masa pembayaran sudah berakhir.' },
+        { status: 409 }
+      )
+    }
+
     if (
       error instanceof Error &&
       error.message === 'PAYMENT_ALREADY_PROCESSED'

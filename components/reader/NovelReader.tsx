@@ -10,6 +10,8 @@ type NovelReaderProps = {
   title?: string
   content?: string
   backHref?: string
+  previousChapterHref?: string | null
+  nextChapterHref?: string | null
 }
 
 function clampProgress(value: number): number {
@@ -23,10 +25,14 @@ export default function NovelReader({
   title = 'Novel',
   content = '',
   backHref = '/discover',
+  previousChapterHref = null,
+  nextChapterHref = null,
 }: NovelReaderProps) {
   const [fontSize, setFontSize] = useState(18)
   const [lineHeight, setLineHeight] = useState(1.8)
   const [fontFamily, setFontFamily] = useState<'times' | 'cambria' | 'lucida'>('times')
+  const [controlsVisible, setControlsVisible] = useState(true)
+  const [readingProgress, setReadingProgress] = useState(0)
 
   const articleRef = useRef<HTMLElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -296,6 +302,11 @@ export default function NovelReader({
         const progress = clampProgress(Number(result?.data?.progress ?? 0))
         if (cancelled || progress <= 0) return
 
+        // Keep the restored position as the lower bound for later saves.
+        // This prevents a delayed scroll event from overwriting the saved progress.
+        maxProgressRef.current = Math.max(maxProgressRef.current, progress)
+        lastSavedRef.current = Math.max(lastSavedRef.current ?? 0, progress)
+
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         })
@@ -323,20 +334,58 @@ export default function NovelReader({
     }
   }, [seriesId, chapterId])
 
+  useEffect(() => {
+    const updateProgress = () => {
+      const article = articleRef.current
+      if (!article) return
+      const rect = article.getBoundingClientRect()
+      const contentTop = rect.top + window.scrollY
+      const distance = Math.max(1, article.scrollHeight - window.innerHeight)
+      const offset = Math.max(0, Math.min(distance, window.scrollY + window.innerHeight - contentTop))
+      setReadingProgress(clampProgress((offset / distance) * 100))
+    }
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
+    }
+  }, [content])
+
+  useEffect(() => {
+    if (!controlsVisible) return
+    let timer: ReturnType<typeof setTimeout>
+    const resetTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setControlsVisible(false), 5000)
+    }
+    resetTimer()
+    window.addEventListener('scroll', resetTimer, { passive: true })
+    window.addEventListener('touchstart', resetTimer, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', resetTimer)
+      window.removeEventListener('touchstart', resetTimer)
+    }
+  }, [controlsVisible])
+
   const paragraphs = content
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
 
   return (
-    <main className="min-h-screen bg-[#101d2b] font-times text-white">
-      <header className="sticky top-0 z-50 border-b border-sky-100/10 bg-[#192838]/95 px-3 py-2.5 sm:px-4">
+    <main className="min-h-screen bg-[#302331] font-times text-white selection:bg-sky-200/30">
+      <div className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-white/10"><div className="h-full bg-sky-200 transition-[width] duration-150" style={{ width: String(readingProgress) + '%' }} /></div>
+      {!controlsVisible && <button type="button" onClick={() => setControlsVisible(true)} className="fixed right-3 top-3 z-[80] rounded-full border border-slate-100/20 bg-[#382b37]/95 px-3 py-2 text-xs text-slate-100 shadow-lg backdrop-blur-xl">Tampilkan kontrol</button>}
+      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-slate-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-center gap-3">
             <Link
               href={backHref}
               aria-label="Kembali ke detail karya"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-100/10 bg-sky-100/[0.06] text-white/75 transition hover:bg-sky-100/[0.12] hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100/10 bg-slate-100/[0.06] text-white/75 transition hover:bg-slate-100/[0.12] hover:text-white"
             >
               <ArrowLeft size={18} />
             </Link>
@@ -357,7 +406,7 @@ export default function NovelReader({
               onClick={() =>
                 setFontSize((value) => Math.max(14, value - 1))
               }
-              className="rounded-lg border border-sky-100/10 bg-sky-100/[0.06] px-3 py-2 text-xs text-sky-100"
+              className="rounded-lg border border-slate-100/10 bg-slate-100/[0.06] px-3 py-2 text-xs text-slate-100"
             >
               A-
             </button>
@@ -367,7 +416,7 @@ export default function NovelReader({
               onClick={() =>
                 setFontSize((value) => Math.min(28, value + 1))
               }
-              className="rounded-lg border border-sky-100/10 bg-sky-100/[0.06] px-3 py-2 text-xs text-sky-100"
+              className="rounded-lg border border-slate-100/10 bg-slate-100/[0.06] px-3 py-2 text-xs text-slate-100"
             >
               A+
             </button>
@@ -377,8 +426,8 @@ export default function NovelReader({
               onClick={() => setFontFamily('times')}
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'times'
-                  ? 'bg-sky-200 text-[#101d2b]'
-                  : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
+                  ? 'bg-sky-200 text-[#241d27]'
+                  : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'
               }`}
             >
               Times New Roman
@@ -389,18 +438,32 @@ export default function NovelReader({
               onClick={() => setFontFamily('cambria')}
               className={`rounded-lg px-3 py-2 text-xs ${
                 fontFamily === 'cambria'
-                  ? 'bg-sky-200 text-[#101d2b]'
-                  : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'
+                  ? 'bg-sky-200 text-[#241d27]'
+                  : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'
               }`}
             >
               Cambria
             </button>
-            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-sky-200 text-[#101d2b]' : 'border border-sky-100/10 bg-sky-100/[0.06] text-white/65'}`}>
+            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-sky-200 text-[#241d27]' : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'}`}>
               Lucida Bright
             </button>
           </div>
+          {(previousChapterHref || nextChapterHref) && (
+            <nav aria-label="Navigasi chapter" className="mt-2 flex items-center gap-2">
+              {previousChapterHref ? (
+                <Link href={previousChapterHref} className="flex-1 rounded-lg border border-slate-100/15 bg-slate-100/[0.05] px-3 py-2 text-center text-xs text-slate-100 transition hover:bg-slate-100/10">
+                  Chapter sebelumnya
+                </Link>
+              ) : <span className="flex-1" />}
+              {nextChapterHref ? (
+                <Link href={nextChapterHref} className="flex-1 rounded-lg bg-sky-200 px-3 py-2 text-center text-xs font-semibold text-[#241d27] transition hover:bg-slate-100">
+                  Chapter berikutnya
+                </Link>
+              ) : <span className="flex-1" />}
+            </nav>
+          )}
         </div>
-      </header>
+      </header>}
 
       <article
         ref={articleRef}
@@ -422,14 +485,14 @@ export default function NovelReader({
             </p>
           ))
         ) : (
-          <p className="rounded-2xl border border-sky-100/10 bg-sky-100/[0.04] p-5 text-center font-sans text-sm text-white/40">
+          <p className="rounded-2xl border border-slate-100/10 bg-slate-100/[0.04] p-5 text-center font-sans text-sm text-white/40">
             Isi chapter belum tersedia.
           </p>
         )}
       </article>
 
-      <div className="mx-auto max-w-[680px] px-5 pb-8 sm:px-8">
-        <div className="rounded-2xl border border-sky-100/10 bg-[#192838]/80 p-4">
+      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="mx-auto max-w-[680px] px-5 pb-10 sm:px-8">
+        <div className="rounded-2xl border border-slate-100/10 bg-[#382b37]/80 p-4">
           <div className="mb-3 flex items-center justify-between">
             <label
               htmlFor="novel-line-height"
@@ -437,7 +500,7 @@ export default function NovelReader({
             >
               Jarak baris
             </label>
-            <span className="text-xs tabular-nums text-sky-100/65">
+            <span className="text-xs tabular-nums text-slate-100/65">
               {lineHeight.toFixed(1)}
             </span>
           </div>
@@ -455,7 +518,7 @@ export default function NovelReader({
             className="w-full accent-sky-200"
           />
         </div>
-      </div>
+      </div>}
     </main>
   )
 }

@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { Prisma } from '@prisma/client'
-import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -64,8 +63,6 @@ export async function POST(req: Request) {
       )
     }
 
-    const isUnlimited = await hasUnlimitedCoins(userId)
-
     const chapter = await prisma.chapter.findUnique({
       where: { id: chapterId },
       include: {
@@ -97,9 +94,23 @@ export async function POST(req: Request) {
       )
     }
 
+    const currentAccount = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        isBanned: true,
+        role: true,
+        userRoles: { select: { role: true } },
+      },
+    })
+    if (!currentAccount || currentAccount.isBanned) {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak dapat membuka chapter.' },
+        { status: 403 }
+      )
+    }
     const roles = new Set([
-      session.user.role,
-      ...(Array.isArray(session.user.roles) ? session.user.roles : []),
+      currentAccount.role,
+      ...currentAccount.userRoles.map((item) => item.role),
     ])
     const isPrivileged = roles.has('ADMIN') || roles.has('FOUNDER')
     const isOwner =
@@ -138,27 +149,51 @@ export async function POST(req: Request) {
 
     const cost = Math.max(0, chapter.coinPrice)
 
-    if (!chapter.isPremium && !chapter.isLocked) {
-      await prisma.chapterEntitlement.upsert({
-        where: { userId_chapterId: { userId, chapterId } },
-        create: { userId, chapterId },
-        update: {},
-      })
+    if ((!chapter.isPremium && !chapter.isLocked) || cost === 0) {
+      const unlocked = await prisma.$transaction(async (tx) => {
+        const account = await tx.user.findUnique({
+          where: { id: userId },
+          select: { isBanned: true },
+        })
+        if (!account || account.isBanned) return false
 
-      return NextResponse.json({
-        success: true,
-        message: 'Chapter berhasil dibuka',
-        unlocked: true,
-        cost: 0,
-      })
-    }
+        const currentChapter = await tx.chapter.findUnique({
+          where: { id: chapterId },
+          select: {
+            isPublished: true,
+            isPremium: true,
+            isLocked: true,
+            coinPrice: true,
+            series: { select: { published: true, is18Plus: true } },
+          },
+        })
 
-    if (cost === 0) {
-      await prisma.chapterEntitlement.upsert({
-        where: { userId_chapterId: { userId, chapterId } },
-        create: { userId, chapterId },
-        update: {},
-      })
+        if (
+          !currentChapter ||
+          !currentChapter.isPublished ||
+          !currentChapter.series.published ||
+          currentChapter.series.is18Plus
+        ) return false
+
+        if (
+          (currentChapter.isPremium || currentChapter.isLocked) &&
+          currentChapter.coinPrice > 0
+        ) return false
+
+        await tx.chapterEntitlement.upsert({
+          where: { userId_chapterId: { userId, chapterId } },
+          create: { userId, chapterId },
+          update: {},
+        })
+        return true
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+
+      if (!unlocked) {
+        return NextResponse.json(
+          { success: false, message: 'Status chapter berubah. Muat ulang sebelum mencoba lagi.' },
+          { status: 409 }
+        )
+      }
 
       return NextResponse.json({
         success: true,
@@ -169,6 +204,43 @@ export async function POST(req: Request) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      const currentChapter = await tx.chapter.findUnique({
+        where: { id: chapterId },
+        select: {
+          isPublished: true,
+          isPremium: true,
+          isLocked: true,
+          coinPrice: true,
+          series: { select: { published: true, is18Plus: true } },
+        },
+      })
+      if (
+        !currentChapter ||
+        !currentChapter.isPublished ||
+        !currentChapter.series.published ||
+        currentChapter.series.is18Plus
+      ) throw new Error('CHAPTER_UNAVAILABLE')
+      if (
+        currentChapter.isPremium !== chapter.isPremium ||
+        currentChapter.isLocked !== chapter.isLocked ||
+        currentChapter.coinPrice !== chapter.coinPrice
+      ) throw new Error('CHAPTER_CHANGED')
+
+      const account = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      if (!account || account.isBanned) throw new Error('CHAPTER_UNLOCK_ACCESS_REVOKED')
+      const transactionRoles = new Set([
+        account.role,
+        ...account.userRoles.map((item) => item.role),
+      ])
+      const currentIsUnlimited = transactionRoles.has('FOUNDER')
+
       const existing = await tx.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
@@ -186,7 +258,7 @@ export async function POST(req: Request) {
         }
       }
 
-      if (isUnlimited) {
+      if (currentIsUnlimited) {
         await tx.coinWallet.upsert({ where: { userId }, create: { userId, balance: 0 }, update: {} })
       } else {
         const walletUpdate = await tx.coinWallet.updateMany({
@@ -207,9 +279,11 @@ export async function POST(req: Request) {
         data: {
           userId,
           type: 'PURCHASE',
-          amount: -cost,
+          // Founder access is unlimited and must not create a negative
+          // ledger entry for Coins that were never deducted.
+          amount: currentIsUnlimited ? 0 : -cost,
           balance: wallet.balance,
-          description: `${isUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
+          description: `${currentIsUnlimited ? 'Founder unlimited · ' : ''}Unlock chapter ${chapter.chapterNumber} - ${chapter.series.title}`,
           referenceId: chapter.id,
         },
       })
@@ -225,7 +299,10 @@ export async function POST(req: Request) {
 
       const creatorProfile = chapter.series.creator
 
+      // Founder unlocks use unlimited virtual Coins and do not represent
+      // a paid purchase, so they must not create payable Creator earnings.
       if (
+        !currentIsUnlimited &&
         creatorProfile &&
         creatorProfile.user.id !== userId &&
         creatorProfile.revenueSchemeKey
@@ -295,7 +372,7 @@ export async function POST(req: Request) {
       return {
         alreadyUnlocked: false,
         balance: wallet.balance,
-        isUnlimited,
+        isUnlimited: currentIsUnlimited,
         creatorCoins,
       }
     })
@@ -314,13 +391,32 @@ export async function POST(req: Request) {
       message: 'Chapter berhasil dibuka',
       unlocked: true,
       alreadyUnlocked: false,
-      cost,
+      cost: result.isUnlimited ? 0 : cost,
       balance: result.balance,
       isUnlimited: result.isUnlimited,
       creatorCoins: result.creatorCoins,
     })
   } catch (error) {
     console.error('POST /api/chapters/unlock error:', error)
+
+    if (error instanceof Error && error.message === 'CHAPTER_UNAVAILABLE') {
+      return NextResponse.json(
+        { success: false, message: 'Chapter tidak tersedia atau belum diterbitkan.' },
+        { status: 404 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_CHANGED') {
+      return NextResponse.json(
+        { success: false, message: 'Harga atau status chapter berubah. Muat ulang sebelum mencoba lagi.' },
+        { status: 409 }
+      )
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_UNLOCK_ACCESS_REVOKED') {
+      return NextResponse.json(
+        { success: false, message: 'Akun tidak lagi memiliki akses untuk membuka chapter.' },
+        { status: 403 }
+      )
+    }
 
     if (
       error instanceof Error &&

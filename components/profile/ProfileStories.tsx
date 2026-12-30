@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Eye, Lock, Users, X } from 'lucide-react'
 
 type StoryItem = {
@@ -78,11 +78,51 @@ export default function ProfileStories({
     void openStory(next)
   }
 
+  useEffect(() => {
+    if (activeIndex === null) return
+    const currentIndex = activeIndex
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setActiveIndex(null)
+        return
+      }
+
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+
+      event.preventDefault()
+      const target = currentIndex + (event.key === 'ArrowRight' ? 1 : -1)
+      const nextStory = stories[target]
+
+      if (!nextStory) {
+        setActiveIndex(null)
+        return
+      }
+
+      setActiveIndex(target)
+      setLoadingView(true)
+      void fetch(`/api/stories/${encodeURIComponent(nextStory.id)}/view`, {
+        method: 'POST',
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data?.success && typeof data.viewCount === 'number') {
+            setViewCounts(current => ({ ...current, [nextStory.id]: data.viewCount }))
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setLoadingView(false))
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeIndex, stories])
+
   if (!stories.length) {
     if (!isOwner) return null
 
     return (
-      <section className="mt-7 rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/65 p-4">
+      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white">Story</h2>
@@ -90,7 +130,7 @@ export default function ProfileStories({
           </div>
           <a
             href="/discover/stories/create"
-            className="rounded-xl bg-[#A8C9EE] px-3 py-2 text-xs font-semibold text-[#192838]"
+            className="rounded-xl bg-[#B8CDE2] px-3 py-2 text-xs font-semibold text-[#241d27]"
           >
             Buat Story
           </a>
@@ -103,7 +143,7 @@ export default function ProfileStories({
 
   return (
     <>
-      <section className="mt-7 rounded-2xl border border-[#A8C9EE]/10 bg-[#22364B]/65 p-4 backdrop-blur-xl">
+      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4 backdrop-blur-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-white">Story</h2>
@@ -115,7 +155,7 @@ export default function ProfileStories({
           {isOwner && (
             <a
               href="/settings/story-privacy"
-              className="text-xs text-[#A8C9EE] hover:text-white"
+              className="text-xs text-[#B8CDE2] hover:text-white"
             >
               Atur privasi
             </a>
@@ -128,10 +168,11 @@ export default function ProfileStories({
               key={story.id}
               type="button"
               onClick={() => void openStory(index)}
-              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center"
+              aria-label={`Buka Story ${index + 1} dari ${stories.length}`}
+              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2] focus-visible:ring-offset-4 focus-visible:ring-offset-[#1B2A3D]"
             >
-              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#A8C9EE] p-1">
-                <span className="block h-full w-full overflow-hidden rounded-full bg-[#172A3D]">
+              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#B8CDE2] p-1">
+                <span className="block h-full w-full overflow-hidden rounded-full bg-[#302331]">
                   {story.mediaType === 'VIDEO' ? (
                     <video
                       src={story.mediaUrl}
@@ -170,7 +211,10 @@ export default function ProfileStories({
           onClick={closeStory}
         >
           <section
-            className="relative flex h-[min(88vh,780px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#172A3D]"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Story dari ${activeStory.user.displayName || activeStory.user.username}`}
+            className="relative flex h-[min(88vh,780px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
             onClick={event => event.stopPropagation()}
           >
             <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/75 to-transparent p-4">
@@ -182,7 +226,7 @@ export default function ProfileStories({
                     className="h-9 w-9 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#304963] text-sm">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#4b3947] text-sm">
                     {activeStory.user.username.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -225,7 +269,7 @@ export default function ProfileStories({
             </div>
 
             {activeStory.caption && (
-              <p className="bg-[#172A3D] px-4 py-3 text-sm leading-6 text-white/85">
+              <p className="bg-[#302331] px-4 py-3 text-sm leading-6 text-white/85">
                 {activeStory.caption}
               </p>
             )}

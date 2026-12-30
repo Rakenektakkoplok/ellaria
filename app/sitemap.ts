@@ -10,6 +10,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/panduan`, changeFrequency: 'monthly', priority: 0.5 },
   ]
 
+  // CI builds may intentionally run without production database credentials.
+  // Keep the static sitemap available there; production still includes published
+  // series whenever DATABASE_URL is configured.
+  if (!process.env.DATABASE_URL) {
+    return staticPages
+  }
+
   try {
     const series = await prisma.series.findMany({
       where: { published: true, is18Plus: false },

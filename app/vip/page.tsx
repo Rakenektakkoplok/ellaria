@@ -37,16 +37,16 @@ export default async function VIPPage() {
   const isActive = !!vip && vip.expiresAt > now
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 pb-24 text-white">
+    <main className="min-h-screen bg-[#172536] px-3 py-5 pb-24 text-white">
       <div className="mx-auto max-w-5xl">
 
         {/* Header */}
         <div className="mb-5 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A8C9EE]/30 bg-[#A8C9EE]/10 text-2xl text-[#A8C9EE]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#B8CDE2]/30 bg-[#B8CDE2]/10 text-2xl text-[#B8CDE2]">
             VIP
           </div>
 
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-bold font-[Cambria]">
             Ellaria VIP
           </h1>
 
@@ -56,7 +56,7 @@ export default async function VIPPage() {
         </div>
 
         {/* Current Status */}
-        <section className="mb-5 rounded-xl border border-white/10 bg-[#192838]/80 p-4">
+        <section className="mb-5 rounded-xl border border-white/10 bg-[#172536]/80 p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm text-white/50">
@@ -82,7 +82,7 @@ export default async function VIPPage() {
             <div
               className={`rounded-full px-4 py-2 text-sm font-semibold ${
                 isActive
-                  ? 'bg-[#A8C9EE]/15 text-[#A8C9EE]'
+                  ? 'bg-[#B8CDE2]/15 text-[#B8CDE2]'
                   : 'bg-white/5 text-white/60'
               }`}
             >
@@ -106,10 +106,10 @@ export default async function VIPPage() {
             ].map((benefit) => (
               <div
                 key={benefit}
-                className="rounded-xl border border-white/10 bg-[#192838]/80 p-3"
+                className="rounded-xl border border-white/10 bg-[#172536]/80 p-3"
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-[#A8C9EE]">✓</span>
+                  <span className="text-[#B8CDE2]">✓</span>
                   <span className="text-sm text-white/75">
                     {benefit}
                   </span>
@@ -132,7 +132,7 @@ export default async function VIPPage() {
           </div>
 
           {plans.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-[#192838]/80 p-6 text-center">
+            <div className="rounded-xl border border-white/10 bg-[#172536]/80 p-6 text-center">
               <p className="text-white/60">
                 Belum ada paket VIP yang tersedia.
               </p>
@@ -146,10 +146,10 @@ export default async function VIPPage() {
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101d2b] p-6"
+                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#172536] p-6"
                 >
                   {plan.days >= 30 && (
-                    <div className="absolute right-4 top-4 rounded-full bg-[#A8C9EE]/10 px-3 py-1 text-xs font-semibold text-[#A8C9EE]">
+                    <div className="absolute right-4 top-4 rounded-full bg-[#B8CDE2]/10 px-3 py-1 text-xs font-semibold text-[#B8CDE2]">
                       Populer
                     </div>
                   )}
@@ -158,12 +158,12 @@ export default async function VIPPage() {
                     Paket
                   </p>
 
-                  <h3 className="mt-1 text-2xl font-bold">
+                  <h3 className="mt-1 text-2xl font-bold font-[Cambria]">
                     {plan.name}
                   </h3>
 
                   <div className="mt-5">
-                    <span className="text-2xl font-bold text-[#A8C9EE]">
+                    <span className="text-2xl font-bold font-[Cambria] text-[#B8CDE2]">
                       Rp{plan.price.toLocaleString('id-ID')}
                     </span>
                   </div>
@@ -181,7 +181,7 @@ export default async function VIPPage() {
                   <button
                     type="button"
                     disabled
-                    className="mt-6 w-full cursor-not-allowed rounded-xl bg-[#A8C9EE]/30 px-4 py-3 font-semibold text-white/50"
+                    className="mt-6 w-full cursor-not-allowed rounded-xl bg-[#B8CDE2]/30 px-4 py-3 font-semibold text-white/50"
                   >
                     Pembelian segera tersedia
                   </button>
@@ -192,7 +192,7 @@ export default async function VIPPage() {
         </section>
 
         {/* Note */}
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#101d2b] p-5">
+        <div className="mt-8 rounded-2xl border border-white/10 bg-[#172536] p-5">
           <p className="text-sm leading-6 text-white/50">
             Sistem paket VIP sudah terhubung dengan database Ellaria.
             Pembelian otomatis akan diaktifkan setelah sistem pembayaran
@@ -201,7 +201,7 @@ export default async function VIPPage() {
 
           <Link
             href="/shop"
-            className="mt-4 inline-block text-sm font-semibold text-[#A8C9EE]"
+            className="mt-4 inline-block text-sm font-semibold text-[#B8CDE2]"
           >
             Kembali ke Shop →
           </Link>

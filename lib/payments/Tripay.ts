@@ -6,7 +6,10 @@ import type {
 } from './PaymentProvider'
 
 const TRIPAY_BASE_URL =
-  process.env.TRIPAY_BASE_URL || 'https://tripay.co.id/api-sandbox'
+  process.env.TRIPAY_BASE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://tripay.co.id/api'
+    : 'https://tripay.co.id/api-sandbox')
 
 export class TripayProvider implements PaymentProvider {
   name = 'tripay'
@@ -34,6 +37,24 @@ export class TripayProvider implements PaymentProvider {
   ): Promise<PaymentResult> {
     this.ensureConfigured()
 
+    const allowedMethods = new Set([
+      'PERMATAVA', 'BNIVA', 'BRIVA', 'MANDIRIVA', 'BCASVA', 'JATIMVA',
+      'ALFAMART', 'INDOMARET', 'ALFAMIDI',
+      'OVO', 'DANA', 'SHOPEEPAY',
+      'QRIS', 'QRISC', 'QRIS2', 'QRIS_SHOPEEPAY',
+    ])
+    const requestedMethod = params.method?.trim().toUpperCase()
+    const configuredMethod =
+      process.env.TRIPAY_PAYMENT_METHOD?.trim().toUpperCase() || 'QRIS'
+    const method =
+      !requestedMethod || requestedMethod === 'BANK_TRANSFER'
+        ? configuredMethod
+        : requestedMethod
+
+    if (!allowedMethods.has(method)) {
+      throw new Error('Metode pembayaran TriPay tidak didukung Ellaria.')
+    }
+
     const signature = crypto
       .createHmac('sha256', this.privateKey)
       .update(
@@ -44,7 +65,7 @@ export class TripayProvider implements PaymentProvider {
       .digest('hex')
 
     const payload = {
-      method: params.method,
+      method,
       merchant_ref: params.merchantRef,
       amount: params.amount,
       customer_name: params.customerName,
@@ -148,18 +169,16 @@ export class TripayProvider implements PaymentProvider {
   }
 
   validateCallback(
-    payload: unknown,
+    rawBody: string,
     signature: string
   ): boolean {
     if (!signature || !this.privateKey) {
       return false
     }
 
-    const rawPayload = JSON.stringify(payload)
-
     const expectedSignature = crypto
       .createHmac('sha256', this.privateKey)
-      .update(rawPayload)
+      .update(rawBody)
       .digest('hex')
 
     if (

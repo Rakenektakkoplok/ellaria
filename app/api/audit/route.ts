@@ -45,17 +45,26 @@ export async function GET(req: Request) {
     }
 
     const url = new URL(req.url)
-    const page = Number(url.searchParams.get('page')) || 1
-    const limit = Number(url.searchParams.get('limit')) || 50
+    const requestedPage = Number(url.searchParams.get('page') || '1')
+    const requestedLimit = Number(url.searchParams.get('limit') || '50')
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, 1000000)
+      : 1
+    const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+      ? Math.min(requestedLimit, 100)
+      : 50
     const userId = url.searchParams.get('userId') || undefined
     const action = url.searchParams.get('action') || undefined
 
     const result = await AuditService.getLogs(page, limit, userId, action)
 
-    return NextResponse.json({
-      success: true,
-      data: result,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        data: result,
+      },
+      { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+    )
   } catch (error) {
     return NextResponse.json(
       { success: false, message: 'Internal server error' },

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db/prisma'
 
+export const dynamic = 'force-dynamic'
+
 type Params = {
   params: Promise<{
     slug: string
@@ -32,7 +34,7 @@ export async function GET(
             isPublished: true,
           },
           orderBy: [
-            { chapterNumber: 'desc' },
+            { chapterNumber: 'asc' },
             { createdAt: 'asc' },
             { id: 'asc' },
           ],
@@ -76,17 +78,6 @@ export async function GET(
         { status: 404 }
       )
     }
-
-    await prisma.series.update({
-      where: {
-        id: series.id,
-      },
-      data: {
-        views: {
-          increment: 1,
-        },
-      },
-    })
 
     return NextResponse.json({
       success: true,

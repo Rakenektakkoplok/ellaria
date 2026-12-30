@@ -103,7 +103,10 @@ export async function PATCH(request: Request, { params }: Context) {
           : {
               chapter: {
                 series: {
-                  ownerId: session.user.id,
+                  OR: [
+                    { ownerId: session.user.id },
+                    { creator: { is: { userId: session.user.id } } },
+                  ],
                 },
               },
             }),
@@ -139,9 +142,59 @@ export async function PATCH(request: Request, { params }: Context) {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      const changed = await tx.translationAssignment.updateMany({
+      // Recheck the actor's current roles and assignment ownership in the same
+      // transaction; an earlier ADMIN/FOUNDER session must not retain access.
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentRoles = currentActor
+        ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+        : []
+      const currentIsAdmin =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        currentRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const currentCanReview =
+        !!currentActor &&
+        !currentActor.isBanned &&
+        (currentIsAdmin || currentRoles.includes('CREATOR'))
+
+      if (!currentCanReview) {
+        return { count: 0, reason: 'ACCESS' as const }
+      }
+
+      const currentAssignment = await tx.translationAssignment.findFirst({
         where: {
           id: assignment.id,
+          status: 'SUBMITTED',
+          ...(currentIsAdmin
+            ? {}
+            : {
+                chapter: {
+                  series: {
+                    OR: [
+                      { ownerId: session.user.id },
+                      { creator: { is: { userId: session.user.id } } },
+                    ],
+                  },
+                },
+              }),
+        },
+        select: { id: true, status: true },
+      })
+
+      if (!currentAssignment) {
+        return { count: 0, reason: 'CONFLICT' as const }
+      }
+
+      const changed = await tx.translationAssignment.updateMany({
+        where: {
+          id: currentAssignment.id,
           status: 'SUBMITTED',
         },
         data: {
@@ -150,7 +203,7 @@ export async function PATCH(request: Request, { params }: Context) {
         },
       })
 
-      if (changed.count > 0) {
+      if (changed.count === 1) {
         await tx.auditLog.create({
           data: {
             userId: session.user.id,
@@ -158,7 +211,7 @@ export async function PATCH(request: Request, { params }: Context) {
             targetId: assignment.id,
             targetType: 'TRANSLATION_ASSIGNMENT',
             details: {
-              previousStatus: assignment.status,
+              previousStatus: currentAssignment.status,
               status,
               reviewNote: status === 'REVISION_REQUESTED' ? reviewNote : null,
             },
@@ -166,16 +219,21 @@ export async function PATCH(request: Request, { params }: Context) {
         })
       }
 
-      return changed
-    })
+      return { count: changed.count, reason: 'OK' as const }
+    }, { isolationLevel: 'Serializable' })
 
     if (updated.count === 0) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Status tugas sudah berubah. Muat ulang halaman.',
+          message: updated.reason === 'ACCESS'
+            ? 'Akses Creator sudah tidak tersedia.'
+            : 'Status tugas sudah berubah atau akses tidak lagi tersedia. Muat ulang halaman.',
         },
-        { status: 409 }
+        {
+          status: updated.reason === 'ACCESS' ? 403 : 409,
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        }
       )
     }
 
@@ -219,6 +277,18 @@ export async function PATCH(request: Request, { params }: Context) {
     }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
   } catch (error) {
     console.error('CREATOR_TRANSLATION_REVIEW_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Tugas sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
+      )
+    }
 
     return NextResponse.json(
       {

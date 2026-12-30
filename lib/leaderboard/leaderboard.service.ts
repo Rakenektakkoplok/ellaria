@@ -31,10 +31,21 @@ export class LeaderboardService {
         where: { lastReadAt: { gte: weekAgo } },
         _count: { _all: true },
         orderBy: [{ _count: { userId: 'desc' } }, { userId: 'asc' }],
-        take: 100,
+        take: 500,
       })
+      const activeUsers = await tx.user.findMany({
+        where: {
+          id: { in: activity.map((item) => item.userId) },
+          isBanned: false,
+        },
+        select: { id: true },
+      })
+      const activeUserIds = new Set(activeUsers.map((user) => user.id))
+      const eligibleActivity = activity
+        .filter((item) => activeUserIds.has(item.userId))
+        .slice(0, 100)
 
-      const entries = activity.map((item, index) => ({
+      const entries = eligibleActivity.map((item, index) => ({
         leaderboardId: leaderboard.id,
         userId: item.userId,
         score: item._count._all,
@@ -61,18 +72,29 @@ export class LeaderboardService {
 
         if (!plan) continue
 
+        const existingVIP = await tx.userVIP.findUnique({
+          where: { userId: entries[i].userId },
+          select: { startedAt: true, expiresAt: true },
+        })
+        const existingVIPIsActive = Boolean(existingVIP && existingVIP.expiresAt > now)
+        const startedAt = existingVIPIsActive ? existingVIP!.startedAt : now
+        const expiresAt = addDays(
+          existingVIPIsActive ? existingVIP!.expiresAt : now,
+          rewards[i].days
+        )
+
         await tx.userVIP.upsert({
           where: { userId: entries[i].userId },
           update: {
             planId: plan.id,
-            startedAt: now,
-            expiresAt: addDays(now, rewards[i].days),
+            startedAt,
+            expiresAt,
           },
           create: {
             userId: entries[i].userId,
             planId: plan.id,
-            startedAt: now,
-            expiresAt: addDays(now, rewards[i].days),
+            startedAt,
+            expiresAt,
           },
         })
 
@@ -113,7 +135,10 @@ export class LeaderboardService {
       if (activity.length === 0) return []
 
       const users = await prisma.user.findMany({
-        where: { id: { in: activity.map((item) => item.userId) } },
+        where: {
+          id: { in: activity.map((item) => item.userId) },
+          isBanned: false,
+        },
         select: {
           id: true,
           username: true,
@@ -123,18 +148,17 @@ export class LeaderboardService {
       })
       const usersById = new Map(users.map((user) => [user.id, user]))
 
-      return activity.flatMap((item, index) => {
-        const user = usersById.get(item.userId)
-        if (!user) return []
-
-        return [{
+      const eligibleActivity = activity.filter((item) => usersById.has(item.userId))
+      return eligibleActivity.map((item, index) => {
+        const user = usersById.get(item.userId)!
+        return {
           id: `reader-weekly-${item.userId}`,
           leaderboardId: 'reader-weekly',
           userId: item.userId,
           score: item._count._all,
           rank: index + 1,
           user,
-        }]
+        }
       })
     }
 

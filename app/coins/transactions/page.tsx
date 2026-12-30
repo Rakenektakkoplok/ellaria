@@ -120,20 +120,20 @@ export default function CoinTransactionsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#192838] px-3 py-5 text-slate-100">
+    <main className="min-h-screen bg-[#241d27] px-3 py-5 text-white/90">
       <div className="mx-auto max-w-4xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm text-sky-200">
+            <div className="mb-2 flex items-center gap-2 text-sm text-rose-200">
               <Coins className="h-4 w-4" />
               Ellaria Wallet
             </div>
 
-            <h1 className="text-xl font-bold md:text-2xl">
+            <h1 className="text-xl font-bold font-[Cambria] md:text-2xl">
               Riwayat Transaksi Koin
             </h1>
 
-            <p className="mt-2 text-sm text-slate-300/55">
+            <p className="mt-2 text-sm text-white/50">
               Lihat semua aktivitas koin di akunmu.
             </p>
           </div>
@@ -153,21 +153,21 @@ export default function CoinTransactionsPage() {
 
         <div className="mb-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <div className="flex items-center gap-2 text-sm text-gray-400">
+            <div className="flex items-center gap-2 text-sm text-white/45">
               <History className="h-4 w-4" />
               Total Transaksi
             </div>
-            <p className="mt-2 text-2xl font-bold">
+            <p className="mt-2 text-xl font-bold font-[Cambria]">
               {pagination.total.toLocaleString('id-ID')}
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <div className="flex items-center gap-2 text-sm text-gray-400">
+            <div className="flex items-center gap-2 text-sm text-white/45">
               <Coins className="h-4 w-4" />
               Halaman
             </div>
-            <p className="mt-2 text-2xl font-bold">
+            <p className="mt-2 text-xl font-bold font-[Cambria]">
               {pagination.totalPages > 0
                 ? `${pagination.page}/${pagination.totalPages}`
                 : '0'}
@@ -192,27 +192,27 @@ export default function CoinTransactionsPage() {
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
           <div className="border-b border-white/10 px-4 py-4">
             <h2 className="font-semibold">Aktivitas Koin</h2>
-            <p className="mt-1 text-xs text-slate-400/45">
+            <p className="mt-1 text-xs text-white/35">
               Transaksi terbaru ditampilkan lebih dahulu.
             </p>
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-3 p-12 text-gray-400">
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-white/45">
               <RefreshCw className="h-7 w-7 animate-spin" />
               <p className="text-sm">Memuat transaksi...</p>
             </div>
           ) : transactions.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center">
               <div className="mb-4 rounded-full bg-white/5 p-4">
-                <History className="h-8 w-8 text-gray-500" />
+                <History className="h-8 w-8 text-white/35" />
               </div>
 
               <h3 className="font-semibold">
                 Belum Ada Transaksi
               </h3>
 
-              <p className="mt-2 max-w-xs text-sm text-gray-500">
+              <p className="mt-2 max-w-xs text-sm text-white/35">
                 Aktivitas koinmu akan muncul di halaman ini
                 setelah ada transaksi.
               </p>
@@ -247,16 +247,16 @@ export default function CoinTransactionsPage() {
                           transaction.type}
                       </h3>
 
-                      <p className="mt-1 break-words text-xs text-gray-400">
+                      <p className="mt-1 break-words text-xs text-white/45">
                         {transaction.description ||
                           'Transaksi koin Ellaria'}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-white/35">
                         {formatDate(transaction.createdAt)}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-white/35">
                         Saldo setelah transaksi:{' '}
                         {formatCoins(transaction.balance)} koin
                       </p>
@@ -274,7 +274,7 @@ export default function CoinTransactionsPage() {
                         {formatCoins(transaction.amount)}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-white/35">
                         Koin
                       </p>
                     </div>
@@ -297,7 +297,7 @@ export default function CoinTransactionsPage() {
               Sebelumnya
             </button>
 
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-white/45">
               Halaman {pagination.page} dari {pagination.totalPages}
             </span>
 
@@ -319,7 +319,7 @@ export default function CoinTransactionsPage() {
         <div className="mt-6">
           <Link
             href="/profile"
-            className="text-sm text-[#A8C9EE] transition hover:text-[#C3DCF7]"
+            className="text-sm text-[#d9b8cf] transition hover:text-[#f3dce8]"
           >
             ← Kembali ke Profil
           </Link>

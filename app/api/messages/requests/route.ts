@@ -78,27 +78,83 @@ export async function POST(req: Request) {
     }
 
     const nextStatus = action === 'accept' ? 'ACCEPTED' : 'DECLINED'
-    const updateResult = await prisma.conversation.updateMany({
-      where: {
-        id: conversationId,
-        requestStatus: 'PENDING',
-        requesterId: { not: session.user.id },
-        participants: { some: { userId: session.user.id } },
-      },
-      data: { requestStatus: nextStatus },
-    })
+    const result = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: { isBanned: true },
+      })
+      if (!actor || actor.isBanned) return { error: 'USER_UNAVAILABLE' as const }
 
-    if (updateResult.count === 0) {
+      const conversation = await tx.conversation.findFirst({
+        where: {
+          id: conversationId,
+          isGroup: false,
+          requestStatus: 'PENDING',
+          requesterId: { not: session.user.id },
+          participants: { some: { userId: session.user.id } },
+        },
+        select: {
+          id: true,
+          requesterId: true,
+          participants: { select: { userId: true } },
+        },
+      })
+      if (!conversation || conversation.participants.length !== 2) {
+        return { error: 'NOT_FOUND' as const }
+      }
+
+      if (action === 'accept') {
+        const otherUserId = conversation.participants.find(
+          (participant) => participant.userId !== session.user.id
+        )?.userId
+        if (!otherUserId) return { error: 'NOT_FOUND' as const }
+
+        const blocked = await tx.userBlock.findFirst({
+          where: {
+            OR: [
+              { blockerId: session.user.id, blockedId: otherUserId },
+              { blockerId: otherUserId, blockedId: session.user.id },
+            ],
+          },
+          select: { id: true },
+        })
+        if (blocked) return { error: 'BLOCKED' as const }
+      }
+
+      const changed = await tx.conversation.updateMany({
+        where: {
+          id: conversation.id,
+          requestStatus: 'PENDING',
+          requesterId: { not: session.user.id },
+          participants: { some: { userId: session.user.id } },
+        },
+        data: { requestStatus: nextStatus },
+      })
+      if (changed.count !== 1) return { error: 'NOT_FOUND' as const }
+
+      return { data: { id: conversation.id, requestStatus: nextStatus } }
+    }, { isolationLevel: 'Serializable' })
+
+    if ('error' in result) {
+      if (result.error === 'USER_UNAVAILABLE') {
+        return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+      }
+      if (result.error === 'BLOCKED') {
+        return respond({ success: false, message: 'Permintaan tidak dapat diterima karena ada hubungan blokir.' }, 403)
+      }
       return respond({ success: false, message: 'Permintaan pesan tidak ditemukan atau sudah diproses.' }, 404)
     }
 
-    const updated = await prisma.conversation.findUnique({
-      where: { id: conversationId },
-      select: { id: true, requestStatus: true },
-    })
-
-    return respond({ success: true, data: updated })
+    return respond({ success: true, data: result.data })
   } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return respond({ success: false, message: 'Permintaan pesan berubah bersamaan. Muat ulang lalu coba lagi.' }, 409)
+    }
     console.error('UPDATE_DM_REQUEST_ERROR:', error)
     return respond({ success: false, message: 'Gagal memperbarui permintaan pesan.' }, 500)
   }

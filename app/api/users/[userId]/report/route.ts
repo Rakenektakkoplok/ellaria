@@ -50,35 +50,56 @@ export async function POST(req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Akun tidak ditemukan.' }, { status: 404 })
     }
 
-    const existing = await prisma.report.findFirst({
-      where: {
-        userId: reporterId,
-        targetId,
-        targetType: 'USER',
-        status: 'PENDING',
-      },
-      select: { id: true },
+    const reportResult = await prisma.$transaction(async (tx) => {
+      const currentTarget = await tx.user.findUnique({
+        where: { id: targetId },
+        select: { id: true },
+      })
+      if (!currentTarget) return { missing: true as const }
+
+      const existing = await tx.report.findFirst({
+        where: {
+          userId: reporterId,
+          targetId: currentTarget.id,
+          targetType: 'USER',
+          status: 'PENDING',
+        },
+        select: { id: true },
+      })
+
+      if (existing) return { duplicate: true as const }
+
+      const created = await tx.report.create({
+        data: {
+          userId: reporterId,
+          targetId,
+          targetType: 'USER',
+          reason: data.reason,
+          details: data.details || null,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      })
+      return { report: created }
+    }, {
+      isolationLevel: 'Serializable',
     })
 
-    if (existing) {
+    if ('missing' in reportResult) {
+      return NextResponse.json({ success: false, message: 'Akun tidak ditemukan.' }, { status: 404 })
+    }
+    if ('duplicate' in reportResult) {
       return NextResponse.json({ success: false, message: 'Laporan akun ini masih dalam peninjauan.' }, { status: 409 })
     }
 
-    const report = await prisma.report.create({
-      data: {
-        userId: reporterId,
-        targetId,
-        targetType: 'USER',
-        reason: data.details ? `${data.reason}: ${data.details}` : data.reason,
-        status: 'PENDING',
-      },
-      select: { id: true },
-    })
-
-    return NextResponse.json({ success: true, message: 'Laporan akun berhasil dikirim.', reportId: report.id }, { status: 201 })
+    return NextResponse.json({ success: true, message: 'Laporan akun berhasil dikirim.', reportId: reportResult.report.id }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, message: 'Data laporan tidak valid.' }, { status: 400 })
+    }
+
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
+      return NextResponse.json({ success: false, message: 'Laporan akun ini sedang diproses. Periksa kembali daftar laporan sebelum mencoba lagi.' }, { status: 409 })
     }
 
     console.error('CREATE USER REPORT ERROR:', error)

@@ -79,7 +79,14 @@ export async function GET(
     const series = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       select: {
         id: true,
@@ -115,6 +122,8 @@ export async function GET(
         ...series,
         genres: series.genres.map((item) => item.genre),
       },
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CREATOR_SERIES_GET_ERROR:', error)
@@ -151,7 +160,14 @@ export async function PUT(
     const existing = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       select: { id: true },
     })
@@ -163,7 +179,17 @@ export async function PUT(
       )
     }
 
-    const parsed = updateSchema.safeParse(await req.json())
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { success: false, message: 'Format perubahan series tidak valid.' },
+        { status: 400 }
+      )
+    }
+
+    const parsed = updateSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -175,48 +201,122 @@ export async function PUT(
     }
 
     const { genres, ...fields } = parsed.data
+    const uniqueGenreIds = genres ? Array.from(new Set(genres)) : null
 
-    if (genres) {
-      const uniqueGenreIds = Array.from(new Set(genres))
-      const activeGenres = await prisma.genre.findMany({
-        where: {
-          id: { in: uniqueGenreIds },
-          isActive: true,
+    const updateResult = await prisma.$transaction(async (tx) => {
+      const actor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
         },
-        select: { id: true },
       })
+      const actorRoles = actor
+        ? [actor.role, ...actor.userRoles.map((item) => item.role)]
+        : []
+      const canManageAllNow =
+        !!actor &&
+        !actor.isBanned &&
+        actorRoles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
+      const canManageNow =
+        !!actor &&
+        !actor.isBanned &&
+        (canManageAllNow || actorRoles.includes('CREATOR'))
 
-      if (activeGenres.length !== uniqueGenreIds.length) {
-        return NextResponse.json(
-          { success: false, message: 'Ada genre yang tidak tersedia.' },
-          { status: 400 }
-        )
+      if (!canManageNow) {
+        return { ok: false as const, reason: 'ACCESS' as const }
       }
 
-      await prisma.$transaction(async (tx) => {
+      const currentSeries = await tx.series.findFirst({
+        where: {
+          id: existing.id,
+          ...(canManageAllNow
+            ? {}
+            : {
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
+              }),
+        },
+        include: {
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
+      })
+
+      if (!currentSeries) {
+        return { ok: false as const, reason: 'NOT_FOUND' as const }
+      }
+      const ownerRoles = [
+        ...(currentSeries.owner ? [currentSeries.owner.role] : []),
+        ...(currentSeries.owner?.userRoles.map((item) => item.role) ?? []),
+        ...(currentSeries.creator?.user ? [currentSeries.creator.user.role] : []),
+        ...(currentSeries.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ]
+      if (ownerRoles.includes('FOUNDER') && !actorRoles.includes('FOUNDER')) {
+        return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
+      }
+
+      if (uniqueGenreIds) {
+        const activeGenres = await tx.genre.findMany({
+          where: {
+            id: { in: uniqueGenreIds },
+            isActive: true,
+          },
+          select: { id: true },
+        })
+
+        if (activeGenres.length !== uniqueGenreIds.length) {
+          return { ok: false as const, reason: 'GENRES' as const }
+        }
+
         await tx.seriesGenre.deleteMany({
-          where: { seriesId: existing.id },
+          where: { seriesId: currentSeries.id },
         })
 
         if (uniqueGenreIds.length) {
           await tx.seriesGenre.createMany({
             data: uniqueGenreIds.map((genreId) => ({
-              seriesId: existing.id,
+              seriesId: currentSeries.id,
               genreId,
             })),
           })
         }
+      }
 
-        await tx.series.update({
-          where: { id: existing.id },
-          data: fields,
-        })
-      })
-    } else {
-      await prisma.series.update({
-        where: { id: existing.id },
+      await tx.series.update({
+        where: { id: currentSeries.id },
         data: fields,
       })
+
+      return { ok: true as const }
+    }, { isolationLevel: 'Serializable' })
+
+    if (!updateResult.ok) {
+      if (updateResult.reason === 'ACCESS') {
+        return NextResponse.json(
+          { success: false, message: 'Akses Creator sudah tidak tersedia.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'FOUNDER_PROTECTED') {
+        return NextResponse.json(
+          { success: false, message: 'Karya milik Founder hanya dapat dikelola Founder.' },
+          { status: 403 }
+        )
+      }
+      if (updateResult.reason === 'GENRES') {
+        return NextResponse.json(
+          { success: false, message: 'Ada genre yang tidak tersedia.' },
+          { status: 400 }
+        )
+      }
+      return NextResponse.json(
+        { success: false, message: 'Series tidak ditemukan atau akses ditolak.' },
+        { status: 404 }
+      )
     }
 
     const updated = await prisma.series.findUnique({
@@ -251,9 +351,24 @@ export async function PUT(
             genres: updated.genres.map((item) => item.genre),
           }
         : null,
+    }, {
+      headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     })
   } catch (error) {
     console.error('CREATOR_SERIES_UPDATE_ERROR:', error)
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Series sedang diperbarui. Muat ulang lalu coba lagi.' },
+        { status: 409 }
+      )
+    }
+
     return NextResponse.json(
       { success: false, message: 'Gagal memperbarui series.' },
       { status: 500 }
@@ -282,18 +397,30 @@ export async function DELETE(
     const series = await prisma.series.findFirst({
       where: {
         id: routeParams.seriesId,
-        ...(access.canManageAll ? {} : { ownerId: session.user.id }),
+        ...(access.canManageAll
+          ? {}
+          : {
+              OR: [
+                { ownerId: session.user.id },
+                { creator: { is: { userId: session.user.id } } },
+              ],
+            }),
       },
       include: {
         chapters: { include: { images: { select: { storageKey: true } } } },
         owner: { select: { role: true, userRoles: { select: { role: true } } } },
+        creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
       },
     })
     if (!series) {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan atau akses ditolak.' }, { status: 404 })
     }
 
-    const ownerRoles = new Set<Role>(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : [])
+    const ownerRoles = new Set<Role>([
+      ...(series.owner ? [series.owner.role, ...series.owner.userRoles.map((item) => item.role)] : []),
+      ...(series.creator?.user ? [series.creator.user.role] : []),
+      ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
+    ])
     const actor = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, userRoles: { select: { role: true } } },
@@ -317,6 +444,73 @@ export async function DELETE(
 
     const storageKeys = series.chapters.flatMap((chapter) => chapter.images.map((image) => image.storageKey)).filter(Boolean)
     await prisma.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          isBanned: true,
+          role: true,
+          userRoles: { select: { role: true } },
+        },
+      })
+      const currentRoles = new Set<Role>(
+        currentActor
+          ? [currentActor.role, ...currentActor.userRoles.map((item) => item.role)]
+          : []
+      )
+      const canManageAllNow =
+        !currentActor?.isBanned &&
+        (currentRoles.has(Role.ADMIN) || currentRoles.has(Role.FOUNDER))
+      const canManageNow =
+        !currentActor?.isBanned &&
+        (canManageAllNow || currentRoles.has(Role.CREATOR))
+
+      if (!canManageNow) {
+        throw new Error('SERIES_ACCESS_REVOKED')
+      }
+
+      const currentSeries = await tx.series.findFirst({
+        where: {
+          id: series.id,
+          ...(canManageAllNow
+            ? {}
+            : {
+                OR: [
+                  { ownerId: session.user.id },
+                  { creator: { is: { userId: session.user.id } } },
+                ],
+              }),
+        },
+        select: {
+          id: true,
+          owner: { select: { role: true, userRoles: { select: { role: true } } } },
+          creator: { select: { user: { select: { role: true, userRoles: { select: { role: true } } } } } },
+        },
+      })
+
+      if (!currentSeries) {
+        throw new Error('SERIES_ACCESS_REVOKED')
+      }
+
+      const currentOwnerRoles = new Set<Role>([
+        ...(currentSeries.owner
+          ? [currentSeries.owner.role, ...currentSeries.owner.userRoles.map((item) => item.role)]
+          : []),
+        ...(currentSeries.creator?.user ? [currentSeries.creator.user.role] : []),
+        ...(currentSeries.creator?.user?.userRoles.map((item) => item.role) ?? []),
+      ])
+      if (currentOwnerRoles.has(Role.FOUNDER) && !currentRoles.has(Role.FOUNDER)) {
+        throw new Error('SERIES_OWNER_PROTECTED')
+      }
+
+      const [currentEarningsCount, currentEntitlementCount] = await Promise.all([
+        tx.creatorEarning.count({ where: { seriesId: series.id } }),
+        tx.chapterEntitlement.count({ where: { chapter: { seriesId: series.id } } }),
+      ])
+
+      if (currentEarningsCount > 0 || currentEntitlementCount > 0) {
+        throw new Error('SERIES_HAS_FINANCIAL_HISTORY')
+      }
+
       await tx.auditLog.create({
         data: {
           userId: session.user.id,
@@ -333,7 +527,7 @@ export async function DELETE(
         },
       })
       await tx.series.delete({ where: { id: series.id } })
-    })
+    }, { isolationLevel: 'Serializable' })
 
     let warning: string | null = null
     if (storageKeys.length) {
@@ -351,6 +545,37 @@ export async function DELETE(
     return NextResponse.json({ success: true, message: 'Series dan seluruh chapter berhasil dihapus.', warning })
   } catch (error) {
     console.error('CREATOR_SERIES_DELETE_ERROR:', error)
+
+    const errorCode =
+      typeof error === 'object' && error !== null && 'message' in error
+        ? String(error.message)
+        : ''
+
+    if (errorCode === 'SERIES_HAS_FINANCIAL_HISTORY') {
+      return NextResponse.json({
+        success: false,
+        code: 'SERIES_HAS_FINANCIAL_HISTORY',
+        message: 'Series memiliki riwayat pendapatan atau chapter Premium yang sudah dibuka. Jadikan Draft agar riwayat transaksi dan akses pembaca tetap aman.',
+      }, { status: 409 })
+    }
+
+    if (errorCode === 'SERIES_ACCESS_REVOKED') {
+      return NextResponse.json({ success: false, message: 'Akses Creator sudah tidak tersedia.' }, { status: 403 })
+    }
+
+    if (errorCode === 'SERIES_OWNER_PROTECTED') {
+      return NextResponse.json({ success: false, message: 'Karya milik Founder hanya dapat dihapus oleh Founder.' }, { status: 403 })
+    }
+
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2034'
+    ) {
+      return NextResponse.json({ success: false, message: 'Series sedang diperbarui. Muat ulang lalu coba lagi.' }, { status: 409 })
+    }
+
     return NextResponse.json({ success: false, message: 'Gagal menghapus series.' }, { status: 500 })
   }
 }

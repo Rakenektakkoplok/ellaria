@@ -160,7 +160,10 @@ export async function GET(_request: Request, context: RouteContext) {
         if (!image) {
           const userId = viewerIdentity?.id
           const isUploader =
-            Boolean(userId) && key.startsWith('chapters/' + userId + '-')
+            Boolean(userId) && (
+              key.startsWith('chapters/' + userId + '/') ||
+              key.startsWith('chapters/' + userId + '-')
+            )
 
           if (!isUploader && !isChapterPrivileged) {
             return NextResponse.json(
@@ -257,15 +260,16 @@ export async function GET(_request: Request, context: RouteContext) {
         file = Buffer.from(await upstream.arrayBuffer())
       }
 
-      const deliveredFile =
-        isChapterImage && viewerIdentity
-          ? await WatermarkService.applyWatermark(
-              file,
-              viewerIdentity.id,
-              viewerIdentity.username,
-              Date.now()
-            )
-          : file
+      // Never serve chapter pages without a watermark: anonymous requests
+      // must not become a simple way to bypass the per-account watermark.
+      const deliveredFile = isChapterImage
+        ? await WatermarkService.applyWatermark(
+            file,
+            viewerIdentity?.id ?? 'GUEST',
+            viewerIdentity?.username ?? 'GUEST',
+            Date.now()
+          )
+        : file
 
       return new NextResponse(new Uint8Array(deliveredFile), {
         status: 200,

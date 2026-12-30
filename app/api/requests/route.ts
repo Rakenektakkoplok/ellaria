@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { SeriesType } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 const requestSchema = z.object({
@@ -93,7 +94,7 @@ export async function GET(req: Request) {
     const page = Number(url.searchParams.get('page')) || 1
     const limit = Number(url.searchParams.get('limit')) || 20
 
-    const where: any = {}
+    const where: Prisma.RequestWhereInput = {}
     if (!roles.has('ADMIN') && !roles.has('FOUNDER')) {
       where.userId = session.user.id
     } else {
