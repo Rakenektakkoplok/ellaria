@@ -154,8 +154,8 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
         scrolled || menuOpen || profileOpen
-          ? 'border-slate-100/15 bg-[rgba(58,39,52,0.92)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
-          : 'border-slate-100/[0.10] bg-[rgba(58,39,52,0.84)] backdrop-blur-sm'
+          ? 'border-slate-100/15 bg-[rgba(35,53,73,0.94)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
+          : 'border-slate-100/[0.10] bg-[rgba(35,53,73,0.86)] backdrop-blur-sm'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -194,7 +194,7 @@ export function Navbar() {
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#3b2634] bg-sky-200 px-1 text-[9px] font-bold text-[#172536]">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#24384e] bg-sky-200 px-1 text-[9px] font-bold text-[#172536]">
                   {unreadNotifications > 9
                     ? '9+'
                     : unreadNotifications}
@@ -229,7 +229,7 @@ export function Navbar() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-slate-100/15 bg-[rgba(48,31,43,0.97)] p-2 shadow-lg backdrop-blur-md">
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-slate-100/15 bg-[rgba(29,45,63,0.98)] p-2 shadow-lg backdrop-blur-md">
                   <div className="border-b border-white/10 px-3 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {session.user?.username || 'User'}
