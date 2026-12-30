@@ -62,10 +62,13 @@ export class DuitkuProvider implements PaymentProvider {
       'T2', 'T3',
     ])
     const requestedMethod = params.method?.trim().toUpperCase()
+    const configuredMethod = process.env.DUITKU_PAYMENT_METHOD?.trim().toUpperCase()
     const paymentMethod =
       requestedMethod && supportedMethods.has(requestedMethod)
         ? requestedMethod
-        : 'SP'
+        : configuredMethod && supportedMethods.has(configuredMethod)
+          ? configuredMethod
+          : 'SP'
 
     const payload = {
       merchantCode: this.merchantCode,
@@ -180,7 +183,10 @@ export class DuitkuProvider implements PaymentProvider {
 
     if (
       typeof merchantOrderId !== 'string' ||
+      !merchantOrderId.trim() ||
       (typeof amount !== 'string' && typeof amount !== 'number') ||
+      !/^\\d+$/.test(String(amount).trim()) ||
+      !/^[a-f0-9]{64}$/i.test(signature) ||
       payload.merchantCode !== this.merchantCode ||
       !this.merchantCode ||
       !this.apiKey
