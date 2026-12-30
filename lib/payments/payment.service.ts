@@ -474,7 +474,9 @@ export class PaymentService {
         result = await provider.getPaymentStatus(payment.providerRef)
       }
 
-      if (result?.status?.toUpperCase() === 'PAID') {
+      const verifiedStatus = result?.status?.toUpperCase()
+
+      if (verifiedStatus === 'PAID') {
         if (payment.provider === 'duitku') {
           const verified = (
             result.metadata &&
@@ -499,7 +501,29 @@ export class PaymentService {
           payment.providerRef,
           payment.provider
         )
+      } else if (
+        verifiedStatus === 'EXPIRED' ||
+        verifiedStatus === 'REJECTED' ||
+        verifiedStatus === 'CANCELLED'
+      ) {
+        await prisma.payment.updateMany({
+          where: {
+            id: payment.id,
+            status: 'PENDING',
+          },
+          data: {
+            status: verifiedStatus as PrismaPaymentStatus,
+            reviewedAt: new Date(),
+          },
+        })
+      }
 
+      if (
+        verifiedStatus === 'PAID' ||
+        verifiedStatus === 'EXPIRED' ||
+        verifiedStatus === 'REJECTED' ||
+        verifiedStatus === 'CANCELLED'
+      ) {
         return await prisma.payment.findUnique({
           where: { id: paymentId },
           include: {
