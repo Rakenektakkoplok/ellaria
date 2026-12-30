@@ -1,4 +1,5 @@
 
+import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import type {
@@ -64,7 +65,7 @@ export class PaymentService {
       throw new Error('Paket tidak ditemukan')
     }
 
-    const merchantRef = `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
+    const merchantRef = `ELLARIA-${Date.now()}-${randomUUID().slice(0, 8)}`
 
     const params: CreatePaymentParams = {
       merchantRef,
