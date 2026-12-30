@@ -11,82 +11,122 @@ export class DuitkuProvider implements PaymentProvider {
   constructor() {
     this.apiKey = process.env.DUITKU_API_KEY || ''
     this.merchantCode = process.env.DUITKU_MERCHANT_CODE || ''
-    this.baseUrl = process.env.NODE_ENV === 'production' ? 'https://api.duitku.com' : 'https://sandbox.duitku.com'
+    this.baseUrl = process.env.NODE_ENV === 'production' ? 'https://passport.duitku.com' : 'https://sandbox.duitku.com'
   }
 
   async createPayment(params: CreatePaymentParams): Promise<PaymentResult> {
+    if (!this.apiKey || !this.merchantCode) {
+      throw new Error('Konfigurasi Duitku belum lengkap.')
+    }
+
     const userId = params.userId ?? 'anonymous'
-    const merchantOrderId = params.merchantRef || `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
-    // Duitku's current API requires HMAC-SHA256. Signature version 1
-    // signs merchantCode + merchantOrderId + paymentAmount.
+    const merchantOrderId =
+      params.merchantRef || `ELLARIA-${Date.now()}-${userId.slice(0, 6)}`
+
+    // Duitku API v2 inquiry uses HMAC-SHA256 V1:
+    // merchantCode + merchantOrderId + paymentAmount.
     const signature = crypto
       .createHmac('sha256', this.apiKey)
       .update(`${this.merchantCode}${merchantOrderId}${params.amount}`)
       .digest('hex')
 
-    const payload = {
-      merchantCode: this.merchantCode,
-      merchantOrderId: merchantOrderId,
-      paymentAmount: params.amount,
-      paymentMethod: 'QRIS',
-      signatureVersion: '1',
-      customerName: params.customerName || 'User',
-      customerEmail: params.customerEmail || 'user@ellaria.com',
-      customerPhone: params.customerPhone || '',
-      returnUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/success`,
-      cancelUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/cancel`,
-      callbackUrl: params.callbackUrl || process.env.PAYMENT_CALLBACK_URL || (process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/api/webhooks/duitku` : undefined),
-      signature: signature,
-      expiryPeriod: 60, // menit
+    const callbackUrl =
+      params.callbackUrl ||
+      process.env.PAYMENT_CALLBACK_URL ||
+      (process.env.NEXT_PUBLIC_APP_URL
+        ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/api/webhooks/duitku`
+        : undefined)
+
+    if (!callbackUrl) {
+      throw new Error('URL callback Duitku belum dikonfigurasi.')
     }
 
-    const response = await fetch(`${this.baseUrl}/api/v2/transaction`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: this.apiKey,
-      } as Record<string, string>,
-      body: JSON.stringify(payload),
-    })
+    const payload = {
+      merchantCode: this.merchantCode,
+      merchantOrderId,
+      paymentAmount: params.amount,
+      productDetails: params.itemName || 'Top up Ellaria Coins',
+      email: params.customerEmail || 'user@ellaria.com',
+      phoneNumber: params.customerPhone || '',
+      customerVaName: (params.customerName || 'Ellaria User').slice(0, 20),
+      paymentMethod: 'QRIS',
+      callbackUrl,
+      returnUrl:
+        params.returnUrl ||
+        (process.env.NEXT_PUBLIC_APP_URL
+          ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/payment/success`
+          : ''),
+      signatureVersion: '1',
+      signature,
+      expiryPeriod: 60,
+    }
 
-    const data = await response.json()
+    const response = await fetch(
+      `${this.baseUrl}/webapi/api/merchant/v2/inquiry`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+      }
+    )
 
-    if (!response.ok) {
-      throw new Error(`Duitku error: ${data.Message || 'Unknown error'}`)
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !['00', 0].includes(data.responseCode)) {
+      throw new Error(
+        `Duitku error: ${data.responseMessage || data.Message || 'Unknown error'}`
+      )
+    }
+
+    const paymentUrl =
+      typeof data.paymentUrl === 'string'
+        ? data.paymentUrl
+        : typeof data.PaymentUrl === 'string'
+          ? data.PaymentUrl
+          : ''
+
+    if (!paymentUrl) {
+      throw new Error('Duitku tidak mengembalikan URL pembayaran.')
     }
 
     return {
       paymentId: merchantOrderId,
-      providerReference: (data.Reference as string) || merchantOrderId,
-      paymentUrl: data.PaymentUrl,
+      // Keep the merchant order ID as the canonical local lookup key.
+      // Duitku's separate reference remains available in metadata.
+      providerReference: merchantOrderId,
+      paymentUrl,
       expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       metadata: data,
       success: true,
     }
   }
 
-  async verifyPayment(providerReference: string) {
+  async verifyPayment(merchantOrderId: string) {
+    if (!this.apiKey || !this.merchantCode || !merchantOrderId) {
+      return { status: 'PENDING' }
+    }
+
+    const signature = crypto
+      .createHmac('sha256', this.apiKey)
+      .update(`${this.merchantCode}${merchantOrderId}`)
+      .digest('hex')
+
     const response = await fetch(
-      `${this.baseUrl}/api/merchant/transactionStatus?merchantCode=${this.merchantCode}&reference=${providerReference}`,
+      `${this.baseUrl}/webapi/api/merchant/transactionStatus`,
       {
-        headers: {
-          apikey: this.apiKey,
-        },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchantCode: this.merchantCode,
+          merchantOrderId,
+          signature,
+        }),
+        cache: 'no-store',
       }
     )
 
-    const data = await response.json()
-
-    if (!response.ok) {
-      return { status: 'FAILED' }
-    }
-
-    const statusMap: Record<string, string> = {
-      '00': 'PAID',
-      '01': 'PENDING',
-      '02': 'EXPIRED',
-      '03': 'REJECTED',
-    }
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) return { status: 'PENDING' }
 
     const statusCode =
       typeof data.statusCode === 'string'
@@ -94,6 +134,12 @@ export class DuitkuProvider implements PaymentProvider {
         : typeof data.StatusCode === 'string'
           ? data.StatusCode
           : ''
+
+    const statusMap: Record<string, string> = {
+      '00': 'PAID',
+      '01': 'PENDING',
+      '02': 'EXPIRED',
+    }
 
     return {
       status: statusMap[statusCode] || 'PENDING',
