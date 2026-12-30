@@ -345,7 +345,7 @@ export default function CreatePage() {
 
   if (status === 'loading' || (status === 'authenticated' && rolesLoading)) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#382b37] text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-[#172536] text-white">
         <Loader2 className="animate-spin text-sky-200" size={28} />
       </main>
     )
@@ -353,8 +353,8 @@ export default function CreatePage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#382b37] px-4 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#382b37] p-7 text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#172536] px-4 text-white">
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#172536] p-7 text-center">
           <BookOpen className="mx-auto mb-4 text-sky-200" size={34} />
           <h1 className="text-xl font-bold">Create Studio</h1>
           <p className="mt-1 text-xs text-white/55">
@@ -373,7 +373,7 @@ export default function CreatePage() {
 
   if (!canCreate && !canTranslate) {
     return (
-      <main className="min-h-screen bg-[#382b37] px-3 pb-28 pt-4 text-white md:pb-10">
+      <main className="min-h-screen bg-[#172536] px-3 pb-28 pt-4 text-white md:pb-10">
         <div className="mx-auto max-w-4xl">
           <header className="mb-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/70">
@@ -480,7 +480,7 @@ export default function CreatePage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#382b37] px-3 pb-28 pt-4 text-white md:pb-10">
+    <main className="min-h-screen bg-[#172536] px-3 pb-28 pt-4 text-white md:pb-10">
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -601,7 +601,7 @@ export default function CreatePage() {
                   return (
                     <div
                       key={item.label}
-                      className="rounded-2xl border border-sky-200/10 bg-[#382b37]/80 p-4"
+                      className="rounded-2xl border border-sky-200/10 bg-[#172536]/80 p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-white/55">
@@ -621,7 +621,7 @@ export default function CreatePage() {
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-[#382b37]/60 p-4">
+                <div className="rounded-xl border border-white/10 bg-[#172536]/60 p-4">
                   <div className="flex items-center gap-2 text-xs text-white/50">
                     <ShoppingBag size={15} />
                     Total penjualan
@@ -634,7 +634,7 @@ export default function CreatePage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#382b37]/60 p-4">
+                <div className="rounded-xl border border-white/10 bg-[#172536]/60 p-4">
                   <div className="flex items-center gap-2 text-xs text-white/50">
                     <RotateCcw size={15} />
                     Coin dibalikkan
@@ -690,19 +690,19 @@ export default function CreatePage() {
                       <button key={tab.value} type="button" onClick={() => setSeriesKind(tab.value)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${seriesKind === tab.value ? 'border-sky-200/35 bg-sky-200/15 text-slate-100 shadow-sm' : 'border-white/10 bg-white/[0.03] text-white/55 hover:bg-white/[0.07]'}`}>{tab.label} <span className="ml-1 opacity-65">{tab.value === 'ALL' ? series.length : series.filter((item) => tab.value === 'NOVEL' ? item.type === 'NOVEL' : item.type !== 'NOVEL').length}</span></button>
                     ))}
                   </div>
-                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#382b37] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-sky-200/40" />
+                  <input value={seriesSearch} onChange={(event) => setSeriesSearch(event.target.value)} placeholder="Cari judul karya..." className="w-full rounded-xl border border-white/10 bg-[#172536] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-sky-200/40" />
                 </div>
               )}
 
               {loading ? (
-                <div className="flex min-h-40 items-center justify-center rounded-2xl border border-white/10 bg-[#382b37]/70">
+                <div className="flex min-h-40 items-center justify-center rounded-2xl border border-white/10 bg-[#172536]/70">
                   <Loader2
                     className="animate-spin text-sky-200"
                     size={24}
                   />
                 </div>
               ) : series.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 bg-[#382b37]/60 px-5 py-12 text-center">
+                <div className="rounded-2xl border border-dashed border-white/15 bg-[#172536]/60 px-5 py-12 text-center">
                   <BookOpen
                     className="mx-auto mb-4 text-sky-200/70"
                     size={34}
@@ -823,7 +823,7 @@ export default function CreatePage() {
 
             <Link
               href="/translator"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-sky-200/15 bg-[#382b37]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#453343]"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-sky-200/15 bg-[#172536]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#453343]"
             >
               <div className="flex min-w-0 items-center gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
@@ -852,7 +852,7 @@ export default function CreatePage() {
 
             <Link
               href="/admin/dashboard"
-              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#382b37]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#453343]"
+              className="group flex items-center justify-between rounded-2xl border border-white/10 bg-[#172536]/80 p-5 transition hover:border-sky-200/30 hover:bg-[#453343]"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-200/10 text-sky-200">
@@ -887,7 +887,7 @@ export default function CreatePage() {
 
       {showForm && (
         <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#382b37] p-5 shadow-2xl sm:rounded-2xl">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#172536] p-5 shadow-2xl sm:rounded-2xl">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold">Buat Komik Baru</h2>
@@ -918,7 +918,7 @@ export default function CreatePage() {
                     updateForm('title', event.target.value)
                   }
                   placeholder="Masukkan judul komik"
-                  className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -932,7 +932,7 @@ export default function CreatePage() {
                     updateForm('alternativeTitle', event.target.value)
                   }
                   placeholder="Judul lain (opsional)"
-                  className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -947,7 +947,7 @@ export default function CreatePage() {
                     updateForm('description', event.target.value)
                   }
                   placeholder="Ceritakan sedikit tentang komik ini..."
-                  className="w-full resize-y rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                  className="w-full resize-y rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
 
@@ -962,7 +962,7 @@ export default function CreatePage() {
                       updateForm('author', event.target.value)
                     }
                     placeholder="Nama penulis"
-                    className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                   />
                 </div>
 
@@ -976,7 +976,7 @@ export default function CreatePage() {
                       updateForm('artist', event.target.value)
                     }
                     placeholder="Nama artist"
-                    className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                   />
                 </div>
               </div>
@@ -991,7 +991,7 @@ export default function CreatePage() {
                     onChange={(event) =>
                       updateForm('type', event.target.value)
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
                   >
                     <option value="MANHWA">Manhwa</option>
                     <option value="MANGA">Manga</option>
@@ -1010,7 +1010,7 @@ export default function CreatePage() {
                     onChange={(event) =>
                       updateForm('status', event.target.value)
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
+                    className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none focus:border-sky-200/50"
                   >
                     <option value="ONGOING">Ongoing</option>
                     <option value="COMPLETED">Completed</option>
@@ -1025,9 +1025,9 @@ export default function CreatePage() {
                   value={genreSearch}
                   onChange={(event) => setGenreSearch(event.target.value)}
                   placeholder="Cari genre, misalnya Action atau Romance..."
-                  className="w-full rounded-xl border border-white/10 bg-[#382b37] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
+                  className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
-                <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#382b37] p-2">
+                <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#172536] p-2">
                   <div className="flex flex-wrap gap-2">
                     {genres.filter((genre) => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map((genre) => {
                       const selected = selectedGenres.includes(genre.id)
