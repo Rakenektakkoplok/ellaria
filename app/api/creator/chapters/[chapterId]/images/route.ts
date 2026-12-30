@@ -688,6 +688,26 @@ export async function DELETE(
       if (!image) return null
 
       await tx.chapterImage.delete({ where: { id: image.id } })
+
+      // Compact page numbers after deletion so the chapter never displays gaps.
+      const remaining = await tx.chapterImage.findMany({
+        where: { chapterId: routeParams.chapterId },
+        orderBy: [{ pageNumber: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      })
+      for (let index = 0; index < remaining.length; index++) {
+        await tx.chapterImage.update({
+          where: { id: remaining[index].id },
+          data: { pageNumber: 1000000 + index },
+        })
+      }
+      for (let index = 0; index < remaining.length; index++) {
+        await tx.chapterImage.update({
+          where: { id: remaining[index].id },
+          data: { pageNumber: index + 1 },
+        })
+      }
+
       return image
     }, { isolationLevel: 'Serializable' })
 
