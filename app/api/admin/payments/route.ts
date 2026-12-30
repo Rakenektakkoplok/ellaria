@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { PaymentStatus, Role } from '@prisma/client'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions)
@@ -323,25 +324,7 @@ export async function PATCH(request: NextRequest) {
 
         newBalance = wallet?.balance ?? null
 
-        await tx.notification.create({
-          data: {
-            userId: payment.userId,
-            type: 'PAYMENT_APPROVED',
-            title: 'Pembayaran Disetujui',
-            message: `${payment.package.coins} koin berhasil ditambahkan ke akun Anda.`,
-          },
-        })
       } else {
-        await tx.notification.create({
-          data: {
-            userId: payment.userId,
-            type: 'PAYMENT_REJECTED',
-            title: 'Pembayaran Ditolak',
-            message:
-              adminNote ||
-              'Pembayaran Anda ditolak. Silakan hubungi admin.',
-          },
-        })
       }
 
       await tx.auditLog.create({
@@ -372,6 +355,25 @@ export async function PATCH(request: NextRequest) {
         balance: newBalance,
       }
     })
+
+    try {
+      const notificationType = action === 'APPROVE' ? 'PAYMENT_APPROVED' : 'PAYMENT_REJECTED'
+      const shouldNotify = await shouldSendNotification(payment.userId, notificationType)
+      if (shouldNotify) {
+        await prisma.notification.create({
+          data: {
+            userId: payment.userId,
+            type: notificationType,
+            title: action === 'APPROVE' ? 'Pembayaran Disetujui' : 'Pembayaran Ditolak',
+            message: action === 'APPROVE'
+              ? `${payment.package.coins} koin berhasil ditambahkan ke akun Anda.`
+              : adminNote || 'Pembayaran Anda ditolak. Silakan hubungi admin.',
+          },
+        })
+      }
+    } catch (notificationError) {
+      console.error('ADMIN_PAYMENT_NOTIFICATION_ERROR:', notificationError)
+    }
 
     return NextResponse.json({
       success: true,
