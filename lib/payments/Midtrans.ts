@@ -57,7 +57,10 @@ export class MidtransProvider implements PaymentProvider {
 
     return {
       paymentId: orderId,
-      providerReference: (data.transaction_id as string) || orderId,
+      // Webhook identifies Midtrans transactions by order_id. Keep the same
+      // canonical reference in the payment row so callback processing and
+      // status verification can locate the pending payment.
+      providerReference: orderId,
       paymentUrl: (data.redirect_url as string) || (data.payment_url as string) || undefined,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       metadata: data,
