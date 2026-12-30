@@ -28,9 +28,16 @@ export default function ChapterList({ slug, chapters }: ChapterListProps) {
   const [query, setQuery] = useState('')
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
   const filteredChapters = useMemo(() => {
+    // Sort locally as a final guard so the visible order stays stable even
+    // when the data source returns rows in a different order.
+    const ordered = [...chapters].sort((a, b) =>
+      a.chapterNumber - b.chapterNumber ||
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() ||
+      a.id.localeCompare(b.id)
+    )
     const normalized = query.trim().toLocaleLowerCase('id-ID')
-    if (!normalized) return chapters
-    return chapters.filter((chapter) =>
+    if (!normalized) return ordered
+    return ordered.filter((chapter) =>
       [String(chapter.chapterNumber), chapter.title ?? '']
         .some((value) => value.toLocaleLowerCase('id-ID').includes(normalized))
     )
