@@ -146,8 +146,8 @@ export default function CreatorTranslationsPage() {
   }
 
   function statusClass(status: string) {
-    if (status === 'SUBMITTED') return 'border-[#e7a9c6]/20 bg-[#e7a9c6]/10 text-[#f3dce8]'
-    if (status === 'IN_PROGRESS') return 'border-[#e7a9c6]/20 bg-[#e7a9c6]/10 text-[#f3dce8]'
+    if (status === 'SUBMITTED') return 'border-[#B8CDE2]/20 bg-[#B8CDE2]/10 text-[#DCE7F2]'
+    if (status === 'IN_PROGRESS') return 'border-[#B8CDE2]/20 bg-[#B8CDE2]/10 text-[#DCE7F2]'
     if (status === 'APPROVED') return 'border-emerald-200/20 bg-emerald-200/10 text-emerald-100'
     if (status === 'REVISION_REQUESTED') return 'border-amber-200/20 bg-amber-200/10 text-amber-100'
     return 'border-white/10 bg-white/[0.05] text-white/55'
@@ -262,12 +262,12 @@ export default function CreatorTranslationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#302331] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#243A52] px-3 pb-24 pt-4 text-white sm:px-5">
       <div className="mx-auto max-w-7xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/create"
-            className="inline-flex items-center gap-2 text-sm text-white/50 transition hover:text-[#f3dce8]"
+            className="inline-flex items-center gap-2 text-sm text-white/50 transition hover:text-[#DCE7F2]"
           >
             <ArrowLeft size={17} />
             Creator Studio
@@ -284,13 +284,13 @@ export default function CreatorTranslationsPage() {
           </button>
         </div>
 
-        <header className="overflow-hidden rounded-2xl border border-[#f3dce8]/10 bg-gradient-to-br from-[#493747]/85 via-[#4b3947]/90 to-[#302331] p-4 shadow-md sm:p-5">
+        <header className="overflow-hidden rounded-2xl border border-[#DCE7F2]/10 bg-gradient-to-br from-[#1B2A3D]/85 via-[#243A52]/90 to-[#243A52] p-4 shadow-md sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#f3dce8]/15 bg-[#f3dce8]/10 text-[#f3dce8]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#DCE7F2]/15 bg-[#DCE7F2]/10 text-[#DCE7F2]">
               <Languages size={23} />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f3dce8]/50">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#DCE7F2]/50">
                 Ellaria Creator Workspace
               </p>
               <h1 className="mt-1 text-xl font-semibold sm:text-2xl">
@@ -338,7 +338,7 @@ export default function CreatorTranslationsPage() {
           </div>
         )}
 
-        <section className="mt-4 rounded-2xl border border-[#f3dce8]/10 bg-[#4b3947]/65 p-3 shadow-md backdrop-blur-md sm:p-4">
+        <section className="mt-4 rounded-2xl border border-[#DCE7F2]/10 bg-[#243A52]/65 p-3 shadow-md backdrop-blur-md sm:p-4">
           <div className="flex flex-col gap-3">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
@@ -346,7 +346,7 @@ export default function CreatorTranslationsPage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari judul, chapter, Translator, bahasa..."
-                className="h-10 w-full rounded-xl border border-white/10 bg-[#302331] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#f3dce8]/30"
+                className="h-10 w-full rounded-xl border border-white/10 bg-[#243A52] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-[#DCE7F2]/30"
               />
             </div>
 
@@ -365,7 +365,7 @@ export default function CreatorTranslationsPage() {
                   onClick={() => setFilter(value)}
                   className={`rounded-xl border px-3 py-2 text-xs transition ${
                     filter === value
-                      ? 'border-[#f3dce8]/25 bg-[#f3dce8]/15 text-[#fff7fa]'
+                      ? 'border-[#DCE7F2]/25 bg-[#DCE7F2]/15 text-[#fff7fa]'
                       : 'border-white/10 bg-white/[0.03] text-white/45 hover:bg-white/[0.07]'
                   }`}
                 >
@@ -376,7 +376,7 @@ export default function CreatorTranslationsPage() {
           </div>
 
           {loading ? (
-            <div className="flex min-h-56 items-center justify-center text-[#f3dce8]/70">
+            <div className="flex min-h-56 items-center justify-center text-[#DCE7F2]/70">
               <Loader2 size={25} className="animate-spin" />
             </div>
           ) : filtered.length === 0 ? (
@@ -394,7 +394,7 @@ export default function CreatorTranslationsPage() {
                   key={item.id}
                   type="button"
                   onClick={() => openAssignment(item)}
-                  className="rounded-2xl border border-white/[0.08] bg-[#302331]/65 p-4 text-left transition hover:border-[#f3dce8]/20 hover:bg-[#302331]"
+                  className="rounded-2xl border border-white/[0.08] bg-[#243A52]/65 p-4 text-left transition hover:border-[#DCE7F2]/20 hover:bg-[#243A52]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -428,7 +428,7 @@ export default function CreatorTranslationsPage() {
                         ? `Dikirim ${formatDate(item.submittedAt)}`
                         : `Diperbarui ${formatDate(item.updatedAt)}`}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[#f3dce8]/70">
+                    <span className="inline-flex items-center gap-1 text-[#DCE7F2]/70">
                       <Eye size={13} />
                       Periksa
                     </span>
@@ -441,10 +441,10 @@ export default function CreatorTranslationsPage() {
 
         {selected && (
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-5">
-            <section className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-[#f3dce8]/15 bg-[#382c39] shadow-2xl sm:rounded-3xl">
+            <section className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F2]/15 bg-[#1B2A3D] shadow-2xl sm:rounded-3xl">
               <header className="flex items-start justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#f3dce8]/50">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#DCE7F2]/50">
                     Pemeriksaan terjemahan
                   </p>
                   <h2 className="mt-1 truncate text-lg font-semibold">
@@ -473,7 +473,7 @@ export default function CreatorTranslationsPage() {
 
               <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-4 md:grid-cols-2 sm:p-5">
                 <article className="min-h-64 rounded-2xl border border-white/[0.08] bg-[#211923]/70 p-4">
-                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#f3dce8]/75">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#DCE7F2]/75">
                     <BookOpen size={15} />
                     Naskah asli
                   </div>
@@ -484,8 +484,8 @@ export default function CreatorTranslationsPage() {
                   </div>
                 </article>
 
-                <article className="min-h-64 rounded-2xl border border-[#f3dce8]/10 bg-[#4b3947]/65 p-4">
-                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#f3dce8]/75">
+                <article className="min-h-64 rounded-2xl border border-[#DCE7F2]/10 bg-[#243A52]/65 p-4">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#DCE7F2]/75">
                     <Languages size={15} />
                     Hasil terjemahan
                   </div>
@@ -521,7 +521,7 @@ export default function CreatorTranslationsPage() {
                       maxLength={5000}
                       rows={3}
                       placeholder="Jelaskan bagian yang perlu diperbaiki..."
-                      className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#211923] p-3 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#f3dce8]/30"
+                      className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#211923] p-3 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#DCE7F2]/30"
                     />
                     <div className="mt-1 text-right text-[10px] text-white/30">
                       {reviewNote.length}/5000
