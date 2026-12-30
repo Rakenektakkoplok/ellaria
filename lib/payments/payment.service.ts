@@ -475,6 +475,26 @@ export class PaymentService {
       }
 
       if (result?.status?.toUpperCase() === 'PAID') {
+        if (payment.provider === 'duitku') {
+          const verified = (
+            result.metadata &&
+            typeof result.metadata === 'object' &&
+            !Array.isArray(result.metadata)
+          )
+            ? result.metadata as Record<string, unknown>
+            : null
+          const verifiedAmount = Number(verified?.amount)
+          const verifiedOrderId = verified?.merchantOrderId
+
+          if (
+            !Number.isSafeInteger(verifiedAmount) ||
+            verifiedAmount !== payment.amount ||
+            verifiedOrderId !== payment.providerRef
+          ) {
+            return payment
+          }
+        }
+
         await this.processPaymentInternal(
           payment.providerRef,
           payment.provider
