@@ -148,6 +148,24 @@ export class LocalStorageProvider implements StorageProvider {
     return readFile(fullPath)
   }
 
+  async exists(key: string): Promise<boolean> {
+    const safeKey = this.validateKey(key)
+    const isPrivate = this.isPrivateKey(safeKey)
+    const fullPath = this.resolvePath(
+      isPrivate ? this.privateDir : this.baseDir,
+      safeKey
+    )
+
+    try {
+      const stats = await fs.promises.stat(fullPath)
+      return stats.isFile()
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOENT' || code === 'ENOTDIR') return false
+      throw error
+    }
+  }
+
   async delete(key: string): Promise<void> {
     const safeKey = this.validateKey(key)
     const isPrivate = this.isPrivateKey(safeKey)
