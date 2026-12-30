@@ -509,7 +509,10 @@ export class PaymentService {
         result = await provider.getPaymentStatus(payment.providerRef)
       }
 
-      const verifiedStatus = result?.status?.toUpperCase()
+      // Providers without a status lookup must leave the stored payment state unchanged.
+      if (!result) return payment
+
+      const verifiedStatus = result.status.toUpperCase()
 
       if (verifiedStatus === 'PAID') {
         if (payment.provider === 'duitku') {
