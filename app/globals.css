@@ -5,31 +5,31 @@
 
 @layer base {
   :root {
-    --background: #172536;
-    --foreground: #F3F7FC;
-    --primary: #B8CDE2;
-    --primary-dark: #829BB8;
+    --background: #1A0B13;
+    --foreground: #FFF3F6;
+    --primary: #F08AA8;
+    --primary-dark: #C84D72;
 
-    --glass-bg: rgba(43, 62, 82, 0.58);
-    --glass-border: rgba(177, 199, 222, 0.17);
-    --glass-highlight: rgba(225, 236, 248, 0.12);
-    --dark-400: #26384B;
-    --dark-500: #172536;
+    --glass-bg: rgba(62, 25, 42, 0.58);
+    --glass-border: rgba(226, 126, 157, 0.17);
+    --glass-highlight: rgba(255, 218, 230, 0.12);
+    --dark-400: #321522;
+    --dark-500: #1A0B13;
   }
 
   * {
-    border-color: rgba(177, 199, 222, 0.12);
+    border-color: rgba(226, 126, 157, 0.12);
   }
 
   html {
-    background: #172536;
+    background: #1A0B13;
     color-scheme: dark;
   }
 
   body {
     position: relative;
     min-height: 100vh;
-    background: #172536;
+    background: #1A0B13;
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,16 +41,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #172536;
+    background: #1A0B13;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(142, 169, 199, 0.38);
+    background: rgba(226, 106, 145, 0.38);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(185, 207, 230, 0.62);
+    background: rgba(255, 169, 193, 0.62);
   }
 }
 
@@ -61,9 +61,9 @@
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(137, 166, 197, 0.14),
-      rgba(43, 62, 82, 0.26) 48%,
-      rgba(25, 39, 55, 0.4)
+      rgba(205, 89, 130, 0.14),
+      rgba(62, 25, 42, 0.26) 48%,
+      rgba(35, 13, 24, 0.4)
     );
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -86,15 +86,15 @@
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(145, 175, 207, 0.16),
-      rgba(47, 68, 91, 0.26) 48%,
-      rgba(25, 39, 55, 0.42)
+      rgba(235, 92, 139, 0.16),
+      rgba(76, 27, 49, 0.26) 48%,
+      rgba(35, 13, 24, 0.42)
     );
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(180, 204, 230, 0.19);
+    border: 1px solid rgba(238, 151, 179, 0.19);
     box-shadow:
-      inset 0 1px 0 rgba(231, 241, 252, 0.18),
+      inset 0 1px 0 rgba(255, 225, 235, 0.18),
       0 3px 14px rgba(0, 0, 0, 0.11);
   }
 
@@ -116,13 +116,13 @@
   input,
   textarea,
   select {
-    color: #F3F7FC;
+    color: #FFF3F6;
     color-scheme: dark;
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: #AFC1D5;
+    color: #D9AAB9;
     opacity: 1;
   }
 
@@ -131,15 +131,15 @@
   input:-webkit-autofill:focus,
   textarea:-webkit-autofill,
   select:-webkit-autofill {
-    -webkit-text-fill-color: #F3F7FC !important;
-    -webkit-box-shadow: 0 0 0 1000px #26384B inset !important;
-    box-shadow: 0 0 0 1000px #26384B inset !important;
-    caret-color: #F3F7FC;
+    -webkit-text-fill-color: #FFF3F6 !important;
+    -webkit-box-shadow: 0 0 0 1000px #321522 inset !important;
+    box-shadow: 0 0 0 1000px #321522 inset !important;
+    caret-color: #FFF3F6;
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #C9D9EB, #8EAAC9);
-    color: #172536;
+    background: linear-gradient(135deg, #F47C9E, #C64B73);
+    color: #1A0B13;
     font-weight: 600;
     padding: 0.625rem 1.5rem;
     border-radius: 0.75rem;
@@ -147,24 +147,24 @@
   }
 
   .btn-primary:hover {
-    background: linear-gradient(135deg, #E3EDF8, #B7CBE2);
+    background: linear-gradient(135deg, #FFB4CA, #F5A0B9);
   }
 
   .btn-secondary {
-    background: rgba(115, 145, 178, 0.14);
+    background: rgba(199, 65, 111, 0.14);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(177, 199, 222, 0.18);
-    color: #F3F7FC;
+    border: 1px solid rgba(226, 126, 157, 0.18);
+    color: #FFF3F6;
     font-weight: 500;
     padding: 0.625rem 1.5rem;
     border-radius: 0.75rem;
-    box-shadow: inset 0 1px 0 rgba(225, 236, 248, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 218, 230, 0.12);
     transition: all 200ms;
   }
 
   .btn-secondary:hover {
-    background: rgba(133, 164, 198, 0.2);
+    background: rgba(225, 83, 132, 0.2);
   }
 }
 
@@ -189,7 +189,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(to right, #E5EEF8, #8EAAC9, #B8CDE2);
+    background: linear-gradient(to right, #FFF0F4, #C64B73, #F08AA8);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
@@ -304,7 +304,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(169, 199, 230, 0.9);
+  outline: 2px solid rgba(255, 145, 177, 0.9);
   outline-offset: 3px;
 }
 
@@ -414,43 +414,43 @@ a {
 
 @layer utilities {
   .ellaria-section-title { font-family: Cambria, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
-  .ellaria-meta { color: rgba(190, 208, 228, 0.72); font-size: 0.6875rem; line-height: 1.35; }
-  .ellaria-panel { border: 1px solid rgba(177, 199, 222, 0.17); background: rgba(43, 62, 82, 0.56); border-radius: 1rem; }
+  .ellaria-meta { color: rgba(230, 170, 190, 0.72); font-size: 0.6875rem; line-height: 1.35; }
+  .ellaria-panel { border: 1px solid rgba(226, 126, 157, 0.17); background: rgba(62, 25, 42, 0.56); border-radius: 1rem; }
 }
 
 
 /* Ellaria global UI foundation: blue-grey liquid glass, responsive and accessible. */
 @layer base {
-  html, body { background: #172536; }
+  html, body { background: #1A0B13; }
   body {
     font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: #F3F7FC;
+    color: #FFF3F6;
   }
   button, input, textarea, select { font: inherit; }
   button:disabled { cursor: not-allowed; }
   input, textarea, select {
-    border-color: rgba(177,199,222,.18);
+    border-color: rgba(226,126,157,.18);
     background-color: rgba(21,35,51,.72);
   }
-  ::selection { background: rgba(157,190,224,.32); color: #fff; }
+  ::selection { background: rgba(238,112,153,.32); color: #fff; }
 }
 @layer components {
   .glass, .glass-card, .liquid-glass, .ellaria-panel {
-    border-color: rgba(177,199,222,.18);
+    border-color: rgba(226,126,157,.18);
   }
   .btn-primary {
     background: linear-gradient(135deg,#D8E5F3,#91ABC9);
-    color: #172536;
+    color: #1A0B13;
   }
   .btn-primary:hover { background: linear-gradient(135deg,#E8F1FA,#AFC5DF); }
   .btn-secondary {
-    background: rgba(119,151,187,.14);
-    border-color: rgba(177,199,222,.2);
+    background: rgba(199,65,111,.14);
+    border-color: rgba(226,126,157,.2);
   }
-  .btn-secondary:hover { background: rgba(139,171,207,.22); }
+  .btn-secondary:hover { background: rgba(225,83,132,.22); }
 }
 main { min-width: 0; }
-main.min-h-screen { background-color: #172536; }
+main.min-h-screen { background-color: #1A0B13; }
 @media (max-width: 767px) {
   main { scroll-margin-top: 5rem; }
   main > section, main > article { min-width: 0; }
@@ -464,10 +464,27 @@ main.min-h-screen { background-color: #172536; }
   pre, code { max-width: 100%; overflow-wrap: anywhere; }
 }
 @layer utilities {
-  .ellaria-surface { background: linear-gradient(145deg,rgba(64,88,116,.42),rgba(25,41,59,.72)); border: 1px solid rgba(177,199,222,.18); backdrop-filter: blur(12px); }
-  .ellaria-muted { color: rgba(218,230,244,.62); }
+  .ellaria-surface { background: linear-gradient(145deg,rgba(105,35,62,.42),rgba(25,41,59,.72)); border: 1px solid rgba(226,126,157,.18); backdrop-filter: blur(12px); }
+  .ellaria-muted { color: rgba(241,205,216,.62); }
 }
 @media (max-width: 640px) {
   input, select, textarea { max-width: 100%; }
   .overflow-x-auto { overscroll-behavior-inline: contain; scrollbar-width: thin; }
+}
+
+
+/* Pink-red brand compatibility for older page utility classes. */
+@layer utilities {
+  [class*="bg-slate-"], [class*="bg-blue-"], [class*="bg-sky-"], [class*="bg-indigo-"], [class*="bg-cyan-"] {
+    background-color: rgba(62, 25, 42, .82) !important;
+  }
+  [class*="text-slate-"], [class*="text-blue-"], [class*="text-sky-"], [class*="text-indigo-"], [class*="text-cyan-"] {
+    color: #E6AABE !important;
+  }
+  [class*="border-slate-"], [class*="border-blue-"], [class*="border-sky-"], [class*="border-indigo-"], [class*="border-cyan-"] {
+    border-color: rgba(226, 126, 157, .24) !important;
+  }
+  [class*="ring-slate-"], [class*="ring-blue-"], [class*="ring-sky-"], [class*="ring-indigo-"], [class*="ring-cyan-"] {
+    --tw-ring-color: rgba(240, 138, 168, .5) !important;
+  }
 }
