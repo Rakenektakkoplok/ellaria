@@ -177,6 +177,12 @@ export async function POST(req: Request) {
         throw new Error('FOUNDER_CONTENT_PROTECTED')
       }
 
+      const duplicate = await tx.chapter.findFirst({
+        where: { seriesId, chapterNumber },
+        select: { id: true },
+      })
+      if (duplicate) throw new Error('CHAPTER_NUMBER_ALREADY_EXISTS')
+
       const created = await tx.chapter.create({
         data: { seriesId, chapterNumber, title, coinPrice },
       })
@@ -205,6 +211,12 @@ export async function POST(req: Request) {
     }
     if (error instanceof Error && error.message === 'SERIES_NOT_FOUND') {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan.' }, { status: 404 })
+    }
+    if (error instanceof Error && error.message === 'CHAPTER_NUMBER_ALREADY_EXISTS') {
+      return NextResponse.json(
+        { success: false, code: 'CHAPTER_NUMBER_ALREADY_EXISTS', message: 'Nomor chapter tersebut sudah digunakan dalam series ini.' },
+        { status: 409 },
+      )
     }
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
       return NextResponse.json({ success: false, message: 'Data chapter atau izin pengelola berubah bersamaan. Muat ulang lalu coba lagi.' }, { status: 409 })
