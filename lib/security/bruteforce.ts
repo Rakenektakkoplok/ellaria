@@ -11,7 +11,7 @@ export class BruteForceProtection {
    */
   static async consumeAttempt(identifier: string, ipAddress = 'unknown'): Promise<boolean> {
     return prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))`
+      await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${identifier}))) AS advisory_lock`
 
       const windowStart = new Date(Date.now() - this.WINDOW_MS)
       const attempts = await tx.loginAttempt.count({
@@ -47,7 +47,7 @@ export class BruteForceProtection {
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))`
+      await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${identifier}))) AS advisory_lock`
       await tx.loginAttempt.deleteMany({
         where: { identifier },
       })
