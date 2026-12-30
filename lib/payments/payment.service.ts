@@ -21,6 +21,22 @@ import type {
 export class PaymentService {
   private static provider?: PaymentProvider
 
+  private static createProvider(providerName: string): PaymentProvider {
+    switch (providerName.toLowerCase()) {
+      case 'midtrans':
+        return new MidtransProvider()
+      case 'xendit':
+        return new XenditProvider()
+      case 'tripay':
+        return new TripayProvider()
+      case 'duitku':
+        return new DuitkuProvider()
+      case 'manual':
+      default:
+        return new ManualQRISProvider()
+    }
+  }
+
   static getProvider(): PaymentProvider {
     if (this.provider) return this.provider
 
@@ -28,25 +44,7 @@ export class PaymentService {
       process.env.PAYMENT_PROVIDER || 'manual'
     ).toLowerCase()
 
-    switch (providerName) {
-      case 'midtrans':
-        this.provider = new MidtransProvider()
-        break
-      case 'xendit':
-        this.provider = new XenditProvider()
-        break
-      case 'tripay':
-        this.provider = new TripayProvider()
-        break
-      case 'duitku':
-        this.provider = new DuitkuProvider()
-        break
-      case 'manual':
-      default:
-        this.provider = new ManualQRISProvider()
-        break
-    }
-
+    this.provider = this.createProvider(providerName)
     return this.provider
   }
 
@@ -168,7 +166,7 @@ export class PaymentService {
       throw new Error('Provider webhook tidak didukung')
     }
 
-    const providerInstance = this.getProvider()
+    const providerInstance = this.createProvider(normalizedProvider)
 
     if (providerInstance.name.toLowerCase() !== normalizedProvider) {
       throw new Error('Provider webhook tidak cocok')
@@ -473,11 +471,7 @@ export class PaymentService {
       return payment
     }
 
-    const provider = this.getProvider()
-
-    if (provider.name.toLowerCase() !== payment.provider.toLowerCase()) {
-      return payment
-    }
+    const provider = this.createProvider(payment.provider.toLowerCase())
 
     try {
       let result:
