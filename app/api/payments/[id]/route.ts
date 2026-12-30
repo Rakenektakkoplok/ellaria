@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { PaymentService } from '@/lib/payments/payment.service'
+import { getStorageProvider } from '@/lib/storage/provider'
 import { Role } from '@prisma/client'
 
 type RouteContext = {
@@ -205,6 +206,13 @@ export async function POST(
     if (!proofPattern.test(storageKey)) {
       return NextResponse.json(
         { success: false, message: 'Bukti bukan milik akun ini.' },
+        { status: 400 }
+      )
+    }
+
+    if (!(await getStorageProvider().exists(storageKey))) {
+      return NextResponse.json(
+        { success: false, message: 'File bukti pembayaran tidak ditemukan di penyimpanan.' },
         { status: 400 }
       )
     }
