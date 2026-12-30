@@ -124,20 +124,10 @@ export class DuitkuProvider implements PaymentProvider {
       return false
     }
 
-    // V2 callbacks include publisherOrderId and must use the extended signature.
-    // Otherwise use the V1 HMAC-SHA256 signature documented by Duitku.
-    let stringToSign: string
-    if (
-      typeof reference === 'string' &&
-      typeof paymentCode === 'string' &&
-      typeof resultCode === 'string' &&
-      typeof publisherOrderId === 'string'
-    ) {
-      stringToSign = `${this.merchantCode}${amount}${merchantOrderId}${reference}${paymentCode}${resultCode}${publisherOrderId}`
-    } else {
-      stringToSign = `${this.merchantCode}${amount}${merchantOrderId}`
-    }
-
+    // The create request explicitly sends signatureVersion: '1'.
+    // Duitku includes V2-only fields in callback payloads even for V1, so
+    // field presence must not be used to infer the signature version.
+    const stringToSign = `${this.merchantCode}${amount}${merchantOrderId}`
     const expected = crypto
       .createHmac('sha256', this.apiKey)
       .update(stringToSign)
