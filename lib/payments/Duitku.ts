@@ -87,8 +87,15 @@ export class DuitkuProvider implements PaymentProvider {
       '03': 'REJECTED',
     }
 
+    const statusCode =
+      typeof data.statusCode === 'string'
+        ? data.statusCode
+        : typeof data.StatusCode === 'string'
+          ? data.StatusCode
+          : ''
+
     return {
-      status: statusMap[data.StatusCode] || 'PENDING',
+      status: statusMap[statusCode] || 'PENDING',
       metadata: data,
     }
   }
