@@ -6,7 +6,10 @@ import type {
 } from './PaymentProvider'
 
 const TRIPAY_BASE_URL =
-  process.env.TRIPAY_BASE_URL || 'https://tripay.co.id/api-sandbox'
+  process.env.TRIPAY_BASE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://tripay.co.id/api'
+    : 'https://tripay.co.id/api-sandbox')
 
 export class TripayProvider implements PaymentProvider {
   name = 'tripay'
