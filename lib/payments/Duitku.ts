@@ -34,6 +34,7 @@ export class DuitkuProvider implements PaymentProvider {
       customerPhone: params.customerPhone || '',
       returnUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/success`,
       cancelUrl: params.returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/payment/cancel`,
+      callbackUrl: params.callbackUrl || process.env.PAYMENT_CALLBACK_URL,
       signature: signature,
       expiryPeriod: 60, // menit
     }
