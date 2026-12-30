@@ -185,7 +185,7 @@ export class DuitkuProvider implements PaymentProvider {
       typeof merchantOrderId !== 'string' ||
       !merchantOrderId.trim() ||
       (typeof amount !== 'string' && typeof amount !== 'number') ||
-      !/^\\d+$/.test(String(amount).trim()) ||
+      !/^\d+$/.test(String(amount).trim()) ||
       !/^[a-f0-9]{64}$/i.test(signature) ||
       payload.merchantCode !== this.merchantCode ||
       !this.merchantCode ||
