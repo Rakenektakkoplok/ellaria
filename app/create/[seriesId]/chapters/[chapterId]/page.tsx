@@ -151,6 +151,11 @@ export default function ChapterEditorPage() {
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     )
 
+    if (images.length + selected.length > 500) {
+      setError('Maksimal 500 halaman per chapter. Hapus halaman yang tidak digunakan sebelum menambah file.')
+      return
+    }
+
     if (
       selected.some(
         (file) =>
