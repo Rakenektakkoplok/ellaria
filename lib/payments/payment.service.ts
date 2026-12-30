@@ -120,6 +120,29 @@ export class PaymentService {
         providerResult.merchantRef ||
         merchantRef
 
+      const providerMetadata =
+        providerResult.metadata &&
+        typeof providerResult.metadata === 'object' &&
+        !Array.isArray(providerResult.metadata)
+          ? providerResult.metadata as Record<string, unknown>
+          : {}
+
+      const checkoutDetails = {
+        provider: provider.name,
+        instructions:
+          typeof providerMetadata.instructions === 'string'
+            ? providerMetadata.instructions
+            : undefined,
+        paymentUrl:
+          typeof providerResult.paymentUrl === 'string'
+            ? providerResult.paymentUrl
+            : undefined,
+        qrImage:
+          typeof providerResult.qrImage === 'string'
+            ? providerResult.qrImage
+            : undefined,
+      }
+
       await prisma.payment.update({
         where: { id: payment.id },
         data: {
@@ -134,6 +157,12 @@ export class PaymentService {
               ? new Date(providerResult.expiresAt)
               : providerResult.expiresAt
             : undefined,
+          adminNote:
+            checkoutDetails.instructions ||
+            checkoutDetails.paymentUrl ||
+            checkoutDetails.qrImage
+              ? JSON.stringify(checkoutDetails)
+              : undefined,
         },
       })
 
