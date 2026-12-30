@@ -10,6 +10,7 @@ import { ManualQRISProvider } from './ManualQRIS'
 import { MidtransProvider } from './Midtrans'
 import { XenditProvider } from './Xendit'
 import { TripayProvider } from './Tripay'
+import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { DuitkuProvider } from './Duitku'
 import type {
   Prisma,
