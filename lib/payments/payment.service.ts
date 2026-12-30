@@ -88,7 +88,9 @@ export class PaymentService {
       callbackUrl:
         typeof metadata?.callbackUrl === 'string'
           ? metadata.callbackUrl
-          : process.env.PAYMENT_CALLBACK_URL || undefined,
+          : provider.name === 'duitku'
+            ? process.env.DUITKU_CALLBACK_URL || undefined
+            : process.env.PAYMENT_CALLBACK_URL || undefined,
       returnUrl:
         typeof metadata?.returnUrl === 'string'
           ? metadata.returnUrl
