@@ -103,7 +103,7 @@ export default function RegisterPage() {
             <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-white/80">
               Username
             </label>
-            <div className="flex items-center rounded-xl border border-white/10 bg-[#1d3044]/70 px-4 focus-within:border-[#f0bfd3]/60 focus-within:ring-2 focus-within:ring-[#f0bfd3]/15">
+            <div className="flex items-center rounded-xl border border-white/10 bg-[#1d3044]/70 px-4 focus-within:border-sky-200/60 focus-within:ring-2 focus-within:ring-sky-200/15">
               <span className="mr-1 text-white/40">@</span>
               <input
                 id="username"
