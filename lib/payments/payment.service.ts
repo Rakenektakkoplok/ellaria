@@ -63,7 +63,7 @@ export class PaymentService {
       throw new Error('Paket tidak ditemukan')
     }
 
-    const merchantRef = `ELLARIA-${Date.now()}-${randomUUID().slice(0, 8)}`
+    const merchantRef = `ELLARIA-${Date.now()}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
 
     const params: CreatePaymentParams = {
       merchantRef,
