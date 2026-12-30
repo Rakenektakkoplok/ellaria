@@ -51,7 +51,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-[#211923] font-times text-white antialiased">
+      <body className="min-h-screen bg-[#172536] font-times text-white antialiased">
         <Providers>
           <Navbar />
           <div className="min-h-screen pb-[calc(16px+env(safe-area-inset-bottom))] md:pb-0">
