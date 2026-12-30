@@ -122,7 +122,7 @@ export default function LeaderboardPage() {
               onClick={() => setCategory(item.id)}
               className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 category === item.id
-                  ? 'bg-rose-200 text-[#241d27]'
+                  ? 'bg-sky-200 text-[#241d27]'
                   : item.active
                     ? 'border border-white/10 bg-white/5 text-white/60'
                     : 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-white/25'
@@ -164,7 +164,7 @@ export default function LeaderboardPage() {
 
         {loading ? (
           <div className="rounded-xl border border-white/10 bg-[#241d27]/80 p-7 text-center">
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-rose-200/20 border-t-rose-200" />
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200/20 border-t-rose-200" />
             <p className="mt-4 text-xs text-white/40">
               Memuat data ranking...
             </p>
@@ -180,7 +180,7 @@ export default function LeaderboardPage() {
             <button
               type="button"
               onClick={refresh}
-              className="mt-5 rounded-lg bg-rose-200 px-4 py-2 text-xs font-semibold text-[#241d27]"
+              className="mt-5 rounded-lg bg-sky-200 px-4 py-2 text-xs font-semibold text-[#241d27]"
             >
               Coba lagi
             </button>
@@ -226,7 +226,7 @@ export default function LeaderboardPage() {
                     )}
                   </div>
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rose-200/20 bg-rose-200/10">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200/20 bg-sky-200/10">
                     {entry.user.avatar ? (
                       <img
                         src={entry.user.avatar}
@@ -234,7 +234,7 @@ export default function LeaderboardPage() {
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (
-                      <span className="font-semibold text-rose-100">
+                      <span className="font-semibold text-slate-100">
                         {entry.user.username.charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -250,7 +250,7 @@ export default function LeaderboardPage() {
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-rose-100">
+                    <p className="text-sm font-bold text-slate-100">
                       {entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-white/35">
