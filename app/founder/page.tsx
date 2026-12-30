@@ -106,6 +106,23 @@ function FounderQuickLinks() {
         </p>
       </header>
 
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Link href="/admin/announcements" className="group flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.07] p-4 transition hover:border-[#B8CDE2]/35 hover:bg-[#B8CDE2]/[0.11]">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[#E5EDF4]">Edit pengumuman berjalan</span>
+            <span className="mt-1 block text-xs leading-5 text-white/45">Buat, edit, aktifkan, atau nonaktifkan banner pengumuman.</span>
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-[#B8CDE2]">→</span>
+        </Link>
+        <Link href="/admin/moderator-applications" className="group flex min-h-20 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 transition hover:border-[#B8CDE2]/30 hover:bg-[#B8CDE2]/[0.055]">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[#E5EDF4]">Tinjau pengajuan Moderator</span>
+            <span className="mt-1 block text-xs leading-5 text-white/45">Periksa permohonan dan berikan role melalui panel Founder.</span>
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-[#B8CDE2]">→</span>
+        </Link>
+      </div>
+
       {founderSections.map((section) => (
         <section
           key={section.title}
@@ -304,7 +321,7 @@ export default function FounderPage() {
             Founder Control
           </span>
         </div>
-        <h1 className="mt-2 font-[Cambria,Georgia,serif] text-xl font-bold">Reading Maintenance</h1>
+        <h1 className="mt-2 text-xl font-semibold tracking-tight">Reading Maintenance</h1>
         <p className="mt-1 text-sm text-white/50">
           Kelola ketersediaan layanan membaca Ellaria.
         </p>
