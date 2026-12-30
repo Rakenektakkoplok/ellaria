@@ -413,6 +413,7 @@ export class PaymentService {
         where: {
           id: payment.id,
           status: { in: ['PENDING', 'EXPIRED'] },
+        },
         data: {
           status: 'PAID',
           reviewedAt: now,
