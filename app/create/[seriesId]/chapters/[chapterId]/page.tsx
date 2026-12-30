@@ -316,10 +316,8 @@ export default function ChapterEditorPage() {
         `${uploadedCount} halaman berhasil diunggah.`
       )
 
-      await loadData(true)
     } catch (err) {
       const uploadError = err instanceof Error ? err.message : 'Upload gagal.'
-      await loadData(true)
       setError(
         uploadedCount > 0
           ? `${uploadedCount} dari ${selected.length} halaman berhasil disimpan. Upload berhenti: ${uploadError}`
