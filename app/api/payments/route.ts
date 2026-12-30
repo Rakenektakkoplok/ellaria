@@ -238,7 +238,7 @@ export async function POST(req: Request) {
           method,
           username: user.username || 'Ellaria User',
           email: user.email || '',
-          callbackUrl: process.env.PAYMENT_CALLBACK_URL,
+          callbackUrl: process.env.DUITKU_CALLBACK_URL,
           returnUrl: process.env.NEXT_PUBLIC_APP_URL
             ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/coins`
             : undefined,
