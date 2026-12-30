@@ -109,6 +109,7 @@ export class PaymentService {
         provider: provider.name,
       },
     })
+    params.paymentRecordId = payment.id
 
     try {
       const providerResult: PaymentResult =
