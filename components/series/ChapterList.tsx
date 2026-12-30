@@ -80,7 +80,7 @@ export default function ChapterList({ slug, chapters }: ChapterListProps) {
           <p className="mt-1 text-xs leading-5 text-[#9FB8D4]">Sambil menunggu chapter pertama, tinggalkan komentar dan bagikan teori kamu!</p>
         </div>
       ) : filteredChapters.length > 0 ? (
-        <div className="max-h-[min(65vh,680px)] space-y-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(217,160,189,.35)_transparent] [scrollbar-width:thin]">
+        <div className="max-h-[min(65vh,680px)] space-y-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:rgba(159,184,212,.35)_transparent] [scrollbar-width:thin]">
           {filteredChapters.map((chapter) => {
             const isNew = new Date(chapter.createdAt).getTime() >= newChapterLimit
             return (
