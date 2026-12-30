@@ -34,7 +34,7 @@ export async function GET() {
       },
     })
 
-    if (!user) {
+    if (!user || user.isBanned) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia.' },
         { status: 403 }
