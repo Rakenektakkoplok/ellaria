@@ -34,7 +34,7 @@ export class DuitkuProvider implements PaymentProvider {
       params.callbackUrl ||
       process.env.PAYMENT_CALLBACK_URL ||
       (process.env.NEXT_PUBLIC_APP_URL
-        ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/api/webhooks/duitku`
+        ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api/webhooks/duitku`
         : undefined)
 
     if (!callbackUrl) {
@@ -66,7 +66,7 @@ export class DuitkuProvider implements PaymentProvider {
       returnUrl:
         params.returnUrl ||
         (process.env.NEXT_PUBLIC_APP_URL
-          ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\\/$/, '')}/payment/success`
+          ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/payment/success`
           : ''),
       signatureVersion: '1',
       signature,
