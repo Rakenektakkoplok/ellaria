@@ -28,6 +28,7 @@ const DEFAULT_PREFERENCES = {
     start: '22:00',
     end: '07:00',
   },
+  timeZone: 'UTC',
   sound: false,
   vibration: false,
   hideContent: true,
@@ -50,6 +51,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function isTime(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
+
+function isValidTimeZone(value: string) {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
 }
 
 function normalizePreferences(value: unknown): Preferences | null {
@@ -81,6 +91,9 @@ function normalizePreferences(value: unknown): Preferences | null {
       start: isTime(dnd.start) ? dnd.start : '22:00',
       end: isTime(dnd.end) ? dnd.end : '07:00',
     },
+    timeZone: typeof value.timeZone === 'string' && value.timeZone.length <= 100
+      ? isValidTimeZone(value.timeZone) ? value.timeZone : 'UTC'
+      : 'UTC',
 
     sound: readBoolean(value.sound, false),
     vibration: readBoolean(value.vibration, false),
