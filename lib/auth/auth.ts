@@ -130,28 +130,32 @@ export const authOptions: NextAuthOptions = {
           },
         })
 
-        if (currentUser) {
-          if (typeof token.sessionVersion === 'number' && token.sessionVersion !== currentUser.sessionVersion) {
-            token.id = ''
-            token.sub = ''
-            token.sessionInvalid = true
-            return token
-          }
-          token.sessionVersion = currentUser.sessionVersion
-          token.username = currentUser.username
-          token.avatar = currentUser.avatar
-          token.role = currentUser.role
-          token.roles = Array.from(
-            new Set([
-              currentUser.role,
-              ...currentUser.userRoles.map((item) => item.role),
-            ])
-          )
-          token.coins = currentUser.coins
-          token.userExp = currentUser.exp
-          token.level = currentUser.level
-          token.isBanned = currentUser.isBanned
+        // Cabut sesi jika akun sudah dihapus atau sessionVersion berubah.
+        if (
+          !currentUser ||
+          (typeof token.sessionVersion === 'number' &&
+            token.sessionVersion !== currentUser.sessionVersion)
+        ) {
+          token.id = ''
+          token.sub = ''
+          token.sessionInvalid = true
+          return token
         }
+
+        token.sessionVersion = currentUser.sessionVersion
+        token.username = currentUser.username
+        token.avatar = currentUser.avatar
+        token.role = currentUser.role
+        token.roles = Array.from(
+          new Set([
+            currentUser.role,
+            ...currentUser.userRoles.map((item) => item.role),
+          ])
+        )
+        token.coins = currentUser.coins
+        token.userExp = currentUser.exp
+        token.level = currentUser.level
+        token.isBanned = currentUser.isBanned
       }
 
       return token
