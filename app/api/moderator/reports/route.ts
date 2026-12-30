@@ -92,6 +92,7 @@ async function getAuthorizedModerator() {
   const active = user ? await isActiveUser(user.id) : false
   const authorized = Boolean(
     user &&
+    !user.isBanned &&
     active &&
     ALLOWED_ROLES.some((role) => roles.has(role))
   )
