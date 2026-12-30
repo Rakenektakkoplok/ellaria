@@ -40,6 +40,7 @@ const founderSections = [
     links: [
       { href: '/admin/dashboard', label: 'Dashboard Admin', detail: 'Statistik, aktivitas terbaru, dan status sistem' },
       { href: '/admin/settings', label: 'Pengaturan sistem', detail: 'Konfigurasi pengelolaan Ellaria' },
+      { href: '/admin/dashboard#storage-cleanup', label: 'Pembersihan Storage', detail: 'Periksa file yatim sebelum menghapus file yang tidak terpakai' },
       { href: '/founder', label: 'Maintenance pembacaan', detail: 'Atur status dan pesan maintenance' },
     ],
   },
