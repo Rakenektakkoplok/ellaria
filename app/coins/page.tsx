@@ -56,6 +56,11 @@ type PaymentHistoryItem = {
   status: string
   provider: string | null
   createdAt: string
+  expiresAt?: string | null
+  proofImage?: string | null
+  checkoutUrl?: string | null
+  qrUrl?: string | null
+  instructions?: string | null
   package: { name: string; coins: number }
 }
 
@@ -614,7 +619,7 @@ export default function CoinsPage() {
               </p>
             )}
 
-            {payment.checkoutUrl && (
+            {payment.checkoutUrl && isPending && !isExpired && (
               <a
                 href={payment.checkoutUrl}
                 target="_blank"
@@ -967,9 +972,36 @@ export default function CoinsPage() {
                       <p className="mt-1 text-xs text-white/40">{formatCoins(item.package?.coins || 0)} Coin · {item.provider || 'Provider'} · {formatDate(item.createdAt)}</p>
                       <p className="mt-1 break-all text-[10px] text-white/25">ID {item.id}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold">{formatRupiah(item.amount)}</p>
-                      <span className={'mt-1 inline-flex rounded-full border px-2.5 py-1 text-[10px] ' + (paid ? 'border-emerald-300/15 bg-emerald-300/10 text-emerald-200' : pending ? 'border-amber-300/15 bg-amber-300/10 text-amber-100' : 'border-white/10 bg-white/[0.04] text-white/50')}>{label[item.status] || item.status}</span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="text-right">
+                        <p className="text-sm font-semibold">{formatRupiah(item.amount)}</p>
+                        <span className={'mt-1 inline-flex rounded-full border px-2.5 py-1 text-[10px] ' + (paid ? 'border-emerald-300/15 bg-emerald-300/10 text-emerald-200' : pending ? 'border-amber-300/15 bg-amber-300/10 text-amber-100' : 'border-white/10 bg-white/[0.04] text-white/50')}>{label[item.status] || item.status}</span>
+                      </div>
+                      {(pending || item.status === 'EXPIRED') &&
+                        (item.checkoutUrl || item.qrUrl || item.instructions) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPayment({
+                                paymentId: item.id,
+                                amount: item.amount,
+                                status: item.status,
+                                provider: item.provider || 'manual',
+                                checkoutUrl: item.checkoutUrl || null,
+                                qrUrl: item.qrUrl || null,
+                                expiredAt: item.expiresAt || null,
+                                instructions: item.instructions || '',
+                                proofImage: item.proofImage || null,
+                              })
+                              setError('')
+                              setNotice('')
+                              window.scrollTo({ top: 0, behavior: 'smooth' })
+                            }}
+                            className="rounded-lg border border-sky-200/15 bg-sky-200/10 px-3 py-2 text-xs font-semibold text-sky-100 transition hover:bg-sky-200/15"
+                          >
+                            {item.status === 'EXPIRED' ? 'Periksa Status' : 'Lanjutkan'}
+                          </button>
+                        )}
                     </div>
                   </div>
                 )
