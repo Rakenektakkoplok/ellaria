@@ -207,7 +207,7 @@ export default function CreatePage() {
           throw new Error(result.message || 'Gagal memeriksa akses akun.')
         }
 
-        if (!cancelled) setRoles(result.data.roles)
+        if (!cancelled) setRoles(result.data.roles.map((role: unknown) => String(role).trim().toUpperCase()))
       } catch (err) {
         if (!cancelled) {
           setRoles([])
@@ -279,7 +279,7 @@ export default function CreatePage() {
     const title = form.title.trim()
 
     if (!title) {
-      setError('Judul komik wajib diisi.')
+      setError('Judul karya wajib diisi.')
       return
     }
 
@@ -890,7 +890,7 @@ export default function CreatePage() {
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#172536] p-5 shadow-2xl sm:rounded-2xl">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Buat Komik Baru</h2>
+                <h2 className="text-lg font-bold">Buat {form.type === 'NOVEL' ? 'Novel' : form.type === 'ONE_SHOT' ? 'One Shot' : 'Komik'} Baru</h2>
                 <p className="mt-1 text-xs text-white/45">
                   Isi informasi dasar karya kamu.
                 </p>
@@ -917,7 +917,7 @@ export default function CreatePage() {
                   onChange={(event) =>
                     updateForm('title', event.target.value)
                   }
-                  placeholder="Masukkan judul komik"
+                  placeholder={form.type === 'NOVEL' ? 'Masukkan judul novel' : 'Masukkan judul komik'}
                   className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
@@ -946,7 +946,7 @@ export default function CreatePage() {
                   onChange={(event) =>
                     updateForm('description', event.target.value)
                   }
-                  placeholder="Ceritakan sedikit tentang komik ini..."
+                  placeholder="Ceritakan sedikit tentang karya ini..."
                   className="w-full resize-y rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
               </div>
@@ -1024,12 +1024,12 @@ export default function CreatePage() {
                 <input
                   value={genreSearch}
                   onChange={(event) => setGenreSearch(event.target.value)}
-                  placeholder="Cari genre, misalnya Action atau Romance..."
+                  placeholder="Cari nama atau kategori genre, misalnya Action atau Romance..."
                   className="w-full rounded-xl border border-white/10 bg-[#172536] px-4 py-3 text-sm text-white outline-none placeholder:text-white/25 focus:border-sky-200/50"
                 />
                 <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-white/10 bg-[#172536] p-2">
                   <div className="flex flex-wrap gap-2">
-                    {genres.filter((genre) => genre.name.toLowerCase().includes(genreSearch.trim().toLowerCase())).map((genre) => {
+                    {genres.filter((genre) => `${genre.name} ${genre.slug}`.toLocaleLowerCase('id-ID').includes(genreSearch.trim().toLocaleLowerCase('id-ID'))).map((genre) => {
                       const selected = selectedGenres.includes(genre.id)
                       return <button key={genre.id} type="button" onClick={() => setSelectedGenres(current => selected ? current.filter(id => id !== genre.id) : [...current, genre.id])} className={`rounded-lg border px-3 py-2 text-xs transition ${selected ? 'border-sky-200/40 bg-sky-200/15 text-slate-100' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.07]'}`}>{genre.name}</button>
                     })}
