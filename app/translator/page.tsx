@@ -330,7 +330,7 @@ export default function TranslatorDashboard() {
                   onClick={() => setActiveFilter(filter.value)}
                   className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                     activeFilter === filter.value
-                      ? 'border-slate-100/25 bg-slate-100/15 text-pink-50'
+                      ? 'border-slate-100/25 bg-slate-100/15 text-slate-100'
                       : 'border-white/[0.07] bg-white/[0.025] text-white/45 hover:bg-white/[0.07] hover:text-white/75'
                   }`}
                 >
@@ -443,7 +443,7 @@ export default function TranslatorDashboard() {
 
                     <Link
                       href={`/translator/tasks/${encodeURIComponent(task.id)}`}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-100/20 bg-slate-100/10 px-4 py-3 text-sm font-semibold text-pink-50 transition hover:border-slate-100/35 hover:bg-slate-100/15"
+                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-100/20 bg-slate-100/10 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-slate-100/35 hover:bg-slate-100/15"
                     >
                       {task.status === 'APPROVED' ? 'Lihat hasil' : 'Buka tugas'}
                       <ArrowRight size={16} />
