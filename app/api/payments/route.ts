@@ -231,6 +231,32 @@ export async function POST(req: Request) {
     }
 
     if (providerName === 'duitku') {
+      if (
+        !process.env.DUITKU_API_KEY?.trim() ||
+        !process.env.DUITKU_MERCHANT_CODE?.trim() ||
+        !process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+        (!process.env.DUITKU_CALLBACK_URL?.trim() &&
+          !process.env.NEXT_PUBLIC_APP_URL?.trim())
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Konfigurasi pembayaran Duitku belum lengkap.',
+          },
+          { status: 503 }
+        )
+      }
+
+      if (coinPackage.price < 10000) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Nominal paket belum memenuhi minimum pembayaran Duitku.',
+          },
+          { status: 400 }
+        )
+      }
+
       const payment = await PaymentService.createPayment(
         user.id,
         coinPackage.id,
