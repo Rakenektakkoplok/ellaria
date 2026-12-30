@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { PaymentService } from '@/lib/payments/payment.service'
 import { getStorageProvider } from '@/lib/storage/provider'
+import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
 import { Role } from '@prisma/client'
 
 type RouteContext = {
@@ -96,10 +97,15 @@ export async function GET(
       )
     }
 
+    const checkoutDetails = parsePaymentCheckoutDetails(payment.adminNote)
+
     return NextResponse.json({
       success: true,
       data: {
         id: payment.id,
+        checkoutUrl: checkoutDetails.paymentUrl || null,
+        qrUrl: checkoutDetails.qrImage || null,
+        instructions: checkoutDetails.instructions || null,
         userId: payment.userId,
         packageId: payment.packageId,
         amount: payment.amount,
