@@ -30,7 +30,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
 
           <Link
             href="/trending"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-[#34496f] transition hover:bg-[#97a7d3]/20"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -38,8 +38,8 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
 
         {items.length === 0 ? (
           <div className="liquid-glass rounded-xl px-3 py-6 text-center">
-            <p className="text-xs font-semibold text-white/80">Belum ada komik trending</p>
-            <p className="mt-1 text-[10px] text-white/45">
+            <p className="text-xs font-semibold text-[#34496f]">Belum ada komik trending</p>
+            <p className="mt-1 text-[10px] text-[#64718a]">
               Komik populer akan muncul di sini setelah tersedia.
             </p>
           </div>
