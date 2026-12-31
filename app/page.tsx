@@ -39,7 +39,7 @@ async function getHomeData() {
     })
 
     const latestChapters = await prisma.chapter.findMany({
-      where: { isPublished: true, series: { published: true, is18Plus: false } },
+      where: { isPublished: true, series: { published: true, is18Plus: false, OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }] } },
       orderBy: { createdAt: 'desc' },
       distinct: ['seriesId'],
       take: 12,
