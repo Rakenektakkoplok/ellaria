@@ -155,7 +155,7 @@ export default function Announcement() {
             onClick={() => changeAnnouncement(-1)}
             disabled={items.length <= 1}
             aria-label="Pengumuman sebelumnya"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-white/65 transition hover:border-white/15 hover:bg-white/[0.12] hover:text-white disabled:opacity-25"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-[#53668e] transition hover:border-[#97a7d3]/40 hover:bg-[#97a7d3]/15 hover:text-[#263653] disabled:opacity-25"
           >
             <ChevronLeft size={15} />
           </button>
@@ -165,7 +165,7 @@ export default function Announcement() {
             onClick={() => setPaused((value) => !value)}
             aria-label={paused ? 'Lanjutkan' : 'Jeda'}
             aria-pressed={paused}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-white/65 transition hover:border-white/15 hover:bg-white/[0.12] hover:text-white disabled:opacity-25"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-[#53668e] transition hover:border-[#97a7d3]/40 hover:bg-[#97a7d3]/15 hover:text-[#263653] disabled:opacity-25"
           >
             {paused ? <Play size={13} /> : <Pause size={13} />}
           </button>
@@ -175,7 +175,7 @@ export default function Announcement() {
             onClick={() => changeAnnouncement(1)}
             disabled={items.length <= 1}
             aria-label="Pengumuman berikutnya"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-white/65 transition hover:border-white/15 hover:bg-white/[0.12] hover:text-white disabled:opacity-25"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-transparent text-[#53668e] transition hover:border-[#97a7d3]/40 hover:bg-[#97a7d3]/15 hover:text-[#263653] disabled:opacity-25"
           >
             <ChevronRight size={15} />
           </button>
