@@ -122,7 +122,7 @@ export default function AdminSeriesPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, releaseAt: form.releaseAt ? new Date(form.releaseAt).toISOString() : null }),
       })
 
       const result = await response.json()
