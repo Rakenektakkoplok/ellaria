@@ -505,7 +505,6 @@ main.min-h-screen { background-color: #1A0B13; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(42,58,88,.07);
   backdrop-filter: blur(12px);
 }
-.ellaria-home-redesign [class*="text-white"] { color: #263653 !important; }
 .ellaria-home-redesign [class*="text-sky-"] { color: #536b9b !important; }
 .ellaria-home-redesign [class*="border-slate-"],
 .ellaria-home-redesign [class*="border-white/"] { border-color: rgba(112,132,180,.25) !important; }
