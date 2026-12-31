@@ -67,7 +67,7 @@ export default function RankingPodium() {
             <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#536b9b]">
               Ellaria leaderboard
             </p>
-            <h2 className="mt-1 text-base font-bold text-white sm:text-xl">
+            <h2 className="mt-1 text-base font-bold text-[#263653] sm:text-xl">
               Ranking
             </h2>
             <p className="mt-1 text-[10px] text-[#64718a] sm:text-[11px]">
