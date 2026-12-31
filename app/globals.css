@@ -514,3 +514,5 @@ main.min-h-screen { background-color: #1A0B13; }
 .ellaria-home-redesign h3 { color: #263653; }
 .ellaria-home-redesign a:focus-visible,
 .ellaria-home-redesign button:focus-visible { outline-color: #536b9b; }
+
+@keyframes ellaria-banner-fade { from { opacity: .45; } to { opacity: 1; } }
