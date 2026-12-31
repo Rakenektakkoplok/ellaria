@@ -69,7 +69,7 @@ export default async function HomePage() {
   const comingSoonItems = data.comingSoonSeries.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
     type: String(item.type), description: item.description || null,
-    author: item.author || null, artist: item.artist || null, releaseAt: item.releaseAt.toISOString(),
+    author: item.author || null, artist: item.artist || null, releaseAt: item.releaseAt?.toISOString() || null,
     genres: item.genres.map((entry) => entry.genre.name),
   }))
   const latestItems = data.latestChapters.map((chapter) => ({
