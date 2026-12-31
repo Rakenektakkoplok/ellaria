@@ -147,9 +147,9 @@ export default function Announcement() {
               <span aria-hidden="true">{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
             </span>
           </span>
-        </Link>
+        </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="relative z-[2] flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             onClick={() => changeAnnouncement(-1)}
