@@ -65,7 +65,7 @@ export default async function NewSeriesPage() {
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[10px] text-white/35">
+                    <div className="flex h-full items-center justify-center text-[10px] text-[#34496f]/50">
                       Cover belum tersedia
                     </div>
                   )}
