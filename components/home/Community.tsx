@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BookOpen, Gift, MessageCircle, MessagesSquare, Users, CircleHelp } from 'lucide-react'
+import { Gift, MessageCircle, MessagesSquare, Users, CircleHelp } from 'lucide-react'
 
 const shortcuts = [
   { href: '/discover/posts', title: 'Community Feed', description: 'Cerita dari pengguna', icon: MessageCircle },
