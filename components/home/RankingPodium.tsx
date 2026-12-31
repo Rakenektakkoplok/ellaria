@@ -20,6 +20,20 @@ export default function RankingPodium() {
   const [entries, setEntries] = useState<Entry[]>([])
   const [category, setCategory] = useState('reader')
   const [loading, setLoading] = useState(true)
+  const [countdown, setCountdown] = useState(0)
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date()
+      const nextReset = new Date(now)
+      nextReset.setUTCHours(0, 0, 0, 0)
+      nextReset.setUTCDate(nextReset.getUTCDate() + ((7 - nextReset.getUTCDay()) % 7 || 7))
+      setCountdown(Math.max(0, nextReset.getTime() - now.getTime()))
+    }
+    updateCountdown()
+    const timer = window.setInterval(updateCountdown, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -84,14 +98,15 @@ export default function RankingPodium() {
         </div>
 
         <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
-          {[{ id: 'reader', label: 'Pembaca' }, { id: 'translator', label: 'Translator' }, { id: 'donator', label: 'Donatur' }, { id: 'community', label: 'Komunitas' }].map((item) => (
+          {[{ id: 'reader', label: 'Pembaca' }, { id: 'creator-translator', label: 'Creator & Translator' }, { id: 'donator', label: 'Donatur' }, { id: 'community', label: 'Komunitas' }].map((item) => (
             <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${category === item.id ? 'border-[#536b9b] bg-[#536b9b] text-white' : 'border-[#97a7d3]/35 bg-white/65 text-[#53668e]'}`}>
               {item.label}
             </button>
           ))}
         </div>
-        <div className="mb-3 inline-flex items-center rounded-full border border-[#97a7d3]/35 bg-white/65 px-3 py-1.5 text-[10px] font-semibold text-[#53668e]">
-          Periode: 7 hari terakhir
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center rounded-full border border-[#97a7d3]/35 bg-white/65 px-3 py-1.5 text-[10px] font-semibold text-[#53668e]">Periode: 7 hari terakhir</span>
+          <span className="inline-flex items-center rounded-full border border-[#97a7d3]/45 bg-[#97a7d3]/15 px-3 py-1.5 text-[10px] font-semibold tabular-nums text-[#34496f]">Reset dalam {Math.floor(countdown / 86400000)}h {Math.floor((countdown % 86400000) / 3600000).toString().padStart(2, '0')}j {Math.floor((countdown % 3600000) / 60000).toString().padStart(2, '0')}m {Math.floor((countdown % 60000) / 1000).toString().padStart(2, '0')}d</span>
         </div>
 
         {loading ? (
@@ -160,7 +175,7 @@ export default function RankingPodium() {
                     Level {entry.user.level ?? 1}
                   </p>
                   <p className="mt-1.5 text-[9px] font-semibold text-[#536b9b] sm:text-[10px]">
-                    {category === 'donator' ? 'Kontributor' : `${entry.score.toLocaleString('id-ID')} ${category === 'reader' ? 'aktivitas baca' : category === 'translator' ? 'tugas selesai' : 'poin komunitas'}`}
+                    {category === 'donator' ? 'Kontributor' : `${entry.score.toLocaleString('id-ID')} ${category === 'reader' ? 'aktivitas baca' : category === 'creator-translator' ? 'kontribusi' : 'poin komunitas'}`}
                   </p>
                 </Link>
               )

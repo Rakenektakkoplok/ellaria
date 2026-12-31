@@ -1,6 +1,7 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 
 type LatestItem = {
   id: string
@@ -64,9 +65,7 @@ export default function LatestRelease({
         ) : (
           <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-2 scrollbar-hide sm:-mx-4 sm:gap-4 sm:px-4">
             {items.map((item) => {
-              const href = item.chapterId
-                ? `/reader/${item.slug}/${item.chapterId}`
-                : `/series/${item.slug}`
+              const href = `/series/${item.slug}`
 
               return (
                 <Link
@@ -96,11 +95,7 @@ export default function LatestRelease({
                       </span>
                     )}
 
-                    {item.is18Plus && (
-                      <span className="absolute right-2 top-2 rounded-lg border border-red-300/30 bg-red-500/75 px-2 py-1 text-[8px] font-bold text-white backdrop-blur-xl">
-                        18+
-                      </span>
-                    )}
+                    {item.is18Plus && <AgeRatingBadge />}
 
                     {item.chapter !== undefined && (
                       <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/75 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur-xl">

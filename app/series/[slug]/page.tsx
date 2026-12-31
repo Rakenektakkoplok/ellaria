@@ -12,6 +12,7 @@ import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
 import SeriesSynopsis from '@/components/series/SeriesSynopsis'
+import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 import ChapterList from '@/components/series/ChapterList'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
@@ -170,6 +171,28 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
   if (!series) notFound()
 
+  // Never expose adult-series metadata, synopsis, cover, or chapter listings
+  // on the public detail page. The badge is informational, not an access gate.
+  if (series.is18Plus) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#DFE6E9] px-4 py-12 text-[#263653]">
+        <section className="relative w-full max-w-md rounded-2xl border border-[#97A7D3]/50 bg-white/75 px-6 py-10 text-center shadow-xl shadow-[#263653]/10 backdrop-blur-2xl">
+          <AgeRatingBadge />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#97A7D3]/50 bg-[#97A7D3]/20 text-lg font-black text-[#263653]">
+            18+
+          </div>
+          <h1 className="mt-4 font-ellaria-title text-xl">Konten dibatasi</h1>
+          <p className="mt-2 text-sm leading-6 text-[#52638E]">
+            Halaman seri ini memiliki batas usia 18 tahun ke atas dan tidak tersedia melalui akses publik.
+          </p>
+          <Link href="/" className="mt-6 inline-flex min-h-10 items-center justify-center rounded-xl border border-[#52638E]/20 bg-[#263653] px-5 text-sm font-semibold text-[#DFE6E9] transition hover:bg-[#34496f]">
+            Kembali ke Ellaria
+          </Link>
+        </section>
+      </main>
+    )
+  }
+
   const hasChapters = series.chapters.length > 0
   const firstChapter = hasChapters
     ? series.chapters[0]
@@ -210,11 +233,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   Premium
                 </span>
               )}
-              {series.is18Plus && (
-                <span className="absolute left-1.5 top-1.5 rounded-md border border-red-200/20 bg-red-500/90 px-2 py-1 text-[9px] font-bold text-white">
-                  18+
-                </span>
-              )}
+              {series.is18Plus && <AgeRatingBadge className="left-1.5 right-auto top-1.5" />}
             </div>
 
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">

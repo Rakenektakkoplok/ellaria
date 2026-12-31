@@ -86,15 +86,15 @@
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(235, 92, 139, 0.16),
-      rgba(76, 27, 49, 0.26) 48%,
-      rgba(35, 13, 24, 0.42)
+      rgba(151, 167, 211, 0.20),
+      rgba(65, 78, 112, 0.30) 48%,
+      rgba(35, 43, 62, 0.44)
     );
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(238, 151, 179, 0.19);
+    border: 1px solid rgba(223, 230, 233, 0.20);
     box-shadow:
-      inset 0 1px 0 rgba(255, 225, 235, 0.18),
+      inset 0 1px 0 rgba(223, 230, 233, 0.20),
       0 3px 14px rgba(0, 0, 0, 0.11);
   }
 
@@ -106,10 +106,10 @@
     border-radius: inherit;
     background: linear-gradient(
       120deg,
-      rgba(225, 238, 252, 0.09),
+      rgba(223, 230, 233, 0.14),
       transparent 35%,
       transparent 70%,
-      rgba(133, 166, 202, 0.06)
+      rgba(151, 167, 211, 0.10)
     );
   }
 
@@ -530,4 +530,74 @@ main.min-h-screen.ellaria-home-redesign {
     radial-gradient(ellipse at 8% 0%, rgba(151,167,211,.16), transparent 34rem),
     linear-gradient(180deg, #f3f5f5 0%, #e8edf0 48%, #f3f5f5 100%);
   color: #263653;
+}
+
+
+/* Ellaria Home: mist + periwinkle glass surface (brand palette #DFE6E9 / #97A7D3). */
+html:has(.ellaria-home-redesign),
+body:has(.ellaria-home-redesign) {
+  background: #DFE6E9 !important;
+  color-scheme: light;
+}
+body:has(.ellaria-home-redesign) {
+  color: #263653;
+}
+.ellaria-home-redesign,
+main.min-h-screen.ellaria-home-redesign {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(151,167,211,.34), transparent 36rem),
+    radial-gradient(ellipse at 88% 28%, rgba(223,230,233,.9), transparent 30rem),
+    linear-gradient(180deg, #DFE6E9 0%, #e9eef2 52%, #DFE6E9 100%) !important;
+  color: #263653 !important;
+}
+.ellaria-home-redesign .liquid-glass,
+.ellaria-home-redesign .glass,
+.ellaria-home-redesign .glass-card {
+  position: relative;
+  border: 1px solid rgba(112,132,180,.32);
+  background: linear-gradient(145deg, rgba(255,255,255,.76), rgba(151,167,211,.24)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.86), 0 8px 24px rgba(54,72,112,.10);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+.ellaria-home-redesign .liquid-glass::before,
+.ellaria-home-redesign .glass::before,
+.ellaria-home-redesign .glass-card::before {
+  background: linear-gradient(120deg, rgba(255,255,255,.42), transparent 38%, transparent 68%, rgba(151,167,211,.18));
+}
+.ellaria-home-redesign [class*="text-white"],
+.ellaria-home-redesign [class*="text-white/"] { color: #263653 !important; }
+.ellaria-home-redesign .text-\[\#53668e\],
+.ellaria-home-redesign .text-\[\#536b9b\] { color: #465b8c !important; }
+.ellaria-home-redesign .text-\[\#64718a\] { color: #58677f !important; }
+.ellaria-home-redesign .text-\[\#34496f\] { color: #34496f !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+
+/* Official Ellaria navigation glass palette. */
+.ellaria-nav-glass {
+  color: #263653 !important;
+  border-color: rgba(112,132,180,.34) !important;
+  background: linear-gradient(135deg, rgba(223,230,233,.94), rgba(151,167,211,.86)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 8px 28px rgba(54,72,112,.18) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+}
+.ellaria-nav-glass::before {
+  background: linear-gradient(120deg, rgba(255,255,255,.42), transparent 38%, transparent 68%, rgba(151,167,211,.22)) !important;
+}
+.ellaria-nav-glass [class*="text-white"] { color: #263653 !important; }
+.ellaria-nav-glass [class*="border-white/"] { border-color: rgba(112,132,180,.24) !important; }
+.ellaria-nav-glass [class*="bg-white/"] { background-color: rgba(255,255,255,.34) !important; }
+.ellaria-nav-glass a:hover, .ellaria-nav-glass button:hover { color: #34496f !important; }
+.ellaria-nav-glass [class*="text-[#DFE6E9]"] { color: #34496f !important; }
+.ellaria-nav-glass [class*="text-[#97A7D3]"] { color: #536b9b !important; }
+.ellaria-nav-glass [class*="bg-[#97A7D3]"] { background-color: rgba(151,167,211,.22) !important; }
+.ellaria-nav-glass [class*="border-[#DFE6E9]"] { border-color: rgba(112,132,180,.32) !important; }
+.ellaria-nav-glass [class*="bg-[rgba(39,48,70"] { background: rgba(223,230,233,.96) !important; }
+@media (prefers-reduced-transparency: reduce) {
+  .ellaria-nav-glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #DFE6E9 !important; }
 }

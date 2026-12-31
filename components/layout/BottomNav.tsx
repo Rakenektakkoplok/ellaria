@@ -85,7 +85,7 @@ export function BottomNav() {
       />
       <nav
       aria-label="Navigasi utama"
-      className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-100/18 bg-[rgba(31,48,67,0.92)] shadow-[0_4px_18px_rgba(0,0,0,0.2)] backdrop-blur-md md:hidden"
+      className="liquid-glass ellaria-nav-glass ellaria-bottom-nav-glass fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(223,230,233,0.24)] bg-[rgba(39,48,70,0.86)] shadow-[0_8px_28px_rgba(20,27,45,0.26)] md:hidden"
     >
       <div className="flex h-[66px] items-center justify-around px-1">
         {navItems.map((item) => {
@@ -100,15 +100,15 @@ export function BottomNav() {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={`relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 ${
-                active ? 'text-slate-100' : 'text-white/50'
+                active ? 'text-[#DFE6E9]' : 'text-[#DFE6E9]/60'
               }`}
             >
               <span
                 className={`flex h-8 w-10 items-center justify-center rounded-xl ${
                   active
-                    ? 'bg-sky-200/10'
+                    ? 'bg-[#97A7D3]/15'
                     : isCreate
-                      ? 'bg-sky-200/[0.07]'
+                      ? 'bg-[#97A7D3]/10'
                       : ''
                 }`}
               >
@@ -123,7 +123,7 @@ export function BottomNav() {
               </span>
 
               {active && (
-                <span className="absolute bottom-0 h-[2px] w-6 rounded-full bg-sky-200" />
+                <span className="absolute bottom-0 h-[2px] w-6 rounded-full bg-[#97A7D3]" />
               )}
             </Link>
           )
