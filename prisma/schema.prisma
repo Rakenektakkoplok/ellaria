@@ -808,10 +808,11 @@ model Banner {
   link      String?
   order     Int      @default(0)
   isActive  Boolean  @default(true)
+  isPinned  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([isActive, order])
+  @@index([isActive, isPinned, order])
 }
 
 model Announcement {
