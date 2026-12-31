@@ -12,6 +12,7 @@ import ReportSeriesButton from '@/components/series/ReportSeriesButton'
 import SeriesRating from '@/components/series/SeriesRating'
 import SeriesReviews from '@/components/series/SeriesReviews'
 import SeriesSynopsis from '@/components/series/SeriesSynopsis'
+import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 import ChapterList from '@/components/series/ChapterList'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
@@ -210,11 +211,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                   Premium
                 </span>
               )}
-              {series.is18Plus && (
-                <span className="absolute left-1.5 top-1.5 rounded-md border border-red-200/20 bg-red-500/90 px-2 py-1 text-[9px] font-bold text-white">
-                  18+
-                </span>
-              )}
+              {series.is18Plus && <AgeRatingBadge className="left-1.5 right-auto top-1.5" />}
             </div>
 
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
