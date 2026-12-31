@@ -28,12 +28,12 @@ async function getHomeData() {
     })
 
     const comingSoonSeries = await prisma.series.findMany({
-      where: { published: true, is18Plus: false, chapters: { none: { isPublished: true } } },
+      where: { published: true, is18Plus: false, releaseAt: { gt: new Date() }, chapters: { none: { isPublished: true } } },
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: {
         id: true, title: true, slug: true, cover: true, type: true, description: true,
-        author: true, artist: true,
+        author: true, artist: true, releaseAt: true,
         genres: { select: { genre: { select: { name: true } } } },
       },
     })
@@ -69,7 +69,7 @@ export default async function HomePage() {
   const comingSoonItems = data.comingSoonSeries.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
     type: String(item.type), description: item.description || null,
-    author: item.author || null, artist: item.artist || null,
+    author: item.author || null, artist: item.artist || null, releaseAt: item.releaseAt.toISOString(),
     genres: item.genres.map((entry) => entry.genre.name),
   }))
   const latestItems = data.latestChapters.map((chapter) => ({
