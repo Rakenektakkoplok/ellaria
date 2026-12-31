@@ -125,6 +125,10 @@ export async function POST(req: Request) {
     const typeStr = typeof input.type === 'string' ? input.type : 'MANGA'
     const description = typeof input.description === 'string' ? input.description : null
     const cover = typeof input.cover === 'string' ? input.cover : null
+    const releaseAtInput = input.releaseAt
+    const releaseAt = releaseAtInput === null || releaseAtInput === '' || releaseAtInput === undefined
+      ? null
+      : typeof releaseAtInput === 'string' ? new Date(releaseAtInput) : new Date('invalid')
 
     if (!title || title.length > 160 || !slug || slug.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return NextResponse.json({ success: false, message: 'Title atau slug series tidak valid.' }, { status: 400 })
