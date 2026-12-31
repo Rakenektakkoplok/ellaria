@@ -59,7 +59,7 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
             <p className="mb-0.5 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               <Sparkles size={11} /> Segera hadir di Ellaria
             </p>
-            <h2 className="text-base font-bold text-white sm:text-lg">Coming Soon</h2>
+            <h2 className="text-base font-bold text-[#263653] sm:text-lg">Coming Soon</h2>
             <p className="mt-1 text-[10px] text-[#64718a] sm:text-[11px]">
               Karya terjadwal dengan hitung mundur menuju tanggal rilis.
             </p>
