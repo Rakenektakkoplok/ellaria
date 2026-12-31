@@ -506,8 +506,6 @@ main.min-h-screen { background-color: #1A0B13; }
   backdrop-filter: blur(12px);
 }
 .ellaria-home-redesign [class*="text-sky-"] { color: #536b9b !important; }
-.ellaria-home-redesign > section:not([aria-label="Karya pilihan Ellaria"]) [class*="text-white"] { color: #34496f !important; }
-.ellaria-home-redesign > section:not([aria-label="Karya pilihan Ellaria"]) [class*="text-white/"] { color: #64718a !important; }
 .ellaria-home-redesign [class*="border-slate-"],
 .ellaria-home-redesign [class*="border-white/"] { border-color: rgba(112,132,180,.25) !important; }
 .ellaria-home-redesign [class*="bg-slate-100/"] { background-color: rgba(151,167,211,.15) !important; }
