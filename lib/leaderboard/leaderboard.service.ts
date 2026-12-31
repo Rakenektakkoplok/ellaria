@@ -127,7 +127,7 @@ export class LeaderboardService {
       })
       scores = new Map(payments.map((item) => [item.userId, Math.round(item._sum.amount || 0)]))
     } else if (category === 'community') {
-      const [posts, comments, postLikes, commentLikes, commentReactions] = await Promise.all([
+      const [posts, comments] = await Promise.all([
         prisma.post.groupBy({
           by: ['userId'],
           where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo }, user: { isBanned: false } },
@@ -138,34 +138,59 @@ export class LeaderboardService {
           where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
           _count: { _all: true },
         }),
-        prisma.postLike.findMany({
-          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
-          select: { userId: true, post: { select: { userId: true } } },
-        }),
-        prisma.postCommentLike.findMany({
-          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
-          select: { userId: true, comment: { select: { userId: true } } },
-        }),
-        prisma.postCommentReaction.findMany({
-          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
-          select: { userId: true, reaction: true, comment: { select: { userId: true } } },
-        }),
       ])
 
       for (const item of posts) addScore(scores, item.userId, item._count._all * 3)
       for (const item of comments) addScore(scores, item.userId, item._count._all * 2)
-      for (const item of postLikes) {
-        if (item.userId !== item.post.userId) addScore(scores, item.post.userId, 1)
-      }
-      for (const item of commentLikes) {
-        if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
-      }
-      for (const item of commentReactions) {
-        // LIKE is already represented by PostCommentLike; avoid scoring the
-        // same like twice when the legacy and reaction controls both persist it.
-        if (item.reaction !== 'LIKE' && item.userId !== item.comment.userId) {
-          addScore(scores, item.comment.userId, 1)
+      // Read engagement records in bounded pages to keep memory stable.
+      const engagementBatchSize = 2000
+
+      let postLikeCursor: { id: string } | undefined
+      while (true) {
+        const batch = await prisma.postLike.findMany({
+          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
+          select: { id: true, userId: true, post: { select: { userId: true } } },
+          orderBy: { id: 'asc' },
+          take: engagementBatchSize,
+          ...(postLikeCursor ? { cursor: postLikeCursor, skip: 1 } : {}),
+        })
+        for (const item of batch) {
+          if (item.userId !== item.post.userId) addScore(scores, item.post.userId, 1)
         }
+        if (batch.length < engagementBatchSize) break
+        postLikeCursor = { id: batch[batch.length - 1].id }
+      }
+
+      let commentLikeCursor: { id: string } | undefined
+      while (true) {
+        const batch = await prisma.postCommentLike.findMany({
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
+          select: { id: true, userId: true, comment: { select: { userId: true } } },
+          orderBy: { id: 'asc' },
+          take: engagementBatchSize,
+          ...(commentLikeCursor ? { cursor: commentLikeCursor, skip: 1 } : {}),
+        })
+        for (const item of batch) {
+          if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
+        }
+        if (batch.length < engagementBatchSize) break
+        commentLikeCursor = { id: batch[batch.length - 1].id }
+      }
+
+      let reactionCursor: { id: string } | undefined
+      while (true) {
+        const batch = await prisma.postCommentReaction.findMany({
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
+          select: { id: true, userId: true, reaction: true, comment: { select: { userId: true } } },
+          orderBy: { id: 'asc' },
+          take: engagementBatchSize,
+          ...(reactionCursor ? { cursor: reactionCursor, skip: 1 } : {}),
+        })
+        for (const item of batch) {
+          if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
+        }
+        if (batch.length < engagementBatchSize) break
+        reactionCursor = { id: batch[batch.length - 1].id }
       }
 
       // Process messages in bounded batches to avoid loading a full week's
