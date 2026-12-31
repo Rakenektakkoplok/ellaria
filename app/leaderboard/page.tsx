@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
             <p className="mt-4 text-sm font-semibold text-white/75">
               Belum ada data ranking
             </p>
-            <p className="mt-2 text-xs text-white/35">
+            <p className="mt-2 text-xs text-[#64718a]">
               Data akan muncul setelah perhitungan ranking tersedia.
             </p>
           </div>
