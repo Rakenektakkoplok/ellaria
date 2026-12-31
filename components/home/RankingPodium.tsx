@@ -36,7 +36,7 @@ export default function RankingPodium() {
 
       try {
         const response = await fetch(
-          `/api/leaderboard?category=${category}&limit=3`,
+          `/api/leaderboard?category=${category}&limit=5`,
           { cache: 'no-store', signal: controller.signal }
         )
 
@@ -130,10 +130,10 @@ export default function RankingPodium() {
             </p>
           </div>
         ) : (
-          <div className="mx-auto grid max-w-[420px] grid-cols-2 items-start gap-x-3 gap-y-3 sm:gap-x-5">
+          <div className="mx-auto grid max-w-[560px] grid-cols-2 items-start gap-x-3 gap-y-3 sm:gap-x-5">
             {ordered.map((entry) => {
               const isFirst = entry.rank === 1
-              const positionClass = isFirst ? 'col-span-2 col-start-1 row-start-1 w-[48%] justify-self-center' : entry.rank === 2 ? 'col-start-1 row-start-2 w-full' : 'col-start-2 row-start-2 w-full'
+              const positionClass = isFirst ? 'col-span-2 col-start-1 row-start-1 w-[48%] justify-self-center' : entry.rank === 2 ? 'col-start-1 row-start-2 w-full' : entry.rank === 3 ? 'col-start-2 row-start-2 w-full' : entry.rank === 4 ? 'col-start-1 row-start-3 w-full' : 'col-start-2 row-start-3 w-full'
 
               return (
                 <Link
