@@ -11,6 +11,7 @@ type Series = {
   cover: string | null
   createdAt: string
   published: boolean
+  releaseAt: string | null
   _count?: {
     chapters: number
     bookmarks: number
@@ -35,6 +36,7 @@ export default function AdminSeriesPage() {
     type: 'MANHWA',
     description: '',
     cover: '',
+    releaseAt: '',
   })
 
   async function loadSeries(targetPage = page) {
@@ -137,6 +139,7 @@ export default function AdminSeriesPage() {
         type: 'MANHWA',
         description: '',
         cover: '',
+        releaseAt: '',
       })
 
       setShowForm(false)
@@ -171,7 +174,7 @@ export default function AdminSeriesPage() {
 
   function startEdit(item: Series) {
     setEditingId(item.id)
-    setForm({ title: item.title, slug: item.slug, type: item.type, description: item.description || '', cover: item.cover || '' })
+    setForm({ title: item.title, slug: item.slug, type: item.type, description: item.description || '', cover: item.cover || '', releaseAt: item.releaseAt ? new Date(new Date(item.releaseAt).getTime() - new Date(item.releaseAt).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '' })
     setShowForm(true)
     setError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -310,6 +313,12 @@ export default function AdminSeriesPage() {
                 />
               </div>
 
+              <div>
+                <label className="mb-2 block text-xs text-white/45">Jadwal Rilis (Coming Soon)</label>
+                <input type="datetime-local" value={form.releaseAt} onChange={event => setForm(current => ({ ...current, releaseAt: event.target.value }))} className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-[#B8CDE2]" />
+                <p className="mt-1 text-[10px] text-white/40">Kosongkan jika tidak ingin menampilkan hitung mundur.</p>
+              </div>
+
               <div className="md:col-span-2">
                 <label className="mb-2 block text-xs text-white/45">
                   Deskripsi
@@ -440,9 +449,8 @@ export default function AdminSeriesPage() {
                         </span>
                       </div>
 
-                      <p className="mt-1 text-xs text-white/35">
-                        /{item.slug}
-                      </p>
+                      <p className="mt-1 text-xs text-white/35">/{item.slug}</p>
+                      {item.releaseAt && <p className="mt-1 text-[11px] text-[#B8CDE2]">Jadwal rilis: {new Date(item.releaseAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
 
                       {item.description && (
                         <p className="mt-2 line-clamp-2 text-xs text-white/45">
