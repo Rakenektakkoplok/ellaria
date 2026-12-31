@@ -160,7 +160,7 @@ export default function RankingPodium() {
                     Level {entry.user.level ?? 1}
                   </p>
                   <p className="mt-1.5 text-[9px] font-semibold text-[#536b9b] sm:text-[10px]">
-                    {entry.score.toLocaleString('id-ID')} {category === 'reader' ? 'aktivitas baca' : category === 'translator' ? 'tugas selesai' : category === 'donator' ? 'dukungan (Rp)' : 'poin komunitas'}
+                    {category === 'donator' ? 'Kontributor' : `${entry.score.toLocaleString('id-ID')} ${category === 'reader' ? 'aktivitas baca' : category === 'translator' ? 'tugas selesai' : 'poin komunitas'}`}
                   </p>
                 </Link>
               )
