@@ -516,3 +516,10 @@ main.min-h-screen { background-color: #1A0B13; }
 .ellaria-home-redesign button:focus-visible { outline-color: #536b9b; }
 
 @keyframes ellaria-banner-fade { from { opacity: .45; } to { opacity: 1; } }
+
+.ellaria-home-footer .liquid-glass { color: #34496f; border: 1px solid rgba(112,132,180,.28); background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(223,230,233,.9)); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(42,58,88,.07); backdrop-filter: blur(12px); }
+.ellaria-home-footer .liquid-glass a { color: #53668e; }
+.ellaria-home-footer .liquid-glass a:hover { color: #263653; }
+.ellaria-home-footer .liquid-glass [class*='text-white'] { color: #34496f !important; }
+.ellaria-home-footer .liquid-glass [class*='border-white/'] { border-color: rgba(112,132,180,.25) !important; }
+.ellaria-home-footer .liquid-glass [class*='bg-white/'] { background-color: rgba(151,167,211,.15) !important; }
