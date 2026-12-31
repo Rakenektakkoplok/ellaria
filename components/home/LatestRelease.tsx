@@ -104,7 +104,7 @@ export default function LatestRelease({
 
                     {item.chapter !== undefined && (
                       <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/75 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur-xl">
-                        Chapter {item.chapter}
+                        Ch. {item.chapter}
                       </span>
                     )}
                   </div>
