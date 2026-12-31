@@ -33,7 +33,7 @@ export class LeaderboardService {
 
       const activity = await tx.readingHistory.groupBy({
         by: ['userId'],
-        where: { lastReadAt: { gte: weekAgo } },
+        where: { lastReadAt: { gte: weekAgo }, user: { isBanned: false } },
         _count: { _all: true },
         orderBy: [{ _count: { userId: 'desc' } }, { userId: 'asc' }],
         take: 500,
@@ -111,7 +111,7 @@ export class LeaderboardService {
     } else if (category === 'translator') {
       const completed = await prisma.translationAssignment.groupBy({
         by: ['translatorId'],
-        where: { status: 'APPROVED', updatedAt: { gte: weekAgo } },
+        where: { status: 'APPROVED', updatedAt: { gte: weekAgo }, translator: { isBanned: false } },
         _count: { _all: true },
         orderBy: [{ _count: { translatorId: 'desc' } }, { translatorId: 'asc' }],
         take: safeLimit,
@@ -120,7 +120,7 @@ export class LeaderboardService {
     } else if (category === 'donator') {
       const payments = await prisma.payment.groupBy({
         by: ['userId'],
-        where: { status: 'PAID', reviewedAt: { gte: weekAgo } },
+        where: { status: 'PAID', reviewedAt: { gte: weekAgo }, user: { isBanned: false } },
         _sum: { amount: true },
         orderBy: [{ _sum: { amount: 'desc' } }, { userId: 'asc' }],
         take: safeLimit,
@@ -130,28 +130,28 @@ export class LeaderboardService {
       const [posts, comments, postLikes, commentLikes, commentReactions, messages] = await Promise.all([
         prisma.post.groupBy({
           by: ['userId'],
-          where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo } },
+          where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo }, user: { isBanned: false } },
           _count: { _all: true },
         }),
         prisma.postComment.groupBy({
           by: ['userId'],
-          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' } },
+          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
           _count: { _all: true },
         }),
         prisma.postLike.findMany({
-          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' } },
-          select: { post: { select: { userId: true } } },
+          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
+          select: { userId: true, post: { select: { userId: true } } },
         }),
         prisma.postCommentLike.findMany({
-          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } } },
-          select: { comment: { select: { userId: true } } },
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
+          select: { userId: true, comment: { select: { userId: true } } },
         }),
         prisma.postCommentReaction.findMany({
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } } },
           select: { comment: { select: { userId: true } } },
         }),
         prisma.chatMessage.findMany({
-          where: { createdAt: { gte: weekAgo } },
+          where: { createdAt: { gte: weekAgo }, user: { isBanned: false }, community: { isActive: true } },
           select: { userId: true, communityId: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
         }),
@@ -159,9 +159,15 @@ export class LeaderboardService {
 
       for (const item of posts) addScore(scores, item.userId, item._count._all * 3)
       for (const item of comments) addScore(scores, item.userId, item._count._all * 2)
-      for (const item of postLikes) addScore(scores, item.post.userId, 1)
-      for (const item of commentLikes) addScore(scores, item.comment.userId, 1)
-      for (const item of commentReactions) addScore(scores, item.comment.userId, 1)
+      for (const item of postLikes) {
+        if (item.userId !== item.post.userId) addScore(scores, item.post.userId, 1)
+      }
+      for (const item of commentLikes) {
+        if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
+      }
+      for (const item of commentReactions) {
+        if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
+      }
 
       // Count at most 10 messages per user, per community, per calendar day.
       const dailyMessageCounts = new Map<string, number>()
