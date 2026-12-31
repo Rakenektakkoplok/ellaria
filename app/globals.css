@@ -531,3 +531,47 @@ main.min-h-screen.ellaria-home-redesign {
     linear-gradient(180deg, #f3f5f5 0%, #e8edf0 48%, #f3f5f5 100%);
   color: #263653;
 }
+
+
+/* Ellaria Home: mist + periwinkle glass surface (brand palette #DFE6E9 / #97A7D3). */
+html:has(.ellaria-home-redesign),
+body:has(.ellaria-home-redesign) {
+  background: #DFE6E9 !important;
+  color-scheme: light;
+}
+body:has(.ellaria-home-redesign) {
+  color: #263653;
+}
+.ellaria-home-redesign,
+main.min-h-screen.ellaria-home-redesign {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(151,167,211,.34), transparent 36rem),
+    radial-gradient(ellipse at 88% 28%, rgba(223,230,233,.9), transparent 30rem),
+    linear-gradient(180deg, #DFE6E9 0%, #e9eef2 52%, #DFE6E9 100%) !important;
+  color: #263653 !important;
+}
+.ellaria-home-redesign .liquid-glass,
+.ellaria-home-redesign .glass,
+.ellaria-home-redesign .glass-card {
+  position: relative;
+  border: 1px solid rgba(112,132,180,.32);
+  background: linear-gradient(145deg, rgba(255,255,255,.76), rgba(151,167,211,.24)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.86), 0 8px 24px rgba(54,72,112,.10);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+.ellaria-home-redesign .liquid-glass::before,
+.ellaria-home-redesign .glass::before,
+.ellaria-home-redesign .glass-card::before {
+  background: linear-gradient(120deg, rgba(255,255,255,.42), transparent 38%, transparent 68%, rgba(151,167,211,.18));
+}
+.ellaria-home-redesign [class*="text-white"],
+.ellaria-home-redesign [class*="text-white/"] { color: #263653 !important; }
+.ellaria-home-redesign .text-\[\#53668e\],
+.ellaria-home-redesign .text-\[\#536b9b\] { color: #465b8c !important; }
+.ellaria-home-redesign .text-\[\#64718a\] { color: #58677f !important; }
+.ellaria-home-redesign .text-\[\#34496f\] { color: #34496f !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
