@@ -152,10 +152,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-[100] w-full border-b transition-colors duration-200 ${
+      className={`liquid-glass sticky top-0 z-[100] w-full border-x-0 border-t-0 transition-all duration-300 ${
         scrolled || menuOpen || profileOpen
-          ? 'border-slate-100/15 bg-[rgba(35,53,73,0.94)] shadow-[0_3px_14px_rgba(0,0,0,0.14)] backdrop-blur-md'
-          : 'border-slate-100/[0.10] bg-[rgba(35,53,73,0.86)] backdrop-blur-sm'
+          ? 'bg-[rgba(62,25,42,0.82)] shadow-[0_8px_28px_rgba(20,7,14,0.24)]'
+          : 'bg-[rgba(62,25,42,0.64)]'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -194,7 +194,7 @@ export function Navbar() {
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#24384e] bg-sky-200 px-1 text-[9px] font-bold text-[#172536]">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#6d2945] bg-[#F08AA8] px-1 text-[9px] font-bold text-[#321522]">
                   {unreadNotifications > 9
                     ? '9+'
                     : unreadNotifications}
@@ -229,7 +229,7 @@ export function Navbar() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-slate-100/15 bg-[rgba(29,45,63,0.98)] p-2 shadow-lg backdrop-blur-md">
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-slate-100/15 bg-[rgba(62,25,42,0.96)] p-2 shadow-lg backdrop-blur-md">
                   <div className="border-b border-white/10 px-3 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {session.user?.username || 'User'}
@@ -292,7 +292,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-slate-100/10 bg-[rgba(42,27,39,0.97)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-slate-100/10 bg-[rgba(62,25,42,0.94)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
