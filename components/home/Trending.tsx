@@ -10,6 +10,7 @@ type TrendingItem = {
   type?: string
   description?: string | null
   is18Plus?: boolean
+  rating?: number
 }
 
 export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
@@ -18,11 +19,11 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               Pilihan pembaca
             </p>
             <h2 className="text-base font-bold text-white sm:text-xl">Trending</h2>
-            <p className="mt-1 text-[10px] text-white/50 sm:text-[11px]">
+            <p className="mt-1 text-[10px] text-[#64718a] sm:text-[11px]">
               Seri yang sedang banyak dibaca komunitas Ellaria.
             </p>
           </div>
@@ -83,10 +84,11 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                   )}
                 </div>
 
-                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-[#34496f] transition-colors group-hover:text-[#536b9b] sm:text-xs">
                   {item.title}
                 </p>
-                <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
+                {item.rating !== undefined && item.rating > 0 && <p className="mt-1 text-[9px] font-semibold text-[#536b9b]">★ {item.rating.toFixed(1)}</p>}
+                <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-[#64718a] sm:text-[10px]">
                   {item.description?.trim() || 'Lihat cerita yang sedang ramai dibaca di Ellaria.'}
                 </p>
               </Link>
