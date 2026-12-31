@@ -141,7 +141,7 @@ export async function POST(req: Request) {
           action: 'BANNER_CREATED',
           targetId: banner.id,
           targetType: 'BANNER',
-          details: { title: banner.title, link: banner.link, order: banner.order },
+          details: { title: banner.title, link: banner.link, order: banner.order, isPinned: banner.isPinned },
         },
       })
       return banner
