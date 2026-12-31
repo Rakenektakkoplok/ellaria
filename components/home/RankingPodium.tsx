@@ -85,7 +85,7 @@ export default function RankingPodium() {
 
         <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
           {[{ id: 'reader', label: 'Pembaca' }, { id: 'translator', label: 'Translator' }, { id: 'donator', label: 'Donatur' }, { id: 'community', label: 'Komunitas' }].map((item) => (
-            <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${category === item.id ? 'border-[#536b9b] bg-[#536b9b] text-white' : 'border-[#97a7d3]/35 bg-white/65 text-[#53668e]'}`}>
+            <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${category === item.id ? 'border-[#536b9b] bg-[#536b9b] text-white' : 'border-[#97a7d3]/35 bg-white/65 text-[#53668e]'}`}>
               {item.label}
             </button>
           ))}
