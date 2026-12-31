@@ -50,6 +50,14 @@ function Countdown({ releaseAt }: { releaseAt: string }) {
 }
 
 export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] }) {
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const upcomingItems = now === null ? items : items.filter(item => item.releaseAt && new Date(item.releaseAt).getTime() > now)
+
   return (
     <section className="px-3 py-4 sm:px-4 sm:py-5">
       <div className="mx-auto max-w-7xl">
@@ -65,7 +73,7 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
           </div>
         </div>
 
-        {items.length === 0 ? (
+        {upcomingItems.length === 0 ? (
           <div className="liquid-glass rounded-xl px-3 py-6 text-center">
             <p className="text-xs font-semibold text-[#34496f]">Belum ada karya terjadwal</p>
             <p className="mt-1 text-[10px] text-[#64718a]">
@@ -74,7 +82,7 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
           </div>
         ) : (
           <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-2 scrollbar-hide sm:-mx-4 sm:gap-3 sm:px-4">
-            {items.map((item) => (
+            {upcomingItems.map((item) => (
               <Link
                 key={item.id}
                 href={`/series/${item.slug}`}
