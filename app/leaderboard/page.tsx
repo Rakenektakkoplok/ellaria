@@ -86,29 +86,29 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#241d27] px-3 pb-8 pt-4 text-white md:px-5 md:pt-6">
+    <main className="min-h-screen bg-[#eaf0f2] px-3 pb-8 pt-4 text-[#263653] md:px-5 md:pt-6">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
-          className="mb-4 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/60 transition hover:text-white"
+          className="mb-4 inline-flex items-center gap-2 rounded-xl border border-[#97a7d3]/35 bg-white/75 px-3 py-2 text-xs font-semibold text-[#53668e] transition hover:bg-white hover:text-[#263653]"
         >
           <ArrowLeft size={15} />
           Kembali ke Beranda
         </Link>
 
         <div className="mb-5">
-          <div className="mb-2 flex items-center gap-2 text-yellow-200/70">
+          <div className="mb-2 flex items-center gap-2 text-[#536b9b]">
             <Trophy size={18} />
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
               Ellaria leaderboard
             </span>
           </div>
 
-          <h1 className="font-[Cambria,Georgia,serif] text-2xl font-bold md:text-3xl">
+          <h1 className="font-[Cambria,Georgia,serif] text-2xl font-bold text-[#263653] md:text-3xl">
             Ranking
           </h1>
 
-          <p className="mt-2 text-sm text-white/45">
+          <p className="mt-2 text-sm text-[#64718a]">
             Peringkat berdasarkan kontribusi di Ellaria selama 7 hari terakhir.
           </p>
         </div>
@@ -121,8 +121,8 @@ export default function LeaderboardPage() {
               onClick={() => setCategory(item.id)}
               className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 category === item.id
-                  ? 'bg-sky-200 text-[#241d27]'
-                  : 'border border-white/10 bg-white/5 text-white/60'
+                  ? 'border border-[#536b9b] bg-[#536b9b] text-white'
+                  : 'border border-[#97a7d3]/35 bg-white/75 text-[#53668e]'
               }`}
             >
               {item.label}
@@ -135,7 +135,7 @@ export default function LeaderboardPage() {
             <h2 className="text-sm font-bold">
               Ranking {categories.find((item) => item.id === category)?.label}
             </h2>
-            <p className="mt-1 text-[11px] text-white/35">
+            <p className="mt-1 text-[11px] text-[#64718a]">
               {category === 'reader' ? 'Aktivitas membaca' : category === 'translator' ? 'Tugas terjemahan yang disetujui' : category === 'donator' ? 'Total Top Up yang berhasil dibayar' : 'Kontribusi postingan, komentar, reaksi, dan pesan grup'} dalam 7 hari terakhir.
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[10px] text-white/50 transition hover:bg-white/5 disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-xl border border-[#97a7d3]/35 bg-white/70 px-3 py-2 text-[10px] font-semibold text-[#53668e] transition hover:bg-white disabled:opacity-40"
           >
             <RefreshCw
               size={12}
@@ -155,30 +155,30 @@ export default function LeaderboardPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-xl border border-white/10 bg-[#241d27]/80 p-7 text-center">
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-sky-200/20 border-t-rose-200" />
-            <p className="mt-4 text-xs text-white/40">
+          <div className="rounded-2xl border border-[#97a7d3]/30 bg-white/80 p-7 text-center shadow-sm">
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[#97a7d3]/20 border-t-[#536b9b]" />
+            <p className="mt-4 text-xs text-[#64718a]">
               Memuat data ranking...
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-400/10 bg-[#241d27]/80 p-7 text-center">
-            <p className="text-sm font-semibold text-white/80">
+          <div className="rounded-2xl border border-rose-300/40 bg-white/80 p-7 text-center">
+            <p className="text-sm font-semibold text-[#263653]">
               Ranking gagal dimuat
             </p>
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-[#64718a]">
               Periksa koneksi lalu coba lagi.
             </p>
             <button
               type="button"
               onClick={refresh}
-              className="mt-5 rounded-lg bg-sky-200 px-4 py-2 text-xs font-semibold text-[#241d27]"
+              className="mt-5 rounded-xl bg-[#536b9b] px-4 py-2 text-xs font-semibold text-white"
             >
               Coba lagi
             </button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-[#241d27]/80 p-7 text-center">
+          <div className="rounded-2xl border border-[#97a7d3]/30 bg-white/80 p-7 text-center shadow-sm">
             <Trophy
               size={30}
               className="mx-auto text-yellow-200/50"
@@ -191,13 +191,13 @@ export default function LeaderboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#241d27]/80">
-            <div className="divide-y divide-white/5">
+          <div className="overflow-hidden rounded-2xl border border-[#97a7d3]/30 bg-white/80 shadow-sm">
+            <div className="divide-y divide-[#97a7d3]/20">
               {entries.map((entry) => (
                 <Link
                   key={entry.id}
                   href={`/profile/${encodeURIComponent(entry.user.username)}`}
-                  className="flex items-center gap-2.5 px-3 py-3 transition hover:bg-white/[0.04] sm:px-4"
+                  className="flex items-center gap-2.5 px-3 py-3 transition hover:bg-[#97a7d3]/10 sm:px-4"
                 >
                   <div className="flex w-8 shrink-0 justify-center">
                     {entry.rank <= 3 ? (
@@ -205,10 +205,10 @@ export default function LeaderboardPage() {
                         size={21}
                         className={
                           entry.rank === 1
-                            ? 'text-yellow-200'
+                            ? 'text-[#536b9b]'
                             : entry.rank === 2
-                              ? 'text-white/65'
-                              : 'text-orange-300'
+                              ? 'text-[#8799bd]'
+                              : 'text-[#a77b68]'
                         }
                       />
                     ) : (
@@ -218,7 +218,7 @@ export default function LeaderboardPage() {
                     )}
                   </div>
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-200/20 bg-sky-200/10">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#97a7d3]/30 bg-[#97a7d3]/15">
                     {entry.user.avatar ? (
                       <img
                         src={entry.user.avatar}
@@ -226,26 +226,26 @@ export default function LeaderboardPage() {
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (
-                      <span className="font-semibold text-slate-100">
+                      <span className="font-semibold text-[#536b9b]">
                         {entry.user.username.charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-white/90">
+                    <p className="truncate text-sm font-semibold text-[#263653]">
                       {entry.user.username}
                     </p>
-                    <p className="mt-1 text-[10px] text-white/35">
+                    <p className="mt-1 text-[10px] text-[#64718a]">
                       Level {entry.user.level}
                     </p>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-slate-100">
+                    <p className="text-sm font-bold text-[#34496f]">
                       {category === 'donator' ? 'Kontributor' : entry.score.toLocaleString('id-ID')}
                     </p>
-                    <p className="text-[9px] text-white/35">
+                    <p className="text-[9px] text-[#8793a8]">
                       {category === 'reader' ? 'AKTIVITAS BACA' : category === 'translator' ? 'TUGAS SELESAI' : category === 'donator' ? 'DUKUNGAN' : 'POIN KOMUNITAS'}
                     </p>
                   </div>
@@ -255,7 +255,7 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        <p className="mt-4 text-center text-[10px] leading-relaxed text-white/25">
+        <p className="mt-4 text-center text-[10px] leading-relaxed text-[#8793a8]">
           Ranking diperbarui berdasarkan data aktivitas 7 hari terakhir. Ranking donatur diurutkan berdasarkan total Top Up berhasil; nominal pribadi tidak ditampilkan.
         </p>
       </div>
