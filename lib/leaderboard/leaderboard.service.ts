@@ -108,15 +108,29 @@ export class LeaderboardService {
         take: safeLimit,
       })
       scores = new Map(activity.map((item) => [item.userId, item._count._all]))
-    } else if (category === 'translator') {
-      const completed = await prisma.translationAssignment.groupBy({
-        by: ['translatorId'],
-        where: { status: 'APPROVED', updatedAt: { gte: weekAgo }, translator: { isBanned: false } },
-        _count: { _all: true },
-        orderBy: [{ _count: { translatorId: 'desc' } }, { translatorId: 'asc' }],
-        take: safeLimit,
+    } else if (category === 'creator-translator') {
+      const [completedTranslations, publishedSeries] = await Promise.all([
+        prisma.translationAssignment.groupBy({
+          by: ['translatorId'],
+          where: { status: 'APPROVED', updatedAt: { gte: weekAgo }, translator: { isBanned: false } },
+          _count: { _all: true },
+        }),
+        prisma.series.groupBy({
+          by: ['creatorId'],
+          where: { published: true, creatorId: { not: null }, createdAt: { gte: weekAgo }, creator: { user: { isBanned: false } } },
+          _count: { _all: true },
+        }),
+      ])
+      for (const item of completedTranslations) addScore(scores, item.translatorId, item._count._all)
+      const creatorProfiles = await prisma.creatorProfile.findMany({
+        where: { id: { in: publishedSeries.map((item) => item.creatorId).filter((id): id is string => id !== null) } },
+        select: { id: true, userId: true, user: { select: { isBanned: true } } },
       })
-      scores = new Map(completed.map((item) => [item.translatorId, item._count._all]))
+      const creatorUsers = new Map(creatorProfiles.filter((profile) => !profile.user.isBanned).map((profile) => [profile.id, profile.userId]))
+      for (const item of publishedSeries) {
+        const userId = item.creatorId ? creatorUsers.get(item.creatorId) : undefined
+        if (userId) addScore(scores, userId, item._count._all)
+      }
     } else if (category === 'donator') {
       const payments = await prisma.payment.groupBy({
         by: ['userId'],
