@@ -18,7 +18,7 @@ if (!isVercelBuild) {
 // Preview deployments use isolated Neon branches, but migrations remain
 // disabled until the Preview migration workflow is explicitly validated.
 // This avoids concurrent preview builds racing to alter their branch schema.
-if (vercelEnvironment === 'preview' && skipPreviewMigrations) {
+if (vercelEnvironment === 'preview') {
   console.log('Skipping Prisma migrations on Vercel Preview; the isolated preview database is left unchanged.')
   process.exit(0)
 }
