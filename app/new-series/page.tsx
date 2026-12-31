@@ -9,6 +9,7 @@ export default async function NewSeriesPage() {
     where: {
       published: true,
       is18Plus: false,
+      OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }],
     },
     orderBy: {
       createdAt: 'desc',
