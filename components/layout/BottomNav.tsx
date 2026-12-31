@@ -85,7 +85,7 @@ export function BottomNav() {
       />
       <nav
       aria-label="Navigasi utama"
-      className="liquid-glass fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(223,230,233,0.24)] bg-[rgba(39,48,70,0.86)] shadow-[0_8px_28px_rgba(20,27,45,0.26)] md:hidden"
+      className="liquid-glass ellaria-nav-glass ellaria-bottom-nav-glass fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(223,230,233,0.24)] bg-[rgba(39,48,70,0.86)] shadow-[0_8px_28px_rgba(20,27,45,0.26)] md:hidden"
     >
       <div className="flex h-[66px] items-center justify-around px-1">
         {navItems.map((item) => {
