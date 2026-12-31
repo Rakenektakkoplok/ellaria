@@ -18,6 +18,7 @@ type Entry = {
 
 export default function RankingPodium() {
   const [entries, setEntries] = useState<Entry[]>([])
+  const [category, setCategory] = useState('reader')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function RankingPodium() {
 
       try {
         const response = await fetch(
-          `/api/leaderboard?category=reader&limit=5`,
+          `/api/leaderboard?category=${category}&limit=5`,
           { cache: 'no-store', signal: controller.signal }
         )
 
@@ -54,7 +55,7 @@ export default function RankingPodium() {
 
     void loadRanking()
     return () => controller.abort()
-  }, [])
+  }, [category])
 
   const ordered = [...entries].sort((a, b) => a.rank - b.rank)
 
@@ -82,6 +83,13 @@ export default function RankingPodium() {
           </Link>
         </div>
 
+        <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+          {[{ id: 'reader', label: 'Pembaca' }, { id: 'translator', label: 'Translator' }, { id: 'donator', label: 'Donatur' }, { id: 'community', label: 'Komunitas' }].map((item) => (
+            <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${category === item.id ? 'border-[#536b9b] bg-[#536b9b] text-white' : 'border-[#97a7d3]/35 bg-white/65 text-[#53668e]'}`}>
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className="mb-3 inline-flex items-center rounded-full border border-[#97a7d3]/35 bg-white/65 px-3 py-1.5 text-[10px] font-semibold text-[#53668e]">
           Periode: 7 hari terakhir
         </div>
@@ -152,7 +160,7 @@ export default function RankingPodium() {
                     Level {entry.user.level ?? 1}
                   </p>
                   <p className="mt-1.5 text-[9px] font-semibold text-[#536b9b] sm:text-[10px]">
-                    {entry.score.toLocaleString('id-ID')} aktivitas baca
+                    {entry.score.toLocaleString('id-ID')} {category === 'reader' ? 'aktivitas baca' : category === 'translator' ? 'tugas selesai' : category === 'donator' ? 'dukungan (Rp)' : 'poin komunitas'}
                   </p>
                 </Link>
               )
