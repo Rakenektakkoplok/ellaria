@@ -762,6 +762,7 @@ model ChatMessage {
   replies   ChatMessage[] @relation("ReplyTo")
 
   @@index([communityId, createdAt])
+  @@index([createdAt])
 }
 
 model Request {
@@ -1174,6 +1175,7 @@ model PostLike {
 
   @@unique([postId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 model PostBookmark {
@@ -1238,6 +1240,7 @@ model PostCommentLike {
 
   @@unique([commentId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 model PostCommentMedia {
@@ -1281,6 +1284,7 @@ model PostCommentReaction {
 
   @@unique([commentId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 model UserBlock {
