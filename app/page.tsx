@@ -17,7 +17,7 @@ async function getHomeData() {
       where: { published: true, is18Plus: false },
       orderBy: [{ readingCount: 'desc' }, { views: 'desc' }],
       take: 10,
-      select: { id: true, title: true, slug: true, cover: true, type: true, description: true, is18Plus: true },
+      select: { id: true, title: true, slug: true, cover: true, type: true, description: true, rating: true, is18Plus: true },
     })
 
     const newSeries = await prisma.series.findMany({
@@ -60,7 +60,7 @@ export default async function HomePage() {
   const data = await getHomeData()
   const trendingItems = data.trendingSeries.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
-    type: String(item.type), description: item.description || null, is18Plus: item.is18Plus,
+    type: String(item.type), description: item.description || null, rating: item.rating, is18Plus: item.is18Plus,
   }))
   const newSeriesItems = data.newSeries.map((item) => ({
     id: item.id, title: item.title, slug: item.slug, cover: item.cover || null,
