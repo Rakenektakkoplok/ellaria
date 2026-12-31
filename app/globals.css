@@ -523,3 +523,11 @@ main.min-h-screen { background-color: #1A0B13; }
 .ellaria-home-footer .liquid-glass [class*='text-white'] { color: #34496f !important; }
 .ellaria-home-footer .liquid-glass [class*='border-white/'] { border-color: rgba(112,132,180,.25) !important; }
 .ellaria-home-footer .liquid-glass [class*='bg-white/'] { background-color: rgba(151,167,211,.15) !important; }
+
+/* Ensure redesigned light pages override the legacy dark main surface rule. */
+main.min-h-screen.ellaria-home-redesign {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(151,167,211,.16), transparent 34rem),
+    linear-gradient(180deg, #f3f5f5 0%, #e8edf0 48%, #f3f5f5 100%);
+  color: #263653;
+}
