@@ -1,6 +1,7 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 
 type TrendingItem = {
   id: string
@@ -71,11 +72,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
                     #{index + 1}
                   </span>
 
-                  {item.is18Plus && (
-                    <span className="absolute right-2 top-2 rounded-lg border border-red-300/30 bg-red-500/75 px-2 py-1 text-[8px] font-bold text-white backdrop-blur-xl">
-                      18+
-                    </span>
-                  )}
+                  {item.is18Plus && <AgeRatingBadge />}
 
                   {item.type && (
                     <span className="absolute bottom-2 left-2 rounded-lg border border-[#DFE6E9]/70 bg-[#34496f]/90 px-2 py-1 text-[8px] font-semibold text-[#DFE6E9] backdrop-blur-xl">
