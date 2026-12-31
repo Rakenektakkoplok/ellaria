@@ -85,7 +85,7 @@ export function BottomNav() {
       />
       <nav
       aria-label="Navigasi utama"
-      className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-100/18 bg-[rgba(31,48,67,0.92)] shadow-[0_4px_18px_rgba(0,0,0,0.2)] backdrop-blur-md md:hidden"
+      className="liquid-glass fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-[90] w-[calc(100%-24px)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[rgba(238,151,179,0.24)] bg-[rgba(62,25,42,0.78)] shadow-[0_8px_28px_rgba(20,7,14,0.26)] md:hidden"
     >
       <div className="flex h-[66px] items-center justify-around px-1">
         {navItems.map((item) => {
@@ -106,9 +106,9 @@ export function BottomNav() {
               <span
                 className={`flex h-8 w-10 items-center justify-center rounded-xl ${
                   active
-                    ? 'bg-sky-200/10'
+                    ? 'bg-[#F08AA8]/15'
                     : isCreate
-                      ? 'bg-sky-200/[0.07]'
+                      ? 'bg-[#F08AA8]/10'
                       : ''
                 }`}
               >
@@ -123,7 +123,7 @@ export function BottomNav() {
               </span>
 
               {active && (
-                <span className="absolute bottom-0 h-[2px] w-6 rounded-full bg-sky-200" />
+                <span className="absolute bottom-0 h-[2px] w-6 rounded-full bg-[#F08AA8]" />
               )}
             </Link>
           )
