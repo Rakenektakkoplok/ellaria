@@ -80,7 +80,7 @@ export default async function HomePage() {
   }))
 
   return (
-    <main className="relative z-[1] min-h-screen text-white">
+    <main className="ellaria-home-redesign relative z-[1] min-h-screen text-white">
       <Announcement />
       <HomeShowcase />
       <RankingPodium />
