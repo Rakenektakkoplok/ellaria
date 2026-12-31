@@ -7,7 +7,7 @@ export default async function NewUpdatePage() {
   const chapters = await prisma.chapter.findMany({
     where: {
       isPublished: true,
-      series: { published: true, is18Plus: false },
+      series: { published: true, is18Plus: false, OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }] },
     },
     orderBy: { createdAt: 'desc' },
     take: 150,
