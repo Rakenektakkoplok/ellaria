@@ -148,14 +148,14 @@ export function Navbar() {
   if (isConversationRoom || isReaderRoute) return null
 
   const glassButton =
-    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-100/15 bg-slate-100/[0.05] text-white/75 transition hover:bg-slate-100/[0.12] hover:text-white'
+    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DFE6E9]/20 bg-[#97A7D3]/[0.08] text-white/75 transition hover:bg-[#97A7D3]/[0.16] hover:text-white'
 
   return (
     <header
       className={`liquid-glass sticky top-0 z-[100] w-full border-x-0 border-t-0 transition-all duration-300 ${
         scrolled || menuOpen || profileOpen
-          ? 'bg-[rgba(62,25,42,0.82)] shadow-[0_8px_28px_rgba(20,7,14,0.24)]'
-          : 'bg-[rgba(62,25,42,0.64)]'
+          ? 'bg-[rgba(39,48,70,0.88)] shadow-[0_8px_28px_rgba(20,27,45,0.25)]'
+          : 'bg-[rgba(39,48,70,0.72)]'
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-4">
@@ -165,7 +165,7 @@ export function Navbar() {
           className="flex min-w-0 shrink-0 items-center gap-2"
           aria-label="Ellaria Home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-100/20 bg-slate-100/10 text-slate-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DFE6E9]/25 bg-[#97A7D3]/10 text-[#DFE6E9]">
             <BookOpen size={19} />
           </span>
 
@@ -194,7 +194,7 @@ export function Navbar() {
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#6d2945] bg-[#F08AA8] px-1 text-[9px] font-bold text-[#321522]">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#52638E] bg-[#97A7D3] px-1 text-[9px] font-bold text-[#321522]">
                   {unreadNotifications > 9
                     ? '9+'
                     : unreadNotifications}
@@ -213,9 +213,9 @@ export function Navbar() {
                 }}
                 aria-label="Profile menu"
                 aria-expanded={profileOpen}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-slate-100/15 bg-slate-100/[0.05] p-1.5"
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DFE6E9]/20 bg-[#97A7D3]/[0.08] p-1.5"
               >
-                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-slate-100/25 bg-slate-100/10">
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-[#DFE6E9]/25 bg-[#97A7D3]/10">
                   {session.user?.avatar ? (
                     <img
                       src={session.user.avatar}
@@ -223,13 +223,13 @@ export function Navbar() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User size={16} className="text-slate-100" />
+                    <User size={16} className="text-[#DFE6E9]" />
                   )}
                 </span>
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-slate-100/15 bg-[rgba(62,25,42,0.96)] p-2 shadow-lg backdrop-blur-md">
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-[#DFE6E9]/20 bg-[rgba(39,48,70,0.97)] p-2 shadow-lg backdrop-blur-md">
                   <div className="border-b border-white/10 px-3 py-3">
                     <p className="truncate text-sm font-semibold text-white">
                       {session.user?.username || 'User'}
@@ -259,7 +259,7 @@ export function Navbar() {
                       closeMenus()
                       void signOut()
                     }}
-                    className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-red-300 hover:bg-red-400/10"
+                    className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-[#DFE6E9] hover:bg-red-400/10"
                   >
                     <LogOut size={17} />
                     Logout
@@ -270,7 +270,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="rounded-xl border border-slate-100/20 bg-slate-100/10 px-3 py-2.5 text-sm font-semibold text-slate-100"
+              className="rounded-xl border border-[#DFE6E9]/25 bg-[#97A7D3]/10 px-3 py-2.5 text-sm font-semibold text-[#DFE6E9]"
             >
               Login
             </Link>
@@ -292,7 +292,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-slate-100/10 bg-[rgba(62,25,42,0.94)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-[#DFE6E9]/15 bg-[rgba(39,48,70,0.96)] px-3 py-4 shadow-xl backdrop-blur-md md:px-6 md:py-5">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 xl:grid-cols-3">
             <MenuSection title="Jelajahi">
               {exploreLinks.map((item) => (
@@ -371,7 +371,7 @@ export function Navbar() {
                       closeMenus()
                       void signOut({ callbackUrl: '/login' })
                     }}
-                    className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-xs text-red-200/80 transition hover:bg-red-300/[0.07]"
+                    className="flex min-h-11 items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-xs text-[#DFE6E9]/80 transition hover:bg-red-300/[0.07]"
                   >
                     <LogOut size={17} />
                     <span>Logout</span>
@@ -395,7 +395,7 @@ function MenuSection({
 }) {
   return (
     <section>
-      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-200/60">
+      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#97A7D3]/80">
         {title}
       </p>
       <div className="grid grid-cols-2 gap-1.5">
@@ -425,8 +425,8 @@ function MenuLink({
       aria-current={active ? 'page' : undefined}
       className={`flex min-h-11 items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
         active
-          ? 'border-slate-100/15 bg-slate-100/10 text-slate-100'
-          : 'border-transparent text-white/70 hover:bg-slate-100/[0.06]'
+          ? 'border-[#DFE6E9]/20 bg-[#97A7D3]/10 text-[#DFE6E9]'
+          : 'border-transparent text-white/70 hover:bg-[#97A7D3]/[0.10]'
       }`}
     >
       <Icon size={17} />
@@ -450,7 +450,7 @@ function DropdownLink({
     <Link
       href={href}
       onClick={onClick}
-      className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/75 transition hover:bg-slate-100/[0.08] hover:text-slate-100"
+      className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/75 transition hover:bg-[#97A7D3]/[0.12] hover:text-[#DFE6E9]"
     >
       {icon}
       {label}
