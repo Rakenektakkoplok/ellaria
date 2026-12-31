@@ -220,8 +220,8 @@ export async function PUT(
           targetId: id,
           targetType: 'SERIES',
           details: {
-            previous: { title: existing.title, slug: existing.slug, published: existing.published, isPremium: existing.isPremium },
-            current: { title: updated.title, slug: updated.slug, published: updated.published, isPremium: updated.isPremium },
+            previous: { title: existing.title, slug: existing.slug, published: existing.published, isPremium: existing.isPremium, releaseAt: existing.releaseAt?.toISOString() ?? null },
+            current: { title: updated.title, slug: updated.slug, published: updated.published, isPremium: updated.isPremium, releaseAt: updated.releaseAt?.toISOString() ?? null },
             genresChanged: Boolean(uniqueGenreIds),
           },
         },
