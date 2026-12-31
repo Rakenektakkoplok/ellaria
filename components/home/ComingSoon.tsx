@@ -17,30 +17,23 @@ type ComingSoonItem = {
   releaseAt: string | null
 }
 
-function Countdown({ releaseAt }: { releaseAt: string }) {
-  const [now, setNow] = useState<number | null>(null)
-
-  useEffect(() => {
-    setNow(Date.now())
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  const remaining = Math.max(0, new Date(releaseAt).getTime() - (now ?? 0))
+function Countdown({ releaseAt, now }: { releaseAt: string; now: number }) {
+  const releaseTime = new Date(releaseAt).getTime()
+  if (!Number.isFinite(releaseTime)) return null
+  const remaining = Math.max(0, releaseTime - now)
   const seconds = Math.floor(remaining / 1000)
   const days = Math.floor(seconds / 86400)
   const hours = Math.floor((seconds % 86400) / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
   const secs = seconds % 60
 
-  if (now === null) return <span className="text-[9px] text-[#64718a]">Menyiapkan hitung mundur…</span>
   if (remaining <= 0) return <span className="text-[9px] font-semibold text-[#536b9b]">Segera tersedia</span>
 
   return (
     <div className="mt-1.5">
       <p className="text-[8px] font-semibold uppercase tracking-wide text-[#536b9b]">Rilis dalam</p>
       <div className="mt-1 flex items-center gap-1 text-[9px] font-bold tabular-nums text-[#263653]">
-        {days > 0 && <span>{days}h</span>}
+        {days > 0 && <span>{days} hari</span>}
         <span>{String(hours).padStart(2, '0')}j</span>
         <span>{String(minutes).padStart(2, '0')}m</span>
         <span>{String(secs).padStart(2, '0')}d</span>
@@ -56,7 +49,7 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [])
-  const upcomingItems = now === null ? items : items.filter(item => item.releaseAt && new Date(item.releaseAt).getTime() > now)
+  const upcomingItems = now === null ? items.filter(item => item.releaseAt && Number.isFinite(new Date(item.releaseAt).getTime())) : items.filter(item => item.releaseAt && Number.isFinite(new Date(item.releaseAt).getTime()) && new Date(item.releaseAt).getTime() > now)
 
   return (
     <section className="px-3 py-4 sm:px-4 sm:py-5">
@@ -112,7 +105,7 @@ export default function ComingSoon({ items = [] }: { items?: ComingSoonItem[] })
                     {item.author ? <span>Author: {item.author}</span> : null}
                     {item.artist ? <span>{item.author ? ' · ' : ''}Artist: {item.artist}</span> : null}
                     {item.genres.length > 0 ? <p className="mt-0.5 line-clamp-1 text-[#536b9b]">{item.genres.slice(0, 3).join(' · ')}</p> : null}
-                    {item.releaseAt ? <Countdown releaseAt={item.releaseAt} /> : null}
+                    {item.releaseAt && now !== null ? <Countdown releaseAt={item.releaseAt} now={now} /> : null}
                   </div>
                 </div>
               </Link>
