@@ -29,7 +29,7 @@ async function getHomeData() {
 
     const comingSoonSeries = await prisma.series.findMany({
       where: { published: true, is18Plus: false, releaseAt: { gt: new Date() }, chapters: { none: { isPublished: true } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { releaseAt: 'asc' },
       take: 10,
       select: {
         id: true, title: true, slug: true, cover: true, type: true, description: true,
