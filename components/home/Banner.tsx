@@ -93,7 +93,7 @@ export default function Banner() {
     <section aria-label="Karya pilihan Ellaria" className="px-3 py-2 sm:px-4 sm:py-3">
       <div className="relative mx-auto aspect-video max-w-7xl overflow-hidden rounded-[22px] border border-[#97a7d3]/45 bg-[#97a7d3] shadow-[0_12px_32px_rgba(22,36,62,0.16)]">
         {banner?.image ? (
-          <img key={banner.id} src={banner.image} alt="" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700" />
+          <img key={banner.id} src={banner.image} alt="" loading="eager" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover animate-[ellaria-banner-fade_.65s_ease-out]" />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#97a7d3] via-[#b9c6df] to-[#dfe6e9]" />
         )}
