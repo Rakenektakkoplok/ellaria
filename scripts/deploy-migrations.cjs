@@ -2,11 +2,7 @@ const { spawnSync } = require('node:child_process')
 
 const isVercelBuild = process.env.VERCEL === '1' || process.env.VERCEL === 'true'
 const vercelEnvironment = process.env.VERCEL_ENV || process.env.VERCEL_TARGET_ENV || 'unknown'
-const skipPreviewMigrations = process.env.PRISMA_MIGRATE_PREVIEW === 'true'
-
-console.log(
-  `Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment} PRISMA_MIGRATE_PREVIEW=${skipPreviewMigrations}`,
-)
+console.log(`Prisma migration guard: VERCEL=${isVercelBuild} VERCEL_ENV=${vercelEnvironment}`)
 
 // Local builds and GitHub Actions validate the application without mutating
 // a remote database. Database migrations are deployment-managed.
