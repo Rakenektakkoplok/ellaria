@@ -9,6 +9,7 @@ export default async function TrendingPage() {
     where: {
       published: true,
       is18Plus: false,
+      OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }],
     },
     orderBy: [
       { readingCount: 'desc' },
