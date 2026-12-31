@@ -132,6 +132,7 @@ export async function POST(req: Request) {
           link: link || null,
           order: Number.isFinite(order) ? order : 0,
           isActive: true,
+          isPinned: body.isPinned === true,
         },
       })
       await tx.auditLog.create({
@@ -178,9 +179,11 @@ export async function PATCH(req: Request) {
       image?: string
       link?: string | null
       order?: number
+      isPinned?: boolean
     } = {}
 
     if (typeof body.isActive === 'boolean') data.isActive = body.isActive
+    if (typeof body.isPinned === 'boolean') data.isPinned = body.isPinned
     if ('title' in body) data.title = String(body.title || '').trim() || null
     if ('description' in body) {
       const description = String(body.description || '').trim()
@@ -222,8 +225,8 @@ export async function PATCH(req: Request) {
           targetId: updated.id,
           targetType: 'BANNER',
           details: {
-            previous: { title: previous.title, link: previous.link, isActive: previous.isActive, order: previous.order },
-            current: { title: updated.title, link: updated.link, isActive: updated.isActive, order: updated.order },
+            previous: { title: previous.title, link: previous.link, isActive: previous.isActive, isPinned: previous.isPinned, order: previous.order },
+            current: { title: updated.title, link: updated.link, isActive: updated.isActive, isPinned: updated.isPinned, order: updated.order },
           },
         },
       })
