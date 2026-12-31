@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft, Flag, ShieldCheck, MessageSquare, BookOpen, UserRound } from 'lucide-react'
+import { ArrowLeft, Flag, ShieldCheck, MessageSquare, BookOpen, User } from 'lucide-react'
 
 export const metadata = {
   title: 'Pusat Pelaporan | Ellaria',
@@ -8,7 +8,7 @@ export const metadata = {
 
 const items = [
   { icon: BookOpen, title: 'Karya / series', detail: 'Buka halaman detail karya, lalu pilih tombol “Laporkan Karya”. Gunakan alasan yang paling sesuai, termasuk plagiarisme atau pelanggaran hak cipta.' },
-  { icon: UserRound, title: 'Akun pengguna', detail: 'Buka profil akun yang ingin dilaporkan, lalu pilih “Laporkan Akun”. Pilihan laporan mencakup penyamaran, penipuan, pelecehan, dan spam.' },
+  { icon: User, title: 'Akun pengguna', detail: 'Buka profil akun yang ingin dilaporkan, lalu pilih “Laporkan Akun”. Pilihan laporan mencakup penyamaran, penipuan, pelecehan, dan spam.' },
   { icon: MessageSquare, title: 'Postingan, Story, dan komentar', detail: 'Gunakan menu atau tombol laporan yang tersedia pada konten terkait. Jangan mengirim laporan berulang untuk konten yang sama saat laporan sebelumnya masih ditinjau.' },
 ]
 
