@@ -11,6 +11,19 @@ type LatestItem = {
   chapterId?: string | null
   type?: string
   is18Plus?: boolean
+  updatedAt?: string
+}
+
+function formatRelativeTime(value?: string) {
+  if (!value) return ''
+  const timestamp = new Date(value).getTime()
+  if (!Number.isFinite(timestamp)) return ''
+  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000))
+  if (seconds < 60) return 'Baru saja'
+  if (seconds < 3600) return Math.floor(seconds / 60) + ' menit lalu'
+  if (seconds < 86400) return Math.floor(seconds / 3600) + ' jam lalu'
+  if (seconds < 604800) return Math.floor(seconds / 86400) + ' hari lalu'
+  return new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 }
 
 export default function LatestRelease({
@@ -23,7 +36,7 @@ export default function LatestRelease({
       <div className="mx-auto max-w-7xl">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-sky-200/75">
+            <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               Chapter terbaru
             </p>
             <h2 className="text-base font-bold text-white sm:text-lg">
@@ -33,7 +46,7 @@ export default function LatestRelease({
 
           <Link
             href="/new-update"
-            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white/85 transition hover:bg-sky-200/15"
+            className="liquid-glass inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-[#34496f] transition hover:bg-[#97a7d3]/20"
           >
             Lihat Semua <ArrowRight size={12} />
           </Link>
@@ -96,9 +109,10 @@ export default function LatestRelease({
                     )}
                   </div>
 
-                  <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-white/90 transition-colors group-hover:text-sky-200 sm:text-xs">
+                  <p className="mt-1.5 line-clamp-2 font-lucida-bright text-[10px] font-semibold leading-snug text-[#34496f] transition-colors group-hover:text-[#536b9b] sm:text-xs">
                     {item.title}
                   </p>
+                  <p className="mt-1 line-clamp-1 text-[9px] font-medium text-[#64718a]">{item.chapter !== undefined ? 'Ch. ' + item.chapter : 'Chapter terbaru'}{formatRelativeTime(item.updatedAt) ? ' · ' + formatRelativeTime(item.updatedAt) : ''}</p>
                 </Link>
               )
             })}
