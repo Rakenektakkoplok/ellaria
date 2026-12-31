@@ -21,6 +21,7 @@ const updateSchema = z.object({
   is18Plus: z.boolean().optional(),
   isPremium: z.boolean().optional(),
   published: z.boolean().optional(),
+  releaseAt: z.string().datetime().nullable().optional(),
   genres: z.array(z.string()).optional(),
 })
 
@@ -148,6 +149,7 @@ export async function PUT(
       is18Plus: seriesFields.is18Plus,
       isPremium: seriesFields.isPremium,
       published: seriesFields.published,
+      releaseAt: seriesFields.releaseAt === undefined ? undefined : seriesFields.releaseAt === null ? null : new Date(seriesFields.releaseAt),
     }
 
     const uniqueGenreIds = genres ? Array.from(new Set(genres)) : null
@@ -218,8 +220,8 @@ export async function PUT(
           targetId: id,
           targetType: 'SERIES',
           details: {
-            previous: { title: existing.title, slug: existing.slug, published: existing.published, isPremium: existing.isPremium },
-            current: { title: updated.title, slug: updated.slug, published: updated.published, isPremium: updated.isPremium },
+            previous: { title: existing.title, slug: existing.slug, published: existing.published, isPremium: existing.isPremium, releaseAt: existing.releaseAt?.toISOString() ?? null },
+            current: { title: updated.title, slug: updated.slug, published: updated.published, isPremium: updated.isPremium, releaseAt: updated.releaseAt?.toISOString() ?? null },
             genresChanged: Boolean(uniqueGenreIds),
           },
         },

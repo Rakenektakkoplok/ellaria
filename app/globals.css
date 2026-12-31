@@ -488,3 +488,46 @@ main.min-h-screen { background-color: #1A0B13; }
     --tw-ring-color: rgba(240, 138, 168, .5) !important;
   }
 }
+
+/* Home redesign palette: soft periwinkle and mist; scoped to Home only. */
+.ellaria-home-redesign {
+  color: #263653;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(151,167,211,.16), transparent 34rem),
+    linear-gradient(180deg, #f3f5f5 0%, #e8edf0 48%, #f3f5f5 100%);
+}
+.ellaria-home-redesign .liquid-glass,
+.ellaria-home-redesign .glass,
+.ellaria-home-redesign .glass-card {
+  color: #263653;
+  border-color: rgba(112,132,180,.28);
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(223,230,233,.88));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(42,58,88,.07);
+  backdrop-filter: blur(12px);
+}
+.ellaria-home-redesign [class*="text-sky-"] { color: #536b9b !important; }
+.ellaria-home-redesign [class*="border-slate-"],
+.ellaria-home-redesign [class*="border-white/"] { border-color: rgba(112,132,180,.25) !important; }
+.ellaria-home-redesign [class*="bg-slate-100/"] { background-color: rgba(151,167,211,.15) !important; }
+.ellaria-home-redesign [class*="bg-[#241d27]"] { background-color: rgba(38,54,83,.72) !important; }
+.ellaria-home-redesign h2,
+.ellaria-home-redesign h3 { color: #263653; }
+.ellaria-home-redesign a:focus-visible,
+.ellaria-home-redesign button:focus-visible { outline-color: #536b9b; }
+
+@keyframes ellaria-banner-fade { from { opacity: .45; } to { opacity: 1; } }
+
+.ellaria-home-footer .liquid-glass { color: #34496f; border: 1px solid rgba(112,132,180,.28); background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(223,230,233,.9)); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(42,58,88,.07); backdrop-filter: blur(12px); }
+.ellaria-home-footer .liquid-glass a { color: #53668e; }
+.ellaria-home-footer .liquid-glass a:hover { color: #263653; }
+.ellaria-home-footer .liquid-glass [class*='text-white'] { color: #34496f !important; }
+.ellaria-home-footer .liquid-glass [class*='border-white/'] { border-color: rgba(112,132,180,.25) !important; }
+.ellaria-home-footer .liquid-glass [class*='bg-white/'] { background-color: rgba(151,167,211,.15) !important; }
+
+/* Ensure redesigned light pages override the legacy dark main surface rule. */
+main.min-h-screen.ellaria-home-redesign {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(151,167,211,.16), transparent 34rem),
+    linear-gradient(180deg, #f3f5f5 0%, #e8edf0 48%, #f3f5f5 100%);
+  color: #263653;
+}

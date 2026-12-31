@@ -211,6 +211,7 @@ model Series {
   isPremium        Boolean      @default(false)
   contentWarning   String?
   published        Boolean      @default(true)
+  releaseAt        DateTime?
   ownerId          String?
   creatorId        String?
   createdAt        DateTime     @default(now())
@@ -761,6 +762,7 @@ model ChatMessage {
   replies   ChatMessage[] @relation("ReplyTo")
 
   @@index([communityId, createdAt])
+  @@index([createdAt, id])
 }
 
 model Request {
@@ -806,10 +808,11 @@ model Banner {
   link      String?
   order     Int      @default(0)
   isActive  Boolean  @default(true)
+  isPinned  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([isActive, order])
+  @@index([isActive, isPinned, order])
 }
 
 model Announcement {
@@ -1173,6 +1176,7 @@ model PostLike {
 
   @@unique([postId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt, id])
 }
 
 model PostBookmark {
@@ -1237,6 +1241,7 @@ model PostCommentLike {
 
   @@unique([commentId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt, id])
 }
 
 model PostCommentMedia {
@@ -1280,6 +1285,7 @@ model PostCommentReaction {
 
   @@unique([commentId, userId])
   @@index([userId, createdAt])
+  @@index([createdAt, id])
 }
 
 model UserBlock {

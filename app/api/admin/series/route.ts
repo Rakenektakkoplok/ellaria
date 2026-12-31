@@ -125,6 +125,10 @@ export async function POST(req: Request) {
     const typeStr = typeof input.type === 'string' ? input.type : 'MANGA'
     const description = typeof input.description === 'string' ? input.description : null
     const cover = typeof input.cover === 'string' ? input.cover : null
+    const releaseAtInput = input.releaseAt
+    const releaseAt = releaseAtInput === null || releaseAtInput === '' || releaseAtInput === undefined
+      ? null
+      : typeof releaseAtInput === 'string' ? new Date(releaseAtInput) : new Date('invalid')
 
     if (!title || title.length > 160 || !slug || slug.length > 180 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return NextResponse.json({ success: false, message: 'Title atau slug series tidak valid.' }, { status: 400 })
@@ -132,20 +136,21 @@ export async function POST(req: Request) {
     if (description && description.length > 20000) return NextResponse.json({ success: false, message: 'Deskripsi terlalu panjang.' }, { status: 400 })
     if (cover && cover.length > 2000) return NextResponse.json({ success: false, message: 'URL cover tidak valid.' }, { status: 400 })
     if (!isValidSeriesType(typeStr)) return NextResponse.json({ success: false, message: 'Tipe series tidak valid' }, { status: 400 })
+    if (releaseAt && !Number.isFinite(releaseAt.getTime())) return NextResponse.json({ success: false, message: 'Jadwal rilis tidak valid.' }, { status: 400 })
 
     const existing = await prisma.series.findUnique({ where: { slug } })
     if (existing) return NextResponse.json({ success: false, message: 'Slug series sudah digunakan' }, { status: 409 })
 
     const series = await prisma.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
-      const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover } })
+      const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover, releaseAt } })
       await tx.auditLog.create({
         data: {
           userId: session.user.id,
           action: 'SERIES_CREATED',
           targetId: created.id,
           targetType: 'SERIES',
-          details: { title: created.title, slug: created.slug, type: created.type },
+          details: { title: created.title, slug: created.slug, type: created.type, releaseAt: created.releaseAt?.toISOString() ?? null },
         },
       })
       return created

@@ -11,6 +11,9 @@ export async function GET() {
       },
       orderBy: [
         {
+          isPinned: 'desc',
+        },
+        {
           order: 'asc',
         },
         {
