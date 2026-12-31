@@ -11,6 +11,7 @@ type BannerItem = {
   image: string
   link?: string | null
   order?: number
+  isPinned?: boolean
   isActive: boolean
 }
 
@@ -55,7 +56,7 @@ export default function Banner() {
         if (!payload || payload.success !== true || !Array.isArray(payload.data)) throw new Error('Invalid banners API response')
         if (controller.signal.aborted) return
         const valid = payload.data.filter(isValidBannerItem)
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)) || (a.order ?? 0) - (b.order ?? 0))
         setBanners(valid)
         setActive(0)
         setHasError(false)
