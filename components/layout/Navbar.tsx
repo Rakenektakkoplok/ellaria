@@ -152,7 +152,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`liquid-glass sticky top-0 z-[100] w-full border-x-0 border-t-0 transition-all duration-300 ${
+      className={`liquid-glass ellaria-nav-glass sticky top-0 z-[100] w-full border-x-0 border-t-0 transition-all duration-300 ${
         scrolled || menuOpen || profileOpen
           ? 'bg-[rgba(39,48,70,0.88)] shadow-[0_8px_28px_rgba(20,27,45,0.25)]'
           : 'bg-[rgba(39,48,70,0.72)]'
