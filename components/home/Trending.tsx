@@ -22,7 +22,7 @@ export default function Trending({ items = [] }: { items?: TrendingItem[] }) {
             <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               Pilihan pembaca
             </p>
-            <h2 className="text-base font-bold text-white sm:text-xl">Trending</h2>
+            <h2 className="text-base font-bold text-[#263653] sm:text-xl">Trending</h2>
             <p className="mt-1 text-[10px] text-[#64718a] sm:text-[11px]">
               Seri yang sedang banyak dibaca komunitas Ellaria.
             </p>
