@@ -2,10 +2,18 @@ import { prisma } from '@/lib/db/prisma'
 import { addDays } from 'date-fns'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+type ScoreMap = Map<string, number>
+
+function addScore(scores: ScoreMap, userId: string, points: number) {
+  scores.set(userId, (scores.get(userId) || 0) + points)
+}
+
 export class LeaderboardService {
   static async calculateAndResetLeaderboard() {
     const now = new Date()
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    const weekAgo = new Date(now.getTime() - WEEK_MS)
 
     await prisma.$transaction(async (tx) => {
       const existingLeaderboard = await tx.leaderboard.findFirst({
@@ -15,10 +23,7 @@ export class LeaderboardService {
       const leaderboard = existingLeaderboard
         ? existingLeaderboard
         : await tx.leaderboard.create({
-            data: {
-              name: 'Reader Leaderboard',
-              category: 'reader',
-            },
+            data: { name: 'Reader Leaderboard', category: 'reader' },
             select: { id: true },
           })
 
@@ -34,17 +39,11 @@ export class LeaderboardService {
         take: 500,
       })
       const activeUsers = await tx.user.findMany({
-        where: {
-          id: { in: activity.map((item) => item.userId) },
-          isBanned: false,
-        },
+        where: { id: { in: activity.map((item) => item.userId) }, isBanned: false },
         select: { id: true },
       })
       const activeUserIds = new Set(activeUsers.map((user) => user.id))
-      const eligibleActivity = activity
-        .filter((item) => activeUserIds.has(item.userId))
-        .slice(0, 100)
-
+      const eligibleActivity = activity.filter((item) => activeUserIds.has(item.userId)).slice(0, 100)
       const entries = eligibleActivity.map((item, index) => ({
         leaderboardId: leaderboard.id,
         userId: item.userId,
@@ -53,10 +52,7 @@ export class LeaderboardService {
       }))
 
       if (entries.length > 0) {
-        await tx.leaderboardEntry.createMany({
-          data: entries,
-          skipDuplicates: true,
-        })
+        await tx.leaderboardEntry.createMany({ data: entries, skipDuplicates: true })
       }
 
       const rewards = [
@@ -66,10 +62,7 @@ export class LeaderboardService {
       ]
 
       for (let i = 0; i < entries.slice(0, 3).length; i++) {
-        const plan = await tx.vIPPlan.findFirst({
-          where: { id: rewards[i].planId },
-        })
-
+        const plan = await tx.vIPPlan.findFirst({ where: { id: rewards[i].planId } })
         if (!plan) continue
 
         const existingVIP = await tx.userVIP.findUnique({
@@ -78,31 +71,15 @@ export class LeaderboardService {
         })
         const existingVIPIsActive = Boolean(existingVIP && existingVIP.expiresAt > now)
         const startedAt = existingVIPIsActive ? existingVIP!.startedAt : now
-        const expiresAt = addDays(
-          existingVIPIsActive ? existingVIP!.expiresAt : now,
-          rewards[i].days
-        )
+        const expiresAt = addDays(existingVIPIsActive ? existingVIP!.expiresAt : now, rewards[i].days)
 
         await tx.userVIP.upsert({
           where: { userId: entries[i].userId },
-          update: {
-            planId: plan.id,
-            startedAt,
-            expiresAt,
-          },
-          create: {
-            userId: entries[i].userId,
-            planId: plan.id,
-            startedAt,
-            expiresAt,
-          },
+          update: { planId: plan.id, startedAt, expiresAt },
+          create: { userId: entries[i].userId, planId: plan.id, startedAt, expiresAt },
         })
 
-        const canNotify = await shouldSendNotification(
-          entries[i].userId,
-          'LEADERBOARD_REWARD'
-        )
-
+        const canNotify = await shouldSendNotification(entries[i].userId, 'LEADERBOARD_REWARD')
         if (canNotify) {
           await tx.notification.create({
             data: {
@@ -118,12 +95,11 @@ export class LeaderboardService {
   }
 
   static async getLeaderboard(category: string, limit = 20) {
-    const safeLimit = Number.isFinite(limit)
-      ? Math.min(Math.max(Math.floor(limit), 1), 1000)
-      : 20
+    const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.floor(limit), 1), 1000) : 20
+    const weekAgo = new Date(Date.now() - WEEK_MS)
+    let scores: ScoreMap = new Map()
 
     if (category === 'reader') {
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
       const activity = await prisma.readingHistory.groupBy({
         by: ['userId'],
         where: { lastReadAt: { gte: weekAgo } },
@@ -131,88 +107,100 @@ export class LeaderboardService {
         orderBy: [{ _count: { userId: 'desc' } }, { userId: 'asc' }],
         take: safeLimit,
       })
-
-      if (activity.length === 0) return []
-
-      const users = await prisma.user.findMany({
-        where: {
-          id: { in: activity.map((item) => item.userId) },
-          isBanned: false,
-        },
-        select: {
-          id: true,
-          username: true,
-          avatar: true,
-          level: true,
-        },
+      scores = new Map(activity.map((item) => [item.userId, item._count._all]))
+    } else if (category === 'translator') {
+      const completed = await prisma.translationAssignment.groupBy({
+        by: ['translatorId'],
+        where: { status: 'APPROVED', updatedAt: { gte: weekAgo } },
+        _count: { _all: true },
+        orderBy: [{ _count: { translatorId: 'desc' } }, { translatorId: 'asc' }],
+        take: safeLimit,
       })
-      const usersById = new Map(users.map((user) => [user.id, user]))
+      scores = new Map(completed.map((item) => [item.translatorId, item._count._all]))
+    } else if (category === 'donator') {
+      const payments = await prisma.payment.groupBy({
+        by: ['userId'],
+        where: { status: 'PAID', reviewedAt: { gte: weekAgo } },
+        _sum: { amount: true },
+        orderBy: [{ _sum: { amount: 'desc' } }, { userId: 'asc' }],
+        take: safeLimit,
+      })
+      scores = new Map(payments.map((item) => [item.userId, Math.round(item._sum.amount || 0)]))
+    } else if (category === 'community') {
+      const [posts, comments, postLikes, commentLikes, commentReactions, messages] = await Promise.all([
+        prisma.post.groupBy({
+          by: ['userId'],
+          where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo } },
+          _count: { _all: true },
+        }),
+        prisma.postComment.groupBy({
+          by: ['userId'],
+          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' } },
+          _count: { _all: true },
+        }),
+        prisma.postLike.findMany({
+          where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' } },
+          select: { post: { select: { userId: true } } },
+        }),
+        prisma.postCommentLike.findMany({
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } } },
+          select: { comment: { select: { userId: true } } },
+        }),
+        prisma.postCommentReaction.findMany({
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } } },
+          select: { comment: { select: { userId: true } } },
+        }),
+        prisma.chatMessage.findMany({
+          where: { createdAt: { gte: weekAgo } },
+          select: { userId: true, communityId: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        }),
+      ])
 
-      const eligibleActivity = activity.filter((item) => usersById.has(item.userId))
-      return eligibleActivity.map((item, index) => {
-        const user = usersById.get(item.userId)!
-        return {
-          id: `reader-weekly-${item.userId}`,
-          leaderboardId: 'reader-weekly',
-          userId: item.userId,
-          score: item._count._all,
-          rank: index + 1,
-          user,
+      for (const item of posts) addScore(scores, item.userId, item._count._all * 3)
+      for (const item of comments) addScore(scores, item.userId, item._count._all * 2)
+      for (const item of postLikes) addScore(scores, item.post.userId, 1)
+      for (const item of commentLikes) addScore(scores, item.comment.userId, 1)
+      for (const item of commentReactions) addScore(scores, item.comment.userId, 1)
+
+      // Count at most 10 messages per user, per community, per calendar day.
+      const dailyMessageCounts = new Map<string, number>()
+      for (const message of messages) {
+        const day = message.createdAt.toISOString().slice(0, 10)
+        const key = `${message.userId}:${message.communityId}:${day}`
+        const count = dailyMessageCounts.get(key) || 0
+        if (count < 10) {
+          addScore(scores, message.userId, 1)
+          dailyMessageCounts.set(key, count + 1)
         }
-      })
+      }
+    } else {
+      return []
     }
 
-    const leaderboard = await prisma.leaderboard.findFirst({
-      where: { category },
-      select: { id: true },
+    if (scores.size === 0) return []
+    const users = await prisma.user.findMany({
+      where: { id: { in: [...scores.keys()] }, isBanned: false },
+      select: { id: true, username: true, avatar: true, level: true },
     })
-
-    if (!leaderboard) return []
-
-    return prisma.leaderboardEntry.findMany({
-      where: { leaderboardId: leaderboard.id },
-      include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            avatar: true,
-            level: true,
-          },
-        },
-      },
-      orderBy: [{ rank: 'asc' }, { score: 'desc' }],
-      take: safeLimit,
-    })
+    const usersById = new Map(users.map((user) => [user.id, user]))
+    return [...scores.entries()]
+      .filter(([userId, score]) => score > 0 && usersById.has(userId))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, safeLimit)
+      .map(([userId, score], index) => ({
+        id: `${category}-weekly-${userId}`,
+        leaderboardId: `${category}-weekly`,
+        userId,
+        score,
+        rank: index + 1,
+        user: usersById.get(userId)!,
+      }))
   }
 
   static async getUserRank(userId: string, category: string) {
-    if (category === 'reader') {
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-      const activity = await prisma.readingHistory.groupBy({
-        by: ['userId'],
-        where: { lastReadAt: { gte: weekAgo } },
-        _count: { _all: true },
-        orderBy: [{ _count: { userId: 'desc' } }, { userId: 'asc' }],
-      })
-      const index = activity.findIndex((item) => item.userId === userId)
-      return index === -1 ? null : index + 1
-    }
-
-    const leaderboard = await prisma.leaderboard.findFirst({
-      where: { category },
-      select: { id: true },
-    })
-
-    if (!leaderboard) return null
-
-    const entry = await prisma.leaderboardEntry.findFirst({
-      where: {
-        leaderboardId: leaderboard.id,
-        userId,
-      },
-    })
-
+    const entries = await this.getLeaderboard(category, 1000)
+    const entry = entries.find((item) => item.userId === userId)
     return entry?.rank || null
   }
 }
