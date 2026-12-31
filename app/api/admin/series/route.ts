@@ -150,7 +150,7 @@ export async function POST(req: Request) {
           action: 'SERIES_CREATED',
           targetId: created.id,
           targetType: 'SERIES',
-          details: { title: created.title, slug: created.slug, type: created.type },
+          details: { title: created.title, slug: created.slug, type: created.type, releaseAt: created.releaseAt?.toISOString() ?? null },
         },
       })
       return created
