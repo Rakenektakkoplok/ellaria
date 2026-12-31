@@ -49,6 +49,9 @@ export default function Footer() {
           <span>© {new Date().getFullYear()} Ellaria</span>
           <Link href="/about" className="transition hover:text-white">Tentang Ellaria</Link>
           <Link href="/panduan" className="transition hover:text-white">Panduan & Bantuan</Link>
+          <Link href="/report" className="transition hover:text-white">Pusat Pelaporan</Link>
+          <Link href="/copyright" className="transition hover:text-white">Hak Cipta</Link>
+          <Link href="/contact" className="transition hover:text-white">Kontak</Link>
         </div>
       </div>
     </footer>
