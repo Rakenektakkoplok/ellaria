@@ -24,8 +24,10 @@ if (vercelEnvironment !== 'production') {
   process.exit(1)
 }
 
-if (!process.env.DATABASE_URL_UNPOOLED) {
-  console.error('DATABASE_URL_UNPOOLED is required for safe Prisma migrations.')
+const directDatabaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DIRECT_URL
+
+if (!directDatabaseUrl) {
+  console.error('DATABASE_URL_UNPOOLED (or the legacy DIRECT_URL) is required for safe Prisma migrations.')
   process.exit(1)
 }
 
@@ -33,6 +35,7 @@ const command = process.platform === 'win32' ? 'npx.cmd' : 'npx'
 const result = spawnSync(command, ['prisma', 'migrate', 'deploy'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
+  env: { ...process.env, DATABASE_URL_UNPOOLED: directDatabaseUrl },
 })
 
 if (result.error) {
