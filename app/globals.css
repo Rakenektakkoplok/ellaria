@@ -593,21 +593,11 @@ html { scroll-behavior: smooth; }
 .ellaria-nav-glass [class*="border-white/"] { border-color: rgba(112,132,180,.24) !important; }
 .ellaria-nav-glass [class*="bg-white/"] { background-color: rgba(255,255,255,.34) !important; }
 .ellaria-nav-glass a:hover, .ellaria-nav-glass button:hover { color: #34496f !important; }
-.ellaria-nav-glass .text-\\[\\#DFE6E9\\] { color: #34496f !important; }
-.ellaria-nav-glass .text-\\[\\#DFE6E9\\]\\/60 { color: rgba(38,54,83,.62) !important; }
-.ellaria-nav-glass .text-\\[\\#DFE6E9\\]\\/75 { color: rgba(38,54,83,.78) !important; }
-.ellaria-nav-glass .bg-\\[\\#97A7D3\\]\\/10,
-.ellaria-nav-glass .bg-\\[\\#97A7D3\\]\\/\\[0\\.08\\],
-.ellaria-nav-glass .bg-\\[\\#97A7D3\\]\\/\\[0\\.10\\],
-.ellaria-nav-glass .bg-\\[\\#97A7D3\\]\\/\\[0\\.12\\],
-.ellaria-nav-glass .bg-\\[\\#97A7D3\\]\\/\\[0\\.16\\] { background-color: rgba(151,167,211,.22) !important; }
-.ellaria-nav-glass .border-\\[\\#DFE6E9\\]\\/20,
-.ellaria-nav-glass .border-\\[\\#DFE6E9\\]\\/25 { border-color: rgba(112,132,180,.32) !important; }
-.ellaria-nav-glass .bg-\\[rgba\\(39\\,48\\,70\\,0\\.88\\)\\],
-.ellaria-nav-glass .bg-\\[rgba\\(39\\,48\\,70\\,0\\.72\\)\\],
-.ellaria-nav-glass .bg-\\[rgba\\(39\\,48\\,70\\,0\\.97\\)\\],
-.ellaria-nav-glass .bg-\\[rgba\\(39\\,48\\,70\\,0\\.96\\)\\] { background: rgba(223,230,233,.96) !important; }
-.ellaria-nav-glass .text-\\[\\#97A7D3\\]\\/80 { color: #536b9b !important; }
+.ellaria-nav-glass [class*="text-[#DFE6E9]"] { color: #34496f !important; }
+.ellaria-nav-glass [class*="text-[#97A7D3]"] { color: #536b9b !important; }
+.ellaria-nav-glass [class*="bg-[#97A7D3]"] { background-color: rgba(151,167,211,.22) !important; }
+.ellaria-nav-glass [class*="border-[#DFE6E9]"] { border-color: rgba(112,132,180,.32) !important; }
+.ellaria-nav-glass [class*="bg-[rgba(39,48,70"] { background: rgba(223,230,233,.96) !important; }
 @media (prefers-reduced-transparency: reduce) {
   .ellaria-nav-glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #DFE6E9 !important; }
 }
