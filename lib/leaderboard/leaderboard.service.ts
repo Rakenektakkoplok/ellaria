@@ -147,8 +147,8 @@ export class LeaderboardService {
           select: { userId: true, comment: { select: { userId: true } } },
         }),
         prisma.postCommentReaction.findMany({
-          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } } },
-          select: { comment: { select: { userId: true } } },
+          where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
+          select: { userId: true, comment: { select: { userId: true } } },
         }),
         prisma.chatMessage.findMany({
           where: { createdAt: { gte: weekAgo }, user: { isBanned: false }, community: { isActive: true } },
@@ -198,7 +198,7 @@ export class LeaderboardService {
         id: `${category}-weekly-${userId}`,
         leaderboardId: `${category}-weekly`,
         userId,
-        score,
+        score: category === 'donator' ? 1 : score,
         rank: index + 1,
         user: usersById.get(userId)!,
       }))
