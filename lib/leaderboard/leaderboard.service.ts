@@ -117,7 +117,7 @@ export class LeaderboardService {
         }),
         prisma.series.groupBy({
           by: ['creatorId'],
-          where: { published: true, creatorId: { not: null }, createdAt: { gte: weekAgo }, creator: { user: { isBanned: false } } },
+          where: { published: true, creatorId: { not: null }, createdAt: { gte: weekAgo }, creator: { is: { user: { isBanned: false } } } },
           _count: { _all: true },
         }),
       ])
