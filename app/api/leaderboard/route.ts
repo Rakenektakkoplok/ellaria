@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { LeaderboardService } from '@/lib/leaderboard/leaderboard.service'
 
-const categories = ['reader', 'translator', 'donator', 'community']
+const categories = ['reader', 'creator-translator', 'donator', 'community']
 
 export async function GET(req: Request) {
   try {
