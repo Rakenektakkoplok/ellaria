@@ -12,6 +12,7 @@ type Banner = {
   link: string | null
   order: number
   isActive: boolean
+  isPinned: boolean
 }
 
 export default function AdminBannersPage() {
@@ -33,6 +34,7 @@ export default function AdminBannersPage() {
     image: '',
     link: '',
     order: '0',
+    isPinned: false,
   })
 
   async function loadBanners() {
@@ -170,6 +172,7 @@ export default function AdminBannersPage() {
       image: banner.image,
       link: banner.link || '',
       order: String(banner.order ?? 0),
+      isPinned: banner.isPinned,
     })
     setImageFile(null)
     setImagePreview('')
@@ -180,7 +183,7 @@ export default function AdminBannersPage() {
 
   function resetForm() {
     setEditingId(null)
-    setForm({ title: '', description: '', image: '', link: '', order: '0' })
+    setForm({ title: '', description: '', image: '', link: '', order: '0', isPinned: false })
     setImageFile(null)
     setImagePreview('')
   }
@@ -326,6 +329,11 @@ export default function AdminBannersPage() {
                 )}
               </div>
 
+              <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-[#DCE7F2]">
+                <input type="checkbox" checked={form.isPinned} onChange={event => setForm(current => ({ ...current, isPinned: event.target.checked }))} className="h-4 w-4 accent-[#9FB8D4]" />
+                <span>Prioritaskan banner ini di Home</span>
+              </label>
+
               <input
                 type="number"
                 value={form.order}
@@ -394,6 +402,7 @@ export default function AdminBannersPage() {
                     Order: {banner.order}
                   </p>
 
+                  <p className="mt-1 text-xs text-white/35">Prioritas: {banner.isPinned ? 'Diprioritaskan' : 'Normal'}</p>
                   <p className="mt-1 text-xs text-white/35">
                     {banner.isActive
                       ? 'Aktif'
