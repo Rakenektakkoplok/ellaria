@@ -132,13 +132,14 @@ export async function POST(req: Request) {
     if (description && description.length > 20000) return NextResponse.json({ success: false, message: 'Deskripsi terlalu panjang.' }, { status: 400 })
     if (cover && cover.length > 2000) return NextResponse.json({ success: false, message: 'URL cover tidak valid.' }, { status: 400 })
     if (!isValidSeriesType(typeStr)) return NextResponse.json({ success: false, message: 'Tipe series tidak valid' }, { status: 400 })
+    if (releaseAt && !Number.isFinite(releaseAt.getTime())) return NextResponse.json({ success: false, message: 'Jadwal rilis tidak valid.' }, { status: 400 })
 
     const existing = await prisma.series.findUnique({ where: { slug } })
     if (existing) return NextResponse.json({ success: false, message: 'Slug series sudah digunakan' }, { status: 409 })
 
     const series = await prisma.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
-      const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover } })
+      const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover, releaseAt } })
       await tx.auditLog.create({
         data: {
           userId: session.user.id,
