@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#eaf0f2] px-3 pb-8 pt-4 text-[#263653] md:px-5 md:pt-6">
+    <main className="ellaria-home-redesign min-h-screen bg-[#eaf0f2] px-3 pb-8 pt-4 text-[#263653] md:px-5 md:pt-6">
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
