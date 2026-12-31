@@ -109,7 +109,7 @@ export default function LeaderboardPage() {
           </h1>
 
           <p className="mt-2 text-sm text-white/45">
-            Peringkat berdasarkan aktivitas membaca selama 7 hari terakhir.
+            Peringkat berdasarkan kontribusi di Ellaria selama 7 hari terakhir.
           </p>
         </div>
 
@@ -243,10 +243,10 @@ export default function LeaderboardPage() {
 
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-bold text-slate-100">
-                      {entry.score.toLocaleString('id-ID')}
+                      {category === 'donator' ? 'Kontributor' : entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-white/35">
-                      {category === 'reader' ? 'AKTIVITAS BACA' : category === 'translator' ? 'TUGAS SELESAI' : category === 'donator' ? 'DUKUNGAN (RP)' : 'POIN KOMUNITAS'}
+                      {category === 'reader' ? 'AKTIVITAS BACA' : category === 'translator' ? 'TUGAS SELESAI' : category === 'donator' ? 'DUKUNGAN' : 'POIN KOMUNITAS'}
                     </p>
                   </div>
                 </Link>
@@ -256,7 +256,7 @@ export default function LeaderboardPage() {
         )}
 
         <p className="mt-4 text-center text-[10px] leading-relaxed text-white/25">
-          Ranking diperbarui berdasarkan data aktivitas 7 hari terakhir. Nilai dukungan donatur ditampilkan sebagai total pembayaran Top Up yang berhasil.
+          Ranking diperbarui berdasarkan data aktivitas 7 hari terakhir. Ranking donatur diurutkan berdasarkan total Top Up berhasil; nominal pribadi tidak ditampilkan.
         </p>
       </div>
     </main>
