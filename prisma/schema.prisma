@@ -211,6 +211,7 @@ model Series {
   isPremium        Boolean      @default(false)
   contentWarning   String?
   published        Boolean      @default(true)
+  releaseAt        DateTime?
   ownerId          String?
   creatorId        String?
   createdAt        DateTime     @default(now())
