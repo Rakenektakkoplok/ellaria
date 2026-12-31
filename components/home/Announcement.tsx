@@ -142,7 +142,7 @@ export default function Announcement() {
 
         <div className="pointer-events-none relative z-[1] min-w-0 flex-1 overflow-hidden" aria-live="polite">
           <span className="block overflow-hidden">
-            <span className="flex w-max items-center gap-10 whitespace-nowrap text-[11px] font-medium text-[#34496f] sm:text-xs" style={{ animation: 'ellaria-announcement-marquee 18s linear infinite', animationPlayState: paused ? 'paused' : 'running' }}>
+            <span className={`flex w-max items-center gap-10 whitespace-nowrap text-[11px] font-medium text-[#34496f] transition-opacity duration-200 sm:text-xs ${visible ? 'opacity-100' : 'opacity-0'}`} style={{ animation: 'ellaria-announcement-marquee 18s linear infinite', animationPlayState: paused ? 'paused' : 'running' }}>
               <span>{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
               <span aria-hidden="true">{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
             </span>
