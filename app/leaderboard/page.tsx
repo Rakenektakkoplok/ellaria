@@ -24,7 +24,7 @@ type Entry = {
 
 const categories = [
   { id: 'reader', label: 'Pembaca' },
-  { id: 'translator', label: 'Translator' },
+  { id: 'creator-translator', label: 'Creator & Translator' },
   { id: 'donator', label: 'Donatur' },
   { id: 'community', label: 'Komunitas' },
 ]
@@ -136,7 +136,7 @@ export default function LeaderboardPage() {
               Ranking {categories.find((item) => item.id === category)?.label}
             </h2>
             <p className="mt-1 text-[11px] text-[#64718a]">
-              {category === 'reader' ? 'Aktivitas membaca' : category === 'translator' ? 'Tugas terjemahan yang disetujui' : category === 'donator' ? 'Total Top Up yang berhasil dibayar' : 'Kontribusi postingan, komentar, reaksi, dan pesan grup'} dalam 7 hari terakhir.
+              {category === 'reader' ? 'Aktivitas membaca' : category === 'creator-translator' ? 'Seri yang diterbitkan dan tugas terjemahan yang disetujui' : category === 'donator' ? 'Total Top Up yang berhasil dibayar' : 'Kontribusi postingan, komentar, reaksi, dan pesan grup'} dalam 7 hari terakhir.
             </p>
           </div>
 
@@ -246,7 +246,7 @@ export default function LeaderboardPage() {
                       {category === 'donator' ? 'Kontributor' : entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-[#8793a8]">
-                      {category === 'reader' ? 'AKTIVITAS BACA' : category === 'translator' ? 'TUGAS SELESAI' : category === 'donator' ? 'DUKUNGAN' : 'POIN KOMUNITAS'}
+                      {category === 'reader' ? 'AKTIVITAS BACA' : category === 'creator-translator' ? 'KONTRIBUSI' : category === 'donator' ? 'DUKUNGAN' : 'POIN KOMUNITAS'}
                     </p>
                   </div>
                 </Link>
