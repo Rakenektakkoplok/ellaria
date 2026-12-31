@@ -166,7 +166,7 @@ export class LeaderboardService {
         const batch = await prisma.postCommentLike.findMany({
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
           select: { id: true, userId: true, comment: { select: { userId: true } } },
-          orderBy: { id: 'asc' },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           take: engagementBatchSize,
           ...(commentLikeCursor ? { cursor: commentLikeCursor, skip: 1 } : {}),
         })
