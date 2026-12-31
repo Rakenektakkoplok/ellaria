@@ -23,10 +23,10 @@ type Entry = {
 }
 
 const categories = [
-  { id: 'reader', label: 'Pembaca', active: true },
-  { id: 'translator', label: 'Translator', active: false },
-  { id: 'donator', label: 'Donatur', active: false },
-  { id: 'community', label: 'Komunitas', active: false },
+  { id: 'reader', label: 'Pembaca' },
+  { id: 'translator', label: 'Translator' },
+  { id: 'donator', label: 'Donatur' },
+  { id: 'community', label: 'Komunitas' },
 ]
 
 export default function LeaderboardPage() {
@@ -118,22 +118,14 @@ export default function LeaderboardPage() {
             <button
               key={item.id}
               type="button"
-              disabled={!item.active}
               onClick={() => setCategory(item.id)}
               className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 category === item.id
                   ? 'bg-sky-200 text-[#241d27]'
-                  : item.active
-                    ? 'border border-white/10 bg-white/5 text-white/60'
-                    : 'cursor-not-allowed border border-white/5 bg-white/[0.02] text-white/25'
+                  : 'border border-white/10 bg-white/5 text-white/60'
               }`}
             >
               {item.label}
-              {!item.active && (
-                <span className="ml-1.5 text-[9px]">
-                  Segera hadir
-                </span>
-              )}
             </button>
           ))}
         </div>
@@ -141,10 +133,10 @@ export default function LeaderboardPage() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold">
-              Ranking Pembaca
+              Ranking {categories.find((item) => item.id === category)?.label}
             </h2>
             <p className="mt-1 text-[11px] text-white/35">
-              Diurutkan berdasarkan jumlah aktivitas baca yang tercatat dalam 7 hari terakhir.
+              {category === 'reader' ? 'Aktivitas membaca' : category === 'translator' ? 'Tugas terjemahan yang disetujui' : category === 'donator' ? 'Total Top Up yang berhasil dibayar' : 'Kontribusi postingan, komentar, reaksi, dan pesan grup'} dalam 7 hari terakhir.
             </p>
           </div>
 
@@ -254,7 +246,7 @@ export default function LeaderboardPage() {
                       {entry.score.toLocaleString('id-ID')}
                     </p>
                     <p className="text-[9px] text-white/35">
-                      AKTIVITAS BACA
+                      {category === 'reader' ? 'AKTIVITAS BACA' : category === 'translator' ? 'TUGAS SELESAI' : category === 'donator' ? 'DUKUNGAN (RP)' : 'POIN KOMUNITAS'}
                     </p>
                   </div>
                 </Link>
@@ -264,7 +256,7 @@ export default function LeaderboardPage() {
         )}
 
         <p className="mt-4 text-center text-[10px] leading-relaxed text-white/25">
-          Peringkat mengikuti data yang tersedia pada sistem Ellaria.
+          Ranking diperbarui berdasarkan data aktivitas 7 hari terakhir. Nilai dukungan donatur ditampilkan sebagai total pembayaran Top Up yang berhasil.
         </p>
       </div>
     </main>
