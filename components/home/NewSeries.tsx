@@ -22,7 +22,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
             <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               Temukan cerita baru
             </p>
-            <h2 className="text-base font-bold text-white sm:text-lg">New Series</h2>
+            <h2 className="text-base font-bold text-[#263653] sm:text-lg">New Series</h2>
           </div>
 
           <Link
