@@ -76,7 +76,7 @@ export default function RankingPodium() {
 
           <Link
             href="/leaderboard"
-            className="liquid-glass inline-flex shrink-0 items-center rounded-xl border border-[#97a7d3]/35 bg-white/65 px-3 py-2 text-[10px] font-semibold text-[#34496f] shadow-sm backdrop-blur-xl transition-colors hover:bg-slate-100/[0.13] sm:text-[11px]"
+            className="liquid-glass inline-flex shrink-0 items-center rounded-xl border border-[#97a7d3]/35 bg-white/65 px-3 py-2 text-[10px] font-semibold text-[#34496f] shadow-sm backdrop-blur-xl transition-colors hover:bg-white sm:text-[11px]"
           >
             Lihat detail ranking
           </Link>
@@ -92,7 +92,7 @@ export default function RankingPodium() {
           </div>
         ) : entries.length === 0 ? (
           <div className="liquid-glass rounded-2xl border border-[#97a7d3]/30 bg-white/75 p-6 text-center backdrop-blur-xl">
-            <Trophy size={23} className="mx-auto mb-2 text-sky-200/75" />
+            <Trophy size={23} className="mx-auto mb-2 text-[#536b9b]" />
             <p className="text-xs font-semibold text-[#34496f]">
               Ranking belum tersedia
             </p>
@@ -120,7 +120,7 @@ export default function RankingPodium() {
 
                   <Trophy
                     size={isFirst ? 21 : 17}
-                    className={isFirst ? 'mb-1.5 text-sky-200' : 'mb-1.5 text-[#64718a]'}
+                    className={isFirst ? 'mb-1.5 text-[#536b9b]' : 'mb-1.5 text-[#64718a]'}
                   />
 
                   <span className="mb-1.5 text-[9px] font-bold text-[#53668e]">
@@ -138,7 +138,7 @@ export default function RankingPodium() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-sm text-white/55">
+                        <div className="flex h-full items-center justify-center text-sm text-[#64718a]">
                           {entry.user.username?.charAt(0)?.toUpperCase() || '?'}
                         </div>
                       )}
@@ -148,7 +148,7 @@ export default function RankingPodium() {
                   <p className="w-full truncate text-[11px] font-semibold text-[#263653] sm:text-xs">
                     {entry.user.username}
                   </p>
-                  <p className="mt-0.5 text-[9px] text-white/50">
+                  <p className="mt-0.5 text-[9px] text-[#64718a]">
                     Level {entry.user.level ?? 1}
                   </p>
                   <p className="mt-1.5 text-[9px] font-semibold text-[#536b9b] sm:text-[10px]">
