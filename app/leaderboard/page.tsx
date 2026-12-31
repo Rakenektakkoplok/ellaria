@@ -181,7 +181,7 @@ export default function LeaderboardPage() {
           <div className="rounded-2xl border border-[#97a7d3]/30 bg-white/80 p-7 text-center shadow-sm">
             <Trophy
               size={30}
-              className="mx-auto text-yellow-200/50"
+              className="mx-auto text-[#8799bd]"
             />
             <p className="mt-4 text-sm font-semibold text-white/75">
               Belum ada data ranking
