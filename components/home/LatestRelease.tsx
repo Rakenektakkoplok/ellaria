@@ -54,10 +54,10 @@ export default function LatestRelease({
 
         {items.length === 0 ? (
           <div className="liquid-glass rounded-xl px-3 py-6 text-center">
-            <p className="text-xs font-semibold text-white/80">
+            <p className="text-xs font-semibold text-[#34496f]">
               Belum ada update terbaru
             </p>
-            <p className="mt-1 text-[10px] text-white/45">
+            <p className="mt-1 text-[10px] text-[#64718a]">
               Chapter baru akan muncul setelah diterbitkan.
             </p>
           </div>
