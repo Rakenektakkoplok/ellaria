@@ -99,7 +99,7 @@ export default function RankingPodium() {
             Memuat ranking...
           </div>
         ) : entries.length === 0 ? (
-          <div className="liquid-glass rounded-2xl border border-[#97a7d3]/30 bg-white/75 p-6 text-center backdrop-blur-xl">
+          <div className="liquid-glass rounded-2xl border border-[#97a7d3]/30 bg-white/75 p-6 text-center text-[#263653] backdrop-blur-xl">
             <Trophy size={23} className="mx-auto mb-2 text-[#536b9b]" />
             <p className="text-xs font-semibold text-[#34496f]">
               Ranking belum tersedia
