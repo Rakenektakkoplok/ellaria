@@ -39,7 +39,7 @@ export default function LatestRelease({
             <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#53668e]">
               Chapter terbaru
             </p>
-            <h2 className="text-base font-bold text-white sm:text-lg">
+            <h2 className="text-base font-bold text-[#263653] sm:text-lg">
               New Update
             </h2>
           </div>
