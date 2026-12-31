@@ -102,7 +102,7 @@ export class LeaderboardService {
     if (category === 'reader') {
       const activity = await prisma.readingHistory.groupBy({
         by: ['userId'],
-        where: { lastReadAt: { gte: weekAgo } },
+        where: { lastReadAt: { gte: weekAgo }, user: { isBanned: false } },
         _count: { _all: true },
         orderBy: [{ _count: { userId: 'desc' } }, { userId: 'asc' }],
         take: safeLimit,
