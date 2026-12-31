@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Gift, MessageCircle, MessagesSquare, Users, CircleHelp } from 'lucide-react'
+import { Gift, MessageCircle, MessagesSquare, Users, HelpCircle } from 'lucide-react'
 
 const shortcuts = [
   { href: '/discover/posts', title: 'Community Feed', description: 'Cerita dari pengguna', icon: MessageCircle },
@@ -7,7 +7,7 @@ const shortcuts = [
   { href: '/community/chat', title: 'Global Chat', description: 'Ngobrol bersama', icon: MessagesSquare },
   { href: '/daily-reward', title: 'Rewards', description: 'Klaim hadiah harian', icon: Gift },
   { href: '/chat', title: 'Chat & Grup', description: 'Pesan pribadi dan grup', icon: MessagesSquare },
-  { href: '/panduan', title: 'Panduan Ellaria', description: 'Pelajari fitur Ellaria', icon: CircleHelp },
+  { href: '/panduan', title: 'Panduan Ellaria', description: 'Pelajari fitur Ellaria', icon: HelpCircle },
 ]
 
 export default function Community() {
