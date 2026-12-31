@@ -66,7 +66,7 @@ export default async function TrendingPage() {
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-[10px] text-white/35">
+                    <div className="flex h-full items-center justify-center text-[10px] text-[#34496f]/50">
                       Cover belum tersedia
                     </div>
                   )}
@@ -82,7 +82,7 @@ export default async function TrendingPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-[#34496f] group-hover:text-white">
+                <h2 className="mt-2 line-clamp-2 text-xs font-semibold text-[#34496f] group-hover:text-[#536b9b]">
                   {item.title}
                 </h2>
 
