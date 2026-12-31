@@ -129,18 +129,18 @@ export default function Announcement() {
     <>
     <style jsx>{`@keyframes ellaria-announcement-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
     <div className="relative z-10 px-3 py-2 sm:px-4">
-      <div className="glass relative mx-auto flex min-h-12 max-w-7xl items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] px-3 shadow-[0_5px_16px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:gap-3 sm:px-4">
+      <div className="glass relative mx-auto flex min-h-12 max-w-7xl items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] px-3 shadow-[0_5px_16px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:gap-3 sm:px-4">\n        <Link href="/announcements" aria-label="Buka detail pengumuman" className="absolute inset-0 z-0 rounded-2xl" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] text-white/90">
+        <div className="pointer-events-none relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] text-white/90">
           <Megaphone size={15} />
         </div>
 
-        <span className="hidden shrink-0 text-[9px] font-bold uppercase tracking-[0.16em] text-white/65 sm:block">
+        <span className="pointer-events-none relative z-[1] hidden shrink-0 text-[9px] font-bold uppercase tracking-[0.16em] text-white/65 sm:block">
           Info
         </span>
 
-        <Link href="/announcements" className="min-w-0 flex-1 overflow-hidden" aria-live="polite">
+        <div className="pointer-events-none relative z-[1] min-w-0 flex-1 overflow-hidden" aria-live="polite">
           <span className="block overflow-hidden">
             <span className="flex w-max items-center gap-10 whitespace-nowrap text-[11px] font-medium text-white/85 sm:text-xs" style={{ animation: 'ellaria-announcement-marquee 18s linear infinite', animationPlayState: paused ? 'paused' : 'running' }}>
               <span>{loading ? 'Memuat pengumuman...' : error ? 'Pengumuman gagal dimuat.' : current?.content || 'Belum ada pengumuman aktif.'}</span>
