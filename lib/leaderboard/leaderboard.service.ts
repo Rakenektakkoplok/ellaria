@@ -148,7 +148,7 @@ export class LeaderboardService {
         }),
         prisma.postCommentReaction.findMany({
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
-          select: { userId: true, comment: { select: { userId: true } } },
+          select: { userId: true, reaction: true, comment: { select: { userId: true } } },
         }),
       ])
 
@@ -161,7 +161,11 @@ export class LeaderboardService {
         if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
       }
       for (const item of commentReactions) {
-        if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
+        // LIKE is already represented by PostCommentLike; avoid scoring the
+        // same like twice when the legacy and reaction controls both persist it.
+        if (item.reaction !== 'LIKE' && item.userId !== item.comment.userId) {
+          addScore(scores, item.comment.userId, 1)
+        }
       }
 
       // Process messages in bounded batches to avoid loading a full week's
