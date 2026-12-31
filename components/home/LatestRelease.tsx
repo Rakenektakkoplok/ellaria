@@ -64,9 +64,7 @@ export default function LatestRelease({
         ) : (
           <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-2 scrollbar-hide sm:-mx-4 sm:gap-4 sm:px-4">
             {items.map((item) => {
-              const href = item.chapterId
-                ? `/reader/${item.slug}/${item.chapterId}`
-                : `/series/${item.slug}`
+              const href = `/series/${item.slug}`
 
               return (
                 <Link
