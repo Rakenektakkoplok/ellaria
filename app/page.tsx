@@ -14,14 +14,14 @@ async function getHomeData() {
   try {
     // Keep database reads sequential to respect the Neon connection pool limit.
     const trendingSeries = await prisma.series.findMany({
-      where: { published: true, is18Plus: false },
+      where: { published: true, is18Plus: false, OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }] },
       orderBy: [{ readingCount: 'desc' }, { views: 'desc' }],
       take: 10,
       select: { id: true, title: true, slug: true, cover: true, type: true, description: true, rating: true, is18Plus: true },
     })
 
     const newSeries = await prisma.series.findMany({
-      where: { published: true, is18Plus: false },
+      where: { published: true, is18Plus: false, OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }] },
       orderBy: { createdAt: 'desc' },
       take: 10,
       select: { id: true, title: true, slug: true, cover: true, type: true, description: true, rating: true, is18Plus: true },
