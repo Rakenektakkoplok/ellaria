@@ -127,7 +127,7 @@ export class LeaderboardService {
       })
       scores = new Map(payments.map((item) => [item.userId, Math.round(item._sum.amount || 0)]))
     } else if (category === 'community') {
-      const [posts, comments, postLikes, commentLikes, commentReactions, messages] = await Promise.all([
+      const [posts, comments, postLikes, commentLikes, commentReactions] = await Promise.all([
         prisma.post.groupBy({
           by: ['userId'],
           where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo }, user: { isBanned: false } },
@@ -150,11 +150,6 @@ export class LeaderboardService {
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
           select: { userId: true, comment: { select: { userId: true } } },
         }),
-        prisma.chatMessage.findMany({
-          where: { createdAt: { gte: weekAgo }, user: { isBanned: false }, community: { isActive: true } },
-          select: { userId: true, communityId: true, createdAt: true },
-          orderBy: { createdAt: 'asc' },
-        }),
       ])
 
       for (const item of posts) addScore(scores, item.userId, item._count._all * 3)
@@ -169,16 +164,39 @@ export class LeaderboardService {
         if (item.userId !== item.comment.userId) addScore(scores, item.comment.userId, 1)
       }
 
-      // Count at most 10 messages per user, per community, per calendar day.
+      // Process messages in bounded batches to avoid loading a full week's
+      // activity from busy communities into memory at once.
       const dailyMessageCounts = new Map<string, number>()
-      for (const message of messages) {
-        const day = message.createdAt.toISOString().slice(0, 10)
-        const key = `${message.userId}:${message.communityId}:${day}`
-        const count = dailyMessageCounts.get(key) || 0
-        if (count < 10) {
-          addScore(scores, message.userId, 1)
-          dailyMessageCounts.set(key, count + 1)
+      const messageBatchSize = 2000
+      let messageCursor: { id: string } | undefined
+
+      while (true) {
+        const messages = await prisma.chatMessage.findMany({
+          where: {
+            createdAt: { gte: weekAgo },
+            user: { isBanned: false },
+            community: { isActive: true },
+          },
+          select: { id: true, userId: true, communityId: true, createdAt: true },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: messageBatchSize,
+          ...(messageCursor ? { cursor: messageCursor, skip: 1 } : {}),
+        })
+
+        if (messages.length === 0) break
+
+        for (const message of messages) {
+          const day = message.createdAt.toISOString().slice(0, 10)
+          const key = message.userId + ':' + message.communityId + ':' + day
+          const count = dailyMessageCounts.get(key) || 0
+          if (count < 10) {
+            addScore(scores, message.userId, 1)
+            dailyMessageCounts.set(key, count + 1)
+          }
         }
+
+        if (messages.length < messageBatchSize) break
+        messageCursor = { id: messages[messages.length - 1].id }
       }
     } else {
       return []
