@@ -22,6 +22,9 @@ import {
   Eye,
   Play,
   Star,
+  UserRound,
+  Palette,
+  PenLine,
 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -247,9 +250,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
             {(series.author || series.artist || series.owner) && (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#DFE6E9]/90">
-                {series.author && <span className="inline-flex items-center gap-2"><span className="text-[#97A7D3]">✦</span> Author: {series.author}</span>}
-                {series.artist && <span className="inline-flex items-center gap-2"><span className="text-[#97A7D3]">✎</span> Artist: {series.artist}</span>}
-                {series.owner && <Link href={`/profile/${series.owner.username}`} className="inline-flex items-center gap-2 transition hover:text-white"><span className="text-[#97A7D3]">●</span>{series.owner.displayName || series.owner.username}</Link>}
+                {series.author && <span className="inline-flex items-center gap-2"><PenLine size={14} className="text-[#97A7D3]" /> Author: {series.author}</span>}
+                {series.artist && <span className="inline-flex items-center gap-2"><Palette size={14} className="text-[#97A7D3]" /> Artist: {series.artist}</span>}
+                {series.owner && <Link href={`/profile/${series.owner.username}`} className="inline-flex items-center gap-2 transition hover:text-white"><UserRound size={14} className="text-[#97A7D3]" />{series.owner.displayName || series.owner.username}</Link>}
               </div>
             )}
 
