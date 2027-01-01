@@ -23,6 +23,10 @@ type ProfileData = {
   avatar: string | null
   coverImage: string | null
   bio: string | null
+  profileNameColor?: string | null
+  profileNameFont?: string | null
+  profileRoleIcon?: string | null
+  profileVerifiedBadgeColor?: string | null
 }
 
 export default function EditProfilePage() {
@@ -36,6 +40,10 @@ export default function EditProfilePage() {
     avatar: '',
     coverImage: '',
     bio: '',
+    profileNameColor: '#263653',
+    profileNameFont: 'default',
+    profileRoleIcon: 'default',
+    profileVerifiedBadgeColor: '#3B82F6',
   })
 
   const [loading, setLoading] = useState(true)
@@ -89,6 +97,10 @@ export default function EditProfilePage() {
           avatar: profile.avatar || '',
           coverImage: profile.coverImage || '',
           bio: profile.bio || '',
+          profileNameColor: profile.profileNameColor || '#263653',
+          profileNameFont: profile.profileNameFont || 'default',
+          profileRoleIcon: profile.profileRoleIcon || 'default',
+          profileVerifiedBadgeColor: profile.profileVerifiedBadgeColor || '#3B82F6',
         })
 
         try {
@@ -328,6 +340,10 @@ export default function EditProfilePage() {
           avatar: form.avatar.trim() || null,
           coverImage: form.coverImage.trim() || null,
           bio: form.bio.trim() || null,
+          profileNameColor: form.profileNameColor,
+          profileNameFont: form.profileNameFont,
+          profileRoleIcon: form.profileRoleIcon,
+          profileVerifiedBadgeColor: form.profileVerifiedBadgeColor,
         }),
       })
 
@@ -538,6 +554,17 @@ export default function EditProfilePage() {
               </p>
             </div>
 
+
+            <section className="liquid-glass space-y-4 rounded-xl p-4">
+              <div><h3 className="text-sm font-semibold text-[#263653]">Profile Appearance Studio</h3><p className="mt-1 text-xs leading-5 text-[#263653]/55">Atur identitas visual profil. Status role dan Verified tetap ditentukan Ellaria.</p></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-medium text-[#263653]/75">Warna username<input type="color" value={form.profileNameColor || '#263653'} onChange={e => updateField('profileNameColor', e.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border border-[#97A7D3]/30 bg-white p-1"/></label>
+                <label className="text-xs font-medium text-[#263653]/75">Warna Verified Badge<input type="color" value={form.profileVerifiedBadgeColor || '#3B82F6'} onChange={e => updateField('profileVerifiedBadgeColor', e.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border border-[#97A7D3]/30 bg-white p-1"/></label>
+                <label className="text-xs font-medium text-[#263653]/75">Font username<select value={form.profileNameFont || 'default'} onChange={e => updateField('profileNameFont', e.target.value)} className="mt-2 w-full rounded-lg border border-[#97A7D3]/30 bg-white px-3 py-2.5 text-sm text-[#263653]"><option value="default">Default</option><option value="serif">Serif</option><option value="rounded">Rounded</option><option value="mono">Monospace</option></select></label>
+                <label className="text-xs font-medium text-[#263653]/75">Gaya logo role<select value={form.profileRoleIcon || 'default'} onChange={e => updateField('profileRoleIcon', e.target.value)} className="mt-2 w-full rounded-lg border border-[#97A7D3]/30 bg-white px-3 py-2.5 text-sm text-[#263653]"><option value="default">Standar Ellaria</option><option value="crown">Crown</option><option value="shield">Shield</option><option value="sparkles">Sparkles</option><option value="book">Book</option></select></label>
+              </div>
+              <div className="rounded-lg border border-[#97A7D3]/25 bg-white/65 p-3"><p className="text-[10px] text-[#7180a0]">Pratinjau username</p><p className="mt-1 text-xl font-bold" style={{ color: form.profileNameColor || '#263653', fontFamily: form.profileNameFont === 'serif' ? 'Georgia,serif' : form.profileNameFont === 'mono' ? 'monospace' : form.profileNameFont === 'rounded' ? 'ui-rounded,system-ui,sans-serif' : 'inherit' }}>Ellaria Profile</p></div>
+            </section>
             <div className="liquid-glass rounded-xl p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
