@@ -268,18 +268,18 @@ export default function CreateGiveawayPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4">
           <Link
             href="/discover/sharing"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-[#e7a9c6]/70"
+            className="mb-4 inline-flex items-center gap-2 text-xs text-[#97A7D3]/70"
           >
             <ArrowLeft size={15} />
             Kembali ke Sharing
           </Link>
 
-          <div className="flex items-center gap-2 text-[#f3dce8]">
+          <div className="flex items-center gap-2 text-[#7185B8]">
             <Gift size={19} />
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
               Community sharing
@@ -290,14 +290,14 @@ export default function CreateGiveawayPage() {
             Buat Giveaway
           </h1>
 
-          <p className="mt-2 text-xs leading-5 text-white/45">
+          <p className="mt-2 text-xs leading-5 text-[#748198]">
             Bagikan item milikmu kepada komunitas Ellaria.
             Pengguna lain dapat mengajukan klaim dan kamu
             bebas memilih penerimanya.
           </p>
         </header>
 
-        <section className="rounded-xl border border-white/10 bg-[#4b3042]/75 p-3 sm:p-4">
+        <section className="rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF]/75 p-3 sm:p-4">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold">
               Pilih item giveaway
@@ -307,7 +307,7 @@ export default function CreateGiveawayPage() {
               type="button"
               onClick={loadInventory}
               disabled={loadingItems || submitting}
-              className="flex items-center gap-1.5 text-xs text-[#f3dce8]/70 disabled:opacity-40"
+              className="flex items-center gap-1.5 text-xs text-[#7185B8]/70 disabled:opacity-40"
             >
               <RefreshCw
                 size={13}
@@ -318,19 +318,19 @@ export default function CreateGiveawayPage() {
           </div>
 
           {loadingItems ? (
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center text-xs text-white/45">
+            <div className="rounded-xl border border-[#97A7D3]/30 bg-white p-6 text-center text-xs text-[#748198]">
               Memuat inventaris...
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center">
+            <div className="rounded-xl border border-[#97A7D3]/30 bg-white p-6 text-center">
               <Package
                 size={28}
-                className="mx-auto mb-3 text-white/30"
+                className="mx-auto mb-3 text-[#8793A7]"
               />
               <p className="text-sm font-medium">
                 Belum ada item yang bisa dibagikan
               </p>
-              <p className="mt-2 text-xs leading-5 text-white/40">
+              <p className="mt-2 text-xs leading-5 text-[#748198]">
                 Item harus sudah kamu miliki dan memiliki izin
                 untuk dipindahtangankan.
               </p>
@@ -348,11 +348,11 @@ export default function CreateGiveawayPage() {
                     disabled={submitting}
                     className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                       active
-                        ? 'border-[#e7a9c6]/50 bg-[#e7a9c6]/[0.08]'
-                        : 'border-white/10 bg-white/[0.025] hover:bg-white/[0.05]'
+                        ? 'border-[#97A7D3]/50 bg-[#97A7D3]/[0.08]'
+                        : 'border-[#97A7D3]/30 bg-white hover:bg-[#F7F9FC]'
                     }`}
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f3dce8]/[0.08] text-[#f3dce8]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7185B8]/[0.08] text-[#7185B8]">
                       <Package size={20} />
                     </div>
 
@@ -361,12 +361,12 @@ export default function CreateGiveawayPage() {
                         {item.name}
                       </p>
 
-                      <p className="mt-1 text-[11px] text-white/40">
+                      <p className="mt-1 text-[11px] text-[#748198]">
                         {item.type} · Tersedia {item.availableCopies} salinan
                       </p>
 
                       {item.description && (
-                        <p className="mt-1 line-clamp-2 text-xs text-white/35">
+                        <p className="mt-1 line-clamp-2 text-xs text-[#8793A7]">
                           {item.description}
                         </p>
                       )}
@@ -375,7 +375,7 @@ export default function CreateGiveawayPage() {
                     <div
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         active
-                          ? 'border-[#e7a9c6] bg-[#e7a9c6] text-[#211923]'
+                          ? 'border-[#97A7D3] bg-[#97A7D3] text-[#DFE6E9]'
                           : 'border-white/25'
                       }`}
                     >
@@ -388,14 +388,14 @@ export default function CreateGiveawayPage() {
           )}
 
           {selectedItem && (
-            <div className="mt-3 rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.04] p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#f3dce8]/60">
+            <div className="mt-3 rounded-xl border border-[#7185B8]/10 bg-[#7185B8]/[0.04] p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7185B8]/60">
                 Item dipilih
               </p>
               <p className="mt-1 text-sm font-semibold">
                 {selectedItem.name}
               </p>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-[#748198]">
                 {selectedItem.ownedCopies} salinan dimiliki ·{' '}
                 {selectedItem.availableCopies} salinan tersedia
               </p>
@@ -403,14 +403,14 @@ export default function CreateGiveawayPage() {
           )}
         </section>
 
-        <section className="mt-5 rounded-xl border border-white/10 bg-[#4b3042]/75 p-3 sm:p-4">
+        <section className="mt-5 rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF]/75 p-3 sm:p-4">
           <h2 className="mb-3 text-sm font-semibold">
             Pengaturan klaim
           </h2>
 
           <label
             htmlFor="claimLimit"
-            className="mb-2 block text-xs text-white/60"
+            className="mb-2 block text-xs text-[#64718a]"
           >
             Batas jumlah klaim
           </label>
@@ -424,17 +424,17 @@ export default function CreateGiveawayPage() {
             value={claimLimit}
             onChange={(event) => setClaimLimit(event.target.value)}
             disabled={submitting}
-            className="w-full rounded-xl border border-white/10 bg-[#211923] px-3 py-3 text-sm text-white outline-none focus:border-[#e7a9c6]/50"
+            className="w-full rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9] px-3 py-3 text-sm text-[#34496f] outline-none focus:border-[#97A7D3]/50"
           />
 
-          <p className="mt-2 text-[11px] leading-5 text-white/40">
+          <p className="mt-2 text-[11px] leading-5 text-[#748198]">
             Maksimal 1000 klaim. Jumlah klaim bukan jumlah penerima
             yang wajib dipilih. Kamu tetap bebas memilih sebagian
             atau seluruh pengklaim.
           </p>
         </section>
 
-        <section className="mt-5 rounded-xl border border-white/10 bg-[#4b3042]/75 p-3 sm:p-4">
+        <section className="mt-5 rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF]/75 p-3 sm:p-4">
           <h2 className="mb-3 text-sm font-semibold">
             Deskripsi giveaway
           </h2>
@@ -446,10 +446,10 @@ export default function CreateGiveawayPage() {
             rows={6}
             disabled={submitting}
             placeholder="Ceritakan item yang kamu bagikan..."
-            className="w-full resize-y rounded-xl border border-white/10 bg-[#211923] p-3 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#e7a9c6]/50"
+            className="w-full resize-y rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9] p-3 text-sm leading-6 text-[#34496f] outline-none placeholder:text-[#8793A7] focus:border-[#97A7D3]/50"
           />
 
-          <div className="mt-2 flex justify-end text-[11px] text-white/35">
+          <div className="mt-2 flex justify-end text-[11px] text-[#8793A7]">
             {content.length}/5000
           </div>
 
@@ -458,7 +458,7 @@ export default function CreateGiveawayPage() {
               {images.map((image) => (
                 <div
                   key={image.id}
-                  className="relative aspect-square overflow-hidden rounded-xl bg-black/20"
+                  className="relative aspect-square overflow-hidden rounded-xl bg-[#E7ECF5]"
                 >
                   <img
                     src={image.preview}
@@ -470,7 +470,7 @@ export default function CreateGiveawayPage() {
                     type="button"
                     onClick={() => removeImage(image.id)}
                     disabled={submitting}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white"
+                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-[#34496f]"
                     aria-label="Hapus gambar"
                   >
                     <X size={16} />
@@ -480,18 +480,18 @@ export default function CreateGiveawayPage() {
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-[#97A7D3]/30 pt-4">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={submitting || images.length >= MAX_IMAGES}
-              className="flex items-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-3 py-2.5 text-xs font-medium text-[#f3dce8] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-3 py-2.5 text-xs font-medium text-[#7185B8] disabled:opacity-40"
             >
               <ImagePlus size={17} />
               Tambah gambar
             </button>
 
-            <span className="text-[11px] text-white/40">
+            <span className="text-[11px] text-[#748198]">
               {images.length}/{MAX_IMAGES} gambar
             </span>
 
@@ -509,11 +509,11 @@ export default function CreateGiveawayPage() {
           </div>
         </section>
 
-        <div className="mt-5 rounded-xl border border-[#f3dce8]/10 bg-[#f3dce8]/[0.04] p-3">
-          <p className="text-xs font-semibold text-[#f3dce8]">
+        <div className="mt-5 rounded-xl border border-[#7185B8]/10 bg-[#7185B8]/[0.04] p-3">
+          <p className="text-xs font-semibold text-[#7185B8]">
             Informasi penting
           </p>
-          <p className="mt-1 text-xs leading-5 text-white/45">
+          <p className="mt-1 text-xs leading-5 text-[#748198]">
             Membuat giveaway tidak langsung memindahkan item.
             Setelah memilih penerima, kamu perlu menyiapkan item
             dan mengirimkannya melalui halaman Sharing.
@@ -535,13 +535,13 @@ export default function CreateGiveawayPage() {
             items.length === 0 ||
             !selectedItemId
           }
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3.5 text-sm font-semibold text-[#211923] transition hover:bg-[#f3dce8] disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#97A7D3] px-4 py-3.5 text-sm font-semibold text-[#DFE6E9] transition hover:bg-[#7185B8] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send size={17} />
           {submitting ? 'Menerbitkan giveaway...' : 'Terbitkan giveaway'}
         </button>
 
-        <p className="mt-3 text-center text-[11px] text-white/35">
+        <p className="mt-3 text-center text-[11px] text-[#8793A7]">
           Giveaway akan diterbitkan secara publik.
           Gambar maksimal 3MB per file.
         </p>
