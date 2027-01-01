@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { Crown, Eye, Settings2, Share2, Plus, Grid3X3, LockKeyhole, Coins, Repeat2, Bookmark, Heart, BookOpen, BadgeCheck } from 'lucide-react'
+import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Share2, Plus, Grid3X3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
@@ -28,6 +28,7 @@ export default async function ProfilePage() {
  const verified=user.badges.some(x=>x.badge.category.toLowerCase().includes('verified')||x.badge.name.toLowerCase().includes('verified'))
  const stories=user._count.stories>0
  const expProgress=Math.min((user.exp%1000)/10,100)
+ const RoleIcon=user.profileRoleIcon==='shield'?Shield:user.profileRoleIcon==='sparkles'?Sparkles:user.profileRoleIcon==='book'?BookOpen:Crown
  const font=user.profileNameFont==='serif'?'Georgia,serif':user.profileNameFont==='mono'?'monospace':user.profileNameFont==='rounded'?'ui-rounded,system-ui,sans-serif':'inherit'
  const tabs=[
   ['Postingan',`/profile/${encodeURIComponent(user.username)}?tab=posts`,Grid3X3],
@@ -64,7 +65,7 @@ export default async function ProfilePage() {
      <div className="flex flex-wrap items-center gap-2">
       <h1 className="break-all text-2xl font-bold sm:text-3xl" style={{color:user.profileNameColor||'#263653',fontFamily:font}}>{name}</h1>
       {verified&&<BadgeCheck className="h-5 w-5" style={{color:user.profileVerifiedBadgeColor||'#3B82F6'}} aria-label="Verified"/>}
-      {roles.map(role=><span key={role} className="inline-flex items-center gap-1 rounded-full border border-[#97A7D3]/45 bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-bold uppercase"><Crown className="h-3 w-3"/>{role}</span>)}
+      {roles.map(role=><span key={role} className="inline-flex items-center gap-1 rounded-full border border-[#97A7D3]/45 bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-bold uppercase"><RoleIcon className="h-3 w-3"/>{role}</span>)}
       {!roles.length&&title&&<span className="rounded-full border px-2.5 py-1 text-[10px] font-semibold" style={{color:title.color||'#536A9F',borderColor:title.color||'#97A7D3'}}>{title.name}</span>}
      </div>
      <p className="mt-1 text-sm text-[#7180a0]">@{user.username}</p>
