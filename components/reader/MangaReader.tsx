@@ -984,7 +984,7 @@ dispatchSaveRef.current(
   }
 
   useEffect(() => {
-    if (!controlsVisible || loading) return
+    if (!controlsVisible || loading || activePanel) return
 
     let timer: ReturnType<typeof setTimeout>
     const hideControls = () => setControlsVisible(false)
@@ -1006,7 +1006,19 @@ dispatchSaveRef.current(
       window.removeEventListener('touchstart', resetTimer)
       window.removeEventListener('keydown', resetTimer)
     }
-  }, [controlsVisible, loading])
+  }, [controlsVisible, loading, activePanel])
+
+  useEffect(() => {
+    if (!autoScroll || viewMode !== 'scroll') return
+    const timer = window.setInterval(() => {
+      window.scrollBy({ top: autoScrollSpeed, behavior: 'auto' })
+    }, 24)
+    return () => window.clearInterval(timer)
+  }, [autoScroll, autoScrollSpeed, viewMode])
+
+  useEffect(() => {
+    if (!controlsVisible) setActivePanel(null)
+  }, [controlsVisible])
 
   useEffect(() => {
     if (viewMode !== 'paged' || images.length === 0) return
