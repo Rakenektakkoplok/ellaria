@@ -21,7 +21,7 @@ export default async function ProfilePage() {
   _count:{select:{stories:{where:{isArchived:false,expiresAt:{gt:new Date()}}},postLikes:true}}
  }})
  if(!user) redirect('/login')
- const [unlimited,visitors]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}})])
+ const [unlimited,visitors,likesReceived]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}}),prisma.postLike.count({where:{post:{userId:user.id}}})])
  const name=user.displayName?.trim()||user.username
  const roles=Array.from(new Set([user.role,...user.userRoles.map(x=>x.role)])).filter(x=>x!=='USER')
  const title=user.titles[0]?.title
@@ -71,7 +71,7 @@ export default async function ProfilePage() {
      <p className="mt-1 text-sm text-[#7180a0]">@{user.username}</p>
      <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-[#52638E]">{user.bio||'Belum ada bio.'}</p>
     </div>
-    <div className="mt-5"><FollowStats userId={user.id} followersCount={user.followersCount} followingCount={user.followingCount} likesCount={user._count.postLikes} username={user.username}/></div>
+    <div className="mt-5"><FollowStats userId={user.id} followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username}/></div>
     <div className="mt-4 grid grid-cols-3 gap-2">
      <div className="rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9]/55 p-3"><p className="text-[11px] text-[#7180a0]">Coin</p><p className="mt-1 text-sm font-bold sm:text-base">{unlimited?<span className="inline-flex items-center gap-1"><Crown className="h-4 w-4 text-[#B58A36]"/>Unlimited</span>:user.coins.toLocaleString('id-ID')}</p></div>
      <div className="rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9]/55 p-3"><p className="text-[11px] text-[#7180a0]">Level</p><p className="mt-1 text-base font-bold">{user.level.toLocaleString('id-ID')}</p></div>
