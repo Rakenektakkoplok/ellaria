@@ -208,17 +208,17 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           <BackButton />
         </div>
 
-        <section className="relative isolate overflow-hidden rounded-[28px] border border-white/40 bg-[#263653] shadow-[0_20px_60px_rgba(38,54,83,0.20)]">
+        <section className="relative isolate overflow-hidden rounded-[28px] border border-[#97A7D3]/55 bg-[#DFE6E9] shadow-[0_20px_60px_rgba(38,54,83,0.12)]">
           {series.cover && (
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-              <img src={series.cover} alt="" loading="eager" decoding="async" className="h-full w-full scale-125 object-cover opacity-35 blur-3xl" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(29,42,68,.64)_0%,rgba(38,54,83,.84)_52%,rgba(38,54,83,.97)_100%)]" />
+              <img src={series.cover} alt="" loading="eager" decoding="async" className="h-full w-full scale-125 object-cover opacity-20 blur-3xl" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(223,230,233,.70)_0%,rgba(223,230,233,.82)_48%,rgba(223,230,233,.94)_100%)]" />
             </div>
           )}
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_5%,rgba(151,167,211,.30),transparent_48%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_5%,rgba(151,167,211,.38),transparent_55%)]" />
 
           <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-5 pt-6 text-center sm:px-8 sm:pb-7 sm:pt-8">
-            <div className="relative w-[174px] shrink-0 overflow-hidden rounded-2xl border border-white/35 bg-[#DFE6E9]/10 shadow-[0_18px_45px_rgba(10,18,35,.42)] ring-1 ring-white/10 sm:w-[210px]">
+            <div className="relative w-[174px] shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-white/70 shadow-[0_14px_35px_rgba(38,54,83,.22)] ring-1 ring-[#97A7D3]/60 sm:w-[210px]">
               <div className="aspect-[3/4]">
                 <img src={series.cover || '/images/placeholder-cover.jpg'} alt={series.title} className="h-full w-full object-cover" fetchPriority="high" />
               </div>
@@ -227,33 +227,43 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold text-[#DFE6E9] backdrop-blur-xl">{getTypeLabel(series.type)}</span>
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] text-[#DFE6E9] backdrop-blur-xl">{getStatusLabel(series.status)}</span>
-              {!hasChapters && <span className="rounded-full border border-[#97A7D3]/40 bg-[#97A7D3]/25 px-3 py-1 text-[10px] font-bold text-white">COMING SOON</span>}
+              <span className="rounded-full border border-[#97A7D3]/55 bg-white/65 px-3 py-1 text-[10px] font-semibold text-[#34496f] backdrop-blur-xl">{getTypeLabel(series.type)}</span>
+              <span className="rounded-full border border-[#97A7D3]/55 bg-white/65 px-3 py-1 text-[10px] text-[#34496f] backdrop-blur-xl">{getStatusLabel(series.status)}</span>
+              {!hasChapters && <span className="rounded-full border border-[#97A7D3]/55 bg-[#97A7D3]/25 px-3 py-1 text-[10px] font-bold text-[#263653]">COMING SOON</span>}
             </div>
 
-            <h1 className="mt-3 max-w-3xl font-ellaria-title text-3xl tracking-wide text-white drop-shadow sm:text-4xl">{series.title}</h1>
-            {series.alternativeTitle && <p className="mt-1 font-lucida-bright text-sm italic tracking-wide text-[#DFE6E9]/80">{series.alternativeTitle}</p>}
+            <h1 className="mt-3 max-w-3xl font-ellaria-title text-3xl tracking-wide text-[#263653] drop-shadow-sm sm:text-4xl">{series.title}</h1>
+            {series.alternativeTitle && <p className="mt-1 font-lucida-bright text-sm italic tracking-wide text-[#52658b]">{series.alternativeTitle}</p>}
 
             {series.genres.length > 0 && (
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {series.genres.map(({ genre }) => (
-                  <Link key={genre.id} href={`/search?type=series&genre=${genre.slug}`} className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur-xl transition hover:border-[#97A7D3] hover:bg-[#97A7D3]/25">{genre.name}</Link>
+                  <Link key={genre.id} href={`/search?type=series&genre=${genre.slug}`} className="rounded-full border border-[#97A7D3]/50 bg-white/65 px-3 py-1.5 text-[11px] font-medium text-[#34496f] backdrop-blur-xl transition hover:border-[#7188bd] hover:bg-white/90">{genre.name}</Link>
                 ))}
               </div>
             )}
 
             {(series.author || series.artist || series.owner) && (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#DFE6E9]/90">
-                {series.author && <span className="inline-flex items-center gap-2"><PenLine size={14} className="text-[#97A7D3]" /> Author: {series.author}</span>}
-                {series.artist && <span className="inline-flex items-center gap-2"><Palette size={14} className="text-[#97A7D3]" /> Artist: {series.artist}</span>}
-                {series.owner && <Link href={`/profile/${series.owner.username}`} className="inline-flex items-center gap-2 transition hover:text-white"><User size={14} className="text-[#97A7D3]" />{series.owner.displayName || series.owner.username}</Link>}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-xs text-[#34496f]">
+                {series.author && <span className="inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/35 bg-white/55 px-3 py-2"><PenLine size={14} className="text-[#6379aa]" /> Author: {series.author}</span>}
+                {series.artist && <span className="inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/35 bg-white/55 px-3 py-2"><Palette size={14} className="text-[#6379aa]" /> Artist: {series.artist}</span>}
+                {series.owner && (
+                  <Link href={`/profile/${series.owner.username}`} className="group inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/60 bg-white/75 py-1.5 pl-1.5 pr-3 shadow-[0_3px_12px_rgba(38,54,83,.08)] transition hover:-translate-y-0.5 hover:border-[#7188bd] hover:bg-white">
+                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#97A7D3]/35 text-[#34496f] ring-1 ring-[#97A7D3]/50">
+                      {series.owner.avatar ? <img src={series.owner.avatar} alt="" className="h-full w-full object-cover" /> : <User size={15} />}
+                    </span>
+                    <span className="flex min-w-0 flex-col items-start leading-tight">
+                      <span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#7180a0]">Diunggah oleh</span>
+                      <span className="max-w-[150px] truncate text-[11px] font-semibold text-[#263653] group-hover:text-[#526895]">{series.owner.displayName || series.owner.username}</span>
+                    </span>
+                  </Link>
+                )}
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/90">
-              <span className="inline-flex items-center gap-1.5"><Star size={15} className="fill-[#F1D38A] text-[#F1D38A]" /><strong><SeriesRatingAverage seriesId={series.id} initialAverage={series.rating} /></strong><span className="text-white/65">Rating</span></span>
-              <span className="inline-flex items-center gap-1.5"><Eye size={15} className="text-[#BFCBE8]" /><strong><SeriesViewCount seriesSlug={slug} initialViews={series.views} /></strong><span className="text-white/65">Views</span></span>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#34496f]">
+              <span className="inline-flex items-center gap-1.5"><Star size={15} className="fill-[#F1D38A] text-[#F1D38A]" /><strong><SeriesRatingAverage seriesId={series.id} initialAverage={series.rating} /></strong><span className="text-[#7180a0]">Rating</span></span>
+              <span className="inline-flex items-center gap-1.5"><Eye size={15} className="text-[#6379aa]" /><strong><SeriesViewCount seriesSlug={slug} initialViews={series.views} /></strong><span className="text-white/65">Views</span></span>
               <span className="inline-flex items-center gap-1.5"><Bookmark size={15} className="text-[#BFCBE8]" /><strong><SeriesBookmarkCount seriesId={series.id} initialCount={series._count.bookmarks} /></strong><span className="text-white/65">Library</span></span>
               <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="text-[#BFCBE8]" /><strong>{series._count.chapters}</strong><span className="text-white/65">Chapter</span></span>
             </div>
@@ -263,7 +273,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 <Link href={`/reader/${series.slug}/${firstChapter.id}`} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#DFE6E9] to-[#97A7D3] px-5 text-sm font-bold text-[#263653] shadow-[0_8px_24px_rgba(151,167,211,.28)] transition hover:brightness-105">
                   <Play size={16} fill="currentColor" /> Mulai Membaca
                 </Link>
-              ) : <button disabled className="min-h-12 flex-1 rounded-full border border-white/15 bg-white/10 px-5 text-sm text-white/45">Belum Ada Chapter</button>}
+              ) : <button disabled className="min-h-12 flex-1 rounded-full border border-[#97A7D3]/40 bg-white/55 px-5 text-sm text-[#7180a0]">Belum Ada Chapter</button>}
               <div className="min-w-[132px] flex-1"><BookmarkButton seriesId={series.id} /></div>
               <div className="min-w-[132px] flex-1"><ReportSeriesButton seriesId={series.id} seriesTitle={series.title} /></div>
             </div>
