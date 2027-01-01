@@ -54,7 +54,7 @@ export default async function ProfilePage() {
     <main className="min-h-screen bg-[#DFE6E9] px-3 pb-28 pt-4 text-[#263653] sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-xl shadow-black/20 backdrop-blur-sm">
-          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#B8CDE2]/70 via-[#B8CDE2]/25 to-[#172536] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
+          <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#97A7D3]/70 via-[#97A7D3]/25 to-[#172536] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(223,230,233,.24), rgba(223,230,233,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
             <div className="relative -mt-9 mb-3 flex items-end justify-between sm:-mt-10">
@@ -101,7 +101,7 @@ export default async function ProfilePage() {
               </div>
             </div>
 
-            <p className="mt-4 max-w-2xl border-l-2 border-[#B8CDE2]/35 pl-3 text-sm leading-6 text-[#52638E]">
+            <p className="mt-4 max-w-2xl border-l-2 border-[#97A7D3]/35 pl-3 text-sm leading-6 text-[#52638E]">
               {user.bio || 'Belum ada bio.'}
             </p>
 
@@ -142,7 +142,7 @@ export default async function ProfilePage() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href="/bookmark"
-                className="group rounded-xl border border-[#97A7D3]/35 bg-[#DFE6E9]/35 p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#7185B8]/[0.07]"
+                className="group rounded-xl border border-[#97A7D3]/35 bg-[#DFE6E9]/35 p-3.5 transition hover:border-[#97A7D3]/30 hover:bg-[#7185B8]/[0.07]"
               >
                 <h2 className="font-[Cambria] text-base font-semibold text-[#34496f] transition group-hover:text-white">Bookmark</h2>
                 <p className="mt-1 text-sm text-[#7180a0]">Lihat komik yang kamu simpan.</p>
@@ -150,7 +150,7 @@ export default async function ProfilePage() {
 
               <a
                 href="/history"
-                className="rounded-xl border border-[#97A7D3]/35 bg-white/65 p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#97A7D3]/15"
+                className="rounded-xl border border-[#97A7D3]/35 bg-white/65 p-3.5 transition hover:border-[#97A7D3]/30 hover:bg-[#97A7D3]/15"
               >
                 <h2 className="font-[Cambria] text-base font-semibold text-[#34496f] transition group-hover:text-white">Riwayat Membaca</h2>
                 <p className="mt-1 text-sm text-[#7180a0]">Lanjutkan komik yang terakhir kamu baca.</p>
