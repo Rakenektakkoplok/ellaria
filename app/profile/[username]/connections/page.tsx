@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getServerSession } from 'next-auth'
 import { ArrowLeft } from 'lucide-react'
-import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import FollowConnections from '@/components/profile/FollowConnections'
 export default async function ConnectionsPage({ params, searchParams }: { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string }> }) {
