@@ -19,7 +19,6 @@ import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
   BookOpen,
-  ChevronRight,
   Eye,
   Play,
   Star,
