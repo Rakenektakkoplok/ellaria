@@ -14,6 +14,7 @@ import SeriesReviews from '@/components/series/SeriesReviews'
 import SeriesSynopsis from '@/components/series/SeriesSynopsis'
 import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 import ChapterList from '@/components/series/ChapterList'
+import BackButton from '@/components/series/BackButton'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
@@ -202,16 +203,11 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     : null
 
   return (
-    <main className="min-h-screen bg-[#DFE6E9] px-3 py-4 font-times text-[#263653] sm:px-5 sm:py-6">
+    <main className="ellaria-series-detail min-h-screen px-3 py-4 font-times text-[#263653] sm:px-5 sm:py-6">
       <div className="mx-auto max-w-5xl">
-        <Link
-          href="/"
-          className="mb-5 inline-flex items-center gap-2 text-xs text-[#9FB8D4] transition hover:text-[#DCE7F2]"
-        >
-          Ellaria
-          <ChevronRight size={13} />
-          <span>Comics</span>
-        </Link>
+        <div className="mb-4">
+          <BackButton />
+        </div>
 
         <section className="relative isolate overflow-hidden rounded-[28px] border border-white/40 bg-[#263653] shadow-[0_20px_60px_rgba(38,54,83,0.20)]">
           {series.cover && (
