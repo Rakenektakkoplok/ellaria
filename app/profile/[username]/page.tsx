@@ -324,7 +324,6 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
                 {visibleRoles.map(role => {
                   const meta = ROLE_META[role] ?? { label: role, Icon: User }
-                  const RoleIcon = meta.Icon
                   return (
                     <span
                       key={role}
