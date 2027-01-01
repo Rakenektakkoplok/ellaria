@@ -400,7 +400,6 @@ export default function NovelReader({
           </div>
         </header>
       )}
-}
 
       <article
         ref={articleRef}
