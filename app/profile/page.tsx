@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3x3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
+import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3x3, Lock, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
@@ -35,7 +35,7 @@ export default async function ProfilePage() {
  const font=user.profileNameFont==='serif'?'Georgia,serif':user.profileNameFont==='mono'?'monospace':user.profileNameFont==='rounded'?'ui-rounded,system-ui,sans-serif':'inherit'
  const tabs=[
   ['Postingan',`/profile/${encodeURIComponent(user.username)}?tab=posts`,Grid3X3],
-  ['Postingan pribadi',`/profile/${encodeURIComponent(user.username)}?tab=private`,LockKeyhole],
+  ['Postingan pribadi',`/profile/${encodeURIComponent(user.username)}?tab=private`,Lock],
   ['Pesanan Coin','/coins/transactions',Coins],
   ['Posting ulang',`/profile/${encodeURIComponent(user.username)}?tab=shared`,Repeat2],
   ['Bookmark / Playlist','/bookmark',Bookmark],
