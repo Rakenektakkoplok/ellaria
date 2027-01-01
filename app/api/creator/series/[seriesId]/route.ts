@@ -99,6 +99,8 @@ export async function GET(
         status: true,
         published: true,
         cover: true,
+        label: true,
+        is18Plus: true,
         genres: {
           select: {
             genre: {
@@ -259,6 +261,13 @@ export async function PUT(
         return { ok: false as const, reason: 'FOUNDER_PROTECTED' as const }
       }
 
+      const ratingGenreIds = uniqueGenreIds ?? (await tx.seriesGenre.findMany({ where: { seriesId: currentSeries.id }, select: { genreId: true } })).map((item) => item.genreId)
+      const ratingGenres = ratingGenreIds.length ? await tx.genre.findMany({ where: { id: { in: ratingGenreIds }, isActive: true }, select: { name: true, slug: true } }) : []
+      const hasSmut18PlusGenre = ratingGenres.some((genre) => {
+        const value = `${genre.name} ${genre.slug}`.toLocaleLowerCase('id-ID').replace(/[^a-z0-9]+/g, '')
+        return value.includes('smut') && (value.includes('18') || value.includes('adult'))
+      })
+
       if (uniqueGenreIds) {
         const activeGenres = await tx.genre.findMany({
           where: {
@@ -288,7 +297,10 @@ export async function PUT(
 
       await tx.series.update({
         where: { id: currentSeries.id },
-        data: fields,
+        data: {
+          ...fields,
+          ...(hasSmut18PlusGenre ? { is18Plus: true, label: 'ADULT' as const } : {}),
+        },
       })
 
       return { ok: true as const }
@@ -332,6 +344,8 @@ export async function PUT(
         status: true,
         published: true,
         cover: true,
+        label: true,
+        is18Plus: true,
         genres: {
           select: {
             genre: {

@@ -152,6 +152,11 @@ export async function POST(req: Request) {
     }
     const validated = seriesSchema.parse(body)
     const genreIds = Array.from(new Set(validated.genres ?? []))
+    const selectedGenreRecords = genreIds.length ? await prisma.genre.findMany({ where: { id: { in: genreIds }, isActive: true }, select: { name: true, slug: true } }) : []
+    const hasSmut18PlusGenre = selectedGenreRecords.some((genre) => {
+      const value = `${genre.name} ${genre.slug}`.toLocaleLowerCase('id-ID').replace(/[^a-z0-9]+/g, '')
+      return value.includes('smut') && (value.includes('18') || value.includes('adult'))
+    })
     if (genreIds.length > 30) {
       return NextResponse.json(
         { success: false, message: 'Maksimal 30 genre untuk satu series.' },
@@ -230,9 +235,9 @@ export async function POST(req: Request) {
           artist: validated.artist,
           type: validated.type,
           status: validated.status,
-          label: validated.label,
+          label: hasSmut18PlusGenre ? ContentLabel.ADULT : validated.label,
           cover: validated.cover,
-          is18Plus: validated.is18Plus,
+          is18Plus: validated.is18Plus || hasSmut18PlusGenre,
           isPremium: validated.isPremium,
           ownerId: user.id,
           creatorId: creatorProfile.id,
