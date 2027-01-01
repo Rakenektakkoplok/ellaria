@@ -228,7 +228,7 @@ export default function ReportSeriesButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative my-auto max-h-[min( min( calc(100dvh - 2rem), 46rem), 46rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-[#97A7D3]/55 bg-[linear-gradient(145deg,rgba(248,250,252,.98),rgba(223,230,233,.98))] p-5 text-[#263653] shadow-[0_24px_80px_rgba(15,27,48,.35)] backdrop-blur-2xl sm:p-6"
+            className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-[#97A7D3]/55 bg-[linear-gradient(145deg,rgba(248,250,252,.98),rgba(223,230,233,.98))] p-5 text-[#263653] shadow-[0_24px_80px_rgba(15,27,48,.35)] backdrop-blur-2xl sm:p-6"
           >
             <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div className="min-w-0">
@@ -239,13 +239,13 @@ export default function ReportSeriesButton({
                   />
                   <h2
                     id={titleId}
-                    className="text-base font-bold text-[#edf5ff] sm:text-lg"
+                    className="text-base font-bold text-[#263653] sm:text-lg"
                   >
                     Laporkan Karya
                   </h2>
                 </div>
 
-                <p className="mt-1 truncate text-xs text-[#91a9bf] sm:text-sm">
+                <p className="mt-1 truncate text-xs text-[#607092] sm:text-sm">
                   {seriesTitle}
                 </p>
               </div>
@@ -255,7 +255,7 @@ export default function ReportSeriesButton({
                 onClick={handleClose}
                 disabled={isSubmitting}
                 aria-label="Tutup modal laporan"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#b4c7d9] transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/70 text-[#52658b] transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7188bd]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -263,7 +263,7 @@ export default function ReportSeriesButton({
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <fieldset className="space-y-2" disabled={isSubmitting}>
-                <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#a9bfd4]">
+                <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#52658b]">
                   Pilih Alasan Laporan
                 </legend>
 
@@ -276,8 +276,8 @@ export default function ReportSeriesButton({
                         key={reasonOption}
                         className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-medium transition sm:text-sm ${
                           checked
-                            ? 'border-[#9CC8E8]/60 bg-[#9CC8E8]/15 text-[#e4f3ff]'
-                            : 'border-white/10 bg-[#102033]/80 text-[#b4c7d9] hover:border-[#9CC8E8]/30 hover:text-white'
+                            ? 'border-[#7188bd]/65 bg-[#97A7D3]/25 text-[#263653]'
+                            : 'border-[#97A7D3]/35 bg-white/65 text-[#52658b] hover:border-[#7188bd]/60 hover:text-[#263653]'
                         }`}
                       >
                         <input
@@ -289,7 +289,7 @@ export default function ReportSeriesButton({
                             setSelectedReason(reasonOption)
                             setFeedback(null)
                           }}
-                          className="h-4 w-4 accent-[#9CC8E8] focus:ring-2 focus:ring-[#9CC8E8]"
+                          className="h-4 w-4 accent-[#7188bd] focus:ring-2 focus:ring-[#7188bd]"
                         />
 
                         <span className="leading-snug">
@@ -305,7 +305,7 @@ export default function ReportSeriesButton({
                 <div className="space-y-1.5">
                   <label
                     htmlFor={customReasonId}
-                    className="block text-xs font-semibold uppercase tracking-wide text-[#a9bfd4]"
+                    className="block text-xs font-semibold uppercase tracking-wide text-[#52658b]"
                   >
                     Penjelasan Alasan
                   </label>
@@ -322,10 +322,10 @@ export default function ReportSeriesButton({
                       setFeedback(null)
                     }}
                     placeholder="Jelaskan detail laporan Anda..."
-                    className="w-full rounded-xl border border-white/10 bg-[#102033] px-3.5 py-2.5 text-sm text-white placeholder:text-[#8197ac] transition focus:border-[#9CC8E8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-xl border border-[#97A7D3]/45 bg-white/80 px-3.5 py-2.5 text-sm text-[#263653] placeholder:text-[#7180a0] transition focus:border-[#9CC8E8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7188bd] disabled:cursor-not-allowed disabled:opacity-50"
                   />
 
-                  <div className="flex items-center justify-between text-xs text-[#91a9bf]">
+                  <div className="flex items-center justify-between text-xs text-[#607092]">
                     <span>Minimal {MIN_REASON_LENGTH} karakter</span>
                     <span>
                       {customReason.length}/{MAX_REASON_LENGTH}
@@ -353,7 +353,7 @@ export default function ReportSeriesButton({
                   type="button"
                   onClick={handleClose}
                   disabled={isSubmitting}
-                  className="flex h-10 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-xs font-medium text-[#c1d0df] transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8] sm:w-auto"
+                  className="flex h-10 w-full items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/70 px-4 text-xs font-semibold text-[#52658b] transition hover:bg-white hover:text-[#263653] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7188bd] sm:w-auto"
                 >
                   Batal
                 </button>
@@ -362,7 +362,7 @@ export default function ReportSeriesButton({
                   type="submit"
                   disabled={isSubmitting}
                   aria-busy={isSubmitting}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#c4e2fa]/20 bg-[#8db9d8] px-5 text-xs font-semibold text-[#102033] transition hover:bg-[#b1d5ee] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8] sm:w-auto"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#7188bd]/45 bg-gradient-to-r from-[#DFE6E9] to-[#97A7D3] px-5 text-xs font-bold text-[#263653] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7188bd] sm:w-auto"
                 >
                   {isSubmitting && (
                     <Loader2
