@@ -513,13 +513,13 @@ export default function StoriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#172536] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
       <div className="mx-auto max-w-4xl">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div>
             <Link
               href="/discover"
-              className="mb-2 inline-flex items-center gap-2 text-xs text-[#B8CDE2]/70 hover:text-white"
+              className="mb-2 inline-flex items-center gap-2 text-xs text-[#97A7D3]/70 hover:text-[#34496f]"
             >
               <ArrowLeft size={14} />
               Discover
@@ -527,25 +527,25 @@ export default function StoriesPage() {
 
             <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">Stories</h1>
 
-            <p className="mt-1 text-xs text-white/45">
+            <p className="mt-1 text-xs text-[#748198]">
               Cerita komunitas yang tayang selama 24 jam.
             </p>
           </div>
 
           <Link
             href="/discover/stories/create"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#B8CDE2] px-3 text-xs font-semibold text-[#172536] transition hover:bg-[#DCE7F2]"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#97A7D3] px-3 text-xs font-semibold text-[#DFE6E9] transition hover:bg-[#DCE7F2]"
           >
             <Plus size={16} />
             Buat Story
           </Link>
         </header>
 
-        <section className="mb-4 rounded-xl border border-[#B8CDE2]/10 bg-gradient-to-br from-[#4b3042]/90 to-[#172536]/90 p-3 shadow-sm shadow-black/10 backdrop-blur-md">
+        <section className="mb-4 rounded-xl border border-[#97A7D3]/10 bg-gradient-to-br from-[#FFFFFF]/90 to-[#DFE6E9]/90 p-3 shadow-sm shadow-black/10 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold">Story terbaru</h2>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-[#748198]">
                 Story akan hilang dari feed setelah 24 jam.
               </p>
             </div>
@@ -554,7 +554,7 @@ export default function StoriesPage() {
               type="button"
               onClick={() => void loadStories()}
               disabled={loading}
-              className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-[#B8CDE2] transition hover:bg-white/10 disabled:opacity-40"
+              className="rounded-xl border border-[#97A7D3]/30 bg-white/5 p-2.5 text-[#97A7D3] transition hover:bg-white/10 disabled:opacity-40"
               aria-label="Muat ulang"
             >
               <RefreshCw size={17} />
@@ -564,14 +564,14 @@ export default function StoriesPage() {
           <div className="mt-3 flex flex-wrap gap-4">
             <Link
               href="/settings/story-privacy"
-              className="text-xs text-[#B8CDE2] hover:text-white"
+              className="text-xs text-[#97A7D3] hover:text-[#34496f]"
             >
               Atur privasi Story
             </Link>
 
             <Link
               href="/settings/story-archive"
-              className="text-xs text-[#B8CDE2] hover:text-white"
+              className="text-xs text-[#97A7D3] hover:text-[#34496f]"
             >
               Buka arsip Story
             </Link>
@@ -585,18 +585,18 @@ export default function StoriesPage() {
         )}
 
         {loading ? (
-          <div className="flex justify-center py-20 text-[#B8CDE2]">
+          <div className="flex justify-center py-20 text-[#97A7D3]">
             <Loader2 className="animate-spin" />
           </div>
         ) : groups.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#B8CDE2]/20 bg-[#4b3042]/50 px-5 py-16 text-center">
+          <div className="rounded-xl border border-dashed border-[#97A7D3]/20 bg-[#FFFFFF]/50 px-5 py-16 text-center">
             <div className="text-sm font-semibold">Belum ada Story</div>
-            <p className="mt-2 text-xs text-white/45">
+            <p className="mt-2 text-xs text-[#748198]">
               Jadilah yang pertama membagikan cerita.
             </p>
             <Link
               href="/discover/stories/create"
-              className="mt-5 inline-flex rounded-xl bg-[#B8CDE2] px-4 py-2.5 text-xs font-semibold text-[#172536]"
+              className="mt-5 inline-flex rounded-xl bg-[#97A7D3] px-4 py-2.5 text-xs font-semibold text-[#DFE6E9]"
             >
               Buat Story pertama
             </Link>
@@ -610,7 +610,7 @@ export default function StoriesPage() {
               return (
                 <section
                   key={userId}
-                  className="rounded-xl border border-[#B8CDE2]/10 bg-gradient-to-br from-[#4b3042]/80 to-[#172536]/80 p-3 shadow-lg shadow-black/10 backdrop-blur-md"
+                  className="rounded-xl border border-[#97A7D3]/10 bg-gradient-to-br from-[#FFFFFF]/80 to-[#DFE6E9]/80 p-3 shadow-lg shadow-black/10 backdrop-blur-md"
                 >
                   <button
                     type="button"
@@ -619,7 +619,7 @@ export default function StoriesPage() {
                   >
                     <div
                       className={`relative mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 p-1 ${
-                        allViewed ? 'border-white/20' : 'border-[#B8CDE2]'
+                        allViewed ? 'border-white/20' : 'border-[#97A7D3]'
                       }`}
                     >
                       {first.user.avatar ? (
@@ -629,7 +629,7 @@ export default function StoriesPage() {
                           className="h-full w-full rounded-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#4b3042] text-lg font-semibold">
+                        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#FFFFFF] text-lg font-semibold">
                           {(first.user.displayName || first.user.username)
                             .charAt(0).toUpperCase()}
                         </span>
@@ -641,7 +641,7 @@ export default function StoriesPage() {
                       {first.user.displayName || first.user.username}
                     </p>
 
-                    <p className="mt-1 text-center text-[10px] text-white/40">
+                    <p className="mt-1 text-center text-[10px] text-[#748198]">
                       {items.length} Story
                     </p>
                   </button>
@@ -653,7 +653,7 @@ export default function StoriesPage() {
                         type="button"
                         onClick={() => openStory(item)}
                         aria-label={`Buka Story ${item.user.username}`}
-                        className="aspect-[3/4] overflow-hidden rounded-lg bg-[#172536]"
+                        className="aspect-[3/4] overflow-hidden rounded-lg bg-[#DFE6E9]"
                       >
                         {item.mediaType === 'VIDEO' ? (
                           <video
@@ -676,7 +676,7 @@ export default function StoriesPage() {
                   </div>
 
                   {items.length > 3 && (
-                    <p className="mt-2 text-center text-[10px] text-white/40">
+                    <p className="mt-2 text-center text-[10px] text-[#748198]">
                       +{items.length - 3} Story lainnya
                     </p>
                   )}
@@ -691,7 +691,7 @@ export default function StoriesPage() {
               type="button"
               onClick={() => void loadMoreStories()}
               disabled={loadingMoreStories}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.08] px-5 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:bg-[#B8CDE2]/[0.14] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-5 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:bg-[#97A7D3]/[0.14] disabled:opacity-50"
             >
               {loadingMoreStories && <Loader2 size={14} className="animate-spin" />}
               {loadingMoreStories ? 'Memuat...' : 'Muat Story lainnya'}
@@ -706,7 +706,7 @@ export default function StoriesPage() {
           onClick={closeStory}
         >
           <section
-            className="relative flex h-[min(94dvh,850px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[#B8CDE2]/15 bg-[#172536] shadow-2xl shadow-black/50"
+            className="relative flex h-[min(94dvh,850px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[#97A7D3]/15 bg-[#DFE6E9] shadow-2xl shadow-black/50"
             onClick={event => event.stopPropagation()}
           >
             <div className="absolute left-0 right-0 top-0 z-20 bg-gradient-to-b from-black/75 to-transparent p-3">
@@ -728,7 +728,7 @@ export default function StoriesPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="relative h-9 w-9 shrink-0">
-                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-[#4b3042] text-sm font-semibold">
+                    <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-[#FFFFFF] text-sm font-semibold">
                       {active.user.avatar ? <img src={active.user.avatar} alt="" className="h-full w-full object-cover" /> : (active.user.displayName || active.user.username).charAt(0).toUpperCase()}
                     </div>
                     {active.user.frames?.[0]?.frame?.image && <img src={active.user.frames[0].frame.image} alt={active.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
@@ -753,7 +753,7 @@ export default function StoriesPage() {
                         ))}
                       </div>
                     )}
-                    <p className="text-[10px] text-white/60">
+                    <p className="text-[10px] text-[#64718a]">
                       {formatDate(active.createdAt)}
                     </p>
                   </div>
@@ -763,7 +763,7 @@ export default function StoriesPage() {
                   type="button"
                   onClick={closeStory}
                   aria-label="Tutup Story"
-                  className="rounded-full bg-black/35 p-2 text-white transition hover:bg-white/15"
+                  className="rounded-full bg-black/35 p-2 text-[#34496f] transition hover:bg-white/15"
                 >
                   <X size={19} />
                 </button>
@@ -795,7 +795,7 @@ export default function StoriesPage() {
                 onClick={previousStory}
                 disabled={activeIndex <= 0}
                 aria-label="Story sebelumnya"
-                className="absolute bottom-0 left-0 top-16 z-10 flex w-[22%] items-center justify-start pl-2 text-white/0 transition hover:text-white/60 disabled:pointer-events-none"
+                className="absolute bottom-0 left-0 top-16 z-10 flex w-[22%] items-center justify-start pl-2 text-[#34496f]/0 transition hover:text-[#64718a] disabled:pointer-events-none"
               >
                 <ChevronLeft size={25} />
               </button>
@@ -804,14 +804,14 @@ export default function StoriesPage() {
                 type="button"
                 onClick={nextStory}
                 aria-label="Story berikutnya"
-                className="absolute bottom-0 right-0 top-16 z-10 flex w-[22%] items-center justify-end pr-2 text-white/0 transition hover:text-white/60"
+                className="absolute bottom-0 right-0 top-16 z-10 flex w-[22%] items-center justify-end pr-2 text-[#34496f]/0 transition hover:text-[#64718a]"
               >
                 <ChevronRight size={25} />
               </button>
             </div>
 
             {active.caption && (
-              <p className="bg-[#172536] px-4 py-3 text-sm leading-6 text-white/85">
+              <p className="bg-[#DFE6E9] px-4 py-3 text-sm leading-6 text-[#34496f]/85">
                 {active.caption}
               </p>
             )}
@@ -820,8 +820,8 @@ export default function StoriesPage() {
               <StoryReply storyId={active.id} />
             )}
 
-            <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
-              <span className="inline-flex items-center gap-2 text-xs text-white/50">
+            <div className="flex items-center justify-between border-t border-[#97A7D3]/30 px-4 py-3">
+              <span className="inline-flex items-center gap-2 text-xs text-[#64718a]">
                 <Eye size={15} />
                 {active._count.views} tayangan
               </span>
@@ -842,7 +842,7 @@ export default function StoriesPage() {
                   <button
                     type="button"
                     onClick={() => void loadViewers()}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-[#B8CDE2]/20"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/20 bg-[#97A7D3]/10 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-[#97A7D3]/20"
                   >
                     <Users size={14} />
                     Penonton
@@ -858,7 +858,7 @@ export default function StoriesPage() {
                       setShowReportDialog(true)
                     }}
                     disabled={reporting}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 transition hover:bg-white/5 disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/30 px-3 py-2 text-xs text-[#34496f]/65 transition hover:bg-white/5 disabled:opacity-40"
                   >
                     {reporting ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -874,7 +874,7 @@ export default function StoriesPage() {
                     type="button"
                     onClick={() => void toggleSave()}
                     disabled={saving}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-white/5 disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/30 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-white/5 disabled:opacity-40"
                   >
                     {saving ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -890,7 +890,7 @@ export default function StoriesPage() {
             </div>
 
             {notice && (
-              <div className="border-t border-white/10 bg-[#4b3042] px-4 py-2 text-center text-xs text-[#DCE7F2]">
+              <div className="border-t border-[#97A7D3]/30 bg-[#FFFFFF] px-4 py-2 text-center text-xs text-[#DCE7F2]">
                 {notice}
               </div>
             )}
@@ -901,7 +901,7 @@ export default function StoriesPage() {
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="story-report-title"
-                  className="w-full max-w-md rounded-xl border border-[#B8CDE2]/20 bg-[#4b3042] p-4 shadow-2xl sm:p-5"
+                  className="w-full max-w-md rounded-xl border border-[#97A7D3]/20 bg-[#FFFFFF] p-4 shadow-2xl sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <h3 id="story-report-title" className="text-sm font-semibold">
@@ -911,21 +911,21 @@ export default function StoriesPage() {
                       type="button"
                       onClick={() => setShowReportDialog(false)}
                       aria-label="Tutup formulir laporan"
-                      className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white"
+                      className="rounded-lg p-2 text-[#64718a] hover:bg-white/10 hover:text-[#34496f]"
                     >
                       <X size={16} />
                     </button>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-white/50">
+                  <p className="mt-2 text-xs leading-5 text-[#64718a]">
                     Pilih alasan yang paling sesuai. Laporan akan ditinjau oleh tim moderasi.
                   </p>
-                  <label className="mt-4 block text-xs font-medium text-white/75">
+                  <label className="mt-4 block text-xs font-medium text-[#53668e]">
                     Alasan laporan
                   </label>
                   <select
                     value={reportReason}
                     onChange={event => setReportReason(event.target.value)}
-                    className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#172536] px-3 text-sm text-white outline-none focus:border-[#B8CDE2]/50"
+                    className="mt-2 h-11 w-full rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9] px-3 text-sm text-[#34496f] outline-none focus:border-[#97A7D3]/50"
                   >
                     <option value="SPAM">Spam atau penipuan</option>
                     <option value="HARASSMENT">Pelecehan atau perundungan</option>
@@ -935,7 +935,7 @@ export default function StoriesPage() {
                     <option value="MISINFORMATION">Informasi menyesatkan</option>
                     <option value="OTHER">Lainnya</option>
                   </select>
-                  <label className="mt-4 block text-xs font-medium text-white/75">
+                  <label className="mt-4 block text-xs font-medium text-[#53668e]">
                     Keterangan tambahan (opsional)
                   </label>
                   <textarea
@@ -943,9 +943,9 @@ export default function StoriesPage() {
                     onChange={event => setReportDetails(event.target.value.slice(0, 1000))}
                     rows={3}
                     placeholder="Jelaskan masalahnya..."
-                    className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#172536] p-3 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#B8CDE2]/50"
+                    className="mt-2 w-full resize-none rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9] p-3 text-xs text-[#34496f] outline-none placeholder:text-[#8793A7] focus:border-[#97A7D3]/50"
                   />
-                  <p className="mt-1 text-right text-[10px] text-white/35">
+                  <p className="mt-1 text-right text-[10px] text-[#8793A7]">
                     {reportDetails.length}/1000
                   </p>
                   <div className="mt-4 flex gap-2">
@@ -953,7 +953,7 @@ export default function StoriesPage() {
                       type="button"
                       onClick={() => setShowReportDialog(false)}
                       disabled={reporting}
-                      className="h-10 flex-1 rounded-xl border border-white/10 text-xs text-white/65 hover:bg-white/5"
+                      className="h-10 flex-1 rounded-xl border border-[#97A7D3]/30 text-xs text-[#34496f]/65 hover:bg-white/5"
                     >
                       Batal
                     </button>
@@ -961,7 +961,7 @@ export default function StoriesPage() {
                       type="button"
                       onClick={() => void reportActiveStory()}
                       disabled={reporting}
-                      className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#B8CDE2] text-xs font-semibold text-[#172536] hover:bg-[#B8CDE2] disabled:opacity-50"
+                      className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#97A7D3] text-xs font-semibold text-[#DFE6E9] hover:bg-[#97A7D3] disabled:opacity-50"
                     >
                       {reporting && <Loader2 size={14} className="animate-spin" />}
                       {reporting ? 'Mengirim...' : 'Kirim laporan'}
@@ -972,11 +972,11 @@ export default function StoriesPage() {
             )}
 
             {showViewers && isOwner && (
-              <div className="max-h-[42%] min-h-0 border-t border-[#B8CDE2]/15 bg-gradient-to-b from-[#4b3042] to-[#172536]">
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div className="max-h-[42%] min-h-0 border-t border-[#97A7D3]/15 bg-gradient-to-b from-[#FFFFFF] to-[#DFE6E9]">
+                <div className="flex items-center justify-between border-b border-[#97A7D3]/30 px-4 py-3">
                   <div>
                     <h3 className="text-sm font-semibold">Penonton Story</h3>
-                    <p className="mt-0.5 text-[10px] text-white/45">
+                    <p className="mt-0.5 text-[10px] text-[#748198]">
                       {viewerTotal} akun telah melihat
                     </p>
                   </div>
@@ -985,7 +985,7 @@ export default function StoriesPage() {
                     type="button"
                     onClick={resetViewers}
                     aria-label="Tutup daftar penonton"
-                    className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
+                    className="rounded-lg p-2 text-[#64718a] hover:bg-white/10 hover:text-[#34496f]"
                   >
                     <X size={16} />
                   </button>
@@ -993,7 +993,7 @@ export default function StoriesPage() {
 
                 <div className="max-h-48 overflow-y-auto px-4 py-2">
                   {viewersLoading ? (
-                    <div className="flex justify-center py-6 text-[#B8CDE2]">
+                    <div className="flex justify-center py-6 text-[#97A7D3]">
                       <Loader2 size={19} className="animate-spin" />
                     </div>
                   ) : viewersError ? (
@@ -1002,13 +1002,13 @@ export default function StoriesPage() {
                       <button
                         type="button"
                         onClick={() => void loadViewers()}
-                        className="ml-2 text-[#B8CDE2] underline"
+                        className="ml-2 text-[#97A7D3] underline"
                       >
                         Coba lagi
                       </button>
                     </div>
                   ) : viewers.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-white/45">
+                    <div className="py-6 text-center text-xs text-[#748198]">
                       Belum ada yang melihat Story ini.
                     </div>
                   ) : (
@@ -1020,22 +1020,22 @@ export default function StoriesPage() {
                           className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/5"
                         >
                           <div className="relative h-9 w-9 shrink-0">
-                            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-[#4b3042] text-xs font-semibold">
+                            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[#97A7D3]/30 bg-[#FFFFFF] text-xs font-semibold">
                               {viewer.user.avatar ? <img src={viewer.user.avatar} alt="" className="h-full w-full object-cover" /> : (viewer.user.displayName || viewer.user.username).charAt(0).toUpperCase()}
                             </div>
                             {viewer.user.frames?.[0]?.frame?.image && <img src={viewer.user.frames[0].frame.image} alt={viewer.user.frames[0].frame.name || 'Avatar frame'} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-white">
+                            <p className="truncate text-xs font-semibold text-[#34496f]">
                               {viewer.user.displayName || viewer.user.username}
                             </p>
-                            <p className="truncate text-[10px] text-white/40">
+                            <p className="truncate text-[10px] text-[#748198]">
                               @{viewer.user.username}
                             </p>
                           </div>
 
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-white/40">
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-[#748198]">
                             <Clock size={11} />
                             {formatTime(viewer.createdAt)}
                           </span>
@@ -1049,7 +1049,7 @@ export default function StoriesPage() {
                       type="button"
                       onClick={() => void loadMoreViewers()}
                       disabled={viewersLoadingMore || !viewerCursor}
-                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.07] px-3 py-2 text-xs font-medium text-[#DCE7F2] transition hover:bg-[#B8CDE2]/15 disabled:opacity-50"
+                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#97A7D3]/[0.07] px-3 py-2 text-xs font-medium text-[#DCE7F2] transition hover:bg-[#97A7D3]/15 disabled:opacity-50"
                     >
                       {viewersLoadingMore && <Loader2 size={14} className="animate-spin" />}
                       {viewersLoadingMore ? 'Memuat penonton...' : 'Muat penonton lainnya'}
@@ -1064,20 +1064,20 @@ export default function StoriesPage() {
                 type="button"
                 onClick={previousStory}
                 disabled={activeIndex <= 0}
-                className="inline-flex items-center gap-1 text-[11px] text-white/55 transition hover:text-white disabled:opacity-25"
+                className="inline-flex items-center gap-1 text-[11px] text-[#64718a] transition hover:text-[#34496f] disabled:opacity-25"
               >
                 <ChevronLeft size={14} />
                 Sebelumnya
               </button>
 
-              <span className="text-[10px] text-white/35">
+              <span className="text-[10px] text-[#8793A7]">
                 {activeIndex + 1} / {orderedStories.length}
               </span>
 
               <button
                 type="button"
                 onClick={nextStory}
-                className="inline-flex items-center gap-1 text-[11px] text-white/55 transition hover:text-white"
+                className="inline-flex items-center gap-1 text-[11px] text-[#64718a] transition hover:text-[#34496f]"
               >
                 Berikutnya
                 <ChevronRight size={14} />
