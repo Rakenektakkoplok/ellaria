@@ -124,24 +124,24 @@ export default function CreateStoryPage() {
   const isVideo = Boolean(file && VIDEO_TYPES.includes(file.type))
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-xl">
-        <Link href="/discover/stories" className="mb-5 inline-flex items-center gap-2 text-xs text-[#e7a9c6]/70">
+        <Link href="/discover/stories" className="mb-5 inline-flex items-center gap-2 text-xs text-[#97A7D3]/70">
           <ArrowLeft size={15} /> Kembali ke Stories
         </Link>
 
-        <div className="rounded-xl border border-[#e7a9c6]/15 bg-[#4b3042]/90 p-3 shadow-md shadow-black/10 sm:p-4">
+        <div className="rounded-xl border border-[#97A7D3]/15 bg-[#FFFFFF]/90 p-3 shadow-md shadow-black/10 sm:p-4">
           <h1 className="text-lg font-bold">Buat Story</h1>
-          <p className="mt-1 text-xs text-white/45">Bagikan momen yang akan tayang selama 24 jam.</p>
+          <p className="mt-1 text-xs text-[#748198]">Bagikan momen yang akan tayang selama 24 jam.</p>
 
           {preview && file ? (
-            <div className="relative mt-4 flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#e7a9c6]/25 bg-[#211923]">
+            <div className="relative mt-4 flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#97A7D3]/25 bg-[#DFE6E9]">
               {isVideo ? (
                 <video src={preview} controls playsInline className="h-full w-full object-contain" />
               ) : (
                 <img src={preview} alt="Pratinjau Story" className="h-full w-full object-contain" />
               )}
-              <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1.5 text-[10px] text-white">
+              <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1.5 text-[10px] text-[#34496f]">
                 {isVideo ? <Video size={12} /> : <ImagePlus size={12} />}
                 {isVideo ? 'Video' : 'Foto'}
               </span>
@@ -150,12 +150,12 @@ export default function CreateStoryPage() {
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="mt-4 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#e7a9c6]/25 bg-[#211923] text-[#e7a9c6]"
+              className="mt-4 flex aspect-[4/5] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#97A7D3]/25 bg-[#DFE6E9] text-[#97A7D3]"
             >
               <ImagePlus size={34} />
               <span className="mt-3 text-sm font-semibold">Pilih foto atau video</span>
-              <span className="mt-1 text-center text-xs text-white/40">JPG, PNG, WEBP · 3 MB</span>
-              <span className="mt-1 text-center text-xs text-white/40">MP4, WEBM · 3 MB</span>
+              <span className="mt-1 text-center text-xs text-[#748198]">JPG, PNG, WEBP · 3 MB</span>
+              <span className="mt-1 text-center text-xs text-[#748198]">MP4, WEBM · 3 MB</span>
             </button>
           )}
           <input
@@ -173,32 +173,32 @@ export default function CreateStoryPage() {
             </button>
           )}
 
-          <label className="mt-5 block text-xs font-medium text-white/70">Caption</label>
+          <label className="mt-5 block text-xs font-medium text-[#53668e]">Caption</label>
           <textarea
             value={caption}
             onChange={event => setCaption(event.target.value.slice(0, 500))}
             rows={3}
             placeholder="Tulis sesuatu tentang Story ini..."
-            className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#211923] p-3 text-sm outline-none placeholder:text-white/30 focus:border-[#e7a9c6]/50"
+            className="mt-2 w-full resize-none rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9] p-3 text-sm outline-none placeholder:text-[#8793A7] focus:border-[#97A7D3]/50"
           />
-          <p className="mt-1 text-right text-[10px] text-white/35">{caption.length}/500</p>
+          <p className="mt-1 text-right text-[10px] text-[#8793A7]">{caption.length}/500</p>
 
-          <label className="mt-4 block text-xs font-medium text-white/70">Siapa yang dapat melihat?</label>
+          <label className="mt-4 block text-xs font-medium text-[#53668e]">Siapa yang dapat melihat?</label>
           <select
             value={visibility}
             onChange={event => setVisibility(event.target.value)}
-            className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#241d27] px-3 text-sm text-white outline-none"
+            className="mt-2 h-11 w-full rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF] px-3 text-sm text-[#34496f] outline-none"
           >
             <option value="PUBLIC">Publik</option>
             <option value="FOLLOWERS">Pengikut</option>
             <option value="PRIVATE">Pribadi</option>
           </select>
 
-          <label className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-[#211923]/70 p-3">
+          <label className="mt-4 flex items-center gap-3 rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9]/70 p-3">
             <input type="checkbox" checked={allowSave} onChange={event => setAllowSave(event.target.checked)} className="h-4 w-4 accent-rose-300" />
             <span>
               <span className="block text-xs font-medium">Izinkan Story disimpan</span>
-              <span className="mt-1 block text-[10px] text-white/40">Pengguna yang memiliki akses dapat menyimpannya.</span>
+              <span className="mt-1 block text-[10px] text-[#748198]">Pengguna yang memiliki akses dapat menyimpannya.</span>
             </span>
           </label>
 
@@ -208,7 +208,7 @@ export default function CreateStoryPage() {
             type="button"
             onClick={publish}
             disabled={!file || uploading}
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] text-sm font-semibold text-[#241d27] transition hover:bg-[#f3c1d7] disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#97A7D3] text-sm font-semibold text-[#FFFFFF] transition hover:bg-[#97A7D3] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {uploading ? <Loader2 size={17} className="animate-spin" /> : <Upload size={17} />}
             {uploading ? 'Mengunggah Story...' : 'Terbitkan Story'}
