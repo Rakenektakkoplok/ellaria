@@ -221,45 +221,7 @@ export default async function ReaderPage({ params }: PageProps) {
         </div>
       )}
 
-      <nav className="border-t border-pink-100/10 bg-[#302331] px-4 py-6">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-          {previousChapter ? (
-            <Link
-              href={`/reader/${slug}/${previousChapter.id}`}
-              className="flex-1 rounded-xl border border-pink-100/10 bg-[#382b37] px-4 py-3 text-center text-sm text-white transition hover:border-pink-200/25 hover:bg-pink-100/[0.10]"
-            >
-              <span className="block text-xs text-white/40">
-                Chapter Sebelumnya
-              </span>
-              <span className="mt-1 block font-semibold">
-                Chapter {previousChapter.chapterNumber}
-              </span>
-            </Link>
-          ) : (
-            <div className="flex-1 rounded-xl border border-white/5 px-4 py-3 text-center text-xs text-white/35">
-              Chapter pertama
-            </div>
-          )}
 
-          {nextChapter ? (
-            <Link
-              href={`/reader/${slug}/${nextChapter.id}`}
-              className="flex-1 rounded-xl bg-pink-200 px-4 py-3 text-center text-sm font-semibold text-[#302331] shadow-[0_6px_18px_rgba(231,169,198,0.12)] transition hover:bg-pink-100"
-            >
-              <span className="block text-xs opacity-65">
-                Chapter Berikutnya
-              </span>
-              <span className="mt-1 block">
-                Chapter {nextChapter.chapterNumber}
-              </span>
-            </Link>
-          ) : (
-            <div className="flex-1 rounded-xl border border-white/5 px-4 py-3 text-center text-xs text-white/35">
-              Chapter terbaru
-            </div>
-          )}
-        </div>
-      </nav>
 
       <CommentsSection chapterId={chapter.id} />
     </>
