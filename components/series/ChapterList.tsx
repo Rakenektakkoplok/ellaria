@@ -1,7 +1,8 @@
 'use client'
 
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, Lock, BookOpen } from 'lucide-react'
+import { ChevronRight, Lock, BookOpen, Search, ArrowDownUp } from 'lucide-react'
 
 type ChapterItem = {
   id: string
@@ -24,12 +25,20 @@ function formatNumber(value: number) {
 }
 
 export default function ChapterList({ slug, chapters }: ChapterListProps) {
+  const [search, setSearch] = useState('')
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest')
   const newChapterLimit = Date.now() - 7 * 24 * 60 * 60 * 1000
-  const orderedChapters = [...chapters].sort((a, b) =>
-    a.chapterNumber - b.chapterNumber ||
-    new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() ||
-    a.id.localeCompare(b.id)
-  )
+  const orderedChapters = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('id-ID')
+    return [...chapters]
+      .filter((chapter) => !query || `chapter ${chapter.chapterNumber} ${chapter.title || ''}`.toLocaleLowerCase('id-ID').includes(query))
+      .sort((a, b) => {
+        const numberOrder = a.chapterNumber - b.chapterNumber
+        const createdOrder = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        const result = numberOrder || createdOrder || a.id.localeCompare(b.id)
+        return sortOrder === 'latest' ? -result : result
+      })
+  }, [chapters, search, sortOrder])
 
   return (
     <section className="series-detail-panel mt-5 rounded-[22px] p-4 sm:mt-6 sm:p-5">
@@ -45,6 +54,31 @@ export default function ChapterList({ slug, chapters }: ChapterListProps) {
         </div>
       </div>
 
+      {chapters.length > 0 && (
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <label className="flex min-h-11 items-center gap-2 rounded-xl border border-[#97A7D3]/35 bg-white/70 px-3 text-[#52658b] shadow-sm">
+            <Search size={16} className="shrink-0 text-[#7188bd]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari nomor atau judul chapter..."
+              aria-label="Cari chapter"
+              className="min-w-0 flex-1 bg-transparent text-xs text-[#263653] outline-none placeholder:text-[#8290aa]"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setSortOrder((current) => current === 'latest' ? 'oldest' : 'latest')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/35 bg-white/70 px-3 text-xs font-semibold text-[#34496f] shadow-sm transition hover:bg-white"
+            aria-label={sortOrder === 'latest' ? 'Urutkan chapter terlama' : 'Urutkan chapter terbaru'}
+          >
+            <ArrowDownUp size={15} />
+            {sortOrder === 'latest' ? 'Terbaru' : 'Terlama'}
+          </button>
+        </div>
+      )}
+
       {chapters.length === 0 ? (
         <div className="rounded-2xl border border-[#97A7D3]/25 bg-white/45 px-4 py-8 text-center">
           <p className="text-xs font-bold tracking-[0.16em] text-[#526895]">COMING SOON</p>
@@ -52,6 +86,11 @@ export default function ChapterList({ slug, chapters }: ChapterListProps) {
           <p className="mt-1 text-xs leading-5 text-[#586B91]">Chapter pertama akan tersedia di sini.</p>
         </div>
       ) : (
+        orderedChapters.length === 0 ? (
+          <div className="rounded-xl border border-[#97A7D3]/25 bg-white/45 px-4 py-7 text-center text-xs text-[#586B91]">
+            Tidak ada chapter yang cocok dengan pencarian.
+          </div>
+        ) : (
         <div className="space-y-2">
           {orderedChapters.map((chapter) => {
             const isNew = new Date(chapter.createdAt).getTime() >= newChapterLimit
@@ -78,6 +117,7 @@ export default function ChapterList({ slug, chapters }: ChapterListProps) {
             )
           })}
         </div>
+        )
       )}
     </section>
   )
