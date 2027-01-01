@@ -75,6 +75,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       createdAt: true,
       _count: { select: { postLikes: true } },
       badges: { select: { badge: { select: { name: true, category: true } } } },
+      badges: { select: { badge: { select: { name: true, category: true } } } },
       creatorProfile: {
         select: { id: true, displayName: true, bio: true },
       },
@@ -300,7 +301,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                     className={`h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover ${stories.length ? 'ring-2 ring-offset-2 ring-[#E86B91]' : ''}`}
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3]">
+                  <div className={`flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3] ${stories.length ? "ring-2 ring-offset-2 ring-[#E86B91]" : ""}`}>
                     {initial}
                   </div>
                 )}
