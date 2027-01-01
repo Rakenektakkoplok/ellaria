@@ -207,7 +207,7 @@ export default function ShareButton({
             setMessage('')
             setMessageError(false)
           }}
-          className="inline-flex items-center gap-2 text-sm text-white/60 transition hover:text-rose-300"
+          className="inline-flex items-center gap-2 text-sm text-[#64718a] transition hover:text-rose-300"
         >
           <Share2 size={18} />
           Bagikan
@@ -216,7 +216,7 @@ export default function ShareButton({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-1.5 text-xs text-white/40 transition hover:text-rose-300"
+          className="inline-flex items-center gap-1.5 text-xs text-[#748198] transition hover:text-rose-300"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? 'Tersalin' : 'Salin tautan'}
@@ -247,17 +247,17 @@ export default function ShareButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="share-post-title"
-            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#241d27] shadow-2xl"
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#97A7D3]/30 bg-[#FFFFFF] shadow-2xl"
           >
-            <header className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+            <header className="flex items-center justify-between border-b border-[#97A7D3]/30 px-4 py-4">
               <div>
                 <h2
                   id="share-post-title"
-                  className="text-base font-semibold text-white"
+                  className="text-base font-semibold text-[#34496f]"
                 >
                   Bagikan postingan
                 </h2>
-                <p className="mt-1 text-xs text-white/45">
+                <p className="mt-1 text-xs text-[#748198]">
                   Pilih pengguna yang akan menerima postingan ini.
                 </p>
               </div>
@@ -266,7 +266,7 @@ export default function ShareButton({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Tutup"
-                className="rounded-lg p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-2 text-[#64718a] transition hover:bg-white/10 hover:text-[#34496f]"
               >
                 <X size={19} />
               </button>
@@ -276,21 +276,21 @@ export default function ShareButton({
               <div className="relative">
                 <Search
                   size={17}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-white/35"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8793A7]"
                 />
                 <input
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Cari nama atau username..."
-                  className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-400/60"
+                  className="w-full rounded-xl border border-[#97A7D3]/30 bg-white/5 py-3 pl-10 pr-3 text-sm text-[#34496f] outline-none placeholder:text-[#8793A7] focus:border-rose-400/60"
                 />
               </div>
 
               {selected.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-white/70">
+                    <p className="text-xs font-medium text-[#53668e]">
                       Penerima dipilih
                     </p>
                     <span className="text-xs text-rose-300">
@@ -329,19 +329,19 @@ export default function ShareButton({
 
               <div className="min-h-32">
                 {searching ? (
-                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-white/50">
+                  <div className="flex items-center justify-center gap-2 py-8 text-sm text-[#64718a]">
                     <Loader2 size={17} className="animate-spin" />
                     Mencari pengguna...
                   </div>
                 ) : query.trim().length < 2 ? (
-                  <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-white/40">
+                  <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-[#748198]">
                     <Users size={25} />
                     <p className="text-sm">
                       Ketik minimal 2 karakter untuk mencari pengguna.
                     </p>
                   </div>
                 ) : users.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-white/40">
+                  <p className="py-8 text-center text-sm text-[#748198]">
                     Pengguna tidak ditemukan.
                   </p>
                 ) : (
@@ -360,7 +360,7 @@ export default function ShareButton({
                             className="h-10 w-10 rounded-full object-cover"
                           />
                         ) : (
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-white/70">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-[#53668e]">
                             {(user.displayName || user.username)
                               .charAt(0)
                               .toUpperCase()}
@@ -368,15 +368,15 @@ export default function ShareButton({
                         )}
 
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-white">
+                          <span className="block truncate text-sm font-medium text-[#34496f]">
                             {user.displayName || user.username}
                           </span>
-                          <span className="block truncate text-xs text-white/40">
+                          <span className="block truncate text-xs text-[#748198]">
                             @{user.username}
                           </span>
                         </span>
 
-                        <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/60">
+                        <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-[#64718a]">
                           Pilih
                         </span>
                       </button>
@@ -399,12 +399,12 @@ export default function ShareButton({
               )}
             </div>
 
-            <footer className="space-y-2 border-t border-white/10 p-4">
+            <footer className="space-y-2 border-t border-[#97A7D3]/30 p-4">
               <button
                 type="button"
                 onClick={sendToUsers}
                 disabled={sharing || selected.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-semibold text-[#34496f] transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {sharing ? (
                   <Loader2 size={17} className="animate-spin" />
@@ -420,7 +420,7 @@ export default function ShareButton({
                 <button
                   type="button"
                   onClick={shareExternally}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-2.5 text-xs text-white/65 transition hover:bg-white/5"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/30 py-2.5 text-xs text-[#34496f]/65 transition hover:bg-white/5"
                 >
                   <ExternalLink size={15} />
                   Menu perangkat
@@ -429,7 +429,7 @@ export default function ShareButton({
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-white/10 py-2.5 text-xs text-white/65 transition hover:bg-white/5"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/30 py-2.5 text-xs text-[#34496f]/65 transition hover:bg-white/5"
                 >
                   {copied ? <Check size={15} /> : <Copy size={15} />}
                   {copied ? 'Tersalin' : 'Salin tautan'}
