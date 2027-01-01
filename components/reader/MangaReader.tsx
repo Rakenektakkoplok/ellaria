@@ -68,7 +68,7 @@ function ReaderPageImage({
         aria-label={`${alt} — gambar tidak dapat dimuat`}
         data-reader-page-index={pageIndex}
         style={ratio ? { aspectRatio: ratio } : undefined}
-        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-slate-100/10 bg-[#382b37] px-4 text-center text-xs text-slate-100/55"
+        className="mx-auto flex min-h-40 w-full flex-col items-center justify-center gap-3 border-y border-slate-100/10 bg-[#34496f] px-4 text-center text-xs text-slate-100/55"
       >
         <span>Halaman ini gagal dimuat.</span>
         <button
@@ -1085,7 +1085,7 @@ dispatchSaveRef.current(
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#302331] text-white/55">
+      <div className="flex min-h-screen items-center justify-center bg-[#263653] text-white/55">
         Memuat chapter...
       </div>
     )
@@ -1093,7 +1093,7 @@ dispatchSaveRef.current(
 
   return (
     <main
-      className="min-h-screen bg-[#302331] pb-20 font-times text-white selection:bg-sky-200/30"
+      className="min-h-screen bg-[#263653] pb-20 font-times text-white selection:bg-sky-200/30"
       onClick={() => setControlsVisible((visible) => !visible)}
     >
 
@@ -1235,7 +1235,7 @@ dispatchSaveRef.current(
       {/* COIN INFO */}
 
       {controlsVisible && coinPrice > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="border-t border-slate-100/10 bg-[#302331] px-4 py-5 text-center text-xs text-white/45">
+        <div onClick={(event) => event.stopPropagation()} className="border-t border-slate-100/10 bg-[#263653] px-4 py-5 text-center text-xs text-white/45">
           Chapter premium · {coinPrice} Coin
         </div>
       )}
