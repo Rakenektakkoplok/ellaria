@@ -51,9 +51,9 @@ export default async function ProfilePage() {
   const visibleRoles = profileRoles.filter((role) => role !== 'USER')
 
   return (
-    <main className="min-h-screen bg-[#172536] px-3 pb-28 pt-4 text-[#fff7fa] sm:px-5 sm:pt-6">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-28 pt-4 text-[#263653] sm:px-5 sm:pt-6">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-2xl border border-sky-200/15 bg-[rgba(75,48,66,0.72)] shadow-xl shadow-black/20 backdrop-blur-sm">
+        <div className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-xl shadow-black/20 backdrop-blur-sm">
           <div className={`profile-banner relative h-24 overflow-hidden sm:h-28 bg-gradient-to-r from-[#B8CDE2]/70 via-[#B8CDE2]/25 to-[#172536] ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined} />
 
           <div className="px-4 pb-5 sm:px-5 sm:pb-6">
@@ -63,10 +63,10 @@ export default async function ProfilePage() {
                   <img
                     src={user.avatar}
                     alt={displayName}
-                    className="h-full w-full rounded-full border-4 border-[#172536] object-cover"
+                    className="h-full w-full rounded-full border-0 object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-[#172536] bg-[#493344] text-3xl font-bold text-[#B8CDE2]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-0 bg-[#97A7D3]/25 text-3xl font-bold text-[#536A9F]">
                     {initial}
                   </div>
                 )}
@@ -74,34 +74,34 @@ export default async function ProfilePage() {
                   <img
                     src={user.frames[0].frame.image}
                     alt={user.frames[0].frame.name}
-                    className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+1rem)] w-[calc(100%+1rem)] max-w-none object-contain"
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[88px] w-[88px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain sm:h-[94px] sm:w-[94px]"
                   />
                 )}
               </div>
 
               <a
                 href="/settings/profile"
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:border-[#B8CDE2]/40 hover:bg-[#B8CDE2]/10"
+                className="rounded-xl border border-[#97A7D3]/35 bg-white/65 px-4 py-2 text-sm transition hover:border-[#7185B8] hover:bg-[#97A7D3]/15"
               >
                 Edit Profile
               </a>
             </div>
 
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold font-[Cambria]">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#e5cddd", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#B8CDE2]/10 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
-              <p className="mt-1 text-sm text-white/50">@{user.username}</p>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="break-words text-xl font-bold font-[Cambria]">{displayName}</h1>{user.titles.map(({ title }) => <span key={title.id} style={{ color: title.color || "#e5cddd", borderColor: title.color ? `${title.color}55` : undefined }} className="rounded-lg border bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold">{title.name}</span>)}</div>
+              <p className="mt-1 text-sm text-[#7180a0]">@{user.username}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleRoles.length ? visibleRoles.map((role) => (
-                  <span key={role} className="rounded-lg border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#B8CDE2]">
+                  <span key={role} className="rounded-lg border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#536A9F]">
                     {role}
                   </span>
                 )) : (
-                  <span className="text-xs uppercase tracking-wider text-white/40">Reader</span>
+                  <span className="text-xs uppercase tracking-wider text-[#7180a0]">Reader</span>
                 )}
               </div>
             </div>
 
-            <p className="mt-4 max-w-2xl border-l-2 border-[#B8CDE2]/35 pl-3 text-sm leading-6 text-white/70">
+            <p className="mt-4 max-w-2xl border-l-2 border-[#B8CDE2]/35 pl-3 text-sm leading-6 text-[#52638E]">
               {user.bio || 'Belum ada bio.'}
             </p>
 
@@ -117,14 +117,14 @@ export default async function ProfilePage() {
               </div>
             </div>
 
-            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.045] p-3 backdrop-blur-sm">
+            <div className="mt-3 rounded-xl border border-[#97A7D3]/35 bg-white/65 p-3 backdrop-blur-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-white/50">EXP</span>
+                <span className="text-sm text-[#7180a0]">EXP</span>
                 <span className="text-sm font-semibold">{user.exp.toLocaleString('id-ID')} EXP</span>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#B8CDE2]"
+                  className="h-full rounded-full bg-[#7185B8]"
                   style={{ width: `${Math.min((user.exp % 1000) / 10, 100)}%` }}
                 />
               </div>
@@ -133,7 +133,7 @@ export default async function ProfilePage() {
             <div className="mt-5">
               <a
                 href={`/profile/${encodeURIComponent(user.username)}`}
-                className="inline-flex items-center rounded-xl border border-[#B8CDE2]/25 bg-[#B8CDE2]/10 px-4 py-2.5 text-sm font-semibold text-[#f6d9e7] transition hover:bg-[#B8CDE2]/15"
+                className="inline-flex items-center rounded-xl border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-4 py-2.5 text-sm font-semibold text-[#34496f] transition hover:bg-[#7185B8]/15"
               >
                 Lihat profil & postingan
               </a>
@@ -142,18 +142,18 @@ export default async function ProfilePage() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href="/bookmark"
-                className="group rounded-xl border border-white/10 bg-[#172536]/35 p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#B8CDE2]/[0.07]"
+                className="group rounded-xl border border-[#97A7D3]/35 bg-[#DFE6E9]/35 p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#7185B8]/[0.07]"
               >
-                <h2 className="font-[Cambria] text-base font-semibold text-[#f6d9e7] transition group-hover:text-white">Bookmark</h2>
-                <p className="mt-1 text-sm text-white/50">Lihat komik yang kamu simpan.</p>
+                <h2 className="font-[Cambria] text-base font-semibold text-[#34496f] transition group-hover:text-white">Bookmark</h2>
+                <p className="mt-1 text-sm text-[#7180a0]">Lihat komik yang kamu simpan.</p>
               </a>
 
               <a
                 href="/history"
-                className="rounded-xl border border-white/10 bg-white/[0.045] p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#B8CDE2]/10"
+                className="rounded-xl border border-[#97A7D3]/35 bg-white/65 p-3.5 transition hover:border-[#B8CDE2]/30 hover:bg-[#97A7D3]/15"
               >
-                <h2 className="font-[Cambria] text-base font-semibold text-[#f6d9e7] transition group-hover:text-white">Riwayat Membaca</h2>
-                <p className="mt-1 text-sm text-white/50">Lanjutkan komik yang terakhir kamu baca.</p>
+                <h2 className="font-[Cambria] text-base font-semibold text-[#34496f] transition group-hover:text-white">Riwayat Membaca</h2>
+                <p className="mt-1 text-sm text-[#7180a0]">Lanjutkan komik yang terakhir kamu baca.</p>
               </a>
             </div>
           </div>
@@ -165,8 +165,8 @@ export default async function ProfilePage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-[#172536]/45 px-3 py-3 backdrop-blur-sm">
-      <p className="text-xs text-white/40">{label}</p>
+    <div className="rounded-xl border border-[#97A7D3]/35 bg-[#DFE6E9]/45 px-3 py-3 backdrop-blur-sm">
+      <p className="text-xs text-[#7180a0]">{label}</p>
       <p className="mt-1 text-lg font-bold">{value}</p>
     </div>
   )
