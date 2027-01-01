@@ -309,12 +309,12 @@ export default function CreatePostPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4 flex items-center gap-3">
           <Link
             href="/discover/posts"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-white/70"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#97A7D3]/30 text-[#53668e]"
             aria-label="Kembali"
           >
             <ArrowLeft size={19} />
@@ -322,13 +322,13 @@ export default function CreatePostPage() {
 
           <div>
             <h1 className="text-xl font-bold">Buat postingan</h1>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-[#748198]">
               Bagikan sesuatu dengan komunitas Ellaria.
             </p>
           </div>
         </header>
 
-        <section className="rounded-xl border border-white/10 bg-[#4b3042]/75 p-3 sm:p-4">
+        <section className="rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF]/75 p-3 sm:p-4">
           <div className="relative">
             <textarea
               ref={textareaRef}
@@ -342,17 +342,17 @@ export default function CreatePostPage() {
               placeholder="Apa yang ingin kamu bagikan? Ketik @ untuk mention pengguna."
               maxLength={5000}
               rows={7}
-              className="w-full resize-y bg-transparent text-sm leading-7 text-white outline-none placeholder:text-white/30"
+              className="w-full resize-y bg-transparent text-sm leading-7 text-[#34496f] outline-none placeholder:text-[#8793A7]"
             />
 
             {showMentions && (
-              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#4b3042] p-2 shadow-md">
-                <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-64 overflow-y-auto rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF] p-2 shadow-md">
+                <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#748198]">
                   Mention pengguna
                 </p>
 
                 {searchingMentions ? (
-                  <p className="px-3 py-3 text-xs text-white/45">
+                  <p className="px-3 py-3 text-xs text-[#748198]">
                     Mencari pengguna...
                   </p>
                 ) : mentionUsers.length > 0 ? (
@@ -362,7 +362,7 @@ export default function CreatePostPage() {
                       type="button"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => selectMention(user)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/[0.07]"
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-[#E7ECF5]"
                     >
                       {user.avatar ? (
                         <img
@@ -371,7 +371,7 @@ export default function CreatePostPage() {
                           className="h-9 w-9 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e7a9c6]/10 text-sm font-semibold text-[#f3dce8]">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#97A7D3]/10 text-sm font-semibold text-[#7185B8]">
                           {user.username.charAt(0).toUpperCase()}
                         </div>
                       )}
@@ -380,16 +380,16 @@ export default function CreatePostPage() {
                         <p className="truncate text-sm font-medium">
                           {user.displayName || user.username}
                         </p>
-                        <p className="truncate text-xs text-white/40">
+                        <p className="truncate text-xs text-[#748198]">
                           @{user.username}
                         </p>
                       </div>
 
-                      <AtSign size={15} className="text-white/30" />
+                      <AtSign size={15} className="text-[#8793A7]" />
                     </button>
                   ))
                 ) : (
-                  <p className="px-3 py-3 text-xs text-white/45">
+                  <p className="px-3 py-3 text-xs text-[#748198]">
                     Pengguna tidak ditemukan.
                   </p>
                 )}
@@ -397,7 +397,7 @@ export default function CreatePostPage() {
             )}
           </div>
 
-          <div className="mt-2 flex justify-end text-[11px] text-white/35">
+          <div className="mt-2 flex justify-end text-[11px] text-[#8793A7]">
             {content.length}/5000
           </div>
 
@@ -406,7 +406,7 @@ export default function CreatePostPage() {
               {images.map((image) => (
                 <div
                   key={image.id}
-                  className="relative aspect-square overflow-hidden rounded-xl bg-black/20"
+                  className="relative aspect-square overflow-hidden rounded-xl bg-[#E7ECF5]"
                 >
                   <img
                     src={image.preview}
@@ -418,7 +418,7 @@ export default function CreatePostPage() {
                     type="button"
                     onClick={() => removeImage(image.id)}
                     disabled={loading}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white"
+                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-[#34496f]"
                     aria-label="Hapus gambar"
                   >
                     <X size={16} />
@@ -428,18 +428,18 @@ export default function CreatePostPage() {
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-4">
+          <div className="mt-4 flex items-center justify-between border-t border-[#97A7D3]/30 pt-4">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={loading || images.length >= MAX_IMAGES}
-              className="flex items-center gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/[0.08] px-3 py-2.5 text-xs font-medium text-[#f3dce8] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-3 py-2.5 text-xs font-medium text-[#7185B8] disabled:opacity-40"
             >
               <ImagePlus size={17} />
               Tambah gambar
             </button>
 
-            <span className="text-[11px] text-white/40">
+            <span className="text-[11px] text-[#748198]">
               {images.length}/{MAX_IMAGES} gambar
             </span>
 
@@ -475,18 +475,18 @@ export default function CreatePostPage() {
                   disabled={loading}
                   className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                     active
-                      ? 'border-[#e7a9c6]/50 bg-[#e7a9c6]/[0.08]'
-                      : 'border-white/10 bg-white/[0.025]'
+                      ? 'border-[#97A7D3]/50 bg-[#97A7D3]/[0.08]'
+                      : 'border-[#97A7D3]/30 bg-white'
                   }`}
                 >
                   <Icon
                     size={19}
-                    className={active ? 'text-[#f3dce8]' : 'text-white/45'}
+                    className={active ? 'text-[#7185B8]' : 'text-[#748198]'}
                   />
 
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{option.label}</p>
-                    <p className="mt-0.5 text-xs text-white/40">
+                    <p className="mt-0.5 text-xs text-[#748198]">
                       {option.description}
                     </p>
                   </div>
@@ -494,7 +494,7 @@ export default function CreatePostPage() {
                   <div
                     className={`h-4 w-4 rounded-full border ${
                       active
-                        ? 'border-[#e7a9c6] bg-[#e7a9c6]'
+                        ? 'border-[#97A7D3] bg-[#97A7D3]'
                         : 'border-white/30'
                     }`}
                   />
@@ -514,13 +514,13 @@ export default function CreatePostPage() {
           type="button"
           onClick={submitPost}
           disabled={loading || (!content.trim() && images.length === 0)}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-3.5 text-sm font-semibold text-[#211923] disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#97A7D3] px-4 py-3.5 text-sm font-semibold text-[#DFE6E9] disabled:opacity-40"
         >
           <Send size={17} />
           {loading ? 'Mengunggah dan menerbitkan...' : 'Terbitkan postingan'}
         </button>
 
-        <p className="mt-3 text-center text-[11px] text-white/35">
+        <p className="mt-3 text-center text-[11px] text-[#8793A7]">
           Gambar maksimal 3MB per file. Format JPEG, PNG, atau WebP.
         </p>
       </div>
