@@ -249,21 +249,23 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 {series.artist && <span className="inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/35 bg-white/55 px-3 py-2"><Palette size={14} className="text-[#6379aa]" /> Artist: {series.artist}</span>}
                 {series.owner && (
                   <Link href={`/profile/${series.owner.username}`} className="group relative inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/60 bg-white/75 py-1.5 pl-1.5 pr-3 shadow-[0_3px_12px_rgba(38,54,83,.08)] transition hover:-translate-y-0.5 hover:border-[#7188bd] hover:bg-white">
-                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#97A7D3]/35 text-[#34496f] ring-1 ring-[#97A7D3]/50">
-                      {series.owner.avatar ? <img src={series.owner.avatar} alt="" className="h-full w-full object-cover" /> : <User size={15} />}
+                    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-visible">
+                      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#97A7D3]/35 text-[#34496f] ring-1 ring-[#97A7D3]/50">
+                        {series.owner.avatar ? <img src={series.owner.avatar} alt="" className="h-full w-full object-cover" /> : <User size={15} />}
+                      </span>
+                      {series.owner.frames[0]?.frame.image && (
+                        <img
+                          src={series.owner.frames[0].frame.image}
+                          alt={series.owner.frames[0].frame.name}
+                          title={series.owner.frames[0].frame.name}
+                          className="pointer-events-none absolute inset-[-5px] z-10 h-[calc(100%+10px)] w-[calc(100%+10px)] object-contain"
+                        />
+                      )}
                     </span>
                     <span className="flex min-w-0 flex-col items-start leading-tight">
                       <span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#7180a0]">Diunggah oleh</span>
                       <span className="max-w-[150px] truncate text-[11px] font-semibold text-[#263653] group-hover:text-[#526895]">{series.owner.displayName || series.owner.username}</span>
                     </span>
-                    {series.owner.frames[0]?.frame.image && (
-                      <img
-                        src={series.owner.frames[0].frame.image}
-                        alt={series.owner.frames[0].frame.name}
-                        title={series.owner.frames[0].frame.name}
-                        className="pointer-events-none absolute -inset-1 z-10 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)] max-w-none object-contain"
-                      />
-                    )}
                   </Link>
                 )}
               </div>
