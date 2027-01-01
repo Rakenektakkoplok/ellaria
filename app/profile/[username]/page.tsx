@@ -107,6 +107,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   if (!user) notFound()
 
   const isOwner = viewerId === user.id
+  const likesReceived = await prisma.postLike.count({ where: { post: { userId: user.id } } })
   const roles = Array.from(new Set([
     user.role,
     ...user.userRoles.map(item => item.role),
@@ -394,7 +395,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 userId={user.id}
                 followersCount={user.followersCount}
                 followingCount={user.followingCount}
-                likesCount={user._count.postLikes}
+                likesCount={likesReceived}
                 username={user.username}
               />
             </div>
