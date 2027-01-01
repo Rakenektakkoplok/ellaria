@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Share2, Plus, Grid3X3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
+import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3X3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
+import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
@@ -59,7 +60,7 @@ export default async function ProfilePage() {
       </span></span>
      </Link>
      <div className="mb-1 flex gap-2">
-      <Link href={`/profile/${encodeURIComponent(user.username)}`} aria-label="Bagikan profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/35 bg-white/80"><Share2 className="h-4 w-4"/></Link>
+      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/35 bg-white/80"><ShareProfileButton username={user.username}/></span>
       <Link href="/settings/profile" aria-label="Edit profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/35 bg-white/80"><Settings2 className="h-4 w-4"/></Link>
      </div>
     </div>
@@ -81,7 +82,7 @@ export default async function ProfilePage() {
     </div>
     <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#97A7D3]/20"><div className="h-full rounded-full bg-[#7185B8]" style={{width:`${expProgress}%`}}/></div>
     <div className="mt-5 flex items-center gap-3">
-     <Link href="/settings/profile" aria-label="Tambah Highlight" className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-full border border-dashed border-[#7185B8]/60 bg-[#97A7D3]/10 text-[#536A9F]"><Plus className="h-5 w-5"/><span className="text-[9px] font-semibold">Highlight</span></Link>
+     <Link href="/settings/story-archive" aria-label="Tambah Highlight" className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-full border border-dashed border-[#7185B8]/60 bg-[#97A7D3]/10 text-[#536A9F]"><Plus className="h-5 w-5"/><span className="text-[9px] font-semibold">Highlight</span></Link>
      <Link href="/profile/views" className="flex items-center gap-2 rounded-xl border border-[#97A7D3]/30 bg-[#DFE6E9]/50 px-3 py-2.5 text-xs text-[#52638E]"><Eye className="h-4 w-4"/><span><strong className="block text-sm text-[#263653]">{visitors.toLocaleString('id-ID')}</strong>Pengunjung profil</span></Link>
     </div>
    </div>
