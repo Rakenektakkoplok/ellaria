@@ -381,7 +381,7 @@ export default function NovelReader({
     .filter(Boolean)
 
   return (
-    <main onClick={() => setControlsVisible(value => !value)} className="min-h-screen bg-[#302331] pb-20 font-times text-white selection:bg-sky-200/30">
+    <main onClick={() => setControlsVisible(value => !value)} className="min-h-screen bg-[#263653] pb-20 font-times text-white selection:bg-sky-200/30">
       <div className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-white/10"><div className="h-full bg-sky-200 transition-[width] duration-150" style={{ width: String(readingProgress) + '%' }} /></div>
       
       {controlsVisible && (
@@ -392,7 +392,7 @@ export default function NovelReader({
             </Link>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">{title}</p>
-              <p className="text-[10px] text-[#7180a0]">Novel Reader</p>
+              <p className="text-[10px] text-[#7180a0]">Novel Reader · {readingProgress}%</p>
             </div>
             <Link href="/report" aria-label="Laporkan chapter" title="Laporkan chapter" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/65 text-[#526895]">
               <Flag size={17} />
@@ -455,34 +455,6 @@ export default function NovelReader({
         </div>
       )}
 
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="mx-auto max-w-[680px] px-5 pb-10 sm:px-8">
-        <div className="rounded-2xl border border-slate-100/10 bg-[#382b37]/80 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <label
-              htmlFor="novel-line-height"
-              className="text-xs font-medium text-white/60"
-            >
-              Jarak baris
-            </label>
-            <span className="text-xs tabular-nums text-slate-100/65">
-              {lineHeight.toFixed(1)}
-            </span>
-          </div>
-
-          <input
-            id="novel-line-height"
-            type="range"
-            min="1.4"
-            max="2.4"
-            step="0.1"
-            value={lineHeight}
-            onChange={(event) =>
-              setLineHeight(Number(event.target.value))
-            }
-            className="w-full accent-sky-200"
-          />
-        </div>
-      </div>}
     </main>
   )
 }
