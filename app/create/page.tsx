@@ -37,6 +37,8 @@ type Series = {
   description?: string | null
   cover?: string | null
   published: boolean
+  is18Plus?: boolean
+  label?: string
   createdAt: string
   _count?: {
     chapters: number
@@ -750,6 +752,7 @@ export default function CreatePage() {
                           <h3 className="truncate font-semibold">
                             {item.title}
                           </h3>
+                          {item.is18Plus && <span className="rounded-md border border-rose-300/30 bg-rose-400/15 px-2 py-1 text-[9px] font-extrabold tracking-wide text-rose-100">18+</span>}
                           <span className="rounded-full border border-sky-200/10 bg-sky-200/[.06] px-2 py-1 text-[9px] text-slate-100/70">{item.type === 'NOVEL' ? 'Novel' : 'Comic'}</span>
                           <span
                             className={`rounded-full px-2 py-1 text-[10px] font-medium ${
