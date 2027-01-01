@@ -291,12 +291,12 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
           <div className="px-4 pb-5 md:px-6">
             <div className="-mt-11 md:-mt-14">
-              <div className="relative h-20 w-20 shrink-0 md:h-24 md:w-24">
+              <Link href="#profile-stories" aria-label="Lihat Story" className="inline-block"><div className="relative h-20 w-20 shrink-0 md:h-24 md:w-24">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className={`h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover \${stories.length ? 'ring-2 ring-offset-2 ring-[#E86B91]' : ''}`}
+                    className={`h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover ${stories.length ? 'ring-2 ring-offset-2 ring-[#E86B91]' : ''}`}
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3]">
@@ -311,7 +311,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                     className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[92px] w-[92px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain md:h-[108px] md:w-[108px]"
                   />
                 )}
-              </div>
+              </div></Link>
             </div>
 
             <div className="mt-3">
@@ -497,13 +497,13 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
         {activeTab === 'posts' && (
           <>
-            <ProfileStories
+            <div id="profile-stories"><ProfileStories
               stories={stories.map(story => ({
                 ...story,
                 createdAt: story.createdAt.toISOString(),
               }))}
               isOwner={isOwner}
-            />
+            /></div>
 
             {isOwner && (
               <div className="mt-3 flex flex-wrap gap-2">
