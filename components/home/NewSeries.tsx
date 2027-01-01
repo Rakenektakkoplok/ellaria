@@ -1,4 +1,3 @@
-
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import AgeRatingBadge from '@/components/series/AgeRatingBadge'
@@ -63,7 +62,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/85 via-transparent to-[#241d27]/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/75 via-[#241d27]/5 to-transparent" />
 
                   <span className="absolute left-2 top-2 rounded-lg border border-[#97a7d3]/70 bg-[#DFE6E9] px-1.5 py-0.5 text-[8px] font-extrabold tracking-wide text-[#34496f] shadow-sm backdrop-blur-xl">
                     NEW
@@ -72,7 +71,7 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
                   {item.is18Plus && <AgeRatingBadge />}
 
                   {item.type && (
-                    <span className="absolute bottom-2 left-2 rounded-lg border border-[#DFE6E9]/70 bg-[#34496f]/90 px-2 py-1 text-[9px] font-semibold text-[#DFE6E9] backdrop-blur-xl">
+                    <span className="absolute bottom-2 left-2 rounded-lg border border-[#97A7D3]/40 bg-[#DFE6E9]/95 px-1.5 py-0.5 text-[8px] font-semibold text-[#263653] backdrop-blur-xl">
                       {item.type}
                     </span>
                   )}
@@ -93,4 +92,3 @@ export default function NewSeries({ items = [] }: { items?: SeriesItem[] }) {
     </section>
   )
 }
-      
