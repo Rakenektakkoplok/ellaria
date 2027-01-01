@@ -74,6 +74,10 @@ const updateSchema = z.object({
   storyArchiveEnabled: z
     .boolean()
     .optional(),
+  profileNameColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  profileNameFont: z.enum(['default', 'serif', 'rounded', 'mono']).optional(),
+  profileRoleIcon: z.enum(['default', 'crown', 'shield', 'sparkles', 'book']).optional(),
+  profileVerifiedBadgeColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
 })
 
 export async function PATCH(req: Request) {
@@ -162,6 +166,10 @@ export async function PATCH(req: Request) {
 
           show18Plus: true,
           storyArchiveEnabled: true,
+          profileNameColor: true,
+          profileNameFont: true,
+          profileRoleIcon: true,
+          profileVerifiedBadgeColor: true,
 
           exp: true,
           level: true,
