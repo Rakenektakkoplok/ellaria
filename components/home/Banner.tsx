@@ -120,10 +120,10 @@ export default function Banner() {
             <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/70 text-[#DFE6E9] backdrop-blur-md transition hover:bg-[#17243c]/90">
               <ChevronLeft size={16} />
             </button>
-            <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Lanjutkan carousel' : 'Jeda carousel'} aria-pressed={paused} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-white backdrop-blur-md transition hover:bg-[#17243c]/70">
+            <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Lanjutkan carousel' : 'Jeda carousel'} aria-pressed={paused} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-[#DFE6E9] backdrop-blur-md transition hover:bg-[#17243c]/90">
               {paused ? <Play size={13} /> : <Pause size={13} />}
             </button>
-            <button type="button" onClick={next} aria-label="Banner berikutnya" className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-white backdrop-blur-md transition hover:bg-[#17243c]/70">
+            <button type="button" onClick={next} aria-label="Banner berikutnya" className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-[#DFE6E9] backdrop-blur-md transition hover:bg-[#17243c]/90">
               <ChevronRight size={16} />
             </button>
           </div>
