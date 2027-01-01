@@ -35,7 +35,7 @@ export default async function ProfilePage() {
  const font=user.profileNameFont==='serif'?'Georgia,serif':user.profileNameFont==='mono'?'monospace':user.profileNameFont==='rounded'?'ui-rounded,system-ui,sans-serif':'inherit'
  const tabs=[
   ['Postingan',`/profile/${encodeURIComponent(user.username)}?tab=posts`,Grid3X3],
-  ['Privat & Arsip','/settings/story-archive',LockKeyhole],
+  ['Postingan pribadi',`/profile/${encodeURIComponent(user.username)}?tab=private`,LockKeyhole],
   ['Pesanan Coin','/coins/transactions',Coins],
   ['Posting ulang',`/profile/${encodeURIComponent(user.username)}?tab=shared`,Repeat2],
   ['Bookmark / Playlist','/bookmark',Bookmark],
@@ -90,7 +90,7 @@ export default async function ProfilePage() {
   <div id="my-profile-stories" className="mx-auto max-w-4xl"><ProfileStories stories={profileStories.map(story=>({...story,createdAt:story.createdAt.toISOString()}))} isOwner/></div>
   <ProfileHighlights username={user.username} isOwner />
   <nav aria-label="Navigasi konten profil" className="mx-auto mt-4 flex max-w-4xl gap-1 overflow-x-auto rounded-xl border border-[#97A7D3]/35 bg-white/80 p-1.5 [scrollbar-width:none]">
-   {tabs.map(([label,href,Icon])=><Link key={label} href={href} title={label} className="flex min-w-[74px] shrink-0 flex-col items-center gap-1 rounded-lg px-3 py-2 text-[#536A9F] hover:bg-[#97A7D3]/15"><Icon className="h-5 w-5"/><span className="text-[9px] font-medium">{label}</span></Link>)}
+   {tabs.map(([label,href,Icon])=><Link key={label} href={href} title={label} aria-label={label} className="flex min-w-[58px] shrink-0 items-center justify-center rounded-lg px-3 py-3 text-[#536A9F] hover:bg-[#97A7D3]/15"><Icon className="h-5 w-5"/></Link>)}
   </nav>
   <div className="mx-auto mt-3 max-w-4xl rounded-xl border border-[#97A7D3]/25 bg-white/60 px-4 py-3 text-xs text-[#7180a0]"><Link href={`/profile/${encodeURIComponent(user.username)}?tab=posts`} className="font-semibold text-[#536A9F]">Buka semua postingan</Link><span> · </span><Link href="/settings/profile" className="font-semibold text-[#536A9F]">Atur tampilan profil</Link></div>
  </main>
