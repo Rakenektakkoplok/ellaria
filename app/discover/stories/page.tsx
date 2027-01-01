@@ -513,7 +513,7 @@ export default function StoriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-4xl">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div>
@@ -534,7 +534,7 @@ export default function StoriesPage() {
 
           <Link
             href="/discover/stories/create"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#97A7D3] px-3 text-xs font-semibold text-[#DFE6E9] transition hover:bg-[#DCE7F2]"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#97A7D3] px-3 text-xs font-semibold text-[#DFE6E9] transition hover:bg-[#53668e]"
           >
             <Plus size={16} />
             Buat Story
@@ -691,7 +691,7 @@ export default function StoriesPage() {
               type="button"
               onClick={() => void loadMoreStories()}
               disabled={loadingMoreStories}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-5 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:bg-[#97A7D3]/[0.14] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-5 py-3 text-xs font-semibold text-[#53668e] transition hover:bg-[#97A7D3]/[0.14] disabled:opacity-50"
             >
               {loadingMoreStories && <Loader2 size={14} className="animate-spin" />}
               {loadingMoreStories ? 'Memuat...' : 'Muat Story lainnya'}
@@ -842,7 +842,7 @@ export default function StoriesPage() {
                   <button
                     type="button"
                     onClick={() => void loadViewers()}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/20 bg-[#97A7D3]/10 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-[#97A7D3]/20"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/20 bg-[#97A7D3]/10 px-3 py-2 text-xs text-[#53668e] transition hover:bg-[#97A7D3]/20"
                   >
                     <Users size={14} />
                     Penonton
@@ -874,7 +874,7 @@ export default function StoriesPage() {
                     type="button"
                     onClick={() => void toggleSave()}
                     disabled={saving}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/30 px-3 py-2 text-xs text-[#DCE7F2] transition hover:bg-white/5 disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#97A7D3]/30 px-3 py-2 text-xs text-[#53668e] transition hover:bg-white/5 disabled:opacity-40"
                   >
                     {saving ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -890,7 +890,7 @@ export default function StoriesPage() {
             </div>
 
             {notice && (
-              <div className="border-t border-[#97A7D3]/30 bg-[#FFFFFF] px-4 py-2 text-center text-xs text-[#DCE7F2]">
+              <div className="border-t border-[#97A7D3]/30 bg-[#FFFFFF] px-4 py-2 text-center text-xs text-[#53668e]">
                 {notice}
               </div>
             )}
@@ -1049,7 +1049,7 @@ export default function StoriesPage() {
                       type="button"
                       onClick={() => void loadMoreViewers()}
                       disabled={viewersLoadingMore || !viewerCursor}
-                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#97A7D3]/[0.07] px-3 py-2 text-xs font-medium text-[#DCE7F2] transition hover:bg-[#97A7D3]/15 disabled:opacity-50"
+                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#97A7D3]/[0.07] px-3 py-2 text-xs font-medium text-[#53668e] transition hover:bg-[#97A7D3]/15 disabled:opacity-50"
                     >
                       {viewersLoadingMore && <Loader2 size={14} className="animate-spin" />}
                       {viewersLoadingMore ? 'Memuat penonton...' : 'Muat penonton lainnya'}
