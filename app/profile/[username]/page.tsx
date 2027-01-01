@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   Shield,
   Palette,
+  BadgeCheck,
+  Sparkles,
 } from 'lucide-react'
 
 import { authOptions } from '@/lib/auth/auth'
@@ -72,6 +74,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       followingCount: true,
       createdAt: true,
       _count: { select: { postLikes: true } },
+      badges: { select: { badge: { select: { name: true, category: true } } } },
       creatorProfile: {
         select: { id: true, displayName: true, bio: true },
       },
@@ -109,6 +112,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     ...user.userRoles.map(item => item.role),
   ]))
   const visibleRoles = roles.filter(role => role !== 'USER')
+  const isVerified = user.badges.some(({ badge }) => badge.category.toLowerCase().includes('verified') || badge.name.toLowerCase().includes('verified'))
+  const CustomRoleIcon = user.profileRoleIcon === 'shield' ? Shield : user.profileRoleIcon === 'sparkles' ? Sparkles : user.profileRoleIcon === 'book' ? BookOpen : Crown
 
   const series = await prisma.series.findMany({
     where: {
@@ -291,7 +296,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className="h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover"
+                    className={\`h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover \${stories.length ? 'ring-2 ring-offset-2 ring-[#E86B91]' : ''}\`}
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3]">
@@ -320,12 +325,12 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                       key={role}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#34496f]"
                     >
-                      <RoleIcon size={11} />
+                      <CustomRoleIcon size={11} />
                       {meta.label}
                     </span>
                   )
                 })}
-                {user.titles.map(({ title }) => (
+                {!visibleRoles.length && user.titles.map(({ title }) => (
                   <span
                     key={title.id}
                     style={{ color: title.color || '#34496f', borderColor: title.color ? `${title.color}55` : undefined }}
