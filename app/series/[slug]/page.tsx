@@ -280,9 +280,9 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#34496f]">
               <span className="inline-flex items-center gap-1.5"><Star size={15} className="fill-[#F1D38A] text-[#F1D38A]" /><strong><SeriesRatingAverage seriesId={series.id} initialAverage={series.rating} /></strong><span className="text-[#7180a0]">Rating</span></span>
-              <span className="inline-flex items-center gap-1.5"><Eye size={15} className="text-[#6379aa]" /><strong><SeriesViewCount seriesSlug={slug} initialViews={series.views} /></strong><span className="text-white/65">Views</span></span>
-              <span className="inline-flex items-center gap-1.5"><Bookmark size={15} className="text-[#BFCBE8]" /><strong><SeriesBookmarkCount seriesId={series.id} initialCount={series._count.bookmarks} /></strong><span className="text-white/65">Library</span></span>
-              <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="text-[#BFCBE8]" /><strong>{series._count.chapters}</strong><span className="text-white/65">Chapter</span></span>
+              <span className="inline-flex items-center gap-1.5"><Eye size={15} className="text-[#6379aa]" /><strong><SeriesViewCount seriesSlug={slug} initialViews={series.views} /></strong><span className="text-[#7180a0]">Views</span></span>
+              <span className="inline-flex items-center gap-1.5"><Bookmark size={15} className="text-[#BFCBE8]" /><strong><SeriesBookmarkCount seriesId={series.id} initialCount={series._count.bookmarks} /></strong><span className="text-[#7180a0]">Library</span></span>
+              <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="text-[#BFCBE8]" /><strong>{series._count.chapters}</strong><span className="text-[#7180a0]">Chapter</span></span>
             </div>
 
             <div className="mt-5 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2.5">
