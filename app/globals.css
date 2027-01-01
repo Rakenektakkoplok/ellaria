@@ -652,3 +652,68 @@ main.ellaria-series-detail {
 .ellaria-series-detail .series-detail-panel [class*="border-[#B8CDE2]"] {
   border-color: rgba(112,132,180,.25) !important;
 }
+
+
+/* Series Detail mobile contrast and uploader profile refinement. */
+.ellaria-series-detail .mt-5.flex.flex-wrap.items-center.justify-center.gap-x-5 {
+  color: #263653 !important;
+  font-weight: 500;
+}
+.ellaria-series-detail .mt-5.flex.flex-wrap.items-center.justify-center.gap-x-5 span {
+  color: #52658b !important;
+}
+.ellaria-series-detail .mt-5.flex.flex-wrap.items-center.justify-center.gap-x-5 strong {
+  color: #263653 !important;
+  font-weight: 700;
+}
+.ellaria-series-detail .mt-5.flex.flex-wrap.items-center.justify-center.gap-x-5 [class*="text-white/"],
+.ellaria-series-detail .mt-5.flex.flex-wrap.items-center.justify-center.gap-x-5 [class*="text-[#BFCBE8]"] {
+  color: #52658b !important;
+}
+.ellaria-series-detail a[href^="/profile/"] {
+  min-height: 56px;
+  gap: .7rem;
+  border: 1.5px solid rgba(112,132,180,.55) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(223,230,233,.86)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 5px 16px rgba(38,54,83,.10) !important;
+  padding: .45rem .9rem .45rem .45rem !important;
+}
+.ellaria-series-detail a[href^="/profile/"] > span:first-child {
+  width: 42px !important;
+  height: 42px !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 0 0 1.5px rgba(112,132,180,.72), 0 2px 8px rgba(38,54,83,.12);
+}
+.ellaria-series-detail a[href^="/profile/"] > span:last-child > span:first-child {
+  color: #607092 !important;
+  font-size: 9px;
+}
+.ellaria-series-detail a[href^="/profile/"] > span:last-child > span:last-child {
+  color: #263653 !important;
+  font-size: 12px;
+}
+.ellaria-series-detail button[class*="bg-[#1B2A3D]"],
+.ellaria-series-detail button[class*="bg-[#20364b]"] {
+  min-height: 46px;
+  border: 1px solid rgba(112,132,180,.48) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(151,167,211,.42)) !important;
+  color: #263653 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 12px rgba(38,54,83,.08);
+}
+.ellaria-series-detail button[class*="bg-[#1B2A3D]"] svg,
+.ellaria-series-detail button[class*="bg-[#20364b]"] svg {
+  color: #526895 !important;
+}
+.ellaria-series-detail button[class*="bg-[#1B2A3D]"]:hover,
+.ellaria-series-detail button[class*="bg-[#20364b]"]:hover {
+  background: linear-gradient(145deg, #fff, rgba(151,167,211,.55)) !important;
+  border-color: rgba(83,107,155,.68) !important;
+}
+.ellaria-series-detail .series-detail-panel {
+  color: #263653 !important;
+}
+.ellaria-series-detail .series-detail-panel [class*="text-[#E5EDF4]"],
+.ellaria-series-detail .series-detail-panel [class*="text-[#B8CDE2]"],
+.ellaria-series-detail .series-detail-panel [class*="text-[#9FB8D4]"] {
+  color: #52658b !important;
+}
