@@ -645,7 +645,7 @@ export default function PostDetailPage() {
                 const symbols: Record<string, string> = { LIKE: '👍', LOVE: '❤️', LAUGH: '😂', WOW: '😮', SAD: '😢', SUPPORT: '🤝' }
                 const active = comment.myReaction === reaction
                 const count = comment.reactionCounts?.[reaction] || 0
-                return <button key={reaction} type="button" title={reaction} disabled={busyAction === `reaction-${comment.id}`} onClick={() => toggleCommentReaction(comment.id, active ? null : reaction)} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 transition ${active ? 'border-[#7185B8]/30 bg-[#7185B8]/10 text-[#fff7fa]' : 'border-[#97A7D3]/25 hover:bg-[#E7ECF5]'}`}><span>{symbols[reaction]}</span>{count > 0 && <span>{count}</span>}</button>
+                return <button key={reaction} type="button" title={reaction} disabled={busyAction === `reaction-${comment.id}`} onClick={() => toggleCommentReaction(comment.id, active ? null : reaction)} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 transition ${active ? 'border-[#7185B8]/30 bg-[#7185B8]/10 text-[#34496f]' : 'border-[#97A7D3]/25 hover:bg-[#E7ECF5]'}`}><span>{symbols[reaction]}</span>{count > 0 && <span>{count}</span>}</button>
               })}
               <button type="button" disabled={busyAction === `comment-${comment.id}`} onClick={() => toggleCommentLike(comment.id, comment.isLiked)} className="inline-flex items-center gap-1 hover:text-pink-200"><Heart size={13} fill={comment.isLiked ? 'currentColor' : 'none'} />{comment._count.likes}</button>
 
@@ -1016,7 +1016,7 @@ export default function PostDetailPage() {
             <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-[10px] text-[#8793A7]">{content.length}/2000</span>
-                <button type="button" onClick={() => commentImageInputRef.current?.click()} disabled={sending || commentImages.length >= 4} className="inline-flex items-center gap-1.5 text-[11px] text-[#7185B8]/75 transition hover:text-[#fff7fa] disabled:opacity-40"><ImagePlus size={14} /> Foto {commentImages.length}/4</button>
+                <button type="button" onClick={() => commentImageInputRef.current?.click()} disabled={sending || commentImages.length >= 4} className="inline-flex items-center gap-1.5 text-[11px] text-[#7185B8]/75 transition hover:text-[#34496f] disabled:opacity-40"><ImagePlus size={14} /> Foto {commentImages.length}/4</button>
                 <input ref={commentImageInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={event => { addCommentImages(event.target.files); event.target.value = '' }} />
               </div>
 
