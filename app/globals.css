@@ -601,3 +601,54 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-transparency: reduce) {
   .ellaria-nav-glass { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #DFE6E9 !important; }
 }
+
+
+/* Series Detail: light mist and periwinkle glass, scoped to this route only. */
+html:has(.ellaria-series-detail),
+body:has(.ellaria-series-detail) {
+  background: #DFE6E9 !important;
+  color-scheme: light;
+}
+body:has(.ellaria-series-detail) { color: #263653; }
+main.ellaria-series-detail {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(151,167,211,.30), transparent 34rem),
+    radial-gradient(ellipse at 90% 35%, rgba(255,255,255,.7), transparent 30rem),
+    linear-gradient(180deg, #DFE6E9 0%, #e9eef2 55%, #DFE6E9 100%) !important;
+  color: #263653 !important;
+}
+.ellaria-series-detail .series-detail-panel {
+  color: #263653 !important;
+  border: 1px solid rgba(112,132,180,.28) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(223,230,233,.78)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 8px 24px rgba(38,54,83,.08) !important;
+}
+.ellaria-series-detail .series-detail-panel h2,
+.ellaria-series-detail .series-detail-panel h3,
+.ellaria-series-detail .series-detail-panel p,
+.ellaria-series-detail .series-detail-panel label,
+.ellaria-series-detail .series-detail-panel span { color: inherit; }
+.ellaria-series-detail .series-detail-panel [class*="text-[#E5EDF4]"],
+.ellaria-series-detail .series-detail-panel [class*="text-[#B8CDE2]"],
+.ellaria-series-detail .series-detail-panel [class*="text-[#9FB8D4]"] {
+  color: #52658b !important;
+}
+.ellaria-series-detail .series-detail-panel input,
+.ellaria-series-detail .series-detail-panel textarea,
+.ellaria-series-detail .series-detail-panel select {
+  color: #263653 !important;
+  border-color: rgba(112,132,180,.28) !important;
+  background: rgba(255,255,255,.72) !important;
+}
+.ellaria-series-detail .series-detail-panel input::placeholder,
+.ellaria-series-detail .series-detail-panel textarea::placeholder { color: #7180a0 !important; }
+.ellaria-series-detail .series-detail-panel button {
+  -webkit-tap-highlight-color: transparent;
+}
+.ellaria-series-detail .series-detail-panel [class*="bg-[#1B2A3D]"],
+.ellaria-series-detail .series-detail-panel [class*="bg-[#172536]"] {
+  background: rgba(151,167,211,.18) !important;
+}
+.ellaria-series-detail .series-detail-panel [class*="border-[#B8CDE2]"] {
+  border-color: rgba(112,132,180,.25) !important;
+}

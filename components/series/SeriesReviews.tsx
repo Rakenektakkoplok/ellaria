@@ -394,7 +394,7 @@ export default function SeriesReviews({ seriesId }: Props) {
   const canModerate = currentRoles.some(role => ['ADMIN', 'FOUNDER', 'MODERATOR'].includes(role))
 
   return (
-    <section className="mt-7 rounded-2xl border border-[#B8CDE2]/15 bg-[#1B2A3D]/70 p-4 shadow-xl shadow-black/10 backdrop-blur-xl sm:p-5">
+    <section className="series-detail-panel mt-5 rounded-[22px] p-4 shadow-[0_8px_28px_rgba(38,54,83,.07)] backdrop-blur-xl sm:p-5">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-[#E5EDF4]">

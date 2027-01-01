@@ -14,11 +14,11 @@ import SeriesReviews from '@/components/series/SeriesReviews'
 import SeriesSynopsis from '@/components/series/SeriesSynopsis'
 import AgeRatingBadge from '@/components/series/AgeRatingBadge'
 import ChapterList from '@/components/series/ChapterList'
+import BackButton from '@/components/series/BackButton'
 import CommentsSection from '@/components/reader/CommentsSection'
 import {
   Bookmark,
   BookOpen,
-  ChevronRight,
   Eye,
   Play,
   Star,
@@ -202,16 +202,11 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
     : null
 
   return (
-    <main className="min-h-screen bg-[#DFE6E9] px-3 py-4 font-times text-[#263653] sm:px-5 sm:py-6">
+    <main className="ellaria-series-detail min-h-screen px-3 py-4 font-times text-[#263653] sm:px-5 sm:py-6">
       <div className="mx-auto max-w-5xl">
-        <Link
-          href="/"
-          className="mb-5 inline-flex items-center gap-2 text-xs text-[#9FB8D4] transition hover:text-[#DCE7F2]"
-        >
-          Ellaria
-          <ChevronRight size={13} />
-          <span>Comics</span>
-        </Link>
+        <div className="mb-4">
+          <BackButton />
+        </div>
 
         <section className="relative isolate overflow-hidden rounded-[28px] border border-white/40 bg-[#263653] shadow-[0_20px_60px_rgba(38,54,83,0.20)]">
           {series.cover && (
@@ -275,7 +270,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
         </section>
 
-        <section className="mt-4 rounded-2xl border border-white/70 bg-white/55 p-4 shadow-[0_8px_28px_rgba(38,54,83,.07)] backdrop-blur-2xl sm:p-5">
+        <section className="series-detail-panel mt-4 rounded-[22px] p-4 shadow-[0_8px_28px_rgba(38,54,83,.07)] backdrop-blur-2xl sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-ellaria-title text-lg font-bold text-[#263653]">Sinopsis</h2>
             <span className="rounded-full border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2.5 py-1 text-[9px] font-semibold text-[#34496f]">Tentang cerita</span>
