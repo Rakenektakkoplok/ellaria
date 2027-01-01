@@ -60,7 +60,7 @@ export default async function ProfilePage() {
       </span></span>
      </Link>
      <div className="mb-1 flex gap-2">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/35 bg-white/80"><ShareProfileButton username={user.username}/></span>
+      <ShareProfileButton username={user.username} iconOnly />
       <Link href="/settings/profile" aria-label="Edit profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/35 bg-white/80"><Settings2 className="h-4 w-4"/></Link>
      </div>
     </div>
