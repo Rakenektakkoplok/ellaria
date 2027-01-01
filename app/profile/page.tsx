@@ -6,6 +6,7 @@ import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import FollowStats from '@/components/profile/FollowStats'
+import ProfileStories from '@/components/profile/ProfileStories'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ export default async function ProfilePage() {
   _count:{select:{stories:{where:{isArchived:false,expiresAt:{gt:new Date()}}},postLikes:true}}
  }})
  if(!user) redirect('/login')
- const [unlimited,visitors,likesReceived]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}}),prisma.postLike.count({where:{post:{userId:user.id}}})])
+ const [unlimited,visitors,likesReceived,profileStories]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}}),prisma.postLike.count({where:{post:{userId:user.id}}}),prisma.story.findMany({where:{userId:user.id,isArchived:false,expiresAt:{gt:new Date()}},select:{id:true,mediaUrl:true,mediaType:true,caption:true,visibility:true,createdAt:true,user:{select:{username:true,displayName:true,avatar:true}},_count:{select:{views:true}}},orderBy:{createdAt:'desc'},take:30})])
  const name=user.displayName?.trim()||user.username
  const roles=Array.from(new Set([user.role,...user.userRoles.map(x=>x.role)])).filter(x=>x!=='USER')
  const title=user.titles[0]?.title
@@ -50,7 +51,7 @@ export default async function ProfilePage() {
    </div>
    <div className="px-4 pb-5 sm:px-6 sm:pb-7">
     <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-14">
-     <Link href="/discover/stories" aria-label="Buka Story" className={`relative z-10 h-[88px] w-[88px] shrink-0 rounded-full p-[3px] sm:h-[104px] sm:w-[104px] ${stories?'bg-gradient-to-tr from-[#F2A65A] via-[#E86B91] to-[#8B7BD6]':'bg-white'}`}>
+     <Link href="#my-profile-stories" aria-label="Buka Story" className={`relative z-10 h-[88px] w-[88px] shrink-0 rounded-full p-[3px] sm:h-[104px] sm:w-[104px] ${stories?'bg-gradient-to-tr from-[#F2A65A] via-[#E86B91] to-[#8B7BD6]':'bg-white'}`}>
       <span className="block h-full w-full rounded-full bg-white p-[3px]"><span className="relative block h-full w-full overflow-visible rounded-full bg-[#DFE6E9]">
        {user.avatar?<img src={user.avatar} alt={name} className="h-full w-full rounded-full object-cover"/>:<span className="flex h-full w-full items-center justify-center rounded-full text-3xl font-bold text-[#536A9F]">{name[0]?.toUpperCase()}</span>}
        {user.frames[0]?.frame.image&&<img src={user.frames[0].frame.image} alt={user.frames[0].frame.name} className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[104px] w-[104px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain sm:h-[122px] sm:w-[122px]"/>}
@@ -84,6 +85,7 @@ export default async function ProfilePage() {
     </div>
    </div>
   </div>
+  <div id="my-profile-stories" className="mx-auto max-w-4xl"><ProfileStories stories={profileStories.map(story=>({...story,createdAt:story.createdAt.toISOString()}))} isOwner/></div>
   <nav aria-label="Navigasi konten profil" className="mx-auto mt-4 flex max-w-4xl gap-1 overflow-x-auto rounded-xl border border-[#97A7D3]/35 bg-white/80 p-1.5 [scrollbar-width:none]">
    {tabs.map(([label,href,Icon])=><Link key={label} href={href} title={label} className="flex min-w-[74px] shrink-0 flex-col items-center gap-1 rounded-lg px-3 py-2 text-[#536A9F] hover:bg-[#97A7D3]/15"><Icon className="h-5 w-5"/><span className="text-[9px] font-medium">{label}</span></Link>)}
   </nav>
