@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3X3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
+import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3x3, LockKeyhole, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import { authOptions } from '@/lib/auth/auth'
 import { prisma } from '@/lib/db/prisma'
