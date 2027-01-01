@@ -22,7 +22,7 @@ import {
   Eye,
   Play,
   Star,
-  UserRound,
+  User,
   Palette,
   PenLine,
 } from 'lucide-react'
@@ -252,7 +252,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#DFE6E9]/90">
                 {series.author && <span className="inline-flex items-center gap-2"><PenLine size={14} className="text-[#97A7D3]" /> Author: {series.author}</span>}
                 {series.artist && <span className="inline-flex items-center gap-2"><Palette size={14} className="text-[#97A7D3]" /> Artist: {series.artist}</span>}
-                {series.owner && <Link href={`/profile/${series.owner.username}`} className="inline-flex items-center gap-2 transition hover:text-white"><UserRound size={14} className="text-[#97A7D3]" />{series.owner.displayName || series.owner.username}</Link>}
+                {series.owner && <Link href={`/profile/${series.owner.username}`} className="inline-flex items-center gap-2 transition hover:text-white"><User size={14} className="text-[#97A7D3]" />{series.owner.displayName || series.owner.username}</Link>}
               </div>
             )}
 
