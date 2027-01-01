@@ -34,7 +34,7 @@ export default async function ProfilePage() {
  const RoleIcon=user.profileRoleIcon==='shield'?Shield:user.profileRoleIcon==='sparkles'?Sparkles:user.profileRoleIcon==='book'?BookOpen:Crown
  const font=user.profileNameFont==='serif'?'Georgia,serif':user.profileNameFont==='mono'?'monospace':user.profileNameFont==='rounded'?'ui-rounded,system-ui,sans-serif':'inherit'
  const tabs=[
-  ['Postingan',`/profile/${encodeURIComponent(user.username)}?tab=posts`,Grid3X3],
+  ['Postingan',`/profile/${encodeURIComponent(user.username)}?tab=posts`,Grid3x3],
   ['Postingan pribadi',`/profile/${encodeURIComponent(user.username)}?tab=private`,Lock],
   ['Pesanan Coin','/coins/transactions',Coins],
   ['Posting ulang',`/profile/${encodeURIComponent(user.username)}?tab=shared`,Repeat2],
