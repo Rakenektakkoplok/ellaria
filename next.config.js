@@ -1,4 +1,3 @@
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -36,5 +35,13 @@ const nextConfig = {
   },
 }
 
+try {
+  const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
+  initOpenNextCloudflareForDev()
+} catch (error) {
+  if (process.env.NODE_ENV === 'development') {
+    console.warn('OpenNext Cloudflare dev bindings are unavailable:', error)
+  }
+}
+
 module.exports = nextConfig
-    
