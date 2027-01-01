@@ -470,7 +470,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="px-5 py-12 text-center">
               <FileText className="mx-auto h-7 w-7 text-[#263653]/25" />
               <h3 className="mt-3 font-semibold text-[#263653]/75">
-                {!canSeeProfilePosts ? 'Konten profil tidak tersedia' : activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
+                {!canSeeProfilePosts ? 'Konten profil tidak tersedia' : activeTab === 'private' ? 'Belum ada postingan pribadi' : activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
               </h3>
               <p className="mt-1 text-xs text-[#263653]/35">{!canSeeProfilePosts ? 'Interaksi blokir membatasi akses ke konten profil.' : 'Konten yang tersedia akan muncul di sini.'}</p>
             </div>
