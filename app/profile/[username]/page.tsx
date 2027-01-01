@@ -272,7 +272,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         </Link>
 
         <section className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-md shadow-black/10 backdrop-blur-md">
-          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#211923] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#97A7D3]/25 via-[#97A7D3]/10 to-[#DFE6E9] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(223,230,233,.24), rgba(223,230,233,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
             {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
           </div>
 
@@ -286,7 +286,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                     className="h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#e7a9c6]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3]">
                     {initial}
                   </div>
                 )}
@@ -320,7 +320,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 {user.titles.map(({ title }) => (
                   <span
                     key={title.id}
-                    style={{ color: title.color || '#f3dce8', borderColor: title.color ? `${title.color}55` : undefined }}
+                    style={{ color: title.color || '#34496f', borderColor: title.color ? `${title.color}55` : undefined }}
                     className="rounded-lg border bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
                   >
                     {title.name}
@@ -414,7 +414,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 key={tab}
                 href={`/profile/${encodeURIComponent(user.username)}?tab=${tab}`}
                 aria-current={activeTab === tab ? 'page' : undefined}
-                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#e7a9c6] text-[#263653]' : 'border-transparent text-[#263653]/45 hover:text-[#263653]/80'}`}
+                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#97A7D3] text-[#263653]' : 'border-transparent text-[#263653]/45 hover:text-[#263653]/80'}`}
               >
                 {label}
               </Link>
@@ -455,13 +455,13 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           ) : (
             <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
               {profilePosts.map(post => (
-                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#DFE6E9]/55 transition hover:border-[#7185B8] hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#DFE6E9]/55 transition hover:border-[#7185B8] hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#97A7D3]">
                   {post.mediaUrls[0] ? (
                     <div className="aspect-[4/5] overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     </div>
                   ) : (
-                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#211923] p-4">
+                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#DFE6E9] p-4">
                       <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#34496f]/85">{post.content || "Postingan media"}</p>
                     </div>
                   )}
@@ -512,7 +512,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         {activeTab === 'series' && <section id="profile-series-library" className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7a9c6]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#97A7D3]">
                 Library
               </p>
               <h2 className="mt-1 text-lg font-bold md:text-xl">
@@ -525,7 +525,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           </div>
 
           {series.length === 0 ? (
-            <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#4b3042]/65 px-5 py-12 text-center">
+            <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#E9EEF2]/65 px-5 py-12 text-center">
               <BookOpen className="mx-auto h-7 w-7 text-[#263653]/25" />
               <h3 className="mt-4 font-semibold text-[#263653]/80">Belum ada karya</h3>
               <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-[#263653]/35">
@@ -538,7 +538,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 <Link
                   key={item.id}
                   href={`/series/${item.slug}`}
-                  className="group min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#4b3042]/75 transition hover:-translate-y-0.5 hover:border-[#7185B8]"
+                  className="group min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#E9EEF2]/75 transition hover:-translate-y-0.5 hover:border-[#7185B8]"
                 >
                   <div className="relative aspect-[3/4] overflow-hidden bg-[#DFE6E9]">
                     {item.cover ? (
@@ -611,7 +611,7 @@ function StatCard({
   return (
     <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#DFE6E9]/65 p-4">
       <div className="flex items-center gap-2">
-        <span className="text-[#e7a9c6]/80">{icon}</span>
+        <span className="text-[#97A7D3]/80">{icon}</span>
         <p className="text-xs text-[#263653]/45">{label}</p>
       </div>
       <p className="mt-2 text-xl font-bold text-[#263653]">{value}</p>
