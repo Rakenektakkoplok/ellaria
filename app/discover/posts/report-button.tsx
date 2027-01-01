@@ -80,7 +80,7 @@ export default function ReportButton({
           setMessage('')
           setSuccess(false)
         }}
-        className="inline-flex items-center gap-1 text-xs text-white/45 transition hover:text-red-300"
+        className="inline-flex items-center gap-1 text-xs text-[#748198] transition hover:text-red-300"
       >
         <Flag size={13} />
         Laporkan
@@ -95,7 +95,7 @@ export default function ReportButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-title"
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#382c39] p-5 text-white shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-[#97A7D3]/30 bg-[#F7F9FC] p-5 text-[#34496f] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -103,7 +103,7 @@ export default function ReportButton({
                 <h2 id="report-title" className="text-base font-semibold">
                   Laporkan {targetType === 'POST' ? 'postingan' : 'komentar'}
                 </h2>
-                <p className="mt-1 text-xs text-white/45">
+                <p className="mt-1 text-xs text-[#748198]">
                   Pilih alasan yang paling sesuai.
                 </p>
               </div>
@@ -113,7 +113,7 @@ export default function ReportButton({
                 onClick={() => setOpen(false)}
                 disabled={sending}
                 aria-label="Tutup"
-                className="rounded-lg p-2 text-white/50 hover:bg-white/10"
+                className="rounded-lg p-2 text-[#64718a] hover:bg-white/10"
               >
                 <X size={18} />
               </button>
@@ -123,7 +123,7 @@ export default function ReportButton({
               <>
                 <label
                   htmlFor="report-reason"
-                  className="mt-5 block text-xs font-medium text-white/65"
+                  className="mt-5 block text-xs font-medium text-[#34496f]/65"
                 >
                   Alasan laporan
                 </label>
@@ -132,7 +132,7 @@ export default function ReportButton({
                   id="report-reason"
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-[#1b141d] p-3 text-sm text-white outline-none focus:border-rose-300/50"
+                  className="mt-2 w-full rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF] p-3 text-sm text-[#34496f] outline-none focus:border-rose-300/50"
                 >
                   {reasons.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -143,7 +143,7 @@ export default function ReportButton({
 
                 <label
                   htmlFor="report-details"
-                  className="mt-4 block text-xs font-medium text-white/65"
+                  className="mt-4 block text-xs font-medium text-[#34496f]/65"
                 >
                   Keterangan tambahan (opsional)
                 </label>
@@ -155,10 +155,10 @@ export default function ReportButton({
                   maxLength={1000}
                   rows={4}
                   placeholder="Jelaskan masalahnya jika diperlukan..."
-                  className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-[#1b141d] p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-300/50"
+                  className="mt-2 w-full resize-none rounded-xl border border-[#97A7D3]/30 bg-[#FFFFFF] p-3 text-sm text-[#34496f] outline-none placeholder:text-[#8793A7] focus:border-rose-300/50"
                 />
 
-                <p className="mt-1 text-right text-[10px] text-white/35">
+                <p className="mt-1 text-right text-[10px] text-[#8793A7]">
                   {details.length}/1000
                 </p>
               </>
@@ -182,7 +182,7 @@ export default function ReportButton({
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={sending}
-                className="rounded-xl px-4 py-2.5 text-xs text-white/60 hover:bg-white/10 disabled:opacity-40"
+                className="rounded-xl px-4 py-2.5 text-xs text-[#64718a] hover:bg-white/10 disabled:opacity-40"
               >
                 {success ? 'Tutup' : 'Batal'}
               </button>
