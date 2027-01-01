@@ -233,7 +233,7 @@ export default function PostsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -512,7 +512,7 @@ export default function PostsPage() {
                 type="button"
                 onClick={() => loadPosts(true)}
                 disabled={loadingMore}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#FFFFFF]/80 px-6 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:border-[#97A7D3]/30 hover:bg-[#FFFFFF] disabled:opacity-50"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#FFFFFF]/80 px-6 py-3 text-xs font-semibold text-[#53668e] transition hover:border-[#97A7D3]/30 hover:bg-[#FFFFFF] disabled:opacity-50"
               >
                 {loadingMore ? (
                   <Loader2 size={15} className="animate-spin" />
