@@ -233,13 +233,13 @@ export default function PostsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#172536] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#fff7fa] sm:px-5">
       <div className="mx-auto max-w-2xl">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Link
               href="/discover"
-              className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#B8CDE2]/75 transition hover:text-[#B8CDE2]"
+              className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#97A7D3]/75 transition hover:text-[#97A7D3]"
             >
               <Compass size={13} />
               Discover
@@ -249,21 +249,21 @@ export default function PostsPage() {
               Posts
             </h1>
 
-            <p className="mt-1 text-xs text-white/50">
-              Cerita dan aktivitas komunitas Ellaria.
+            <p className="mt-1 text-xs text-[#64718a]">
+              Postingan, foto, video, thread, dan percakapan komunitas Ellaria.
             </p>
           </div>
 
           <Link
             href="/discover/posts/create"
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#B8CDE2] px-3 text-xs font-semibold text-[#172536] transition hover:bg-[#B8CDE2]"
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#97A7D3] px-3 text-xs font-semibold text-[#DFE6E9] transition hover:bg-[#97A7D3]"
           >
             <Plus size={16} />
             Buat
           </Link>
         </header>
 
-        <section className="mb-4 rounded-xl border border-[#B8CDE2]/10 bg-[#4b3042]/80 p-1.5 backdrop-blur-md">
+        <section className="mb-4 rounded-xl border border-[#97A7D3]/10 bg-[#FFFFFF]/80 p-1.5 backdrop-blur-md">
           <nav className="grid grid-cols-3 gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -277,8 +277,8 @@ export default function PostsPage() {
                   aria-pressed={active}
                   className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'border border-[#B8CDE2]/20 bg-[#B8CDE2]/15 text-[#B8CDE2]'
-                      : 'text-white/50 hover:bg-white/[0.045] hover:text-white/80'
+                      ? 'border border-[#97A7D3]/20 bg-[#97A7D3]/15 text-[#97A7D3]'
+                      : 'text-[#64718a] hover:bg-[#E7ECF5] hover:text-[#53668e]'
                   }`}
                 >
                   <Icon size={14} />
@@ -307,37 +307,37 @@ export default function PostsPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="rounded-xl border border-[#B8CDE2]/10 bg-[#4b3042] p-4"
+                className="rounded-xl border border-[#97A7D3]/10 bg-[#FFFFFF] p-4"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-white/[0.07]" />
+                  <div className="h-10 w-10 rounded-full bg-[#E7ECF5]" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 w-28 rounded bg-white/[0.07]" />
-                    <div className="h-2.5 w-20 rounded bg-white/[0.05]" />
+                    <div className="h-3 w-28 rounded bg-[#E7ECF5]" />
+                    <div className="h-2.5 w-20 rounded bg-[#F7F9FC]" />
                   </div>
                 </div>
-                <div className="mt-5 h-3 w-full rounded bg-white/[0.06]" />
-                <div className="mt-2 h-3 w-3/4 rounded bg-white/[0.06]" />
-                <div className="mt-5 h-28 rounded-xl bg-white/[0.04]" />
+                <div className="mt-5 h-3 w-full rounded bg-[#E7ECF5]" />
+                <div className="mt-2 h-3 w-3/4 rounded bg-[#E7ECF5]" />
+                <div className="mt-5 h-28 rounded-xl bg-[#F7F9FC]" />
               </div>
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div className="rounded-xl border border-[#B8CDE2]/10 bg-[#4b3042]/80 px-5 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#B8CDE2]/10 bg-[#B8CDE2]/[0.07]">
-              <ImageIcon size={25} className="text-[#B8CDE2]/70" />
+          <div className="rounded-xl border border-[#97A7D3]/10 bg-[#FFFFFF]/80 px-5 py-16 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#97A7D3]/10 bg-[#97A7D3]/[0.07]">
+              <ImageIcon size={25} className="text-[#97A7D3]/70" />
             </div>
 
             <h2 className="font-semibold">Belum ada postingan</h2>
 
-            <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-white/50">
+            <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-[#64718a]">
               Belum ada aktivitas di bagian ini. Kamu bisa memulai
               percakapan pertama di komunitas Ellaria.
             </p>
 
             <Link
               href="/discover/posts/create"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#B8CDE2] px-4 py-2.5 text-xs font-semibold text-[#172536] transition hover:bg-[#B8CDE2]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#97A7D3] px-4 py-2.5 text-xs font-semibold text-[#DFE6E9] transition hover:bg-[#97A7D3]"
             >
               <Plus size={15} />
               Buat postingan
@@ -351,7 +351,7 @@ export default function PostsPage() {
               return (
                 <article
                   key={post.id}
-                  className="overflow-hidden rounded-xl border border-[#B8CDE2]/10 bg-[#4b3042]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
+                  className="overflow-hidden rounded-xl border border-[#97A7D3]/10 bg-[#FFFFFF]/95 shadow-[0_8px_25px_rgba(0,0,0,0.12)]"
                 >
                   <div className="flex items-center gap-3 p-4">
                     <Link
@@ -364,10 +364,10 @@ export default function PostsPage() {
                           src={post.user.avatar}
                           alt=""
                           loading="lazy"
-                          className="h-10 w-10 rounded-full border border-white/10 object-cover"
+                          className="h-10 w-10 rounded-full border border-[#97A7D3]/30 object-cover"
                         />
                       ) : (
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#B8CDE2]/10 bg-[#B8CDE2]/[0.09] font-semibold text-[#B8CDE2]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#97A7D3]/10 bg-[#97A7D3]/[0.09] font-semibold text-[#97A7D3]">
                           {(post.user.displayName || post.user.username)
                             .charAt(0)
                             .toUpperCase()}
@@ -378,12 +378,12 @@ export default function PostsPage() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/profile/${post.user.username}`}
-                        className="block truncate text-sm font-semibold transition hover:text-[#B8CDE2]"
+                        className="block truncate text-sm font-semibold transition hover:text-[#97A7D3]"
                       >
                         {post.user.displayName || post.user.username}
                       </Link>
 
-                      <p className="mt-0.5 truncate text-[11px] text-white/45">
+                      <p className="mt-0.5 truncate text-[11px] text-[#748198]">
                         @{post.user.username}
                         {formatDate(post.createdAt) && (
                           <> · {formatDate(post.createdAt)}</>
@@ -393,17 +393,17 @@ export default function PostsPage() {
                   </div>
 
                   {isGiveaway && (
-                    <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.055] p-3">
+                    <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#97A7D3]/15 bg-[#97A7D3]/[0.055] p-3">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B8CDE2]/[0.1] text-[#B8CDE2]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#97A7D3]/[0.1] text-[#97A7D3]">
                           <Gift size={18} />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#B8CDE2]">
+                          <p className="text-xs font-semibold text-[#97A7D3]">
                             Sharing Giveaway
                           </p>
-                          <p className="mt-0.5 text-[10px] text-white/50">
+                          <p className="mt-0.5 text-[10px] text-[#64718a]">
                             Item dibagikan melalui sistem klaim Ellaria.
                           </p>
                         </div>
@@ -411,7 +411,7 @@ export default function PostsPage() {
 
                       <Link
                         href="/discover/sharing"
-                        className="shrink-0 rounded-lg border border-[#B8CDE2]/15 bg-[#B8CDE2]/[0.08] px-2.5 py-2 text-[10px] font-semibold text-[#B8CDE2] transition hover:bg-[#B8CDE2]/[0.14]"
+                        className="shrink-0 rounded-lg border border-[#97A7D3]/15 bg-[#97A7D3]/[0.08] px-2.5 py-2 text-[10px] font-semibold text-[#97A7D3] transition hover:bg-[#97A7D3]/[0.14]"
                       >
                         Lihat
                       </Link>
@@ -419,7 +419,7 @@ export default function PostsPage() {
                   )}
 
                   {post.content && (
-                    <p className="whitespace-pre-wrap break-words px-4 pb-4 text-sm leading-7 text-white/85">
+                    <p className="whitespace-pre-wrap break-words px-4 pb-4 text-sm leading-7 text-[#34496f]/85">
                       {post.content}
                     </p>
                   )}
@@ -438,7 +438,7 @@ export default function PostsPage() {
                           src={url}
                           alt={`Media postingan ${index + 1}`}
                           loading="lazy"
-                          className={`w-full bg-black/20 object-contain ${
+                          className={`w-full bg-[#E7ECF5] object-contain ${
                             post.mediaUrls.length === 1
                               ? 'max-h-[520px]'
                               : 'aspect-square max-h-64'
@@ -448,7 +448,7 @@ export default function PostsPage() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/[0.07] px-4 py-3.5">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#97A7D3]/25 px-4 py-3.5">
                     <button
                       type="button"
                       disabled={busyId === post.id}
@@ -457,7 +457,7 @@ export default function PostsPage() {
                       className={`flex items-center gap-2 text-xs transition disabled:opacity-40 ${
                         post.isLiked
                           ? 'text-sky-300'
-                          : 'text-white/60 hover:text-sky-200'
+                          : 'text-[#64718a] hover:text-sky-200'
                       }`}
                     >
                       <Heart
@@ -469,7 +469,7 @@ export default function PostsPage() {
 
                     <Link
                       href={`/discover/posts/${post.id}`}
-                      className="flex items-center gap-2 text-xs text-white/60 transition hover:text-[#B8CDE2]"
+                      className="flex items-center gap-2 text-xs text-[#64718a] transition hover:text-[#97A7D3]"
                     >
                       <MessageCircle size={18} />
                       {post._count.comments}
@@ -489,8 +489,8 @@ export default function PostsPage() {
                       aria-label={post.isBookmarked ? 'Hapus bookmark' : 'Simpan postingan'}
                       className={`ml-auto transition disabled:opacity-40 ${
                         post.isBookmarked
-                          ? 'text-[#B8CDE2]'
-                          : 'text-white/60 hover:text-[#B8CDE2]'
+                          ? 'text-[#97A7D3]'
+                          : 'text-[#64718a] hover:text-[#97A7D3]'
                       }`}
                     >
                       <Bookmark
@@ -512,7 +512,7 @@ export default function PostsPage() {
                 type="button"
                 onClick={() => loadPosts(true)}
                 disabled={loadingMore}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#B8CDE2]/15 bg-[#4b3042]/80 px-6 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:border-[#B8CDE2]/30 hover:bg-[#4b3042] disabled:opacity-50"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/15 bg-[#FFFFFF]/80 px-6 py-3 text-xs font-semibold text-[#DCE7F2] transition hover:border-[#97A7D3]/30 hover:bg-[#FFFFFF] disabled:opacity-50"
               >
                 {loadingMore ? (
                   <Loader2 size={15} className="animate-spin" />
@@ -522,7 +522,7 @@ export default function PostsPage() {
                 {loadingMore ? 'Memuat postingan...' : 'Muat postingan lainnya'}
               </button>
             ) : (
-              <p className="text-[11px] text-white/30">
+              <p className="text-[11px] text-[#8793A7]">
                 Kamu sudah melihat semua postingan.
               </p>
             )}
@@ -531,7 +531,7 @@ export default function PostsPage() {
               type="button"
               onClick={() => loadPosts(false)}
               disabled={loadingMore}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] text-white/40 transition hover:text-[#B8CDE2] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] text-[#748198] transition hover:text-[#97A7D3] disabled:opacity-40"
             >
               <RefreshCw size={13} />
               Muat ulang feed
