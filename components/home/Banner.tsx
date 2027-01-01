@@ -98,8 +98,8 @@ export default function Banner() {
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#97a7d3] via-[#b9c6df] to-[#dfe6e9]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#17243c]/75 via-[#17243c]/25 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#17243c]/65 via-transparent to-[#17243c]/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#17243c]/90 via-[#17243c]/60 to-[#17243c]/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#17243c]/85 via-[#17243c]/15 to-[#17243c]/20" />
 
         <Link href={href} aria-label={`Buka karya: ${title}`} className="absolute inset-0 z-[1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-white" />
 
@@ -107,17 +107,17 @@ export default function Banner() {
           <span className="inline-flex rounded-full border border-white/50 bg-[#dfe6e9]/90 px-3 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-[#263653] shadow-sm backdrop-blur-md sm:text-[9px]">
             Editor&apos;s Pick
           </span>
-          <h1 className="mt-2 max-w-2xl line-clamp-2 font-[var(--font-dm-serif)] text-xl leading-tight text-white drop-shadow-md sm:text-2xl md:text-4xl">
+          <h1 className="mt-2 max-w-2xl line-clamp-2 font-[var(--font-dm-serif)] text-xl leading-tight text-[#DFE6E9] drop-shadow-[0_2px_8px_rgba(10,18,35,0.95)] sm:text-2xl md:text-4xl">
             {isLoading ? 'Memuat karya pilihan...' : hasError ? 'Jelajahi Ellaria' : title}
           </h1>
-          <p className="mt-1.5 max-w-xl line-clamp-2 text-[10px] leading-relaxed text-white/85 drop-shadow sm:text-xs md:text-sm">
+          <p className="mt-1.5 max-w-xl line-clamp-2 text-[10px] leading-relaxed text-[#DFE6E9]/95 drop-shadow-[0_1px_5px_rgba(10,18,35,0.95)] sm:text-xs md:text-sm">
             {isLoading ? 'Sedang mengambil karya pilihan.' : hasError ? 'Karya pilihan belum dapat dimuat saat ini.' : description}
           </p>
         </div>
 
         {canNavigate && (
           <div className="absolute right-3 top-3 z-[3] flex items-center gap-1.5 sm:right-4 sm:top-4">
-            <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-white backdrop-blur-md transition hover:bg-[#17243c]/70">
+            <button type="button" onClick={previous} aria-label="Banner sebelumnya" className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/70 text-[#DFE6E9] backdrop-blur-md transition hover:bg-[#17243c]/90">
               <ChevronLeft size={16} />
             </button>
             <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Lanjutkan carousel' : 'Jeda carousel'} aria-pressed={paused} className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-[#17243c]/40 text-white backdrop-blur-md transition hover:bg-[#17243c]/70">
