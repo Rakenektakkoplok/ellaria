@@ -261,17 +261,17 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-[76px] text-white md:px-5 md:pt-[84px]">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-[76px] text-[#263653] md:px-5 md:pt-[84px]">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/search"
-          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/70 px-3 py-2 text-sm text-white/65 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/40 bg-white/70 px-3 py-2 text-sm text-[#263653]/65 transition hover:border-[#7185B8] hover:text-[#34496f]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Pencarian
         </Link>
 
-        <section className="overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#4b3042]/85 shadow-md shadow-black/10 backdrop-blur-md">
+        <section className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-md shadow-black/10 backdrop-blur-md">
           <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#211923] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(48,35,49,.24), rgba(48,35,49,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
             {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
           </div>
@@ -283,10 +283,10 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className="h-full w-full rounded-full border-2 border-[#4b3042] bg-[#211923] object-cover"
+                    className="h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#4b3042] bg-[#211923] text-3xl font-bold text-[#e7a9c6]">
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#e7a9c6]">
                     {initial}
                   </div>
                 )}
@@ -295,7 +295,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                     src={user.frames[0].frame.image}
                     alt={user.frames[0].frame.name}
                     title={user.frames[0].frame.name}
-                    className="pointer-events-none absolute -inset-2 z-10 h-[calc(100%+1rem)] w-[calc(100%+1rem)] max-w-none object-contain"
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[92px] w-[92px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain md:h-[108px] md:w-[108px]"
                   />
                 )}
               </div>
@@ -310,7 +310,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   return (
                     <span
                       key={role}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#f3dce8]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#34496f]"
                     >
                       <RoleIcon size={11} />
                       {meta.label}
@@ -321,30 +321,30 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   <span
                     key={title.id}
                     style={{ color: title.color || '#f3dce8', borderColor: title.color ? `${title.color}55` : undefined }}
-                    className="rounded-lg border bg-[#e7a9c6]/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
+                    className="rounded-lg border bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold tracking-wide"
                   >
                     {title.name}
                   </span>
                 ))}
               </div>
 
-              <p className="mt-1 text-sm text-white/40">@{user.username}</p>
+              <p className="mt-1 text-sm text-[#263653]/40">@{user.username}</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <ShareProfileButton username={user.username} />
                 {isOwner && (
-                  <Link href="/settings/profile" className="inline-flex items-center rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white/70 transition hover:border-[#e7a9c6]/30 hover:text-[#f3dce8]">
+                  <Link href="/settings/profile" className="inline-flex items-center rounded-xl border border-[#97A7D3]/35 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-[#263653]/70 transition hover:border-[#7185B8] hover:text-[#34496f]">
                     Edit Profile
                   </Link>
                 )}
               </div>
 
               {profileBio ? (
-                <p className="mt-4 max-w-2xl text-sm leading-6 text-white/65">
+                <p className="mt-4 max-w-2xl text-sm leading-6 text-[#263653]/65">
                   {profileBio}
                 </p>
               ) : (
-                <p className="mt-4 text-sm text-white/30">Belum ada bio.</p>
+                <p className="mt-4 text-sm text-[#263653]/30">Belum ada bio.</p>
               )}
 
               {!isOwner && viewerId && (
@@ -360,7 +360,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 </div>
               )}
 
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/40">
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#263653]/40">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="h-3.5 w-3.5" />
                   Bergabung {joinedDate}
@@ -384,16 +384,16 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               />
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-4">
+            <div className="mt-4 rounded-2xl border border-[#97A7D3]/40 bg-[#DFE6E9]/65 p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-white/45">Level {user.level}</span>
-                <span className="text-xs font-semibold text-[#f3dce8]">
+                <span className="text-xs font-medium text-[#263653]/45">Level {user.level}</span>
+                <span className="text-xs font-semibold text-[#34496f]">
                   {user.exp.toLocaleString('id-ID')} EXP
                 </span>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#97A7D3]/20">
                 <div
-                  className="h-full rounded-full bg-[#e7a9c6] transition-all"
+                  className="h-full rounded-full bg-[#7185B8] transition-all"
                   style={{ width: `${expProgress}%` }}
                 />
               </div>
@@ -401,8 +401,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-[#e7a9c6]/15 bg-[#302331]/75 shadow-sm shadow-black/10">
-          <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-white/10 px-2 [scrollbar-width:none]">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-sm shadow-black/10">
+          <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-[#97A7D3]/35 px-2 [scrollbar-width:none]">
             {[
               ['posts', 'Postingan'],
               ['series', 'Series'],
@@ -414,16 +414,16 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 key={tab}
                 href={`/profile/${encodeURIComponent(user.username)}?tab=${tab}`}
                 aria-current={activeTab === tab ? 'page' : undefined}
-                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#e7a9c6] text-[#f6d9e7]' : 'border-transparent text-white/45 hover:text-white/80'}`}
+                className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#e7a9c6] text-[#263653]' : 'border-transparent text-[#263653]/45 hover:text-[#263653]/80'}`}
               >
                 {label}
               </Link>
             ))}
           </nav>
           {activeTab === 'series' ? (
-            <div className="flex items-center justify-between gap-3 p-4 text-sm text-white/55">
+            <div className="flex items-center justify-between gap-3 p-4 text-sm text-[#263653]/55">
               <span>Menampilkan karya yang sudah dipublikasikan.</span>
-              <a href="#profile-series-library" className="shrink-0 rounded-lg border border-[#e7a9c6]/20 px-3 py-2 text-xs font-semibold text-[#f3dce8] hover:bg-[#e7a9c6]/10">Lihat karya</a>
+              <a href="#profile-series-library" className="shrink-0 rounded-lg border border-[#97A7D3]/40 px-3 py-2 text-xs font-semibold text-[#34496f] hover:bg-[#97A7D3]/15">Lihat karya</a>
             </div>
           ) : (
             <>
@@ -438,7 +438,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                     key={filter}
                     href={`/profile/${encodeURIComponent(user.username)}?tab=${activeTab}&filter=${filter}`}
                     aria-current={activeFilter === filter ? 'page' : undefined}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${activeFilter === filter ? 'border-[#e7a9c6]/35 bg-[#e7a9c6]/15 text-[#f6d9e7]' : 'border-white/10 text-white/45 hover:text-white/80'}`}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${activeFilter === filter ? 'border-[#97A7D3]/50 bg-[#97A7D3]/20 text-[#263653]' : 'border-[#97A7D3]/35 text-[#263653]/45 hover:text-[#263653]/80'}`}
                   >
                     {label}
                   </Link>
@@ -446,28 +446,28 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
               {profilePosts.length === 0 ? (
             <div className="px-5 py-12 text-center">
-              <FileText className="mx-auto h-7 w-7 text-white/25" />
-              <h3 className="mt-3 font-semibold text-white/75">
+              <FileText className="mx-auto h-7 w-7 text-[#263653]/25" />
+              <h3 className="mt-3 font-semibold text-[#263653]/75">
                 {!canSeeProfilePosts ? 'Konten profil tidak tersedia' : activeTab === 'favorites' ? 'Belum ada postingan favorit' : activeTab === 'liked' ? 'Belum ada postingan yang disukai' : activeTab === 'shared' ? 'Belum ada postingan yang dibagikan' : 'Belum ada postingan'}
               </h3>
-              <p className="mt-1 text-xs text-white/35">{!canSeeProfilePosts ? 'Interaksi blokir membatasi akses ke konten profil.' : 'Konten yang tersedia akan muncul di sini.'}</p>
+              <p className="mt-1 text-xs text-[#263653]/35">{!canSeeProfilePosts ? 'Interaksi blokir membatasi akses ke konten profil.' : 'Konten yang tersedia akan muncul di sini.'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
               {profilePosts.map(post => (
-                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#211923]/55 transition hover:border-[#e7a9c6]/30 hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#DFE6E9]/55 transition hover:border-[#7185B8] hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7a9c6]">
                   {post.mediaUrls[0] ? (
                     <div className="aspect-[4/5] overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     </div>
                   ) : (
                     <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#211923] p-4">
-                      <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#f3dce8]/85">{post.content || "Postingan media"}</p>
+                      <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#34496f]/85">{post.content || "Postingan media"}</p>
                     </div>
                   )}
                   <div className="p-2.5">
-                    <p className="line-clamp-3 min-h-10 break-words text-xs leading-5 text-white/75">{post.content || 'Postingan media'}</p>
-                    <div className="mt-2 flex items-center gap-3 text-[10px] text-white/40">
+                    <p className="line-clamp-3 min-h-10 break-words text-xs leading-5 text-[#263653]/75">{post.content || 'Postingan media'}</p>
+                    <div className="mt-2 flex items-center gap-3 text-[10px] text-[#263653]/40">
                       <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" />{post._count.likes}</span>
                       <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />{post._count.comments}</span>
                     </div>
@@ -494,13 +494,13 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link
                   href="/discover/stories/create"
-                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                  className="rounded-xl border border-[#97A7D3]/40 bg-white/70 px-3 py-2 text-xs text-[#34496f]"
                 >
                   Buat Story
                 </Link>
                 <Link
                   href="/settings/story-privacy"
-                  className="rounded-xl border border-[#e7a9c6]/20 bg-[#4b3042]/70 px-3 py-2 text-xs text-[#f3dce8]"
+                  className="rounded-xl border border-[#97A7D3]/40 bg-white/70 px-3 py-2 text-xs text-[#34496f]"
                 >
                   Kelola privasi Story
                 </Link>
@@ -519,16 +519,16 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 Karya {displayName}
               </h2>
             </div>
-            <span className="shrink-0 text-xs text-white/35">
+            <span className="shrink-0 text-xs text-[#263653]/35">
               {series.length} karya
             </span>
           </div>
 
           {series.length === 0 ? (
-            <div className="rounded-2xl border border-[#e7a9c6]/10 bg-[#4b3042]/65 px-5 py-12 text-center">
-              <BookOpen className="mx-auto h-7 w-7 text-white/25" />
-              <h3 className="mt-4 font-semibold text-white/80">Belum ada karya</h3>
-              <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-white/35">
+            <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#4b3042]/65 px-5 py-12 text-center">
+              <BookOpen className="mx-auto h-7 w-7 text-[#263653]/25" />
+              <h3 className="mt-4 font-semibold text-[#263653]/80">Belum ada karya</h3>
+              <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-[#263653]/35">
                 User ini belum memiliki karya yang dipublikasikan.
               </p>
             </div>
@@ -538,9 +538,9 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 <Link
                   key={item.id}
                   href={`/series/${item.slug}`}
-                  className="group min-w-0 overflow-hidden rounded-xl border border-[#e7a9c6]/10 bg-[#4b3042]/75 transition hover:-translate-y-0.5 hover:border-[#e7a9c6]/30"
+                  className="group min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#4b3042]/75 transition hover:-translate-y-0.5 hover:border-[#7185B8]"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#211923]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#DFE6E9]">
                     {item.cover ? (
                       <img
                         src={item.cover}
@@ -549,14 +549,14 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <BookOpen className="h-7 w-7 text-white/20" />
+                        <BookOpen className="h-7 w-7 text-[#263653]/20" />
                       </div>
                     )}
-                    <span className="absolute left-2 top-2 rounded-md bg-black/70 px-2 py-1 text-[9px] font-semibold uppercase text-white/80">
+                    <span className="absolute left-2 top-2 rounded-md bg-black/70 px-2 py-1 text-[9px] font-semibold uppercase text-[#263653]/80">
                       {item.type}
                     </span>
                     {item.is18Plus && (
-                      <span className="absolute right-2 top-2 rounded-md bg-red-500/90 px-2 py-1 text-[9px] font-bold text-white">
+                      <span className="absolute right-2 top-2 rounded-md bg-red-500/90 px-2 py-1 text-[9px] font-bold text-[#263653]">
                         18+
                       </span>
                     )}
@@ -568,17 +568,17 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   </div>
 
                   <div className="p-3">
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-white/90 group-hover:text-[#f3dce8]">
+                    <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#263653]/90 group-hover:text-[#34496f]">
                       {item.title}
                     </h3>
-                    <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-white/40">
+                    <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-[#263653]/40">
                       <span>{item.status}</span>
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-3 w-3 fill-current text-yellow-400" />
                         {item.rating.toFixed(1)}
                       </span>
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/35">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#263653]/35">
                       <span className="inline-flex items-center gap-1">
                         <Eye className="h-3 w-3" />
                         {item.views.toLocaleString('id-ID')}
@@ -609,12 +609,12 @@ function StatCard({
   value: string
 }) {
   return (
-    <div className="rounded-2xl border border-[#e7a9c6]/10 bg-[#211923]/65 p-4">
+    <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#DFE6E9]/65 p-4">
       <div className="flex items-center gap-2">
         <span className="text-[#e7a9c6]/80">{icon}</span>
-        <p className="text-xs text-white/45">{label}</p>
+        <p className="text-xs text-[#263653]/45">{label}</p>
       </div>
-      <p className="mt-2 text-xl font-bold text-white">{value}</p>
+      <p className="mt-2 text-xl font-bold text-[#263653]">{value}</p>
     </div>
   )
 }
