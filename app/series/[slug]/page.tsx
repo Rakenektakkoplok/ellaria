@@ -218,9 +218,16 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_5%,rgba(151,167,211,.38),transparent_55%)]" />
 
           <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-5 pt-6 text-center sm:px-8 sm:pb-7 sm:pt-8">
-            <div className="relative w-[174px] shrink-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-white/70 shadow-[0_14px_35px_rgba(38,54,83,.22)] ring-1 ring-[#97A7D3]/60 sm:w-[210px]">
-              <div className="aspect-[3/4]">
-                <img src={series.cover || '/images/placeholder-cover.jpg'} alt={series.title} className="h-full w-full object-cover" fetchPriority="high" />
+            <div className="relative w-[174px] shrink-0 overflow-hidden rounded-2xl border border-[#97A7D3]/55 bg-transparent shadow-[0_14px_35px_rgba(38,54,83,.22)] sm:w-[210px]">
+              <div className="aspect-[3/4] bg-transparent">
+                <img
+                  src={series.cover || '/images/placeholder-cover.jpg'}
+                  alt={series.title}
+                  className="h-full w-full object-cover"
+                  fetchPriority="high"
+                  decoding="async"
+                  style={{ imageRendering: 'auto' }}
+                />
               </div>
               {series.isPremium && <span className="absolute right-2 top-2 rounded-full border border-[#DFE6E9]/50 bg-[#DFE6E9]/90 px-2.5 py-1 text-[9px] font-bold text-[#263653] shadow-lg backdrop-blur-xl">Premium</span>}
               {series.is18Plus && <AgeRatingBadge className="left-2 right-auto top-2" />}
