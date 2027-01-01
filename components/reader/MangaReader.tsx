@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Sun, BookOpen, ArrowUpDown, ChevronLeft, ChevronRight, List, Settings2, Flag, Maximize2, Play, Pause, X } from 'lucide-react'
 
 type MangaReaderProps = {
   seriesId: string
@@ -123,6 +123,9 @@ export default function MangaReader({
   const [currentPage, setCurrentPage] = useState(0)
   const [loading, setLoading] = useState(true)
   const [controlsVisible, setControlsVisible] = useState(true)
+  const [activePanel, setActivePanel] = useState<'brightness' | 'mode' | 'scroll' | 'chapters' | 'more' | null>(null)
+  const [autoScroll, setAutoScroll] = useState(false)
+  const [autoScrollSpeed, setAutoScrollSpeed] = useState(1)
 
   const scrollContentRef = useRef<HTMLDivElement | null>(null)
   const restoredChapterRef = useRef<string | null>(null)
@@ -1078,102 +1081,27 @@ dispatchSaveRef.current(
 
   return (
     <main
-      className="min-h-screen bg-[#302331] font-times text-white selection:bg-sky-200/30"
+      className="min-h-screen bg-[#302331] pb-20 font-times text-white selection:bg-sky-200/30"
       onClick={() => setControlsVisible((visible) => !visible)}
     >
 
       {/* READER HEADER */}
-
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-slate-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3">
-
-          <Link
-            href={backHref}
-            aria-label="Kembali ke detail karya"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100/10 bg-white/[0.05] text-white/75 transition hover:bg-white/10 hover:text-white"
-          >
-            <ArrowLeft size={18} />
-          </Link>
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-ellaria-title text-base font-bold">
-              {title}
-            </p>
-
-            <p className="font-lucida-bright text-[10px] text-white/45">
-              {viewMode === 'scroll'
-                ? 'Gulir panjang'
-                : `Halaman ${safeCurrentPage + 1} / ${images.length}`}
-            </p>
+      {controlsVisible && (
+        <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-[#97A7D3]/25 bg-[#DFE6E9]/90 px-3 py-2.5 text-[#263653] shadow-[0_8px_24px_rgba(38,54,83,.10)] backdrop-blur-2xl sm:px-4">
+          <div className="mx-auto flex max-w-4xl items-center gap-3">
+            <Link href={backHref} aria-label="Kembali ke detail series" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/65 text-[#34496f]">
+              <ArrowLeft size={18} />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold">{title}</p>
+              <p className="text-[10px] text-[#7180a0]">{viewMode === 'scroll' ? 'Mode gulir vertikal' : `Halaman ${safeCurrentPage + 1} dari ${images.length}`}</p>
+            </div>
+            <Link href="/report" aria-label="Laporkan chapter" title="Laporkan chapter" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/65 text-[#526895]">
+              <Flag size={17} />
+            </Link>
           </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-
-            <button
-              type="button"
-              onClick={handleSelectScrollMode}
-              className={`rounded-lg px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs ${
-                viewMode === 'scroll'
-                  ? 'bg-sky-200 text-black'
-                  : 'bg-white/[0.06]'
-              }`}
-            >
-              Gulir
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSelectPagedMode}
-              className={`rounded-lg px-3 py-2 text-xs ${
-                viewMode === 'paged'
-                  ? 'bg-sky-200 text-black'
-                  : 'bg-white/[0.06]'
-              }`}
-            >
-              Halaman
-            </button>
-
-          </div>
-
-        </div>
-        {(previousChapterHref || nextChapterHref) && (
-          <nav aria-label="Navigasi chapter" onClick={(event) => event.stopPropagation()} className="mx-auto mt-2 flex max-w-4xl gap-2 px-1">
-            {previousChapterHref ? (
-              <Link href={previousChapterHref} className="flex-1 rounded-lg border border-slate-100/15 bg-white/[0.05] px-2 py-2 text-center text-[11px] text-slate-100 transition hover:bg-white/10">Chapter sebelumnya</Link>
-            ) : <span className="flex-1" />}
-            {nextChapterHref ? (
-              <Link href={nextChapterHref} className="flex-1 rounded-lg bg-sky-200 px-2 py-2 text-center text-[11px] font-semibold text-[#241d27] transition hover:bg-slate-100">Chapter berikutnya</Link>
-            ) : <span className="flex-1" />}
-          </nav>
-        )}
-      </header>}
-
-      {/* CONTROLS */}
-
-      {controlsVisible && <div onClick={(event) => event.stopPropagation()} className="relative z-40 border-b border-slate-100/[0.07] bg-[#302331]/95 px-3 py-2 sm:px-4 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center gap-3">
-
-          <span className="text-xs text-white/45">
-            Kecerahan
-          </span>
-
-          <input
-            type="range"
-            min="50"
-            max="100"
-            value={brightness}
-            onChange={event =>
-              setBrightness(Number(event.target.value))
-            }
-            className="min-w-0 flex-1 max-w-32 accent-sky-200"
-          />
-
-          <span className="text-xs text-white/45">
-            {brightness}%
-          </span>
-
-        </div>
-      </div>}
+        </header>
+      )}
 
       {/* READER */}
 
@@ -1230,37 +1158,65 @@ dispatchSaveRef.current(
 
       </div>
 
-      {/* PAGE NAVIGATION */}
-
+      {/* PAGE NAVIGATION AND READER TOOLBAR */}
       {controlsVisible && viewMode === 'paged' && images.length > 0 && (
-        <div onClick={(event) => event.stopPropagation()} className="sticky bottom-0 z-40 border-t border-slate-100/10 bg-[#302331]/95 px-3 py-2.5">
-          <div className="mx-auto flex max-w-4xl items-center justify-between">
+        <div onClick={(event) => event.stopPropagation()} className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 text-white">
+          <button type="button" onClick={previousPage} disabled={currentPage === 0} className="rounded-xl bg-white/10 px-4 py-2 text-xs disabled:opacity-30">Halaman sebelumnya</button>
+          <span className="text-xs text-white/60">{safeCurrentPage + 1} / {images.length}</span>
+          <button type="button" onClick={nextPage} disabled={currentPage >= images.length - 1} className="rounded-xl bg-white/10 px-4 py-2 text-xs disabled:opacity-30">Halaman berikutnya</button>
+        </div>
+      )}
 
-            <button
-              type="button"
-              onClick={previousPage}
-              disabled={currentPage === 0}
-              className="rounded-lg bg-white/[0.06] px-4 py-2.5 text-xs disabled:opacity-30"
-            >
-              Sebelumnya
-            </button>
-
-            <span className="text-xs text-white/55">
-              {safeCurrentPage + 1} / {images.length}
-            </span>
-
-            <button
-              type="button"
-              onClick={nextPage}
-              disabled={
-                currentPage >= images.length - 1
-              }
-              className="rounded-lg bg-sky-200 px-4 py-2.5 text-xs font-semibold text-black disabled:opacity-30"
-            >
-              Berikutnya
-            </button>
-
-          </div>
+      {controlsVisible && (
+        <div onClick={(event) => event.stopPropagation()} className="fixed inset-x-0 bottom-0 z-[75] border-t border-[#97A7D3]/35 bg-[#DFE6E9]/90 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 text-[#263653] shadow-[0_-8px_28px_rgba(38,54,83,.14)] backdrop-blur-2xl">
+          {activePanel && (
+            <div className="mx-auto mb-2 max-w-3xl rounded-2xl border border-[#97A7D3]/35 bg-white/90 p-3 shadow-lg">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-bold">{activePanel === 'brightness' ? 'Kecerahan' : activePanel === 'mode' ? 'Mode baca' : activePanel === 'scroll' ? 'Pengaturan scroll' : activePanel === 'chapters' ? 'Navigasi chapter' : 'Pengaturan lainnya'}</p>
+                <button type="button" onClick={() => setActivePanel(null)} aria-label="Tutup panel" className="rounded-lg p-1 text-[#526895]"><X size={16}/></button>
+              </div>
+              {activePanel === 'brightness' && (
+                <div className="flex items-center gap-3"><Sun size={17}/><input aria-label="Kecerahan gambar" type="range" min="50" max="120" value={brightness} onChange={event => setBrightness(Number(event.target.value))} className="min-w-0 flex-1 accent-[#7188bd]"/><span className="w-10 text-right text-xs tabular-nums">{brightness}%</span></div>
+              )}
+              {activePanel === 'mode' && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={handleSelectScrollMode} className={`rounded-xl border px-3 py-3 text-xs font-semibold ${viewMode === 'scroll' ? 'border-[#7188bd] bg-[#97A7D3]/35' : 'border-[#97A7D3]/25 bg-white'}`}>Gulir vertikal</button>
+                  <button type="button" onClick={handleSelectPagedMode} className={`rounded-xl border px-3 py-3 text-xs font-semibold ${viewMode === 'paged' ? 'border-[#7188bd] bg-[#97A7D3]/35' : 'border-[#97A7D3]/25 bg-white'}`}>Satu halaman</button>
+                </div>
+              )}
+              {activePanel === 'scroll' && (
+                <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => setAutoScroll(value => !value)} className="inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/35 bg-white px-3 py-2 text-xs font-semibold">{autoScroll ? <Pause size={15}/> : <Play size={15}/>} {autoScroll ? 'Jeda auto-scroll' : 'Mulai auto-scroll'}</button>
+                  <label className="flex min-w-0 flex-1 items-center gap-2 text-xs">Kecepatan <input aria-label="Kecepatan auto-scroll" type="range" min="1" max="5" value={autoScrollSpeed} onChange={event => setAutoScrollSpeed(Number(event.target.value))} className="min-w-0 flex-1 accent-[#7188bd]"/></label>
+                </div>
+              )}
+              {activePanel === 'chapters' && (
+                <div className="grid grid-cols-2 gap-2">
+                  {previousChapterHref ? <Link href={previousChapterHref} className="rounded-xl border border-[#97A7D3]/35 bg-white px-3 py-3 text-center text-xs font-semibold"><ChevronLeft size={15} className="mr-1 inline"/>Chapter sebelumnya</Link> : <span className="rounded-xl bg-slate-100 px-3 py-3 text-center text-xs text-slate-400">Chapter pertama</span>}
+                  {nextChapterHref ? <Link href={nextChapterHref} className="rounded-xl bg-[#97A7D3]/45 px-3 py-3 text-center text-xs font-semibold"><ChevronRight size={15} className="mr-1 inline"/>Chapter berikutnya</Link> : <span className="rounded-xl bg-slate-100 px-3 py-3 text-center text-xs text-slate-400">Chapter terbaru</span>}
+                </div>
+              )}
+              {activePanel === 'more' && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => { setControlsVisible(false); setActivePanel(null) }} className="rounded-xl border border-[#97A7D3]/35 bg-white px-3 py-3 text-xs font-semibold">Sembunyikan kontrol</button>
+                  <button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.() }} className="rounded-xl border border-[#97A7D3]/35 bg-white px-3 py-3 text-xs font-semibold"><Maximize2 size={14} className="mr-1 inline"/>Layar penuh</button>
+                  <button type="button" onClick={() => { setBrightness(100); setViewMode('scroll'); setAutoScroll(false); setAutoScrollSpeed(1) }} className="col-span-2 rounded-xl border border-[#97A7D3]/35 bg-white px-3 py-2 text-xs font-semibold">Reset pengaturan reader</button>
+                </div>
+              )}
+            </div>
+          )}
+          <nav aria-label="Pengaturan reader" className="mx-auto flex max-w-3xl items-center justify-around">
+            {[
+              { key: 'brightness', label: 'Kecerahan', icon: Sun },
+              { key: 'mode', label: 'Mode baca', icon: BookOpen },
+              { key: 'scroll', label: 'Scroll', icon: ArrowUpDown },
+              { key: 'chapters', label: 'Chapter', icon: List },
+              { key: 'more', label: 'Lainnya', icon: Settings2 },
+            ].map(item => {
+              const Icon = item.icon
+              return <button key={item.key} type="button" title={item.label} aria-label={item.label} aria-expanded={activePanel === item.key} onClick={() => setActivePanel(current => current === item.key ? null : item.key as typeof activePanel)} className={`flex h-11 w-12 items-center justify-center rounded-xl transition ${activePanel === item.key ? 'bg-[#97A7D3]/45 text-[#263653]' : 'text-[#526895] hover:bg-white/55'}`}><Icon size={20}/></button>
+            })}
+          </nav>
         </div>
       )}
 
