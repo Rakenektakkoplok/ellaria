@@ -76,7 +76,7 @@ function statusStyle(value: string) {
   if (value === "ONGOING") return "border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
   if (value === "COMPLETED") return "border-rose-300/20 bg-rose-300/10 text-rose-200"
   if (value === "HIATUS") return "border-amber-300/20 bg-amber-300/10 text-amber-200"
-  return "border-white/10 bg-white/[0.05] text-white/55"
+  return "border-[#97A7D3]/30 bg-[#F7F9FC] text-[#64718a]"
 }
 
 export default function SearchContent() {
@@ -266,10 +266,10 @@ export default function SearchContent() {
         <header className="mb-5 sm:mb-8">
           <div className="mb-2 flex items-center gap-3">
             <div className="h-7 w-1 rounded-full bg-rose-300 sm:h-8" />
-            <h1 className="text-2xl font-bold text-white sm:text-3xl">Pencarian</h1>
+            <h1 className="text-2xl font-bold text-[#34496f] sm:text-3xl">Pencarian</h1>
           </div>
 
-          <p className="pl-4 text-sm leading-6 text-white/45 sm:text-base">
+          <p className="pl-4 text-sm leading-6 text-[#748198] sm:text-base">
             Cari manga, manhwa, manhua, novel, translator, creator, user, atau community di Ellaria.
           </p>
         </header>
@@ -283,7 +283,7 @@ export default function SearchContent() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Cari komik, author, translator..."
-              className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.045] pl-12 pr-4 text-sm text-white outline-none backdrop-blur-2xl placeholder:text-white/30 focus:border-rose-300/50 sm:h-14"
+              className="h-12 w-full rounded-2xl border border-[#97A7D3]/30 bg-white/[0.045] pl-12 pr-4 text-sm text-[#34496f] outline-none backdrop-blur-2xl placeholder:text-[#8793A7] focus:border-rose-300/50 sm:h-14"
             />
           </div>
 
@@ -298,7 +298,7 @@ export default function SearchContent() {
         </form>
 
         <nav className="mb-5 overflow-x-auto pb-2 sm:mb-6">
-          <div className="flex min-w-max gap-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-1.5 backdrop-blur-2xl">
+          <div className="flex min-w-max gap-1.5 rounded-2xl border border-[#97A7D3]/30 bg-white p-1.5 backdrop-blur-2xl">
             {tabs.map(tab => {
               const Icon = tab.icon
               const active = type === tab.value
@@ -311,7 +311,7 @@ export default function SearchContent() {
                   className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-xs transition sm:h-11 sm:px-4 sm:text-sm ${
                     active
                       ? "border-rose-300/25 bg-rose-400/15 text-rose-200"
-                      : "border-transparent text-white/45 hover:bg-white/[0.05]"
+                      : "border-transparent text-[#748198] hover:bg-[#F7F9FC]"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -323,7 +323,7 @@ export default function SearchContent() {
         </nav>
 
         {showSeriesFilters && (
-          <section className="mb-6 rounded-3xl border border-white/10 bg-white/[0.035] p-3 backdrop-blur-2xl sm:p-4">
+          <section className="mb-6 rounded-3xl border border-[#97A7D3]/30 bg-white/[0.035] p-3 backdrop-blur-2xl sm:p-4">
             <div className="flex flex-wrap items-center gap-2">
               <FilterSelect value={contentType} onChange={setContentType} options={typeOptions} />
               <FilterSelect value={status} onChange={setStatus} options={statusOptions} />
@@ -344,11 +344,11 @@ export default function SearchContent() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/[0.08] bg-rose-300/[0.045] p-3.5 sm:p-5">
+            <div className="mt-4 rounded-2xl border border-[#97A7D3]/30 bg-rose-300/[0.045] p-3.5 sm:p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Jelajahi Genre</h3>
-                  <p className="mt-1 text-xs text-white/40">Pilih satu atau beberapa genre.</p>
+                  <h3 className="text-sm font-semibold text-[#34496f]">Jelajahi Genre</h3>
+                  <p className="mt-1 text-xs text-[#748198]">Pilih satu atau beberapa genre.</p>
                 </div>
 
                 <span className="text-xs text-rose-200/70">
@@ -363,7 +363,7 @@ export default function SearchContent() {
                     value={genreSearch}
                     onChange={e => setGenreSearch(e.target.value)}
                     placeholder="Cari genre..."
-                    className="mb-3 h-10 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-rose-300/50"
+                    className="mb-3 h-10 w-full rounded-xl border border-[#97A7D3]/30 bg-[#E7ECF5] px-3 text-sm text-[#34496f] outline-none placeholder:text-[#8793A7] focus:border-rose-300/50"
                   />
 
                   <div className="flex max-h-52 flex-wrap gap-2 overflow-y-auto">
@@ -373,7 +373,7 @@ export default function SearchContent() {
                       className={`rounded-full border px-3 py-2 text-xs ${
                         genre.length === 0
                           ? "border-rose-200/40 bg-rose-300/20 text-rose-100"
-                          : "border-white/10 bg-white/[0.035] text-white/55"
+                          : "border-[#97A7D3]/30 bg-white/[0.035] text-[#64718a]"
                       }`}
                     >
                       Semua Genre
@@ -392,7 +392,7 @@ export default function SearchContent() {
                             className={`rounded-full border px-3 py-2 text-xs ${
                               active
                                 ? "border-rose-200/40 bg-rose-300/20 text-rose-100"
-                                : "border-white/10 bg-white/[0.035] text-white/55"
+                                : "border-[#97A7D3]/30 bg-white/[0.035] text-[#64718a]"
                             }`}
                           >
                             {active && <Check className="mr-1 inline h-3 w-3" />}
@@ -403,7 +403,7 @@ export default function SearchContent() {
                   </div>
 
                   {genre.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[0.07] pt-3">
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#97A7D3]/25 pt-3">
                       {genre.map(slug => (
                         <button
                           key={slug}
@@ -422,23 +422,23 @@ export default function SearchContent() {
               )}
 
               {!genresLoading && genres.length === 0 && (
-                <p className="py-4 text-center text-sm text-white/40">
+                <p className="py-4 text-center text-sm text-[#748198]">
                   Genre belum tersedia.
                 </p>
               )}
 
               {genresLoading && (
-                <p className="py-3 text-xs text-white/40">Memuat genre...</p>
+                <p className="py-3 text-xs text-[#748198]">Memuat genre...</p>
               )}
             </div>
           </section>
         )}
 
         {!loading && !error && (
-          <div className="mb-4 flex items-center justify-between text-sm text-white/40">
+          <div className="mb-4 flex items-center justify-between text-sm text-[#748198]">
             <span>
               {query.trim()
-                ? <>Hasil untuk <b className="text-white/75">&quot;{query.trim()}&quot;</b></>
+                ? <>Hasil untuk <b className="text-[#53668e]">&quot;{query.trim()}&quot;</b></>
                 : tabs.find(t => t.value === type)?.label}
             </span>
 
@@ -447,7 +447,7 @@ export default function SearchContent() {
         )}
 
         {loading && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.035] py-20 text-center text-sm text-white/50">
+          <div className="rounded-3xl border border-[#97A7D3]/30 bg-white/[0.035] py-20 text-center text-sm text-[#64718a]">
             <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-rose-300/20 border-t-rose-300" />
             Mencari...
           </div>
@@ -460,7 +460,7 @@ export default function SearchContent() {
             <button
               type="button"
               onClick={() => void performSearch(1)}
-              className="mt-4 rounded-xl border border-white/10 bg-white/10 px-4 py-2 text-sm text-white"
+              className="mt-4 rounded-xl border border-[#97A7D3]/30 bg-white/10 px-4 py-2 text-sm text-[#34496f]"
             >
               Coba Lagi
             </button>
@@ -468,10 +468,10 @@ export default function SearchContent() {
         )}
 
         {!loading && !error && !hasResults && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.035] px-5 py-16 text-center">
+          <div className="rounded-3xl border border-[#97A7D3]/30 bg-white/[0.035] px-5 py-16 text-center">
             <Search className="mx-auto mb-4 h-8 w-8 text-rose-200/70" />
-            <h2 className="font-semibold text-white">Tidak ada hasil</h2>
-            <p className="mt-2 text-sm text-white/40">
+            <h2 className="font-semibold text-[#34496f]">Tidak ada hasil</h2>
+            <p className="mt-2 text-sm text-[#748198]">
               Coba kata kunci lain atau ubah filter pencarian.
             </p>
           </div>
@@ -558,7 +558,7 @@ export default function SearchContent() {
               type="button"
               disabled={page <= 1}
               onClick={() => void performSearch(page - 1)}
-              className="flex h-10 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white/60 disabled:opacity-25"
+              className="flex h-10 items-center gap-1 rounded-xl border border-[#97A7D3]/30 bg-[#F7F9FC] px-3 text-xs text-[#64718a] disabled:opacity-25"
             >
               <ChevronLeft className="h-4 w-4" />
               Sebelumnya
@@ -572,7 +572,7 @@ export default function SearchContent() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => void performSearch(page + 1)}
-              className="flex h-10 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs text-white/60 disabled:opacity-25"
+              className="flex h-10 items-center gap-1 rounded-xl border border-[#97A7D3]/30 bg-[#F7F9FC] px-3 text-xs text-[#64718a] disabled:opacity-25"
             >
               Berikutnya
               <ChevronRight className="h-4 w-4" />
@@ -602,14 +602,14 @@ function FilterSelect({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(v => !v)}
-        className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-xs text-white/80 backdrop-blur-xl hover:border-rose-300/30"
+        className="flex h-10 items-center gap-2 rounded-xl border border-[#97A7D3]/30 bg-white/[0.045] px-3 text-xs text-[#53668e] backdrop-blur-xl hover:border-rose-300/30"
       >
         {selected.label}
         <span className={open ? "rotate-180" : ""}>⌄</span>
       </button>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full rounded-2xl border border-rose-200/15 bg-[#241d27]/95 p-1.5 shadow-xl backdrop-blur-2xl">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-30 min-w-full rounded-2xl border border-rose-200/15 bg-[#FFFFFF]/95 p-1.5 shadow-xl backdrop-blur-2xl">
           {options.map(o => {
             const active = o.value === value
 
@@ -624,7 +624,7 @@ function FilterSelect({
                 className={`flex w-full items-center justify-between gap-4 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-xs ${
                   active
                     ? "bg-rose-300/15 text-rose-100"
-                    : "text-white/65 hover:bg-white/[0.07]"
+                    : "text-[#34496f]/65 hover:bg-[#E7ECF5]"
                 }`}
               >
                 {o.label}
@@ -651,8 +651,8 @@ function ResultSection({
     <section>
       <div className="mb-3 flex items-center gap-3">
         <div className="h-6 w-1 rounded-full bg-rose-300" />
-        <h2 className="text-lg font-bold text-white">{title}</h2>
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.05] px-2 py-0.5 text-xs text-white/45">
+        <h2 className="text-lg font-bold text-[#34496f]">{title}</h2>
+        <span className="rounded-full border border-[#97A7D3]/30 bg-[#F7F9FC] px-2 py-0.5 text-xs text-[#748198]">
           {count}
         </span>
       </div>
@@ -664,8 +664,8 @@ function ResultSection({
 function SeriesCard({ item }: { item: SeriesItem }) {
   return (
     <Link href={`/series/${item.slug}`} className="group min-w-0">
-      <article className="h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] shadow-lg backdrop-blur-xl transition hover:-translate-y-1 hover:border-rose-300/30">
-        <div className="relative aspect-[3/4] overflow-hidden bg-white/[0.04]">
+      <article className="h-full overflow-hidden rounded-2xl border border-[#97A7D3]/30 bg-white/[0.035] shadow-lg backdrop-blur-xl transition hover:-translate-y-1 hover:border-rose-300/30">
+        <div className="relative aspect-[3/4] overflow-hidden bg-[#F7F9FC]">
           {item.cover ? (
             <img
               src={item.cover}
@@ -675,7 +675,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <BookOpen className="h-8 w-8 text-white/15" />
+              <BookOpen className="h-8 w-8 text-[#AAB4C4]" />
             </div>
           )}
 
@@ -697,7 +697,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
         </div>
 
         <div className="p-3">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-white group-hover:text-rose-200">
+          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-[#34496f] group-hover:text-rose-200">
             {item.title}
           </h3>
 
@@ -712,7 +712,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
             </span>
           </div>
 
-          <div className="mt-2 flex items-center gap-2 text-[10px] text-white/40">
+          <div className="mt-2 flex items-center gap-2 text-[10px] text-[#748198]">
             <span className="flex items-center gap-1">
               <Eye className="h-3 w-3" />
               {fmt(item.views || 0)}
@@ -758,7 +758,7 @@ function PersonCard({
 }) {
   return (
     <Link href={href} className="group">
-      <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
+      <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#97A7D3]/30 bg-white/[0.035] p-3 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rose-300/10 bg-rose-300/10">
           {avatar ? (
             <img src={avatar} alt={name} loading="lazy" className="h-full w-full object-cover" />
@@ -768,16 +768,16 @@ function PersonCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-white group-hover:text-rose-200">
+          <h3 className="truncate text-sm font-semibold text-[#34496f] group-hover:text-rose-200">
             {name}
           </h3>
 
           {username && (
-            <p className="mt-0.5 truncate text-xs text-white/35">{username}</p>
+            <p className="mt-0.5 truncate text-xs text-[#8793A7]">{username}</p>
           )}
 
           {description && (
-            <p className="mt-1 line-clamp-1 text-xs text-white/40">{description}</p>
+            <p className="mt-1 line-clamp-1 text-xs text-[#748198]">{description}</p>
           )}
 
           {meta && (
@@ -791,7 +791,7 @@ function PersonCard({
 
 function CommunityCard({ item }: { item: CommunityItem }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
+    <article className="rounded-2xl border border-[#97A7D3]/30 bg-white/[0.035] p-3.5 backdrop-blur-xl transition hover:border-rose-300/30 hover:bg-rose-300/[0.06]">
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rose-300/10 bg-rose-300/10">
           {item.avatar ? (
@@ -802,13 +802,13 @@ function CommunityCard({ item }: { item: CommunityItem }) {
         </div>
 
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-white">{item.name}</h3>
-          <p className="mt-1 text-xs capitalize text-white/35">{item.type}</p>
+          <h3 className="truncate text-sm font-semibold text-[#34496f]">{item.name}</h3>
+          <p className="mt-1 text-xs capitalize text-[#8793A7]">{item.type}</p>
         </div>
       </div>
 
       {item.description && (
-        <p className="mt-3 line-clamp-2 text-xs leading-5 text-white/45">
+        <p className="mt-3 line-clamp-2 text-xs leading-5 text-[#748198]">
           {item.description}
         </p>
       )}
