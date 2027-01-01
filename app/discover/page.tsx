@@ -29,7 +29,7 @@ const discoverItems = [
   { title: 'New Updates', description: 'Cek chapter terbaru dari berbagai series.', href: '/new-update', icon: Clock3, label: 'Update terbaru' },
   { title: 'Creators & People', description: 'Temukan kreator dan kenali pengguna Ellaria.', href: '/search?type=user', icon: Users, label: 'Cari pengguna' },
   { title: 'Sharing Community', description: 'Temukan giveaway dan kesempatan berbagi.', href: '/discover/sharing', icon: Gift, label: 'Jelajahi Sharing' },
-  { title: 'Daftar jadi Kreator', description: 'Mulai perjalananmu membagikan karya di Ellaria.', href: '/creator-studio', icon: Palette, label: 'Mulai jadi kreator' },
+  { title: 'Daftar jadi Kreator', description: 'Akses profil dan temukan jalur pengajuan kreator.', href: '/profile', icon: Palette, label: 'Buka profil' },
 ]
 
 export default function DiscoverPage() {
