@@ -2,7 +2,7 @@
 
 Date: 2027-01-02  
 Branch: `feature/cloudflare-workers-compat`  
-Audited head: `8142fb2102aeb9cfcf63f886b5d4a63d70190b66`
+Audited source head: `8f11ce0ee7474f8c311786d50d60d173afe9e6a8`
 
 ## Scope and safety
 
@@ -21,17 +21,21 @@ Vercel remains the production host. The Cloudflare Worker remains a testing targ
 - Prisma generator: `prisma-client-js`, with no driver adapter preview feature enabled
 - Runtime database access: module-global `PrismaClient` singleton in `lib/db/prisma.ts`, using `process.env.DATABASE_URL`
 
-## Blocking issue: Prisma runtime architecture
+## Prisma runtime architecture remains the main application blocker
 
 The current Prisma singleton cannot safely be switched to Hyperdrive by changing only `lib/db/prisma.ts`.
 
-OpenNext's current database guidance says that Prisma versions before 6.16 using `prisma-client-js` require `previewFeatures = ["driverAdapters"]`, and PostgreSQL should use `PrismaPg` from `@prisma/adapter-pg`. Its Hyperdrive example obtains the binding from the Cloudflare request context and creates a request-scoped client (with a separate async helper for static/ISR paths).
+OpenNext's database guidance recommends a request-scoped Prisma client for Cloudflare. With the current `prisma-client-js` generator and Prisma versions before 6.16, the documented path uses `previewFeatures = ["driverAdapters"]` and `PrismaPg` from `@prisma/adapter-pg`. Prisma's package documentation states PostgreSQL driver-adapter support is available from Prisma 5.4.2, so Prisma 5.14.0 is within the supported version range in principle. The project has not installed or configured this adapter yet. The adapter and Prisma packages should be kept on matching versions, and the `pg` dependency must meet Hyperdrive's minimum supported version.
 
 The current application has a shared global `prisma` import pattern. Static inspection of core `lib/` modules confirms that this singleton is used across authentication, audit logging, wallet transactions, comment access, leaderboards, reading maintenance, messaging/streaks, missions, notifications, payment handling, brute-force protection, settings, active-user checks, and VIP services. Some of these paths use interactive transactions. NextAuth's Prisma adapter is also constructed once from the same global client.
 
 Therefore, adding a driver adapter to the existing singleton without refactoring and auditing all call sites would risk breaking request isolation, authentication, transactions, and static rendering. This audit intentionally does not make that unsafe partial change.
 
-There is also an open, reported OpenNext issue describing Hyperdrive socket/proxy failures when `pg` / `@prisma/adapter-pg` is bundled by OpenNext. This must be reproduced or otherwise resolved in an isolated preview before relying on Hyperdrive for production traffic.
+### Updated OpenNext + Hyperdrive bundling finding
+
+The previously documented OpenNext issue #1322 is no longer open. The OpenNext maintainer confirmed that it was fixed by #1429, released in OpenNext Cloudflare adapter 1.20.15, with a follow-up fix in #1484. The root cause was that the Workerd-specific build of the transitive `pg-cloudflare` dependency was not being resolved/bundled correctly.
+
+The branch currently uses adapter 1.21.2, which is newer than the stated fix release. This removes issue #1322 as a known unresolved upstream blocker, but does **not** prove that Ellaria's exact dependency graph and Hyperdrive binding work. A Cloudflare preview/runtime database query is still required after the source changes are complete.
 
 ## Expanded source inventory (static inspection)
 
@@ -39,7 +43,7 @@ The branch tree contains 170 files under `app/api/`. All 170 route/router source
 
 The `lib/` source inventory also confirms shared singleton imports in the service layer. Transaction-using services include wallet, leaderboard, messaging streak, missions, payments, brute-force protection, and VIP logic. These need to preserve transaction-client semantics and isolation during any request-scoped refactor.
 
-The auth configuration is especially sensitive: `lib/auth/auth.ts` constructs `PrismaAdapter(prisma)` at module initialization and the CredentialsProvider callbacks query and update users through that same module-global client. The NextAuth route simply creates one handler from the shared `authOptions`. The application uses JWT sessions, but credentials authorization and JWT refresh still require database access. A Cloudflare-safe database provider must account for these callbacks and the adapter lifecycle rather than assuming middleware is the only auth database touchpoint.
+The auth configuration is especially sensitive: `lib/auth/auth.ts` constructs `PrismaAdapter(prisma)` at module initialization and the CredentialsProvider callbacks query and update users through that same module-global client. The NextAuth route creates one handler from the shared `authOptions`. The application uses JWT sessions, but credentials authorization and JWT refresh still require database access. A Cloudflare-safe database provider must account for these callbacks and the adapter lifecycle rather than assuming middleware is the only auth database touchpoint.
 
 The current migration guard in `scripts/deploy-migrations.cjs` explicitly exits without running migrations whenever `VERCEL` is not set. This means the existing Cloudflare build path will skip migrations, as intended. No migration files or schema definitions were changed.
 
@@ -65,15 +69,18 @@ The connected Cloudflare Workers Builds project currently targets `main` and its
 
 1. Inventory every import and call site of the global Prisma singleton, including API routes, server components, server actions, cron routes, and NextAuth callbacks.
 2. Design a single database access abstraction that supports both Vercel's existing Neon URL and Cloudflare's Hyperdrive request context without changing the production database or migration behavior.
-3. Verify Prisma 5.14 driver-adapter compatibility and transaction behavior; upgrade Prisma only as a separately reviewed change if required.
-4. Resolve the OpenNext + Hyperdrive bundling/socket issue in a minimal isolated reproduction before integrating it into the full app.
-5. Audit Redis, Ably, storage, crypto, and image processing under the Workers runtime.
-6. Only after all source changes are committed, run the agreed build and preview checks. Do not deploy until the preview passes application-level checks.
+3. Add and validate the Prisma 5.14-compatible PostgreSQL driver adapter only after confirming the exact `pg` version and adapter package pairing; preserve the existing Vercel native Prisma path.
+4. Refactor route/service/NextAuth database access to request-scoped clients, preserving interactive transactions and ensuring no Cloudflare client is reused across requests.
+5. Verify the OpenNext #1429/#1484 bundling fix in Ellaria's isolated preview with a real read-only Hyperdrive query.
+6. Audit Redis, Ably, storage, crypto, and image processing under the Workers runtime.
+7. Only after all source changes are committed, run the agreed build and preview checks. Do not deploy until the preview passes application-level checks.
 
 ## Official references
 
 - OpenNext database guide: https://opennext.js.org/cloudflare/howtos/db
 - Cloudflare OpenNext adapter guide: https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/
-- Cloudflare Hyperdrive Prisma guide: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/prisma-orm/
-- OpenNext issue on Hyperdrive bundling/proxy failures: https://github.com/opennextjs/opennextjs-cloudflare/issues/1322
-
+- Cloudflare Hyperdrive PostgreSQL driver requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
+- Prisma PostgreSQL driver adapter support: https://www.npmjs.com/package/@prisma/adapter-pg
+- OpenNext issue #1322 and maintainer's fix note: https://github.com/opennextjs/opennextjs-cloudflare/issues/1322
+- OpenNext fix #1429: https://github.com/opennextjs/opennextjs-cloudflare/issues/1429
+- OpenNext follow-up #1484: https://github.com/opennextjs/opennextjs-cloudflare/issues/1484
