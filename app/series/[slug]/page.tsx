@@ -285,14 +285,17 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
               <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="text-[#BFCBE8]" /><strong>{series._count.chapters}</strong><span className="text-[#7180a0]">Chapter</span></span>
             </div>
 
-            <div className="mt-5 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-4 w-full max-w-xs">
+              <ReportSeriesButton seriesId={series.id} seriesTitle={series.title} />
+            </div>
+
+            <div className="mt-3 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2.5">
               {firstChapter ? (
                 <Link href={`/reader/${series.slug}/${firstChapter.id}`} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#DFE6E9] to-[#97A7D3] px-5 text-sm font-bold text-[#263653] shadow-[0_8px_24px_rgba(151,167,211,.28)] transition hover:brightness-105">
                   <Play size={16} fill="currentColor" /> Mulai Membaca
                 </Link>
               ) : <button disabled className="min-h-12 flex-1 rounded-full border border-[#97A7D3]/40 bg-white/55 px-5 text-sm text-[#7180a0]">Belum Ada Chapter</button>}
               <div className="min-w-[132px] flex-1"><BookmarkButton seriesId={series.id} /></div>
-              <div className="min-w-[132px] flex-1"><ReportSeriesButton seriesId={series.id} seriesTitle={series.title} /></div>
             </div>
           </div>
         </section>
