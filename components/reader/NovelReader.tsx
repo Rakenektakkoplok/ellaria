@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Type, List, Settings2, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
+import { ArrowLeft, Type, List, Settings2, ChevronLeft, ChevronRight, Maximize2, X, Flag } from 'lucide-react'
 
 type NovelReaderProps = {
   seriesId: string
@@ -384,91 +384,23 @@ export default function NovelReader({
     <main onClick={() => setControlsVisible(value => !value)} className="min-h-screen bg-[#302331] pb-20 font-times text-white selection:bg-sky-200/30">
       <div className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-white/10"><div className="h-full bg-sky-200 transition-[width] duration-150" style={{ width: String(readingProgress) + '%' }} /></div>
       
-      {controlsVisible && <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-slate-100/10 bg-[#302331]/95 px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:px-4">
-        <div className="mx-auto max-w-3xl">
-          <div className="flex items-center gap-3">
-            <Link
-              href={backHref}
-              aria-label="Kembali ke detail karya"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100/10 bg-slate-100/[0.06] text-white/75 transition hover:bg-slate-100/[0.12] hover:text-white"
-            >
+      {controlsVisible && (
+        <header onClick={(event) => event.stopPropagation()} className="sticky top-0 z-50 border-b border-[#97A7D3]/25 bg-[#DFE6E9]/90 px-3 py-2.5 text-[#263653] shadow-[0_8px_24px_rgba(38,54,83,.10)] backdrop-blur-2xl sm:px-4">
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <Link href={backHref} aria-label="Kembali ke detail series" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/65 text-[#34496f]">
               <ArrowLeft size={18} />
             </Link>
             <div className="min-w-0 flex-1">
-              <p className="font-lucida-bright text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200/50">
-            ELLARIA READER
-          </p>
-
-              <h1 className="mt-1 truncate font-ellaria-title text-lg text-white">
-                {title}
-              </h1>
+              <p className="truncate text-sm font-bold">{title}</p>
+              <p className="text-[10px] text-[#7180a0]">Novel Reader</p>
             </div>
+            <Link href="/report" aria-label="Laporkan chapter" title="Laporkan chapter" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#97A7D3]/40 bg-white/65 text-[#526895]">
+              <Flag size={17} />
+            </Link>
           </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() =>
-                setFontSize((value) => Math.max(14, value - 1))
-              }
-              className="rounded-lg border border-slate-100/10 bg-slate-100/[0.06] px-3 py-2 text-xs text-slate-100"
-            >
-              A-
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setFontSize((value) => Math.min(28, value + 1))
-              }
-              className="rounded-lg border border-slate-100/10 bg-slate-100/[0.06] px-3 py-2 text-xs text-slate-100"
-            >
-              A+
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFontFamily('times')}
-              className={`rounded-lg px-3 py-2 text-xs ${
-                fontFamily === 'times'
-                  ? 'bg-sky-200 text-[#241d27]'
-                  : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'
-              }`}
-            >
-              Times New Roman
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setFontFamily('cambria')}
-              className={`rounded-lg px-3 py-2 text-xs ${
-                fontFamily === 'cambria'
-                  ? 'bg-sky-200 text-[#241d27]'
-                  : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'
-              }`}
-            >
-              Cambria
-            </button>
-            <button type="button" onClick={() => setFontFamily('lucida')} className={`rounded-lg px-3 py-2 text-xs ${fontFamily === 'lucida' ? 'bg-sky-200 text-[#241d27]' : 'border border-slate-100/10 bg-slate-100/[0.06] text-white/65'}`}>
-              Lucida Bright
-            </button>
-          </div>
-          {(previousChapterHref || nextChapterHref) && (
-            <nav aria-label="Navigasi chapter" className="mt-2 flex items-center gap-2">
-              {previousChapterHref ? (
-                <Link href={previousChapterHref} className="flex-1 rounded-lg border border-slate-100/15 bg-slate-100/[0.05] px-3 py-2 text-center text-xs text-slate-100 transition hover:bg-slate-100/10">
-                  Chapter sebelumnya
-                </Link>
-              ) : <span className="flex-1" />}
-              {nextChapterHref ? (
-                <Link href={nextChapterHref} className="flex-1 rounded-lg bg-sky-200 px-3 py-2 text-center text-xs font-semibold text-[#241d27] transition hover:bg-slate-100">
-                  Chapter berikutnya
-                </Link>
-              ) : <span className="flex-1" />}
-            </nav>
-          )}
-        </div>
-      </header>}
+        </header>
+      )}
+}
 
       <article
         ref={articleRef}
