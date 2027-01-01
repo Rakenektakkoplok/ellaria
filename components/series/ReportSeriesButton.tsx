@@ -56,6 +56,9 @@ export default function ReportSeriesButton({
   useEffect(() => {
     if (!isOpen) return
 
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !isSubmitting) {
         handleClose()
@@ -64,7 +67,10 @@ export default function ReportSeriesButton({
 
     window.addEventListener('keydown', handleKeyDown)
 
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
   }, [isOpen, isSubmitting, handleClose])
 
   function handleOpen() {
@@ -136,6 +142,14 @@ export default function ReportSeriesButton({
         return
       }
 
+      if (response.status === 403) {
+        setFeedback({
+          type: 'error',
+          message: data?.message || 'Akun Anda belum dapat mengirim laporan.',
+        })
+        return
+      }
+
       if (response.status === 404) {
         setFeedback({
           type: 'error',
@@ -177,10 +191,10 @@ export default function ReportSeriesButton({
         onClick={handleOpen}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#9bbbd5]/15 bg-[#20364b]/65 px-4 text-xs font-medium text-[#c1d0df] transition hover:border-[#9CC8E8]/40 hover:bg-[#29445c]/80 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9CC8E8]"
+        className="mx-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/55 bg-gradient-to-br from-white/90 to-[#97A7D3]/35 px-4 text-sm font-semibold text-[#263653] shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_4px_14px_rgba(38,54,83,.08)] transition hover:border-[#7188bd] hover:from-white hover:to-[#97A7D3]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7188bd]"
       >
         <Flag
-          className="h-4 w-4 text-[#9CC8E8]"
+          className="h-4 w-4 text-[#526895]"
           aria-hidden="true"
         />
         <span>Laporkan Karya</span>
@@ -202,7 +216,7 @@ export default function ReportSeriesButton({
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#07111e]/80 p-3 backdrop-blur-md sm:items-center sm:p-4"
+          className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto overscroll-contain bg-[#17243a]/65 p-4 backdrop-blur-md [padding-top:max(1rem,env(safe-area-inset-top))] [padding-bottom:max(1rem,env(safe-area-inset-bottom))]"
           role="presentation"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
@@ -214,7 +228,7 @@ export default function ReportSeriesButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#9bbbd5]/20 bg-[#17283b]/95 p-5 text-[#edf5ff] shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-6"
+            className="relative my-auto max-h-[min( min( calc(100dvh - 2rem), 46rem), 46rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-[#97A7D3]/55 bg-[linear-gradient(145deg,rgba(248,250,252,.98),rgba(223,230,233,.98))] p-5 text-[#263653] shadow-[0_24px_80px_rgba(15,27,48,.35)] backdrop-blur-2xl sm:p-6"
           >
             <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div className="min-w-0">
