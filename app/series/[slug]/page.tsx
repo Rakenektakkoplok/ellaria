@@ -127,7 +127,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
       cover: true,
       author: true,
       artist: true,
-      owner: { select: { id: true, username: true, displayName: true, avatar: true } },
+      owner: { select: { id: true, username: true, displayName: true, avatar: true, frames: { where: { isActive: true }, take: 1, select: { frame: { select: { image: true, name: true } } } } } },
       status: true,
       type: true,
       rating: true,
@@ -256,6 +256,14 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                       <span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#7180a0]">Diunggah oleh</span>
                       <span className="max-w-[150px] truncate text-[11px] font-semibold text-[#263653] group-hover:text-[#526895]">{series.owner.displayName || series.owner.username}</span>
                     </span>
+                    {series.owner.frames[0]?.frame.image && (
+                      <img
+                        src={series.owner.frames[0].frame.image}
+                        alt={series.owner.frames[0].frame.name}
+                        title={series.owner.frames[0].frame.name}
+                        className="pointer-events-none absolute -inset-1 z-10 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)] max-w-none object-contain"
+                      />
+                    )}
                   </Link>
                 )}
               </div>
