@@ -90,7 +90,7 @@ export default function LatestRelease({
                     <div className="absolute inset-0 bg-gradient-to-t from-[#241d27]/75 via-[#241d27]/5 to-transparent" />
 
                     {item.type && (
-                      <span className="absolute left-2 top-2 rounded-lg border border-white/20 bg-[#241d27]/70 px-1.5 py-0.5 text-[8px] text-white/90 backdrop-blur-xl">
+                      <span className="absolute left-2 top-2 rounded-lg border border-[#97A7D3]/40 bg-[#DFE6E9]/95 px-1.5 py-0.5 text-[8px] font-semibold text-[#263653] backdrop-blur-xl">
                         {item.type}
                       </span>
                     )}
@@ -98,7 +98,7 @@ export default function LatestRelease({
                     {item.is18Plus && <AgeRatingBadge />}
 
                     {item.chapter !== undefined && (
-                      <span className="absolute bottom-2 left-2 rounded-lg border border-white/20 bg-[#241d27]/75 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur-xl">
+                      <span className="absolute bottom-2 left-2 rounded-lg border border-[#97A7D3]/40 bg-[#DFE6E9]/95 px-2 py-1 text-[9px] font-semibold text-[#263653] backdrop-blur-xl">
                         Ch. {item.chapter}
                       </span>
                     )}
