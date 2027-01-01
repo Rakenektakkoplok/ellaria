@@ -25,6 +25,10 @@ export async function GET(
           avatar: true,
           coverImage: true,
           bio: true,
+          profileNameColor: true,
+          profileNameFont: true,
+          profileRoleIcon: true,
+          profileVerifiedBadgeColor: true,
           role: true,
           userRoles: {
             select: {
