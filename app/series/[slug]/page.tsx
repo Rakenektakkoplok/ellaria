@@ -248,7 +248,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                 {series.author && <span className="inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/35 bg-white/55 px-3 py-2"><PenLine size={14} className="text-[#6379aa]" /> Author: {series.author}</span>}
                 {series.artist && <span className="inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/35 bg-white/55 px-3 py-2"><Palette size={14} className="text-[#6379aa]" /> Artist: {series.artist}</span>}
                 {series.owner && (
-                  <Link href={`/profile/${series.owner.username}`} className="group inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/60 bg-white/75 py-1.5 pl-1.5 pr-3 shadow-[0_3px_12px_rgba(38,54,83,.08)] transition hover:-translate-y-0.5 hover:border-[#7188bd] hover:bg-white">
+                  <Link href={`/profile/${series.owner.username}`} className="group relative inline-flex items-center gap-2 rounded-full border border-[#97A7D3]/60 bg-white/75 py-1.5 pl-1.5 pr-3 shadow-[0_3px_12px_rgba(38,54,83,.08)] transition hover:-translate-y-0.5 hover:border-[#7188bd] hover:bg-white">
                     <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#97A7D3]/35 text-[#34496f] ring-1 ring-[#97A7D3]/50">
                       {series.owner.avatar ? <img src={series.owner.avatar} alt="" className="h-full w-full object-cover" /> : <User size={15} />}
                     </span>
