@@ -83,12 +83,12 @@ function getStatus(status: string) {
     case 'READY_TO_SEND':
       return {
         label: 'Siap dikirim',
-        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-[#f3dce8]/15',
+        color: 'text-[#7185B8] bg-[#97A7D3]/10 border-[#7185B8]/15',
       }
     case 'SENT':
       return {
         label: 'Sudah dikirim',
-        color: 'text-[#f3dce8] bg-[#e7a9c6]/10 border-[#f3dce8]/15',
+        color: 'text-[#7185B8] bg-[#97A7D3]/10 border-[#7185B8]/15',
       }
     case 'COMPLETED':
       return {
@@ -103,7 +103,7 @@ function getStatus(status: string) {
     default:
       return {
         label: status,
-        color: 'text-white/60 bg-white/5 border-[#e7a9c6]/15',
+        color: 'text-[#64718a] bg-white/5 border-[#97A7D3]/15',
       }
   }
 }
@@ -244,7 +244,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'prepare')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#97A7D3] px-4 py-2.5 text-xs font-semibold text-[#DFE6E9] disabled:opacity-40"
         >
           <Package size={14} />
           {isBusy ? 'Memproses...' : 'Siapkan item'}
@@ -262,7 +262,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'send')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#e7a9c6] px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#97A7D3] px-4 py-2.5 text-xs font-semibold text-[#DFE6E9] disabled:opacity-40"
         >
           <Send size={14} />
           {isBusy ? 'Mengirim...' : 'Kirim hadiah'}
@@ -280,7 +280,7 @@ export default function SharingHistoryPage() {
             performAction(delivery.id, 'complete')
           }
           disabled={!!busyId}
-          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-[#211923] disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-xs font-semibold text-[#DFE6E9] disabled:opacity-40"
         >
           <CheckCircle2 size={14} />
           {isBusy ? 'Memproses...' : 'Konfirmasi diterima'}
@@ -292,41 +292,41 @@ export default function SharingHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white sm:px-5">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#34496f] sm:px-5">
       <div className="mx-auto max-w-3xl">
         <header className="mb-4">
           <Link
             href="/discover/sharing"
-            className="mb-4 inline-flex items-center gap-2 text-xs text-[#e7a9c6]/80"
+            className="mb-4 inline-flex items-center gap-2 text-xs text-[#97A7D3]/80"
           >
             <ArrowLeft size={15} />
             Sharing
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e7a9c6]/10 text-[#f3dce8]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#97A7D3]/10 text-[#7185B8]">
               <Gift size={21} />
             </div>
             <div>
               <h1 className="text-xl font-bold">
                 Riwayat Sharing
               </h1>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-[#748198]">
                 Pantau hadiah yang kamu terima dan kirim.
               </p>
             </div>
           </div>
         </header>
 
-        <div className="mb-5 flex gap-2 overflow-x-auto rounded-xl border border-[#e7a9c6]/15 bg-white/[0.025] p-1">
+        <div className="mb-5 flex gap-2 overflow-x-auto rounded-xl border border-[#97A7D3]/15 bg-white p-1">
           {TABS.map((tab) => (
             <button
               key={tab.value}
               onClick={() => setDirection(tab.value)}
               className={`shrink-0 rounded-lg px-3 py-2.5 text-xs font-medium transition ${
                 direction === tab.value
-                  ? 'bg-[#e7a9c6] text-[#211923]'
-                  : 'text-white/50 hover:bg-white/[0.05] hover:text-white'
+                  ? 'bg-[#97A7D3] text-[#DFE6E9]'
+                  : 'text-[#64718a] hover:bg-[#F7F9FC] hover:text-[#34496f]'
               }`}
             >
               {tab.label}
@@ -352,25 +352,25 @@ export default function SharingHistoryPage() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-36 animate-pulse rounded-xl border border-[#e7a9c6]/15 bg-white/[0.04]"
+                className="h-36 animate-pulse rounded-xl border border-[#97A7D3]/15 bg-[#F7F9FC]"
               />
             ))}
           </div>
         ) : deliveries.length === 0 ? (
-          <div className="rounded-xl border border-[#e7a9c6]/15 bg-white/[0.035] px-5 py-16 text-center">
+          <div className="rounded-xl border border-[#97A7D3]/15 bg-white/[0.035] px-5 py-16 text-center">
             <Gift
               size={32}
-              className="mx-auto mb-3 text-[#f3dce8]/60"
+              className="mx-auto mb-3 text-[#7185B8]/60"
             />
             <h2 className="font-semibold">
               Belum ada riwayat hadiah
             </h2>
-            <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-white/45">
+            <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-[#748198]">
               Riwayat hadiah masuk dan keluar akan muncul di sini.
             </p>
             <Link
               href="/discover/sharing"
-              className="mt-5 inline-flex rounded-xl border border-[#f3dce8]/20 px-4 py-2.5 text-xs font-medium text-[#f3dce8]"
+              className="mt-5 inline-flex rounded-xl border border-[#7185B8]/20 px-4 py-2.5 text-xs font-medium text-[#7185B8]"
             >
               Jelajahi Sharing
             </Link>
@@ -386,10 +386,10 @@ export default function SharingHistoryPage() {
               return (
                 <article
                   key={delivery.id}
-                  className="rounded-xl border border-[#e7a9c6]/15 bg-[#4b3042]/85 p-4"
+                  className="rounded-xl border border-[#97A7D3]/15 bg-[#FFFFFF]/85 p-4"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e7a9c6]/[0.09] text-[#f3dce8]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#97A7D3]/[0.09] text-[#7185B8]">
                       <Package size={21} />
                     </div>
 
@@ -398,11 +398,11 @@ export default function SharingHistoryPage() {
                         {delivery.giveaway.inventoryItem.name}
                       </h2>
 
-                      <p className="mt-1 text-xs text-white/45">
+                      <p className="mt-1 text-xs text-[#748198]">
                         {delivery.isIncoming
                           ? 'Dikirim oleh '
                           : 'Dikirim kepada '}
-                        <span className="font-medium text-white/75">
+                        <span className="font-medium text-[#53668e]">
                           {person.displayName || person.username}
                         </span>
                       </p>
@@ -414,7 +414,7 @@ export default function SharingHistoryPage() {
                           {status.label}
                         </span>
 
-                        <span className="inline-flex items-center gap-1 text-[10px] text-white/35">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#8793A7]">
                           {delivery.isIncoming ? (
                             <ArrowDownLeft size={12} />
                           ) : (
@@ -428,8 +428,8 @@ export default function SharingHistoryPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
-                    <div className="text-[10px] text-white/40">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#97A7D3]/25 pt-3">
+                    <div className="text-[10px] text-[#748198]">
                       <div className="flex items-center gap-1.5">
                         <Clock size={12} />
                         {formatDate(delivery.createdAt)}
@@ -454,7 +454,7 @@ export default function SharingHistoryPage() {
                   {delivery.giveaway.postId && (
                     <Link
                       href={`/discover/posts/${delivery.giveaway.postId}`}
-                      className="mt-3 block border-t border-white/[0.07] pt-3 text-center text-xs text-white/40 transition hover:text-[#f3dce8]"
+                      className="mt-3 block border-t border-[#97A7D3]/25 pt-3 text-center text-xs text-[#748198] transition hover:text-[#7185B8]"
                     >
                       Lihat postingan giveaway
                     </Link>
@@ -469,7 +469,7 @@ export default function SharingHistoryPage() {
           <button
             onClick={() => loadHistory(nextCursor)}
             disabled={loadingMore}
-            className="mx-auto mt-6 flex items-center gap-2 rounded-xl border border-[#e7a9c6]/15 px-4 py-3 text-xs text-white/60 transition hover:bg-white/[0.04] disabled:opacity-40"
+            className="mx-auto mt-6 flex items-center gap-2 rounded-xl border border-[#97A7D3]/15 px-4 py-3 text-xs text-[#64718a] transition hover:bg-[#F7F9FC] disabled:opacity-40"
           >
             <RefreshCw
               size={14}
