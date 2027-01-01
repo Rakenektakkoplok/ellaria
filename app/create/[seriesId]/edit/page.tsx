@@ -24,6 +24,8 @@ type SeriesForm = {
   artist: string
   type: string
   status: string
+  is18Plus?: boolean
+  label?: string
 }
 
 const initialForm: SeriesForm = {
@@ -34,6 +36,8 @@ const initialForm: SeriesForm = {
   artist: '',
   type: 'MANHWA',
   status: 'ONGOING',
+  is18Plus: false,
+  label: 'NORMAL',
 }
 
 const allowedRoles = ['CREATOR', 'ADMIN', 'FOUNDER']
@@ -101,6 +105,8 @@ export default function EditSeriesPage() {
             artist: result.data.artist ?? '',
             type: result.data.type ?? 'MANHWA',
             status: result.data.status ?? 'ONGOING',
+            is18Plus: Boolean(result.data.is18Plus),
+            label: result.data.label ?? 'NORMAL',
           })
         }
       } catch (err) {
@@ -224,6 +230,7 @@ export default function EditSeriesPage() {
                 ELLARIA CREATOR STUDIO
               </p>
               <h1 className="mt-1 font-['Cambria'] text-xl font-bold">Edit Informasi Series</h1>
+              {form.is18Plus && <span className="mt-2 inline-flex rounded-md border border-rose-300/30 bg-rose-400/15 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-rose-100">18+ · Konten dewasa dibatasi</span>}
             </div>
           </div>
 
