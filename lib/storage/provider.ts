@@ -9,17 +9,20 @@ export function getStorageProvider(): StorageProvider {
   if (storageProvider) return storageProvider
 
   const configuredProvider = process.env.STORAGE_PROVIDER?.trim().toLowerCase()
-  const isDeployedEnvironment =
+  const isProductionRuntime = process.env.NODE_ENV === 'production'
+  const isKnownServerlessRuntime =
     process.env.NETLIFY === 'true' ||
     process.env.VERCEL === '1' ||
     process.env.VERCEL === 'true'
 
-  // Serverless deployments do not provide persistent writable local storage.
-  // Require an explicit remote provider instead of silently falling back to
-  // an ephemeral filesystem that can lose uploaded files between instances.
-  if (!configuredProvider && isDeployedEnvironment) {
+  // Production/serverless filesystems are ephemeral. Never silently store
+  // uploads on the local filesystem, including on Cloudflare Workers.
+  if (
+    (isProductionRuntime || isKnownServerlessRuntime) &&
+    (!configuredProvider || configuredProvider === 'local')
+  ) {
     throw new Error(
-      'STORAGE_PROVIDER must be configured as "r2" or "b2" in deployed environments. Local storage is only supported for development.'
+      'STORAGE_PROVIDER must be configured as "r2" or "b2" in production/serverless environments. Local storage is only supported for development.'
     )
   }
 
