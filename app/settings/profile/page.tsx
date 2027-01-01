@@ -356,8 +356,8 @@ export default function EditProfilePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#211923] text-white">
-        <div className="flex items-center gap-3 text-sm text-white/55">
+      <main className="flex min-h-screen items-center justify-center bg-[#DFE6E9] text-[#263653]">
+        <div className="flex items-center gap-3 text-sm text-[#263653]/55">
           <Loader2 className="h-5 w-5 animate-spin text-[#e7a9c6]" />
           Memuat profil...
         </div>
@@ -366,20 +366,20 @@ export default function EditProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#211923] px-3 pb-24 pt-4 text-white">
+    <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-4 text-[#263653]">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/profile"
-          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white/75 transition hover:border-[#e7a9c6]/40 hover:text-[#f3dce8]"
+          className="liquid-glass mb-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-[#263653]/75 transition hover:border-[#97A7D3]/40 hover:text-[#34496f]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Profil
         </Link>
 
         <div className="liquid-glass overflow-hidden rounded-xl">
-          <div className="border-b border-white/10 p-4 sm:p-5">
+          <div className="border-b border-[#97A7D3]/35 p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <div className="liquid-glass flex h-11 w-11 items-center justify-center rounded-xl text-[#f3dce8]">
+              <div className="liquid-glass flex h-11 w-11 items-center justify-center rounded-xl text-[#34496f]">
                 <User className="h-5 w-5" />
               </div>
 
@@ -387,7 +387,7 @@ export default function EditProfilePage() {
                 <h1 className="font-[Cambria,Georgia,serif] text-xl font-bold">
                   Edit Profil
                 </h1>
-                <p className="mt-1 text-xs text-white/50">
+                <p className="mt-1 text-xs text-[#263653]/50">
                   Perbarui informasi akun Ellaria kamu.
                 </p>
               </div>
@@ -406,15 +406,15 @@ export default function EditProfilePage() {
             )}
 
             {message && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#e7a9c6]/20 bg-[#e7a9c6]/10 p-3 text-sm text-[#f3dce8]">
+              <div className="flex items-start gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/10 p-3 text-sm text-[#34496f]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 {message}
               </div>
             )}
 
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-white/85">
-                <User className="h-4 w-4 text-[#f3dce8]" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#263653]/85">
+                <User className="h-4 w-4 text-[#34496f]" />
                 Username
               </label>
 
@@ -428,31 +428,31 @@ export default function EditProfilePage() {
                   updateField('username', event.target.value)
                 }
                 placeholder="Masukkan username"
-                className="w-full rounded-xl border border-[#d9a0bd]/15 bg-[#211822]/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#e7a9c6]/50 focus:ring-2 focus:ring-[#e7a9c6]/10"
+                className="w-full rounded-xl border border-[#97A7D3]/15 bg-white/75 px-4 py-3 text-sm text-[#263653] outline-none transition placeholder:text-[#263653]/30 focus:border-[#97A7D3]/50 focus:ring-2 focus:ring-[#e7a9c6]/10"
               />
 
-              <p className="mt-2 text-xs text-white/40">
+              <p className="mt-2 text-xs text-[#263653]/40">
                 Username minimal 3 dan maksimal 30 karakter.
               </p>
             </div>
 
             <div>
-              <label className="mb-3 flex items-center gap-2 text-sm font-medium text-white/85">
-                <ImageIcon className="h-4 w-4 text-[#f3dce8]" />
+              <label className="mb-3 flex items-center gap-2 text-sm font-medium text-[#263653]/85">
+                <ImageIcon className="h-4 w-4 text-[#34496f]" />
                 Foto Profil
               </label>
 
               <div className="liquid-glass flex flex-col items-center gap-4 rounded-xl p-5 sm:flex-row">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d9a0bd]/25 bg-[#211822]/70 p-1">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#97A7D3]/25 bg-white/75 p-1">
                   {form.avatar ? (
                     <img
                       src={form.avatar}
                       alt="Pratinjau foto profil"
-                      className="h-full w-full rounded-full border-2 border-[#493747] object-cover"
+                      className="h-full w-full rounded-full border-2 border-[#97A7D3] object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#493747]">
-                      <User className="h-10 w-10 text-white/30" />
+                    <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#97A7D3]">
+                      <User className="h-10 w-10 text-[#263653]/30" />
                     </span>
                   )}
                 </div>
@@ -462,7 +462,7 @@ export default function EditProfilePage() {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadingAvatar || saving}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/25 bg-[#e7a9c6]/10 px-4 py-3 text-sm font-semibold text-[#f3dce8] transition hover:bg-[#e7a9c6]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/25 bg-[#97A7D3]/10 px-4 py-3 text-sm font-semibold text-[#34496f] transition hover:bg-[#97A7D3]/20 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {uploadingAvatar ? (
                       <>
@@ -489,7 +489,7 @@ export default function EditProfilePage() {
                     </button>
                   )}
 
-                  <p className="text-center text-xs text-white/40 sm:text-left">
+                  <p className="text-center text-xs text-[#263653]/40 sm:text-left">
                     JPEG, PNG, WebP, atau GIF. Maksimal 3 MB.
                   </p>
                 </div>
@@ -505,20 +505,20 @@ export default function EditProfilePage() {
             </div>
 
             <div>
-              <label className="mb-3 flex items-center gap-2 text-sm font-medium text-white/85"><ImageIcon className="h-4 w-4 text-[#f3dce8]" />Cover Profil</label>
+              <label className="mb-3 flex items-center gap-2 text-sm font-medium text-[#263653]/85"><ImageIcon className="h-4 w-4 text-[#34496f]" />Cover Profil</label>
               <div className="liquid-glass space-y-3 rounded-xl p-4">
-                <div className="h-28 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#2b2430]">{form.coverImage && <img src={form.coverImage} alt="Pratinjau cover profil" className="h-full w-full object-cover" />}</div>
-                <button type="button" onClick={() => coverInputRef.current?.click()} disabled={uploadingCover || saving} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#e7a9c6]/25 bg-[#e7a9c6]/10 px-4 py-3 text-sm font-semibold text-[#f3dce8] transition hover:bg-[#e7a9c6]/20 disabled:opacity-50">{uploadingCover ? <><Loader2 className="h-4 w-4 animate-spin" />Mengunggah cover...</> : <><Upload className="h-4 w-4" />Pilih Cover dari Gallery</>}</button>
+                <div className="h-28 overflow-hidden rounded-xl border border-[#97A7D3]/35 bg-gradient-to-r from-[#e7a9c6]/25 via-[#e7a9c6]/10 to-[#2b2430]">{form.coverImage && <img src={form.coverImage} alt="Pratinjau cover profil" className="h-full w-full object-cover" />}</div>
+                <button type="button" onClick={() => coverInputRef.current?.click()} disabled={uploadingCover || saving} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/25 bg-[#97A7D3]/10 px-4 py-3 text-sm font-semibold text-[#34496f] transition hover:bg-[#97A7D3]/20 disabled:opacity-50">{uploadingCover ? <><Loader2 className="h-4 w-4 animate-spin" />Mengunggah cover...</> : <><Upload className="h-4 w-4" />Pilih Cover dari Gallery</>}</button>
                 {form.coverImage && <button type="button" onClick={removeCover} disabled={uploadingCover || saving} className="w-full rounded-xl border border-red-300/20 px-4 py-2 text-xs text-red-200 hover:bg-red-400/10 disabled:opacity-50">Hapus cover</button>}
-                <p className="text-xs text-white/40">JPEG, PNG, WebP, atau GIF. Maksimal 3 MB. Cover Gallery ini tetap tersimpan sebagai cover pribadi, terpisah dari Profile Banner yang dipakai melalui Inventory.</p>
-                <Link href="/inventory" className="inline-flex items-center gap-2 text-xs font-semibold text-[#f3dce8] transition hover:text-white">Kelola Profile Banner di Inventory</Link>
+                <p className="text-xs text-[#263653]/40">JPEG, PNG, WebP, atau GIF. Maksimal 3 MB. Cover Gallery ini tetap tersimpan sebagai cover pribadi, terpisah dari Profile Banner yang dipakai melalui Inventory.</p>
+                <Link href="/inventory" className="inline-flex items-center gap-2 text-xs font-semibold text-[#34496f] transition hover:text-[#263653]">Kelola Profile Banner di Inventory</Link>
                 <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleCoverSelect} className="hidden" />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-white/85">
-                <FileText className="h-4 w-4 text-[#f3dce8]" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#263653]/85">
+                <FileText className="h-4 w-4 text-[#34496f]" />
                 Bio
               </label>
 
@@ -530,10 +530,10 @@ export default function EditProfilePage() {
                   updateField('bio', event.target.value)
                 }
                 placeholder="Ceritakan sedikit tentang dirimu..."
-                className="w-full resize-y rounded-xl border border-[#d9a0bd]/15 bg-[#211822]/70 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/30 focus:border-[#e7a9c6]/50 focus:ring-2 focus:ring-[#e7a9c6]/10"
+                className="w-full resize-y rounded-xl border border-[#97A7D3]/15 bg-white/75 px-4 py-3 text-sm leading-6 text-[#263653] outline-none transition placeholder:text-[#263653]/30 focus:border-[#97A7D3]/50 focus:ring-2 focus:ring-[#e7a9c6]/10"
               />
 
-              <p className="mt-2 text-right text-xs text-white/40">
+              <p className="mt-2 text-right text-xs text-[#263653]/40">
                 {form.bio.length}/500
               </p>
             </div>
@@ -541,11 +541,11 @@ export default function EditProfilePage() {
             <div className="liquid-glass rounded-xl p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-[#263653]">
                     Arsip Story
                   </h3>
 
-                  <p className="mt-1 text-xs leading-5 text-white/50">
+                  <p className="mt-1 text-xs leading-5 text-[#263653]/50">
                     Simpan Story milikmu secara otomatis setelah masa tayangnya berakhir 24 jam.
                   </p>
                 </div>
@@ -559,8 +559,8 @@ export default function EditProfilePage() {
                   onClick={handleArchiveToggle}
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                     storyArchiveEnabled
-                      ? 'border-[#f3dce8]/50 bg-[#e7a9c6]/70'
-                      : 'border-white/15 bg-[#211822]/80'
+                      ? 'border-[#f3dce8]/50 bg-[#97A7D3]/70'
+                      : 'border-[#97A7D3]/40 bg-[#DFE6E9]'
                   }`}
                 >
                   <span
@@ -573,7 +573,7 @@ export default function EditProfilePage() {
                 </button>
               </div>
 
-              <p className="mt-3 text-xs text-white/55">
+              <p className="mt-3 text-xs text-[#263653]/55">
                 Status: {savingArchive
                   ? 'Menyimpan...'
                   : storyArchiveEnabled
@@ -582,11 +582,11 @@ export default function EditProfilePage() {
               </p>
             </div>
 
-            <div className="border-t border-white/10 pt-5">
+            <div className="border-t border-[#97A7D3]/35 pt-5">
               <button
                 type="submit"
                 disabled={saving || uploadingAvatar || savingArchive}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f3dce8]/30 bg-gradient-to-r from-[#f3dce8] to-[#d9a0bd] px-5 py-3 font-semibold text-[#1b1720] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#f3dce8]/30 bg-gradient-to-r from-[#DFE6E9] to-[#97A7D3] px-5 py-3 font-semibold text-[#1b1720] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? (
                   <>
