@@ -32,6 +32,7 @@ import FollowStats from '@/components/profile/FollowStats'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import ProfileViewTracker from '@/components/profile/ProfileViewTracker'
 import ProfileHighlights from '@/components/profile/ProfileHighlights'
+import ProfileHighlights from '@/components/profile/ProfileHighlights'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -293,15 +294,15 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
           <div className="px-4 pb-5 md:px-6">
             <div className="-mt-11 md:-mt-14">
-              <Link href="#profile-stories" aria-label="Lihat Story" className="inline-block"><div className="relative h-20 w-20 shrink-0 md:h-24 md:w-24">
+              <Link href="#profile-stories" aria-label="Lihat Story" className={`inline-block rounded-full ${stories.length ? "bg-gradient-to-tr from-[#F2A65A] via-[#E86B91] to-[#8B7BD6] p-[3px]" : ""}`}><div className="relative h-20 w-20 shrink-0 rounded-full bg-white p-[2px] md:h-24 md:w-24">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.username}
-                    className={`h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover ${stories.length ? 'ring-2 ring-offset-2 ring-[#E86B91]' : ''}`}
+                    className="h-full w-full rounded-full border-0 bg-[#DFE6E9] object-cover"
                   />
                 ) : (
-                  <div className={`flex h-full w-full items-center justify-center rounded-full border-2 border-[#DFE6E9] bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3] ${stories.length ? "ring-2 ring-offset-2 ring-[#E86B91]" : ""}`}>
+                  <div className="flex h-full w-full items-center justify-center rounded-full border-0 bg-[#DFE6E9] text-3xl font-bold text-[#97A7D3]">
                     {initial}
                   </div>
                 )}
@@ -319,6 +320,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl" style={{ color: user.profileNameColor || undefined, fontFamily: user.profileNameFont === 'serif' ? 'Georgia,serif' : user.profileNameFont === 'mono' ? 'monospace' : user.profileNameFont === 'rounded' ? 'ui-rounded,system-ui,sans-serif' : undefined }}>{displayName}</h1>
+                {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
                 {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
                 {visibleRoles.map(role => {
                   const meta = ROLE_META[role] ?? { label: role, Icon: User }
@@ -421,6 +423,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
         <ProfileHighlights username={user.username} isOwner={isOwner} />
 
+        <ProfileHighlights username={user.username} isOwner={isOwner} />
+
         <section className="mt-6 overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-sm shadow-black/10">
           <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-[#97A7D3]/35 px-2 [scrollbar-width:none]">
             {[
@@ -475,13 +479,13 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
           ) : (
             <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-4">
               {profilePosts.map(post => (
-                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#DFE6E9]/55 transition hover:border-[#7185B8] hover:bg-[#2a202b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#97A7D3]">
+                <Link key={post.id} href={`/discover/posts/${encodeURIComponent(post.id)}`} className="group block min-w-0 overflow-hidden rounded-xl border border-[#97A7D3]/40 bg-[#DFE6E9]/55 transition hover:border-[#7185B8] hover:bg-[#97A7D3]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#97A7D3]">
                   {post.mediaUrls[0] ? (
                     <div className="aspect-[4/5] overflow-hidden bg-black/20">
                       <img src={post.mediaUrls[0]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     </div>
                   ) : (
-                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#70475f]/45 via-[#392a38] to-[#DFE6E9] p-4">
+                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-[#97A7D3]/35 via-[#DFE6E9] to-white p-4">
                       <p className="line-clamp-6 break-words text-center font-[Cambria,Georgia,serif] text-sm leading-6 text-[#34496f]/85">{post.content || "Postingan media"}</p>
                     </div>
                   )}
