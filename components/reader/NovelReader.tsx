@@ -355,7 +355,7 @@ export default function NovelReader({
   }, [content])
 
   useEffect(() => {
-    if (!controlsVisible) return
+    if (!controlsVisible || activePanel) return
     let timer: ReturnType<typeof setTimeout>
     const resetTimer = () => {
       clearTimeout(timer)
@@ -364,12 +364,14 @@ export default function NovelReader({
     resetTimer()
     window.addEventListener('scroll', resetTimer, { passive: true })
     window.addEventListener('touchstart', resetTimer, { passive: true })
+    window.addEventListener('pointermove', resetTimer, { passive: true })
     return () => {
       clearTimeout(timer)
       window.removeEventListener('scroll', resetTimer)
       window.removeEventListener('touchstart', resetTimer)
+      window.removeEventListener('pointermove', resetTimer)
     }
-  }, [controlsVisible])
+  }, [controlsVisible, activePanel])
 
   useEffect(() => { if (!controlsVisible) setActivePanel(null) }, [controlsVisible])
 
