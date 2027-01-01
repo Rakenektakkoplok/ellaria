@@ -28,6 +28,7 @@ import ReportUserButton from '@/components/profile/ReportUserButton'
 import BlockUserButton from '@/components/profile/BlockUserButton'
 import FollowStats from '@/components/profile/FollowStats'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
+import ProfileViewTracker from '@/components/profile/ProfileViewTracker'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -58,6 +59,10 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       avatar: true,
       coverImage: true,
       bio: true,
+      profileNameColor: true,
+      profileNameFont: true,
+      profileRoleIcon: true,
+      profileVerifiedBadgeColor: true,
       role: true,
       isBanned: true,
       userRoles: { select: { role: true } },
@@ -66,6 +71,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       followersCount: true,
       followingCount: true,
       createdAt: true,
+      _count: { select: { postLikes: true } },
       creatorProfile: {
         select: { id: true, displayName: true, bio: true },
       },
@@ -261,6 +267,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const activeBannerEffect = user.bannerEffects[0]?.effect
 
   return (
+    <>
+    {viewerId && !isOwner && <ProfileViewTracker username={user.username} />}
     <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-[76px] text-[#263653] md:px-5 md:pt-[84px]">
       <div className="mx-auto max-w-5xl">
         <Link
@@ -272,7 +280,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         </Link>
 
         <section className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-md shadow-black/10 backdrop-blur-md">
-          <div className={`profile-banner relative h-28 overflow-hidden bg-gradient-to-r from-[#97A7D3]/25 via-[#97A7D3]/10 to-[#DFE6E9] md:h-36 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(223,230,233,.24), rgba(223,230,233,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+          <div className={`profile-banner relative h-40 overflow-hidden bg-gradient-to-r from-[#97A7D3]/25 via-[#97A7D3]/10 to-[#DFE6E9] md:h-52 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(223,230,233,.24), rgba(223,230,233,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
             {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
           </div>
 
@@ -303,7 +311,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold md:text-2xl">{displayName}</h1>
+                <h1 className="text-xl font-bold md:text-2xl" style={{ color: user.profileNameColor || undefined, fontFamily: user.profileNameFont === 'serif' ? 'Georgia,serif' : user.profileNameFont === 'mono' ? 'monospace' : user.profileNameFont === 'rounded' ? 'ui-rounded,system-ui,sans-serif' : undefined }}>{displayName}</h1>
                 {visibleRoles.map(role => {
                   const meta = ROLE_META[role] ?? { label: role, Icon: User }
                   const RoleIcon = meta.Icon
@@ -381,6 +389,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                 userId={user.id}
                 followersCount={user.followersCount}
                 followingCount={user.followingCount}
+                likesCount={user._count.postLikes}
+                username={user.username}
               />
             </div>
 
@@ -596,6 +606,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         </section>}
       </div>
     </main>
+    </>
   )
 }
 
