@@ -212,7 +212,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       })
     : []
 
-  const allowedTabs = ['posts', 'series', 'shared', 'liked', 'favorites'] as const
+  const allowedTabs = ['posts', 'series', 'shared', 'liked', 'favorites', 'private'] as const
   const allowedFilters = ['all', 'photos', 'text', 'mixed'] as const
   const requestedFilter = query.filter?.toLowerCase() || 'all'
   const activeFilter = allowedFilters.includes(requestedFilter as typeof allowedFilters[number]) ? requestedFilter : 'all'
@@ -222,8 +222,10 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     : 'posts'
   const canSeeFavorites = isOwner
   const canSeeProfilePosts = isOwner || !hasBlock
-  const postWhere: Prisma.PostWhereInput = activeTab === 'liked'
-    ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
+  const postWhere: Prisma.PostWhereInput = activeTab === 'private' && isOwner
+    ? { userId: user.id, visibility: 'PRIVATE' }
+    : activeTab === 'liked'
+      ? { likes: { some: { userId: user.id } }, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
     : activeTab === 'favorites' && canSeeFavorites
       ? { bookmarks: { some: { userId: user.id } }, visibility: isOwner ? { in: ['PUBLIC', 'FOLLOWERS', 'PRIVATE'] } : 'PUBLIC' }
       : activeTab === 'shared'
@@ -428,7 +430,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               ['series', 'Series'],
               ['shared', 'Dibagikan'],
               ['liked', 'Disukai'],
-              ...(canSeeFavorites ? [['favorites', 'Favorit']] : []),
+              ...(canSeeFavorites ? [['favorites', 'Favorit'], ['private', 'Pribadi']] : []),
             ].map(([tab, label]) => (
               <Link
                 key={tab}
