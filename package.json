@@ -11,13 +11,18 @@
     "prisma:validate": "prisma validate",
     "prisma:format": "prisma format",
     "prisma:studio": "prisma studio",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.7.4",
+    "@opennextjs/cloudflare": "1.21.1",
     "@prisma/client": "5.14.0",
     "@aws-sdk/client-s3": "^3.399.0",
     "@aws-sdk/s3-request-presigner": "^3.399.0",
@@ -46,6 +51,7 @@
     "@types/bcryptjs": "2.4.2",
     "eslint": "8.57.1",
     "eslint-config-next": "15.5.31",
-    "vitest": "2.1.9"
+    "vitest": "2.1.9",
+    "wrangler": "4.177.0"
   }
 }
