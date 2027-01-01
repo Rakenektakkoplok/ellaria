@@ -31,6 +31,7 @@ import BlockUserButton from '@/components/profile/BlockUserButton'
 import FollowStats from '@/components/profile/FollowStats'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import ProfileViewTracker from '@/components/profile/ProfileViewTracker'
+import ProfileHighlights from '@/components/profile/ProfileHighlights'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -74,7 +75,6 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       followingCount: true,
       createdAt: true,
       _count: { select: { postLikes: true } },
-      badges: { select: { badge: { select: { name: true, category: true } } } },
       badges: { select: { badge: { select: { name: true, category: true } } } },
       creatorProfile: {
         select: { id: true, displayName: true, bio: true },
@@ -319,6 +319,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl" style={{ color: user.profileNameColor || undefined, fontFamily: user.profileNameFont === 'serif' ? 'Georgia,serif' : user.profileNameFont === 'mono' ? 'monospace' : user.profileNameFont === 'rounded' ? 'ui-rounded,system-ui,sans-serif' : undefined }}>{displayName}</h1>
+                {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
                 {visibleRoles.map(role => {
                   const meta = ROLE_META[role] ?? { label: role, Icon: User }
                   const RoleIcon = meta.Icon
@@ -417,6 +418,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             </div>
           </div>
         </section>
+
+        <ProfileHighlights username={user.username} isOwner={isOwner} />
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-sm shadow-black/10">
           <nav aria-label="Konten profil" className="flex gap-1 overflow-x-auto border-b border-[#97A7D3]/35 px-2 [scrollbar-width:none]">

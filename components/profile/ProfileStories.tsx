@@ -122,15 +122,15 @@ export default function ProfileStories({
     if (!isOwner) return null
 
     return (
-      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4">
+      <section className="mt-7 rounded-2xl border border-[#97A7D3]/10 bg-white/75 p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">Story</h2>
-            <p className="mt-1 text-xs text-white/45">Belum ada Story aktif.</p>
+            <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
+            <p className="mt-1 text-xs text-[#7180a0]">Belum ada Story aktif.</p>
           </div>
           <a
             href="/discover/stories/create"
-            className="rounded-xl bg-[#B8CDE2] px-3 py-2 text-xs font-semibold text-[#241d27]"
+            className="rounded-xl bg-[#97A7D3] px-3 py-2 text-xs font-semibold text-[#263653]"
           >
             Buat Story
           </a>
@@ -143,11 +143,11 @@ export default function ProfileStories({
 
   return (
     <>
-      <section className="mt-7 rounded-2xl border border-[#B8CDE2]/10 bg-[#1B2A3D]/65 p-4 backdrop-blur-xl">
+      <section className="mt-7 rounded-2xl border border-[#97A7D3]/10 bg-white/75 p-4 backdrop-blur-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">Story</h2>
-            <p className="mt-1 text-xs text-white/40">
+            <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
+            <p className="mt-1 text-xs text-[#7180a0]">
               {stories.length} Story aktif
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function ProfileStories({
           {isOwner && (
             <a
               href="/settings/story-privacy"
-              className="text-xs text-[#B8CDE2] hover:text-white"
+              className="text-xs text-[#97A7D3] hover:text-[#263653]"
             >
               Atur privasi
             </a>
@@ -169,10 +169,10 @@ export default function ProfileStories({
               type="button"
               onClick={() => void openStory(index)}
               aria-label={`Buka Story ${index + 1} dari ${stories.length}`}
-              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2] focus-visible:ring-offset-4 focus-visible:ring-offset-[#1B2A3D]"
+              className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#97A7D3] focus-visible:ring-offset-4 focus-visible:ring-offset-white"
             >
-              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#B8CDE2] p-1">
-                <span className="block h-full w-full overflow-hidden rounded-full bg-[#302331]">
+              <span className="h-[68px] w-[68px] rounded-full border-2 border-[#97A7D3] p-1">
+                <span className="block h-full w-full overflow-hidden rounded-full bg-[#DFE6E9]">
                   {story.mediaType === 'VIDEO' ? (
                     <video
                       src={story.mediaUrl}
@@ -189,10 +189,10 @@ export default function ProfileStories({
                   )}
                 </span>
               </span>
-              <span className="max-w-full truncate text-[11px] text-white/75">
+              <span className="max-w-full truncate text-[11px] text-[#52638E]">
                 {story.caption?.trim() || 'Story'}
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] text-white/35">
+              <span className="inline-flex items-center gap-1 text-[10px] text-[#7180a0]">
                 {story.visibility === 'PRIVATE' ? (
                   <Lock size={10} />
                 ) : story.visibility === 'FOLLOWERS' ? (
@@ -214,7 +214,7 @@ export default function ProfileStories({
             role="dialog"
             aria-modal="true"
             aria-label={`Story dari ${activeStory.user.displayName || activeStory.user.username}`}
-            className="relative flex h-[min(88vh,780px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#302331]"
+            className="relative flex h-[min(88vh,780px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#DFE6E9]"
             onClick={event => event.stopPropagation()}
           >
             <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/75 to-transparent p-4">
@@ -231,10 +231,10 @@ export default function ProfileStories({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-white">
+                  <p className="truncate text-xs font-semibold text-[#263653]">
                     {activeStory.user.displayName || activeStory.user.username}
                   </p>
-                  <p className="text-[10px] text-white/55">
+                  <p className="text-[10px] text-[#263653]/55">
                     {new Date(activeStory.createdAt).toLocaleString('id-ID')}
                   </p>
                 </div>
@@ -243,7 +243,7 @@ export default function ProfileStories({
                 type="button"
                 onClick={closeStory}
                 aria-label="Tutup Story"
-                className="rounded-full bg-black/30 p-2 text-white"
+                className="rounded-full bg-black/30 p-2 text-[#263653]"
               >
                 <X size={19} />
               </button>
@@ -269,18 +269,18 @@ export default function ProfileStories({
             </div>
 
             {activeStory.caption && (
-              <p className="bg-[#302331] px-4 py-3 text-sm leading-6 text-white/85">
+              <p className="bg-[#DFE6E9] px-4 py-3 text-sm leading-6 text-[#263653]/85">
                 {activeStory.caption}
               </p>
             )}
 
             <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
-              <span className="inline-flex items-center gap-2 text-xs text-white/50">
+              <span className="inline-flex items-center gap-2 text-xs text-[#263653]/50">
                 <Eye size={14} />
                 {viewCounts[activeStory.id] ?? activeStory._count.views} tayangan
                 {loadingView ? ' · Memuat' : ''}
               </span>
-              <span className="text-[10px] text-white/35">
+              <span className="text-[10px] text-[#7180a0]">
                 {privacyLabels[activeStory.visibility]}
               </span>
             </div>
@@ -291,7 +291,7 @@ export default function ProfileStories({
                   type="button"
                   onClick={() => moveStory(-1)}
                   aria-label="Story sebelumnya"
-                  className="pointer-events-auto rounded-full bg-black/45 p-2 text-white"
+                  className="pointer-events-auto rounded-full bg-black/45 p-2 text-[#263653]"
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -299,7 +299,7 @@ export default function ProfileStories({
                   type="button"
                   onClick={() => moveStory(1)}
                   aria-label="Story berikutnya"
-                  className="pointer-events-auto rounded-full bg-black/45 p-2 text-white"
+                  className="pointer-events-auto rounded-full bg-black/45 p-2 text-[#263653]"
                 >
                   <ChevronRight size={20} />
                 </button>

@@ -28,7 +28,7 @@ export default function ShareProfileButton({ username }: { username: string }) {
   }
 
   return (
-    <button type="button" onClick={() => void shareProfile()} className="inline-flex items-center gap-2 rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/10 px-3 py-2 text-xs font-semibold text-[#DCE7F2] transition hover:bg-[#B8CDE2]/15" aria-label="Bagikan profil">
+    <button type="button" onClick={() => void shareProfile()} className="inline-flex items-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-white/75 px-3 py-2 text-xs font-semibold text-[#263653] transition hover:bg-[#97A7D3]/20" aria-label="Bagikan profil">
       {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
       {copied ? 'Tautan disalin' : 'Bagikan profil'}
     </button>

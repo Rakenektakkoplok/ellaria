@@ -7,6 +7,7 @@ import { prisma } from '@/lib/db/prisma'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import FollowStats from '@/components/profile/FollowStats'
 import ProfileStories from '@/components/profile/ProfileStories'
+import ProfileHighlights from '@/components/profile/ProfileHighlights'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,7 @@ export default async function ProfilePage() {
  const session=await getServerSession(authOptions)
  if(!session?.user?.id) redirect('/login')
  const user=await prisma.user.findUnique({where:{id:session.user.id},select:{
-  id:true,displayName:true,username:true,avatar:true,coverImage:true,bio:true,role:true,userRoles:{select:{role:true}},coins:true,exp:true,level:true,followersCount:true,followingCount:true,profileNameColor:true,profileNameFont:true,profileVerifiedBadgeColor:true,
+  id:true,displayName:true,username:true,avatar:true,coverImage:true,bio:true,role:true,userRoles:{select:{role:true}},coins:true,exp:true,level:true,followersCount:true,followingCount:true,profileNameColor:true,profileNameFont:true,profileRoleIcon:true,profileVerifiedBadgeColor:true,
   titles:{where:{isActive:true},select:{title:{select:{id:true,name:true,color:true}}},take:1},
   frames:{where:{isActive:true},select:{frame:{select:{image:true,name:true}}},take:1},
   profileBanners:{where:{isActive:true},select:{banner:{select:{image:true}}},take:1},
@@ -86,6 +87,7 @@ export default async function ProfilePage() {
    </div>
   </div>
   <div id="my-profile-stories" className="mx-auto max-w-4xl"><ProfileStories stories={profileStories.map(story=>({...story,createdAt:story.createdAt.toISOString()}))} isOwner/></div>
+  <ProfileHighlights username={user.username} isOwner />
   <nav aria-label="Navigasi konten profil" className="mx-auto mt-4 flex max-w-4xl gap-1 overflow-x-auto rounded-xl border border-[#97A7D3]/35 bg-white/80 p-1.5 [scrollbar-width:none]">
    {tabs.map(([label,href,Icon])=><Link key={label} href={href} title={label} className="flex min-w-[74px] shrink-0 flex-col items-center gap-1 rounded-lg px-3 py-2 text-[#536A9F] hover:bg-[#97A7D3]/15"><Icon className="h-5 w-5"/><span className="text-[9px] font-medium">{label}</span></Link>)}
   </nav>
