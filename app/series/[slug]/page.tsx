@@ -271,7 +271,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
           </div>
         </section>
 
-        <section className="mt-4 rounded-2xl border border-white/70 bg-white/55 p-4 shadow-[0_8px_28px_rgba(38,54,83,.07)] backdrop-blur-2xl sm:p-5">
+        <section className="series-detail-panel mt-4 rounded-[22px] p-4 shadow-[0_8px_28px_rgba(38,54,83,.07)] backdrop-blur-2xl sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-ellaria-title text-lg font-bold text-[#263653]">Sinopsis</h2>
             <span className="rounded-full border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2.5 py-1 text-[9px] font-semibold text-[#34496f]">Tentang cerita</span>
