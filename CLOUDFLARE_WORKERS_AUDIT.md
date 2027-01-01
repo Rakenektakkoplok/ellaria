@@ -33,15 +33,25 @@ Therefore, adding a driver adapter to the existing singleton without refactoring
 
 There is also an open, reported OpenNext issue describing Hyperdrive socket/proxy failures when `pg` / `@prisma/adapter-pg` is bundled by OpenNext. This must be reproduced or otherwise resolved in an isolated preview before relying on Hyperdrive for production traffic.
 
+## Expanded source inventory (static inspection)
+
+The branch tree contains 170 files under `app/api/`. All 170 route/router source files were inspected for imports of the Prisma singleton, NextAuth configuration/session helpers, Prisma runtime types, and shared database-backed services. The inspection found direct singleton imports across a broad spread of route groups, including admin, creator, coins, comments, community, messaging, posts, profiles, reading, sharing, stories, translator, VIP, storage, and user settings. A number of these routes also call `getServerSession(authOptions)`, so the migration cannot be limited to data-access modules.
+
+The `lib/` source inventory also confirms shared singleton imports in the service layer. Transaction-using services include wallet, leaderboard, messaging streak, missions, payments, brute-force protection, and VIP logic. These need to preserve transaction-client semantics and isolation during any request-scoped refactor.
+
+The auth configuration is especially sensitive: `lib/auth/auth.ts` constructs `PrismaAdapter(prisma)` at module initialization and the CredentialsProvider callbacks query and update users through that same module-global client. The NextAuth route simply creates one handler from the shared `authOptions`. The application uses JWT sessions, but credentials authorization and JWT refresh still require database access. A Cloudflare-safe database provider must account for these callbacks and the adapter lifecycle rather than assuming middleware is the only auth database touchpoint.
+
+The current migration guard in `scripts/deploy-migrations.cjs` explicitly exits without running migrations whenever `VERCEL` is not set. This means the existing Cloudflare build path will skip migrations, as intended. No migration files or schema definitions were changed.
+
 ## Additional runtime compatibility areas still requiring review
 
 The repository tree contains 446 files. In addition to Prisma, the application uses runtime integrations that need explicit Worker validation, including:
 
-- Node.js crypto imports in payment-related services
-- Redis via `ioredis`
+- Node.js crypto imports in payment-related services (including `node:crypto` use in manual payment and payment services)
+- Redis via `ioredis` (currently instantiated at module load when `REDIS_URL` is present; compatibility and connection lifecycle are unverified)
 - Ably server-side realtime integration
-- AWS S3 SDK and custom storage providers (including R2/B2/Cloudinary)
-- Image processing and `sharp`
+- AWS S3 SDK and custom storage providers (including R2/B2/Cloudinary); storage provider selection is also cached in a module-global singleton
+- Image processing and `sharp` (native image processing needs a Worker-compatible replacement or a confirmed compatible remote processing path)
 - NextAuth 4 middleware and route handlers
 - Environment-variable access across payment and storage services
 
