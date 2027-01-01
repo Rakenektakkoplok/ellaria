@@ -502,7 +502,7 @@ export default function StoryArchivePage() {
 
                       <button
                         type="button"
-                        onClick={() => void republishStory(story)
+                        onClick={() => void republishStory(story)}
                         disabled={isBusy}
                         className="flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#97A7D3]/20 bg-[#97A7D3]/[0.08] px-2 py-2 text-[10px] font-semibold text-[#263653] transition hover:bg-[#97A7D3]/15 disabled:opacity-40"
                       >
