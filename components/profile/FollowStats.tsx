@@ -1,115 +1,12 @@
-'use client'
-
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { Users, X } from 'lucide-react'
+import { Heart, Users } from 'lucide-react'
 
-type ProfileUser = {
-  id: string
-  username: string
-  displayName: string | null
-  avatar: string | null
-}
-
-export default function FollowStats({
-  userId,
-  followersCount,
-  followingCount,
-}: {
-  userId: string
-  followersCount: number
-  followingCount: number
-}) {
-  const [list, setList] = useState<'followers' | 'following' | null>(null)
-  const [users, setUsers] = useState<ProfileUser[]>([])
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-  const requestId = useRef(0)
-
-  function closeList() {
-    requestId.current += 1
-    setList(null)
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    if (!list) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') closeList()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [list])
-
-  async function openList(next: 'followers' | 'following') {
-    const currentRequest = ++requestId.current
-    setList(next)
-    setUsers([])
-    setMessage('')
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/follow?userId=${encodeURIComponent(userId)}&list=${next}`, { cache: 'no-store' })
-      const result = await response.json().catch(() => null)
-      if (currentRequest !== requestId.current) return
-      if (!response.ok || !result?.success) {
-        setMessage(result?.message || 'Daftar belum bisa dimuat.')
-      } else {
-        const nextUsers = Array.isArray(result.users) ? result.users : []
-        setUsers(nextUsers)
-        if (!nextUsers.length) setMessage('Belum ada akun untuk ditampilkan.')
-      }
-    } catch {
-      if (currentRequest === requestId.current) setMessage('Koneksi bermasalah. Coba lagi.')
-    } finally {
-      if (currentRequest === requestId.current) setLoading(false)
-    }
-  }
-
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => void openList('following')} className="rounded-2xl border border-[#B8CDE2]/10 bg-[#172536]/65 p-4 text-left transition hover:border-[#B8CDE2]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2]">
-          <div className="flex items-center gap-2 text-[#B8CDE2]/80"><Users className="h-3.5 w-3.5" /><span className="text-xs text-white/45">Following</span></div>
-          <p className="mt-2 text-xl font-bold text-white">{followingCount.toLocaleString('id-ID')}</p>
-        </button>
-        <button type="button" onClick={() => void openList('followers')} className="rounded-2xl border border-[#B8CDE2]/10 bg-[#172536]/65 p-4 text-left transition hover:border-[#B8CDE2]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2]">
-          <div className="flex items-center gap-2 text-[#B8CDE2]/80"><Users className="h-3.5 w-3.5" /><span className="text-xs text-white/45">Followers</span></div>
-          <p className="mt-2 text-xl font-bold text-white">{followersCount.toLocaleString('id-ID')}</p>
-        </button>
-      </div>
-
-      {list && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeList() }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="follow-list-title" className="max-h-[78vh] w-full max-w-md overflow-hidden rounded-t-2xl border border-[#B8CDE2]/20 bg-[#302331] shadow-2xl sm:rounded-2xl">
-            <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <h2 id="follow-list-title" className="font-semibold text-[#f6d9e7]">{list === 'followers' ? 'Followers' : 'Following'}</h2>
-              <button type="button" onClick={closeList} aria-label="Tutup daftar" className="rounded-lg p-2 text-white/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2]"><X className="h-4 w-4" /></button>
-            </header>
-            <div className="max-h-[65vh] overflow-y-auto p-3" aria-live="polite">
-              {loading ? <p className="py-8 text-center text-sm text-white/50">Memuat daftar...</p> : message ? <p className="py-8 text-center text-sm text-white/50">{message}</p> : (
-                <ul className="space-y-1">
-                  {users.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/profile/${encodeURIComponent(item.username)}`} onClick={closeList} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8CDE2]">
-                        {item.avatar ? <img src={item.avatar} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#B8CDE2]/15 font-semibold text-[#DCE7F2]">{item.username.slice(0, 1).toUpperCase()}</span>}
-                        <span className="min-w-0"><span className="block truncate text-sm font-semibold text-white/85">{item.displayName || item.username}</span><span className="block truncate text-xs text-white/40">@{item.username}</span></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
-    </>
-  )
+export default function FollowStats({ userId, followersCount, followingCount, likesCount = 0, username }: { userId: string; followersCount: number; followingCount: number; likesCount?: number; username?: string }) {
+  const base = username ? `/profile/${encodeURIComponent(username)}/connections` : `/profile/connections?userId=${encodeURIComponent(userId)}`
+  const rows = [
+    { label: 'Following', value: followingCount, href: `${base}?tab=following`, Icon: Users },
+    { label: 'Followers', value: followersCount, href: `${base}?tab=followers`, Icon: Users },
+    { label: 'Suka dari postingan', value: likesCount, href: username ? `/profile/${encodeURIComponent(username)}?tab=liked` : '#', Icon: Heart },
+  ]
+  return <div className="grid gap-1.5">{rows.map(({ label, value, href, Icon }) => <Link key={label} href={href} className="flex items-center justify-between rounded-xl border border-[#97A7D3]/25 bg-white/65 px-3.5 py-2.5 transition hover:border-[#97A7D3]/55 hover:bg-[#97A7D3]/10"><span className="flex items-center gap-2 text-xs font-medium text-[#52638E]"><Icon className="h-3.5 w-3.5" />{label}</span><span className="text-sm font-bold text-[#263653]">{value.toLocaleString('id-ID')}</span></Link>)}</div>
 }

@@ -34,6 +34,10 @@ model User {
   avatar         String?
   coverImage     String?
   bio            String?
+  profileNameColor String?
+  profileNameFont String?
+  profileRoleIcon String? @default("default")
+  profileVerifiedBadgeColor String?
   role           Role     @default(USER)
   coins          Int      @default(0)
   exp            Int      @default(0)
@@ -52,6 +56,8 @@ model User {
   blocksReceived UserBlock[] @relation("UserBlocksReceived")
 
   stories       Story[]
+  profileViewsMade ProfileView[] @relation("ProfileViewActor")
+  profileViewsReceived ProfileView[] @relation("ProfileViewOwner")
   storySaves    StorySave[]
   storyViews    StoryView[]
 
@@ -1570,4 +1576,19 @@ model UserChatBubble {
 
   @@unique([userId, bubbleId])
   @@index([userId, awardedAt])
+}
+
+
+model ProfileView {
+  id            String   @id @default(cuid())
+  profileId     String
+  viewerId      String
+  lastVisitedAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  profile User @relation("ProfileViewOwner", fields: [profileId], references: [id], onDelete: Cascade)
+  viewer  User @relation("ProfileViewActor", fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, viewerId])
+  @@index([profileId, lastVisitedAt])
 }
