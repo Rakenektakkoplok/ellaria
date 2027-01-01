@@ -61,7 +61,7 @@ export default function DiscoverPage() {
   }, [loadHighlights])
 
   return (
-    <main className="min-h-screen bg-[#DFE6E9] text-[#26364B]">
+    <main className="ellaria-discover-page min-h-screen bg-[#DFE6E9] text-[#26364B]">
       <div className="mx-auto w-full max-w-5xl space-y-5 px-3 pb-28 pt-4 sm:px-5 sm:pt-6">
         <header className="rounded-2xl border border-[#97A7D3]/45 bg-gradient-to-br from-white via-[#F7F9FC] to-[#E7ECF5] p-4 shadow-[0_8px_28px_rgba(73,91,126,0.09)] sm:p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7185B8]">Explore Ellaria</p>
@@ -78,9 +78,7 @@ export default function DiscoverPage() {
             <div>
               <label htmlFor="discover-search" className="block text-sm font-bold text-[#2D3D56]">Search</label>
               <p className="mb-2 mt-1 text-[11px] leading-4 text-[#748198]">Cari komik, kreator, genre, atau pengguna.</p>
-              <div className="flex items-center rounded-lg border border-[#D8DFEC] bg-[#F7F9FC] px-2.5 focus-within:border-[#97A7D3]">
-                <input id="discover-search" type="search" name="q" placeholder="Mulai mencari..." className="h-9 min-w-0 w-full bg-transparent text-xs text-[#26364B] outline-none placeholder:text-[#98A3B5]" />
-              </div>
+              <input id="discover-search" type="search" name="q" placeholder="Mulai mencari..." className="h-9 min-w-0 w-full appearance-none rounded-none border-0 border-b border-[#D8DFEC] bg-transparent px-0 text-xs text-[#26364B] shadow-none outline-none ring-0 placeholder:text-[#98A3B5] focus:border-[#7185B8] focus:outline-none focus:ring-0" />
             </div>
           </form>
 
@@ -125,6 +123,35 @@ export default function DiscoverPage() {
           ) : <div className="rounded-2xl border border-[#97A7D3]/30 bg-white p-5 text-center text-xs text-[#748198]">Belum ada postingan populer.</div>}
         </section>
       </div>
+      <style jsx global>{`
+        html:has(.ellaria-discover-page),
+        body:has(.ellaria-discover-page) {
+          background: #DFE6E9 !important;
+          color-scheme: light;
+        }
+        body:has(.ellaria-discover-page) { color: #26364B !important; }
+        main.ellaria-discover-page {
+          background:
+            radial-gradient(ellipse at 12% 0%, rgba(151,167,211,.28), transparent 34rem),
+            radial-gradient(ellipse at 88% 30%, rgba(255,255,255,.72), transparent 30rem),
+            linear-gradient(180deg, #DFE6E9 0%, #E9EEF2 55%, #DFE6E9 100%) !important;
+          color: #26364B !important;
+        }
+        main.ellaria-discover-page input[type="search"] {
+          appearance: none;
+          -webkit-appearance: none;
+          border-radius: 0;
+          background: transparent !important;
+          box-shadow: none !important;
+          outline: none;
+        }
+        main.ellaria-discover-page input[type="search"]::-webkit-search-decoration,
+        main.ellaria-discover-page input[type="search"]::-webkit-search-cancel-button,
+        main.ellaria-discover-page input[type="search"]::-webkit-search-results-button,
+        main.ellaria-discover-page input[type="search"]::-webkit-search-results-decoration {
+          display: none;
+        }
+      `}</style>
     </main>
   )
 }
