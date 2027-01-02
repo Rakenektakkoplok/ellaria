@@ -56,6 +56,10 @@ export class WatermarkService {
     return key.toLowerCase().endsWith('.gif') ? 'image/webp' : getImageFormatFromKey(key)
   }
 
+  static getOutputMimeTypeFromBuffer(buffer: Buffer): string {
+    return getImageFormat(buffer)
+  }
+
   static generateWatermarkText(userId: string, username: string, timestamp: number): string {
     const date = new Date(timestamp).toLocaleString('id-ID', {
       timeZone: 'Asia/Jakarta',
