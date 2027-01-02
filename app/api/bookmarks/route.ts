@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -11,8 +11,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -24,14 +25,14 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
       )
     }
 
-    const bookmarks = await prisma.bookmark.findMany({
+    const bookmarks = await db.bookmark.findMany({
       where: {
         userId: session.user.id,
         series: {
@@ -72,11 +73,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -88,7 +91,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
@@ -116,7 +119,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         id: seriesId,
         published: true,
@@ -135,7 +138,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existingBookmark = await prisma.bookmark.findUnique({
+    const existingBookmark = await db.bookmark.findUnique({
       where: {
         userId_seriesId: {
           userId: session.user.id,
@@ -145,7 +148,7 @@ export async function POST(req: Request) {
       select: { id: true },
     })
 
-    const bookmark = await prisma.bookmark.upsert({
+    const bookmark = await db.bookmark.upsert({
       where: {
         userId_seriesId: {
           userId: session.user.id,
@@ -177,11 +180,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -193,7 +198,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses bookmark.' },
         { status: 403 }
@@ -213,7 +218,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const deleted = await prisma.bookmark.deleteMany({
+    const deleted = await db.bookmark.deleteMany({
       where: {
         userId: session.user.id,
         seriesId,
@@ -236,4 +241,5 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
