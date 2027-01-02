@@ -21,7 +21,14 @@ export async function withRuntimePrisma<T>(
 
   try {
     cloudflareContext = await getCloudflareContext({ async: true })
-  } catch {
+  } catch (error) {
+    const isVercelRuntime = process.env.VERCEL === '1' || process.env.VERCEL === 'true'
+    if (!isVercelRuntime) {
+      // Never hide a missing Worker request context by falling back to a
+      // module-global Node client inside Cloudflare.
+      throw error
+    }
+
     const { prisma } = await import('./prisma')
     return operation(prisma)
   }
