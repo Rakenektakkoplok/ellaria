@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 import { updateConversationStreak } from '@/lib/messages/streak'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -25,10 +25,11 @@ function response(body: Record<string, unknown>, status = 200) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const senderId = session?.user?.id
 
     if (!senderId) {
@@ -85,11 +86,11 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const [sender, story] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: senderId },
         select: { id: true, isBanned: true },
       }),
-      prisma.story.findUnique({
+      db.story.findUnique({
         where: { id: storyId },
         select: {
           id: true,
@@ -144,7 +145,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     if (story.visibility === 'FOLLOWERS') {
-      const follows = await prisma.follow.findFirst({
+      const follows = await db.follow.findFirst({
         where: {
           followerId: senderId,
           followingId: story.userId,
@@ -160,7 +161,7 @@ export async function POST(req: Request, { params }: Context) {
       }
     }
 
-    const blocked = await prisma.userBlock.findFirst({
+    const blocked = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: senderId, blockedId: story.userId },
@@ -177,7 +178,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const conversation = await prisma.$transaction(
+    const conversation = await db.$transaction(
       async (tx) => {
         const existing = await tx.conversation.findFirst({
           where: {
@@ -237,7 +238,7 @@ export async function POST(req: Request, { params }: Context) {
       }
     )
 
-    const message = await prisma.$transaction(async (tx) => {
+    const message = await db.$transaction(async (tx) => {
       const currentSender = await tx.user.findUnique({
         where: { id: senderId },
         select: { isBanned: true },
@@ -385,7 +386,7 @@ export async function POST(req: Request, { params }: Context) {
         conversationId: conversation.id,
         senderId,
         messageId: message.id,
-      })
+      }, db)
 
       if (streak.streakUpdated) {
         await publishConversationEvent(
@@ -463,5 +464,6 @@ export async function POST(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
