@@ -1,0 +1,61 @@
+# Cloudflare Prisma runtime decision
+
+Date: 2027-01-02  
+Applies to: `feature/cloudflare-workers-compat`  
+Status: architecture decision; implementation not yet started
+
+## Decision
+
+For the first Cloudflare-compatible migration, keep the Prisma 7 `prisma-client-js` generator and use the OpenNext Cloudflare adapter's Prisma compatibility patch. Do **not** switch this Next.js 15 application to the Prisma 7 `prisma-client` generator yet.
+
+Reasons:
+
+1. The repository currently uses Next.js 15.5.31 and OpenNext Cloudflare 1.21.2.
+2. OpenNext's current database guide says Prisma 7's `prisma-client` generator emits a Worker-compatible WASM client, but Next.js 15's default webpack build cannot bundle its WASM module; the guide recommends `next build --turbopack` for that generator.
+3. The same OpenNext guide explicitly documents the legacy `prisma-client-js` generator as still available in Prisma 7. It must have no custom output path so OpenNext can patch the generated client. OpenNext 1.20.15 and later handles the package build target without a custom Next config change.
+4. Keeping `prisma-client-js` avoids a broad generated-import rewrite across the application's existing `@prisma/client` imports. It is a lower-risk bridge for the current Next.js 15 stack.
+
+This is a deliberate compatibility choice, not a recommendation for new applications. Revisit the new `prisma-client` generator when Ellaria upgrades to a compatible Next.js/Turbopack build path.
+
+## Prisma 7 package and adapter requirements
+
+- Pin `prisma` and `@prisma/client` to the same exact Prisma 7 patch release.
+- Add a matching `@prisma/adapter-pg` and `pg` version. Cloudflare Hyperdrive requires `pg >= 8.16.3`.
+- Add matching TypeScript types for `pg` only if required by the selected package metadata.
+- Prisma 7 PostgreSQL clients must be constructed with a driver adapter; `new PrismaClient()` without one is no longer valid.
+- Do not install or upgrade packages until exact peer dependencies and the Vercel Node pool behavior have been reviewed.
+- Keep the existing Prisma migration history and schema models. Prisma 7 moves CLI connection configuration to `prisma.config.ts`; preserve pooled runtime URL versus unpooled migration URL semantics and the existing Vercel-only migration guard.
+
+## Runtime provider contract
+
+- Vercel keeps its existing warm Node.js Prisma singleton and current connection budget.
+- Cloudflare must create a new adapter-backed Prisma client per request/render scope using OpenNext `getCloudflareContext()` and `env.HYPERDRIVE.connectionString`.
+- A Cloudflare request-bound Prisma client or its underlying pool must never be stored in module-global state.
+- React `cache()` may memoize the client only within the current Server Component render/request, as documented by OpenNext.
+- Static/SSG access must use `getCloudflareContext({ async: true })`; it must not accidentally capture build-time bindings when request-time values are required.
+- The Hyperdrive pool is shared infrastructure. The Worker-side `pg` pool/client must be configured for one-use request lifecycle (OpenNext's documented example uses `maxUses: 1`).
+- Define and implement an explicit cleanup strategy consistent with the selected adapter and request lifecycle. Prisma's Worker guide demonstrates `ctx.waitUntil(prisma.$disconnect())`; OpenNext's per-request examples use request-scoped clients and do not put them in a global singleton. Do not disconnect before all awaited transaction/query work has completed.
+- All callers, including API routes, server components, server actions, NextAuth callbacks, and shared services, must resolve the correct runtime client. A partial conversion that leaves Worker code silently using the Vercel singleton is not acceptable.
+- Transaction clients must be passed through nested service calls. Never start a nested transaction accidentally or break advisory-lock connection affinity.
+
+## Next.js 15 build constraint
+
+The OpenNext guide documents that the Prisma 7 `prisma-client` generator's WASM output requires Turbopack on Next.js 15; webpack fails to parse the generated WASM module. Therefore, do not switch the current application to that generator until the build pipeline is intentionally changed and both Vercel and Cloudflare build paths are reviewed. The `prisma-client-js` path is the selected initial compatibility route for this repository.
+
+## Required source migration before enabling Cloudflare database access
+
+1. Upgrade Prisma 5 to Prisma 7 in a controlled migration; Prisma 6 is not a deployment target.
+2. Add the Prisma PostgreSQL adapter and supported `pg` driver.
+3. Introduce a typed runtime-aware DB provider without breaking the Vercel singleton.
+4. Convert all database call sites so each request uses the request-scoped Worker client on Cloudflare.
+5. Migrate auth, transaction-sensitive services, API routes, pages, metadata, and background tasks as complete call graphs.
+6. Preserve wallet/ledger atomicity, mission rewards, VIP/leaderboard rewards, streak Serializable retries, payment settlement, and brute-force advisory locks.
+7. Only after the source migration is complete and reviewed, request authorization for build/test/typecheck and isolated Cloudflare preview. Do not deploy or cut over production as part of this work.
+
+## References
+
+- OpenNext database and Prisma compatibility guide: https://opennext.js.org/cloudflare/howtos/db
+- Prisma ORM 7 Cloudflare Workers guide: https://www.prisma.io/docs/orm/v7/prisma-client/deployment/edge/deploy-to-cloudflare
+- Prisma ORM 7 generator reference: https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
+- Cloudflare Hyperdrive PostgreSQL driver requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
+- OpenNext bindings and request/static context: https://opennext.js.org/cloudflare/bindings
