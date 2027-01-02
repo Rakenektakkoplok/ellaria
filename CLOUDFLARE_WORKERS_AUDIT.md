@@ -379,10 +379,10 @@ The following source-level review was completed after the Prisma/provider audit.
 
 | Integration | Current Worker readiness | Safe next step |
 |---|---|---|
-| Redis | Lazy ioredis TCP client; Worker transport unverified | Preserve fail-open behavior; use uncached fallback on Worker unless a supported HTTP transport is configured |
-| Sharp | Native dependency blocks direct Worker bundling/runtime | Design a Worker image adapter with equivalent semantics; retain Sharp on Vercel |
-| Ably | HTTP transport promising, package runtime unverified | Verify package/runtime behavior and channel publishing in isolated preview |
-| R2/B2 | S3 SDK path unverified in Workerd; no native R2 bucket binding | Verify fetch transport/streaming/presigning without touching stored objects |
+| Redis | Worker HTTPS REST transport is implemented; Node ioredis remains lazy | Configure `REDIS_REST_URL` and `REDIS_REST_TOKEN`; without them, fail open to cache misses |
+| Sharp | Worker chapter watermark path uses the existing `IMAGES` binding; Sharp is dynamically loaded only on Node | Audit remaining image-processing call sites and keep equivalent output/content-type behavior |
+| Ably | Conversation event publishing now uses HTTPS REST with server-only Basic auth | Verify delivery, auth, and retry behavior in isolated Worker verification |
+| R2/B2 | Native R2 bucket adapter and Web Crypto direct-message presigner are implemented; `ELLARIA_BUCKET` binding is still absent | Approve/configure the existing bucket binding and R2 secrets before enabling Worker storage; B2 remains Node-only |
 | NextAuth middleware | JWT-only logic, OpenNext execution unverified | Verify middleware routing and secret/runtime handling |
 | NextAuth DB adapter | Global Prisma at module initialization | Migrate as one auth + provider unit |
 
@@ -412,3 +412,14 @@ The isolate-local in-memory fallback in `lib/security/rate-limit.ts` now avoids 
 Client IP resolution now prefers Cloudflare's `cf-connecting-ip`, then `x-real-ip`, then the first address in `x-forwarded-for`. This improves the Worker-facing header preference while retaining fallback compatibility for the existing Node deployment.
 
 **Security boundary remains unchanged:** the map is isolate-local and is not a distributed rate-limit authority. Limits can diverge across isolates and instances and reset when an isolate is replaced. Authentication, abuse prevention, and other security-critical limits must use a shared atomic provider (for example, a Durable Object) before relying on these limits in Cloudflare production. No Durable Object binding or production routing was added in this pass.
+
+
+## Storage and Direct Message Worker source migration (2027-01-02)
+
+- Storage provider selection no longer statically imports filesystem or AWS SDK modules. The Node providers are dynamically loaded only in Node runtimes; Cloudflare requests resolve the native R2 provider from `env.ELLARIA_BUCKET`.
+- The native R2 provider supports upload, read, protected proof/chapter reads, existence checks, deletion, and paginated listing. Public assets are streamed through the storage route; protected assets retain the existing entitlement, role, owner, wait-unlock, and watermark checks.
+- The storage API now uses the Worker Images binding for chapter watermarking. Sharp is loaded dynamically only for Node/Vercel.
+- Direct Message media upload, verification, deletion, and signed download now use Web Crypto SigV4 against the R2 S3 endpoint on Workers. The existing AWS SDK implementation is isolated in `DirectMessagesUploadNode.ts` for Node/Vercel.
+- The three Direct Message media API routes no longer force Node runtime and pass their request-scoped Prisma client into authorization and persistence.
+- **Not operational yet:** `wrangler.jsonc` still has no `ELLARIA_BUCKET` binding. The source code deliberately does not modify Cloudflare production configuration or secrets. The R2 bucket name and access-key secrets must be confirmed and approved before enabling the Worker storage path.
+- These changes remain unbuilt and untested by instruction; no R2 object has been moved, deleted, or rewritten.
