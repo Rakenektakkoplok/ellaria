@@ -13,7 +13,7 @@ function escapeXml(value: string): string {
   })
 }
 
-function getImageFormat(buffer: Buffer): 'image/jpeg' | 'image/png' | 'image/webp' {
+function getImageFormat(buffer: Buffer): 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif' {
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return 'image/jpeg'
   }
@@ -26,6 +26,8 @@ function getImageFormat(buffer: Buffer): 'image/jpeg' | 'image/png' | 'image/web
       buffer.toString('ascii', 8, 12) === 'WEBP') {
     return 'image/webp'
   }
+  if (buffer.length >= 12 && buffer.toString('ascii', 4, 12).includes('avif')) return 'image/avif'
+  if (buffer.length >= 6 && (buffer.toString('ascii', 0, 6) === 'GIF87a' || buffer.toString('ascii', 0, 6) === 'GIF89a')) return 'image/webp'
   throw new Error('Format gambar chapter tidak didukung untuk watermark.')
 }
 
@@ -40,7 +42,20 @@ type ImagesBinding = {
   text(content: string, options: { color: string; size: number }): ImagesTextHandle
 }
 
+function getImageFormatFromKey(key: string): string {
+  const extension = key.split('.').pop()?.toLowerCase()
+  if (extension === 'jpg' || extension === 'jpeg') return 'image/jpeg'
+  if (extension === 'png') return 'image/png'
+  if (extension === 'webp') return 'image/webp'
+  if (extension === 'avif') return 'image/avif'
+  return 'application/octet-stream'
+}
+
 export class WatermarkService {
+  static getOutputMimeType(key: string): string {
+    return key.toLowerCase().endsWith('.gif') ? 'image/webp' : getImageFormatFromKey(key)
+  }
+
   static generateWatermarkText(userId: string, username: string, timestamp: number): string {
     const date = new Date(timestamp).toLocaleString('id-ID', {
       timeZone: 'Asia/Jakarta',
