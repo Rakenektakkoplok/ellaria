@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       data: {
-        image: `data:image/webp;base64,${watermarkedBase64}`,
+        image: `data:${WatermarkService.getOutputMimeTypeFromBuffer(watermarkedBuffer)};base64,${watermarkedBase64}`,
       },
     })
   } catch (error) {
