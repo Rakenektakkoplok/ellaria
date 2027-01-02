@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Prisma, Role } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function getSeriesSlug(link: string): string | null {
@@ -11,10 +12,10 @@ function getSeriesSlug(link: string): string | null {
   const slug = link.slice(prefix.length)
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null
 }
-async function isPublishedSeriesLink(link: string): Promise<boolean> {
+async function isPublishedSeriesLink(link: string, db: PrismaClient): Promise<boolean> {
   const slug = getSeriesSlug(link)
   if (!slug) return false
-  const series = await prisma.series.findFirst({
+  const series = await db.series.findFirst({
     where: { slug, published: true },
     select: { id: true },
   })
@@ -53,12 +54,12 @@ function isOwnedBannerImage(value: string): boolean {
   }
 }
 
-async function isAdmin(): Promise<boolean> {
-  const session = await getServerSession(authOptions)
+async function isAdmin(db: PrismaClient): Promise<boolean> {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -67,7 +68,7 @@ async function isAdmin(): Promise<boolean> {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return false
 
   const roles = new Set<Role>([
@@ -79,12 +80,13 @@ async function isAdmin(): Promise<boolean> {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const banners = await prisma.banner.findMany({
+    const banners = await db.banner.findMany({
       orderBy: { order: 'asc' },
     })
 
@@ -93,15 +95,17 @@ export async function GET() {
     console.error(error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil banner' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
 
@@ -118,11 +122,11 @@ export async function POST(req: Request) {
     if (!isOwnedBannerImage(image)) {
       return NextResponse.json({ success: false, message: 'Gambar harus berasal dari upload banner resmi Ellaria.' }, { status: 400 })
     }
-    if (!(await isPublishedSeriesLink(link))) {
+    if (!(await isPublishedSeriesLink(link, db))) {
       return NextResponse.json({ success: false, message: 'Pilih series yang sudah dipublikasikan sebagai tujuan banner.' }, { status: 400 })
     }
 
-    const banner = await prisma.$transaction(async (tx) => {
+    const banner = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
       const banner = await tx.banner.create({
         data: {
@@ -155,16 +159,18 @@ export async function POST(req: Request) {
     console.error(error)
     return NextResponse.json({ success: false, message: 'Gagal membuat banner' }, { status: 500 })
   }
+  })
 }
 
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const body = await req.json()
     const id = String(body.id || '').trim()
@@ -199,7 +205,7 @@ export async function PATCH(req: Request) {
     }
     if ('link' in body) {
       const link = String(body.link || '').trim()
-      if (!(await isPublishedSeriesLink(link))) {
+      if (!(await isPublishedSeriesLink(link, db))) {
         return NextResponse.json({ success: false, message: 'Pilih series yang sudah dipublikasikan sebagai tujuan banner.' }, { status: 400 })
       }
       data.link = link
@@ -213,7 +219,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: 'Tidak ada perubahan yang dikirim.' }, { status: 400 })
     }
 
-    const banner = await prisma.$transaction(async (tx) => {
+    const banner = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
       const previous = await tx.banner.findUnique({ where: { id } })
       if (!previous) throw new Error('BANNER_NOT_FOUND')
@@ -243,22 +249,24 @@ export async function PATCH(req: Request) {
     console.error(error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui banner' }, { status: 500 })
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const id = new URL(req.url).searchParams.get('id')?.trim()
     if (!id) {
       return NextResponse.json({ success: false, message: 'ID banner wajib diisi' }, { status: 400 })
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
       const previous = await tx.banner.findUnique({ where: { id } })
       if (!previous) throw new Error('BANNER_NOT_FOUND')
@@ -284,4 +292,5 @@ export async function DELETE(req: Request) {
     console.error(error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus banner' }, { status: 500 })
   }
+  })
 }
