@@ -125,7 +125,7 @@ export async function POST(req: Request) {
     })
 
     if (created.count > 0) {
-      const canNotify = await shouldSendNotification(userId, 'BADGE_EARNED', db)
+      const canNotify = await shouldSendNotification(userId, 'BADGE_EARNED', new Date(), db)
 
       if (canNotify) {
         await db.notification.create({
