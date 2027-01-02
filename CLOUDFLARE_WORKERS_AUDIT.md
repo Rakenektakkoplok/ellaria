@@ -137,3 +137,32 @@ Do not replace `lib/db/prisma.ts` with a request-scoped getter yet. The codebase
 Before changing the singleton, the implementation needs a compile-time-compatible provider contract and a complete call-site migration strategy. The provider must distinguish Vercel from Cloudflare, resolve Cloudflare context at invocation time, and make transaction clients flow explicitly through nested services. The auth path must be handled as part of that same migration rather than as a standalone patch.
 
 This assessment is source-level only. No runtime compatibility is claimed and no build/test/preview/deployment has been run.
+
+
+## Prisma schema and dependency verification (2027-01-02)
+
+The current branch's actual files were re-read at HEAD before recording this section:
+
+- `prisma/schema.prisma` uses `provider = "prisma-client-js"` and has no `previewFeatures = ["driverAdapters"]` declaration.
+- `package.json` pins both `prisma` and `@prisma/client` to `5.14.0`.
+- `package.json` does not currently declare `@prisma/adapter-pg`, `pg`, or `@types/pg`.
+- The current schema includes the standard NextAuth `Account` and `Session` models, but the application is configured for JWT sessions. This does not remove the DB dependencies in Credentials authorization or the JWT callback described above.
+- The existing `lib/db/prisma.ts` singleton applies `connection_limit=1` and `pool_timeout=20` to the Vercel runtime URL. Any dual-runtime provider must preserve that Vercel behavior rather than silently replacing it with pg pool defaults.
+- The current package scripts still use `node scripts/deploy-migrations.cjs && prisma generate && next build` for the normal build, while `cf:build` invokes OpenNext directly. The migration guard must remain unchanged unless a separately reviewed migration workflow is designed.
+
+### Adapter version gate
+
+Prisma's published adapter documentation says PostgreSQL driver-adapter support begins at Prisma 5.4.2, so Prisma 5.14.0 is within the broad supported Prisma range. However, that statement alone does not prove that a specific `@prisma/adapter-pg` release has matching 5.14.0 peer/dependency metadata or that its bundled `pg` version meets Hyperdrive's runtime requirements.
+
+The exact `@prisma/adapter-pg@5.14.0` package pairing and its transitive dependency graph have **not** been verified from the repository or a lockfile. The repository has no lockfile in its current tree, and `pg` is not a direct dependency. Therefore:
+
+1. Do not install the latest adapter package against Prisma 5.14.0.
+2. Before any dependency edit, verify that the exact adapter release exists and inspect its published peer dependencies and transitive `pg` range.
+3. Pin matching Prisma CLI, client, and adapter versions; explicitly include a Hyperdrive-compatible `pg` version if required by that adapter's packaging.
+4. Generate and validate only after the full source migration is complete and the user authorizes the agreed verification stage.
+
+This is a dependency-selection gate, not a reason to upgrade Prisma across the application as part of a Cloudflare-only change. A Prisma major/minor upgrade would affect the Vercel production path and needs its own compatibility review.
+
+### Updated implementation boundary
+
+No Prisma schema, package dependency, lockfile, database provider, auth handler, migration, or runtime code was changed during this review. The safe next implementation unit is still a complete database-provider migration plan and a full call-site map, not a one-file adapter patch.
