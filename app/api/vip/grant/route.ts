@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { VIPService } from '@/lib/vip/vip.service'
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const actor = await prisma.user.findUnique({
+    const actor = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         role: true,
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
       ...(actor?.userRoles.map((item) => item.role) ?? []),
     ])
 
-    const actorActive = await isActiveUser(session.user.id)
+    const actorActive = await isActiveUser(session.user.id, db)
     if (
       !actor ||
       actor.isBanned ||
@@ -72,11 +73,11 @@ export async function POST(req: Request) {
     }
 
     const [user, plan] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: userId },
         select: { id: true },
       }),
-      prisma.vIPPlan.findUnique({
+      db.vIPPlan.findUnique({
         where: { id: planId },
         select: { id: true, isActive: true },
       }),
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const vip = await VIPService.grantVIP(userId, planId, session.user.id)
+    const vip = await VIPService.grantVIP(userId, planId, session.user.id, db)
 
     return NextResponse.json({
       success: true,
@@ -123,4 +124,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
