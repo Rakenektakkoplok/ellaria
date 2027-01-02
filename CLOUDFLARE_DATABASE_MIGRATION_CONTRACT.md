@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 54 API route files. This batch adds:
+The runtime-aware set has expanded to 68 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -323,3 +323,17 @@ Shared service changes:
 - Admin helpers now verify sessions with `createAuthOptions(db)`, query roles using the same client, and retain their existing in-transaction authorization rechecks.
 
 Routes with Node-only storage dependencies or a forced Node runtime have not been moved in this batch. Their Worker compatibility needs a separate implementation rather than a database-only wrapper.
+
+
+## Community and Creator route migration (2027-01-02)
+
+The 68 migrated route files now also include:
+
+- Community directory, join/leave, member management, invitation listing/accept/decline, and message read/send.
+- Creator earnings and genre catalogue.
+- Creator chapter list/create, Novel content read/save, chapter settings read/update, and translation assignment.
+- Admin chapter list/create.
+
+These routes use the request-selected client for their database reads, writes, authorization checks, and existing transactions. Notification preference lookups in community messages and translation assignment receive the same client. Creator chapter settings and chapter creation retain Serializable transactions.
+
+The following are still intentionally blocked from Worker routing because they import the current Node-oriented storage provider: admin payment review/proof verification, chapter deletion, chapter page-image management, and related image workflows. They must be migrated with a Worker-native storage provider, not by simply wrapping their database calls.
