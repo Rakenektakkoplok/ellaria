@@ -1,5 +1,3 @@
-import { randomInt } from 'node:crypto'
-import { prisma } from '@/lib/db/prisma'
 import type { PrismaClient } from '@prisma/client'
 import type {
   PaymentProvider,
@@ -7,11 +5,20 @@ import type {
   PaymentResult,
 } from './PaymentProvider'
 
+function secureRandomInt(min: number, max: number) {
+  const range = max - min
+  if (!Number.isSafeInteger(range) || range <= 0) throw new Error('Invalid random integer range')
+  const ceiling = Math.floor(0x1_0000_0000 / range) * range
+  const value = new Uint32Array(1)
+  do { crypto.getRandomValues(value) } while (value[0] >= ceiling)
+  return min + (value[0] % range)
+}
+
 export class ManualQRISProvider implements PaymentProvider {
   name = 'manual'
   private readonly db: PrismaClient
 
-  constructor(db: PrismaClient = prisma) {
+  constructor(db: PrismaClient) {
     this.db = db
   }
 
@@ -42,7 +49,7 @@ export class ManualQRISProvider implements PaymentProvider {
     let uniqueAmountFound = false
 
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      const candidate = Math.round(params.amount) + randomInt(100, 1000)
+      const candidate = Math.round(params.amount) + secureRandomInt(100, 1000)
 
       try {
         const reserved = await this.db.$transaction(async (tx) => {
