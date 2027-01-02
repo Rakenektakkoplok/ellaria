@@ -67,10 +67,7 @@ async function notifyFollowers(
 
   const eligibleFollowers = await Promise.all(
     followers.map(async (follow) => {
-      const allowed = await shouldSendNotification(
-        follow.followerId,
-        type
-      )
+      const allowed = await shouldSendNotification(follow.followerId, type, new Date(), db)
 
       return allowed ? follow.followerId : null
     })
@@ -376,7 +373,8 @@ export async function PUT(req: Request) {
           publication.type,
           publication.title,
           publication.message,
-          publication.data
+          publication.data,
+          db,
         )
       } catch (notificationError) {
         console.error('CREATOR_PUBLICATION_NOTIFICATION_ERROR:', notificationError)
