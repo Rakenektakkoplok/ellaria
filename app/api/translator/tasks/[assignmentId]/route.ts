@@ -6,6 +6,7 @@ import { createAuthOptions } from '@/lib/auth/auth'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 type Context = {
   params: Promise<{
@@ -21,7 +22,7 @@ const updateSchema = z.object({
   submit: z.boolean().optional().default(false),
 })
 
-async function hasTranslatorAccess(userId: string) {
+async function hasTranslatorAccess(userId: string, db: PrismaClient) {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
@@ -32,14 +33,14 @@ async function hasTranslatorAccess(userId: string) {
     },
   })
 
-  if (!user || !(await isActiveUser(userId))) return false
+  if (!user || !(await isActiveUser(userId, db))) return false
 
   return [user.role, ...user.userRoles.map((item) => item.role)].map((role) => String(role).toUpperCase()).some((role) =>
     ['TRANSLATOR', 'ADMIN', 'FOUNDER'].includes(role)
   )
 }
 
-async function getAssignment(assignmentId: string, userId: string, canManageAll = false) {
+async function getAssignment(assignmentId: string, userId: string, db: PrismaClient, canManageAll = false) {
   return db.translationAssignment.findFirst({
     where: {
       id: assignmentId,
@@ -206,7 +207,7 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
-    if (!(await hasTranslatorAccess(session.user.id))) {
+    if (!(await hasTranslatorAccess(session.user.id, db))) {
       return NextResponse.json(
         {
           success: false,
@@ -227,6 +228,7 @@ export async function PUT(request: Request, { params }: Context) {
     const assignment = await getAssignment(
       routeParams.assignmentId,
       session.user.id,
+      db,
       canManageAll
     )
 
