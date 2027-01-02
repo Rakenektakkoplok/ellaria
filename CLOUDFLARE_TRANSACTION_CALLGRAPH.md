@@ -205,3 +205,15 @@ No authenticated route has been migrated yet. NextAuth still constructs its hand
 ## Avoiding transitive singleton imports in the first Worker slice
 
 The leaderboard route's explicit client injection was not sufficient by itself because its service module and notification helper previously imported the global Prisma singleton at module evaluation. Both modules now defer loading the Vercel singleton until a legacy caller omits the explicit client. The Worker leaderboard path supplies the request-scoped client, so those dynamic Node-client imports are not executed.
+
+
+## Public API slice expanded to eleven handlers
+
+In addition to the original seven handlers, these public endpoints now use `withRuntimePrisma`:
+
+- VIP plan catalogue
+- Public profile detail
+- Public profile story highlights
+- Chapter view tracking
+
+This increases the migrated set to eleven of 169 route handlers. The other 158 routes have not been declared migrated; some may not directly access Prisma, and many require authentication, storage, or other runtime work to be handled as a cohesive vertical slice.
