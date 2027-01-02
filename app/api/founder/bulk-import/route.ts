@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 type Kind = 'missions' | 'dailyRewards' | 'inventoryItems' | 'titles' | 'frames' | 'bannerEffects' | 'chatBubbles' | 'profileBanners'
@@ -83,15 +82,16 @@ const profileBannerSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
-    const active = user ? await isActiveUser(session.user.id) : false
+    const active = user ? await isActiveUser(session.user.id, db) : false
     const roles = new Set([...(user ? [user.role] : []), ...(user?.userRoles.map(item => item.role) ?? [])])
     if (!user || user.isBanned || !active || !roles.has('FOUNDER')) {
       return NextResponse.json({ success: false, message: 'Bulk Import hanya dapat digunakan Founder.' }, { status: 403 })
@@ -221,10 +221,10 @@ export async function POST(req: Request) {
             banner: dailyRows.map((row) => row.banner).filter((id): id is string => typeof id === 'string'),
           }
       const [items, frames, titles, banners] = await Promise.all([
-        refs.item.length ? prisma.inventoryItem.findMany({ where: { id: { in: refs.item } }, select: { id: true } }) : [],
-        refs.frame.length ? prisma.avatarFrame.findMany({ where: { id: { in: refs.frame } }, select: { id: true } }) : [],
-        refs.title.length ? prisma.title.findMany({ where: { id: { in: refs.title } }, select: { id: true } }) : [],
-        refs.banner.length ? prisma.profileBanner.findMany({ where: { id: { in: refs.banner } }, select: { id: true } }) : [],
+        refs.item.length ? db.inventoryItem.findMany({ where: { id: { in: refs.item } }, select: { id: true } }) : [],
+        refs.frame.length ? db.avatarFrame.findMany({ where: { id: { in: refs.frame } }, select: { id: true } }) : [],
+        refs.title.length ? db.title.findMany({ where: { id: { in: refs.title } }, select: { id: true } }) : [],
+        refs.banner.length ? db.profileBanner.findMany({ where: { id: { in: refs.banner } }, select: { id: true } }) : [],
       ])
       const checks = [
         [refs.item, new Set(items.map(item => item.id))],
@@ -237,7 +237,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await db.$transaction(async tx => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -325,4 +325,5 @@ export async function POST(req: Request) {
       message: error instanceof Error && error.message.includes('kutip') ? error.message : 'Import gagal. Tidak ada batch yang berhasil diselesaikan.',
     }, { status: 500 })
   }
+  })
 }
