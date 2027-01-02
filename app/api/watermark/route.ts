@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { WatermarkService } from '@/lib/watermark/watermark.service'
 import { z } from 'zod'
-import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 const watermarkSchema = z.object({
@@ -14,8 +14,9 @@ const watermarkSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -30,11 +31,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
     const [actor, active] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
       }),
-      isActiveUser(session.user.id),
+      isActiveUser(session.user.id, db),
     ])
     const roles = new Set(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
     if (!actor || actor.isBanned || !active) {
@@ -79,4 +80,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
