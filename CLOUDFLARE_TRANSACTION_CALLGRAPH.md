@@ -244,7 +244,7 @@ The VIP grant route now uses the request client for actor/target/plan checks and
 
 ## Admin and comment route migration
 
-The request-scoped provider now covers 124 API route files. Newly migrated areas include admin announcement/banner/series/user/voucher/coin-package/coin-transaction/genre/settings management, account roles, analytics, audit logs, registration/password changes, bookmarks, chapter detail/unlock, and the comment CRUD/reaction/report endpoints.
+The request-scoped provider now covers 135 API route files. Newly migrated areas include admin announcement/banner/series/user/voucher/coin-package/coin-transaction/genre/settings management, account roles, analytics, audit logs, registration/password changes, bookmarks, chapter detail/unlock, and the comment CRUD/reaction/report endpoints.
 
 AuditService and comment access helpers no longer eagerly import the Vercel singleton. The migrated comment routes pass the request client through access checks and notification preferences. Registration/password-change paths pass the same client into brute-force checks.
 
@@ -283,3 +283,8 @@ The request-scoped provider now covers 105 of 169 API route files. Direct/group 
 ## Sharing, user safety, and post-comment route migration
 
 The request-scoped provider now covers 124 of 169 API route files. Sharing deliveries/giveaways/inventory, user block/report/profile update, and post-comment interaction/report routes are migrated. Their authorization, access-control, notification-preference and transaction calls use the request client.
+
+
+## Stories and Translator Studio
+
+The request-scoped provider now covers 135 of 169 API route files. Story management, views, replies, reports, saves, highlights and archive routes are migrated. Translator assignment and task review endpoints are migrated with the request client passed to notification preference checks.
