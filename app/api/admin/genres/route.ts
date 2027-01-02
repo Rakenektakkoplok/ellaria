@@ -1,17 +1,18 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma, Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
-async function getAdmin() {
-  const session = await getServerSession(authOptions)
+async function getAdmin(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -21,7 +22,7 @@ async function getAdmin() {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
@@ -75,10 +76,11 @@ function parseGenre(input: unknown) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await getAdmin())) return privateJson({ success: false, message: 'Tidak memiliki akses.' }, 403)
+    if (!(await getAdmin(db))) return privateJson({ success: false, message: 'Tidak memiliki akses.' }, 403)
 
-    const genres = await prisma.genre.findMany({
+    const genres = await db.genre.findMany({
       orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
       include: { _count: { select: { series: true } } },
     })
@@ -88,11 +90,13 @@ export async function GET() {
     console.error('ADMIN GENRES GET ERROR:', error)
     return privateJson({ success: false, message: 'Gagal mengambil genre.' }, 500)
   }
+  })
 }
 
 export async function POST(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await getAdmin()
+    const admin = await getAdmin(db)
     if (!admin) return privateJson({ success: false, message: 'Tidak memiliki akses.' }, 403)
 
     let body: unknown
@@ -105,7 +109,7 @@ export async function POST(request: Request) {
     const parsed = parseGenre(body)
     if ('error' in parsed) return privateJson({ success: false, message: parsed.error }, 400)
 
-    const genre = await prisma.$transaction(async (tx) => {
+    const genre = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const created = await tx.genre.create({ data: parsed.value })
       await tx.auditLog.create({
@@ -131,11 +135,13 @@ export async function POST(request: Request) {
     console.error('ADMIN GENRES POST ERROR:', error)
     return privateJson({ success: false, message: 'Gagal membuat genre.' }, 500)
   }
+  })
 }
 
 export async function PATCH(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await getAdmin()
+    const admin = await getAdmin(db)
     if (!admin) return privateJson({ success: false, message: 'Tidak memiliki akses.' }, 403)
 
     let body: unknown
@@ -153,7 +159,7 @@ export async function PATCH(request: Request) {
     const id = typeof payload.id === 'string' ? payload.id.trim() : ''
     if (!id) return privateJson({ success: false, message: 'ID genre wajib diisi.' }, 400)
 
-    const existing = await prisma.genre.findUnique({ where: { id } })
+    const existing = await db.genre.findUnique({ where: { id } })
     if (!existing) return privateJson({ success: false, message: 'Genre tidak ditemukan.' }, 404)
 
     const updateData: Prisma.GenreUpdateInput = {}
@@ -171,7 +177,7 @@ export async function PATCH(request: Request) {
       return privateJson({ success: false, message: 'Tidak ada perubahan yang dikirim.' }, 400)
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const current = await tx.genre.findUnique({ where: { id } })
       if (!current) throw new Error('GENRE_NOT_FOUND')
@@ -205,4 +211,5 @@ export async function PATCH(request: Request) {
     console.error('ADMIN GENRES PATCH ERROR:', error)
     return privateJson({ success: false, message: 'Gagal memperbarui genre.' }, 500)
   }
+  })
 }
