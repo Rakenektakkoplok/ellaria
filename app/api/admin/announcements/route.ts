@@ -1,21 +1,22 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
+import type { PrismaClient } from '@prisma/client'
 
 const announcementSchema = z.object({
   content: z.string().trim().min(1).max(2000),
   isActive: z.boolean().default(true),
 })
 
-async function requireAdmin(): Promise<string | null> {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient): Promise<string | null> {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -24,7 +25,7 @@ async function requireAdmin(): Promise<string | null> {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
@@ -50,8 +51,9 @@ async function assertAdminInTransaction(tx: import('@prisma/client').Prisma.Tran
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const actorId = await requireAdmin()
+    const actorId = await requireAdmin(db)
     if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
@@ -59,7 +61,7 @@ export async function GET() {
       )
     }
 
-    const announcements = await prisma.announcement.findMany({
+    const announcements = await db.announcement.findMany({
       orderBy: { createdAt: 'desc' },
     })
 
@@ -71,11 +73,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const actorId = await requireAdmin()
+    const actorId = await requireAdmin(db)
     if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
@@ -86,7 +90,7 @@ export async function POST(req: Request) {
     let body: unknown
     try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const validated = announcementSchema.parse(body)
-    const announcement = await prisma.$transaction(async (tx) => {
+    const announcement = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, actorId)
       const created = await tx.announcement.create({ data: validated })
       await tx.auditLog.create({ data: { userId: actorId, action: 'ANNOUNCEMENT_CREATED', targetId: created.id, targetType: 'ANNOUNCEMENT', details: { content: created.content, isActive: created.isActive } } })
@@ -113,11 +117,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const actorId = await requireAdmin()
+    const actorId = await requireAdmin(db)
     if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
@@ -143,7 +149,7 @@ export async function PUT(req: Request) {
     if (Object.keys(validated).length === 0) {
       return NextResponse.json({ success: false, message: 'Tidak ada perubahan untuk disimpan.' }, { status: 400 })
     }
-    const announcement = await prisma.$transaction(async (tx) => {
+    const announcement = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, actorId)
       const previous = await tx.announcement.findUnique({ where: { id: id.trim() } })
       if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
@@ -170,11 +176,13 @@ export async function PUT(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const actorId = await requireAdmin()
+    const actorId = await requireAdmin(db)
     if (!actorId) {
       return NextResponse.json(
         { success: false, message: 'Tidak memiliki akses' },
@@ -190,7 +198,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, actorId)
       const previous = await tx.announcement.findUnique({ where: { id } })
       if (!previous) throw new Error('ANNOUNCEMENT_NOT_FOUND')
@@ -213,4 +221,5 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
