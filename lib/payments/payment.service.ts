@@ -118,11 +118,14 @@ export class PaymentService {
       const providerResult: PaymentResult =
         await provider.createPayment(params)
 
-      const providerRef =
+      const providerRefValue =
         providerResult.providerReference ||
         providerResult.reference ||
-        providerResult.merchantRef ||
-        merchantRef
+        providerResult.merchantRef
+      const providerRef =
+        typeof providerRefValue === 'string' && providerRefValue.length > 0
+          ? providerRefValue
+          : merchantRef
 
       const providerMetadata =
         providerResult.metadata &&
