@@ -1,11 +1,12 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 const schemeSchema = z.object({
   key: z.string().trim().min(1).max(40).regex(/^[a-z0-9_-]+$/),
@@ -58,12 +59,12 @@ const settingsSchema = z.object({
   creatorRevenuePolicy: creatorRevenuePolicySchema.optional(),
 })
 
-async function getCurrentUser() {
-  const session = await getServerSession(authOptions)
+async function getCurrentUser(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -75,7 +76,7 @@ async function getCurrentUser() {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
@@ -108,6 +109,7 @@ async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: st
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
     const access = await getCurrentUser()
 
@@ -118,7 +120,7 @@ export async function GET() {
       )
     }
 
-    const settings = await prisma.siteSetting.findMany({
+    const settings = await db.siteSetting.findMany({
       where: {
         key: {
           in: [
@@ -154,9 +156,11 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const access = await getCurrentUser()
 
@@ -201,7 +205,7 @@ export async function POST(req: Request) {
     const ipAddress = forwardedFor?.split(',')[0]?.trim() || null
     const userAgent = req.headers.get('user-agent') || null
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, access.userId, data.creatorRevenuePolicy !== undefined)
       if (data.siteName !== undefined) {
         await tx.siteSetting.upsert({
@@ -325,5 +329,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
