@@ -136,3 +136,10 @@ The following shared-library entry points now accept an explicit Prisma client w
 - `lib/payments/ManualQRIS.ts`: constructor injection for the database used by unique-amount reservation; the existing no-argument provider construction remains compatible through the default singleton.
 
 All existing authorization predicates, selected fields, error behavior, Serializable transaction isolation, and P2034 retry handling in ManualQRIS were preserved. These changes are injection groundwork only: existing callers still omit the explicit client unless separately migrated, and no Cloudflare request-bound provider exists yet.
+
+
+### Manual payment provider client propagation
+
+The ManualQRIS constructor injection is now wired through `PaymentService`: `createProvider(providerName, db)` supplies the caller's database client to `ManualQRISProvider`, and `createPayment(..., db)` selects the provider with that same client. The static provider cache is retained only when the caller uses the existing module singleton (`db === prisma`); explicitly supplied clients are never captured by the module-level cache. This preserves the current Vercel warm-instance behavior while preventing a future request-scoped client from being retained across requests.
+
+Webhook and status-check provider construction also receives the explicit database argument, while the currently supported external webhook providers remain stateless with respect to Prisma. No provider network call was moved into a database transaction.
