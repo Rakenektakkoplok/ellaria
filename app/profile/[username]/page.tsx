@@ -622,8 +622,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     </main>
     </>
   )
+  })
 }
-
 function StatCard({
   icon,
   label,
@@ -642,6 +642,5 @@ function StatCard({
       <p className="mt-2 text-xl font-bold text-[#263653]">{value}</p>
     </div>
   )
-  })
 }
     
