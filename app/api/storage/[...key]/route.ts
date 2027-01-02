@@ -134,7 +134,7 @@ export async function GET(_request: Request, context: RouteContext) {
       }
 
       if (isChapterImage) {
-        const image = await prisma.chapterImage.findUnique({
+        const image = await db.chapterImage.findUnique({
           where: { storageKey: key },
           select: {
             chapter: {
@@ -211,7 +211,7 @@ export async function GET(_request: Request, context: RouteContext) {
             }
 
             const [entitlement, waitUnlock] = await Promise.all([
-              prisma.chapterEntitlement.findUnique({
+              db.chapterEntitlement.findUnique({
                 where: {
                   userId_chapterId: {
                     userId,
@@ -221,7 +221,7 @@ export async function GET(_request: Request, context: RouteContext) {
                 select: { id: true },
               }),
               chapter.waitEnabled
-                ? prisma.chapterWait.findUnique({
+                ? db.chapterWait.findUnique({
                     where: {
                       userId_chapterId: {
                         userId,
