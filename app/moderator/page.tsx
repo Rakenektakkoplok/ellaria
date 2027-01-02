@@ -3,15 +3,18 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
 import { AlertTriangle, ArrowLeft, ClipboardList, ShieldCheck, Users, MessageSquare, BookOpenCheck } from 'lucide-react'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
+export const dynamic = 'force-dynamic'
+
 export default async function ModeratorDashboardPage() {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) redirect('/login')
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
@@ -19,7 +22,7 @@ export default async function ModeratorDashboardPage() {
     ...(user ? [user.role] : []),
     ...(user?.userRoles.map((item) => item.role) ?? []),
   ])
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active || ![Role.MODERATOR, Role.ADMIN, Role.FOUNDER].some((role) => roles.has(role))) redirect('/')
 
   const [
@@ -30,12 +33,12 @@ export default async function ModeratorDashboardPage() {
     reviewedReports,
     reviewedCommentReports,
   ] = await Promise.all([
-    prisma.report.count({ where: { status: 'PENDING', targetType: 'USER' } }),
-    prisma.report.count({ where: { status: 'PENDING', targetType: { in: ['STORY', 'POST', 'SERIES'] } } }),
-    prisma.commentReport.count({ where: { status: 'PENDING' } }),
-    prisma.report.count({ where: { status: 'PENDING', targetType: 'POST_COMMENT' } }),
-    prisma.report.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
-    prisma.commentReport.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
+    db.report.count({ where: { status: 'PENDING', targetType: 'USER' } }),
+    db.report.count({ where: { status: 'PENDING', targetType: { in: ['STORY', 'POST', 'SERIES'] } } }),
+    db.commentReport.count({ where: { status: 'PENDING' } }),
+    db.report.count({ where: { status: 'PENDING', targetType: 'POST_COMMENT' } }),
+    db.report.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
+    db.commentReport.count({ where: { status: { in: ['REVIEWED', 'RESOLVED', 'REJECTED'] } } }),
   ])
 
   const pendingTotal = pendingAccounts + pendingContent + pendingComments + pendingPostComments
@@ -131,4 +134,5 @@ export default async function ModeratorDashboardPage() {
       </div>
     </main>
   )
+  })
 }
