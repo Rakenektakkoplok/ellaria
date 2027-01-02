@@ -53,6 +53,7 @@ export async function withRuntimePrisma<T>(
   try {
     return await operation(db)
   } finally {
-    cloudflareContext.ctx.waitUntil(db.$disconnect())
+    const workerContext = cloudflareContext as typeof cloudflareContext & { ctx: { waitUntil(promise: Promise<unknown>): void } }
+    workerContext.ctx.waitUntil(db.$disconnect())
   }
 }
