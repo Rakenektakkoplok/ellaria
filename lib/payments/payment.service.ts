@@ -54,7 +54,7 @@ export class PaymentService {
     packageId: string,
     metadata?: Record<string, unknown>,
     db?: PrismaClient
-  ): Promise<Prisma.PaymentGetPayload<Prisma.PaymentDefaultArgs> & Omit<PaymentResult, 'expiresAt'> & { provider: string; providerRef: string }> {
+  ): Promise<Prisma.PaymentGetPayload<Prisma.PaymentDefaultArgs> & { provider: string; providerRef: string; providerReference?: string; paymentUrl?: string; qrImage?: string; paymentId?: string; metadata?: unknown; success?: boolean; message?: string }> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.createPayment(userId, packageId, metadata, client))
     const provider = this.getProvider(db)
 
@@ -181,10 +181,28 @@ export class PaymentService {
 
       return {
         ...payment,
-        ...providerResult,
         expiresAt,
         provider: provider.name,
         providerRef,
+        providerReference:
+          typeof providerResult.providerReference === 'string'
+            ? providerResult.providerReference
+            : undefined,
+        paymentUrl: checkoutDetails.paymentUrl,
+        qrImage: checkoutDetails.qrImage,
+        paymentId:
+          typeof providerResult.paymentId === 'string'
+            ? providerResult.paymentId
+            : undefined,
+        metadata: providerResult.metadata,
+        success:
+          typeof providerResult.success === 'boolean'
+            ? providerResult.success
+            : undefined,
+        message:
+          typeof providerResult.message === 'string'
+            ? providerResult.message
+            : undefined,
       }
     } catch (error) {
       await db.payment.update({
