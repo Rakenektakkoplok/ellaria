@@ -1,11 +1,10 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
-import { deleteDirectMessageUpload } from '@/lib/storage/DirectMessagesUpload'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,8 +28,8 @@ function jsonResponse(
   })
 }
 
-async function getAccess(messageId: string, userId: string) {
-  const message = await prisma.directMessage.findUnique({
+async function getAccess(messageId: string, userId: string, db: import('@prisma/client').PrismaClient) {
+  const message = await db.directMessage.findUnique({
     where: { id: messageId },
     select: {
       id: true,
@@ -42,7 +41,7 @@ async function getAccess(messageId: string, userId: string) {
 
   if (!message) return null
 
-  const participant = await prisma.conversationParticipant.findFirst({
+  const participant = await db.conversationParticipant.findFirst({
     where: {
       conversationId: message.conversationId,
       userId,
@@ -52,7 +51,7 @@ async function getAccess(messageId: string, userId: string) {
 
   if (!participant) return null
 
-  const conversation = await prisma.conversation.findUnique({
+  const conversation = await db.conversation.findUnique({
     where: { id: message.conversationId },
     select: { isGroup: true, requestStatus: true },
   })
@@ -62,7 +61,7 @@ async function getAccess(messageId: string, userId: string) {
   if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') return null
 
   if (!conversation.isGroup) {
-    const others = await prisma.conversationParticipant.findMany({
+    const others = await db.conversationParticipant.findMany({
       where: {
         conversationId: message.conversationId,
         userId: { not: userId },
@@ -73,7 +72,7 @@ async function getAccess(messageId: string, userId: string) {
 
     if (others.length !== 1) return null
 
-    const blocked = await prisma.userBlock.findFirst({
+    const blocked = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: others[0].userId },
@@ -89,8 +88,8 @@ async function getAccess(messageId: string, userId: string) {
   return message
 }
 
-async function updateMessageWithAccess(messageId: string, userId: string, data: { content: string; isEdited: boolean } | { content: ''; isDeleted: true }) {
-  return prisma.$transaction(async (tx) => {
+async function updateMessageWithAccess(messageId: string, userId: string, data: { content: string; isEdited: boolean } | { content: ''; isDeleted: true }, db: import('@prisma/client').PrismaClient) {
+  return db.$transaction(async (tx) => {
     const actor = await tx.user.findUnique({
       where: { id: userId },
       select: { isBanned: true },
@@ -166,9 +165,9 @@ async function publishUpdate(
 
 export async function PATCH(req: Request, { params }: Context) {
   const routeParams = await params
-
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -177,7 +176,7 @@ export async function PATCH(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -185,7 +184,7 @@ export async function PATCH(req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getAccess(routeParams.messageId, userId)
+    const message = await getAccess(routeParams.messageId, userId, db)
 
     if (!message || message.senderId !== userId || message.isDeleted) {
       return jsonResponse(
@@ -228,7 +227,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const updated = await updateMessageWithAccess(routeParams.messageId, userId, {
       content: content.trim(),
       isEdited: true,
-    })
+    }, db)
 
     await publishUpdate(
       message.conversationId,
@@ -254,13 +253,14 @@ export async function PATCH(req: Request, { params }: Context) {
       500
     )
   }
-}
+  })
+}}
 
 export async function DELETE(_req: Request, { params }: Context) {
   const routeParams = await params
-
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -269,7 +269,7 @@ export async function DELETE(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -277,7 +277,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getAccess(routeParams.messageId, userId)
+    const message = await getAccess(routeParams.messageId, userId, db)
 
     if (!message || message.senderId !== userId || message.isDeleted) {
       return jsonResponse(
@@ -289,7 +289,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     const deleted = await updateMessageWithAccess(routeParams.messageId, userId, {
       content: '',
       isDeleted: true,
-    })
+    }, db)
 
     // The message is already inaccessible after the soft-delete. Remove its
     // private objects as a best-effort cleanup so deleted attachments do not
@@ -300,7 +300,10 @@ export async function DELETE(_req: Request, { params }: Context) {
           .filter((key): key is string => typeof key === 'string' && key.startsWith('dm/'))
       : []
     const cleanupResults = await Promise.allSettled(
-      mediaKeys.map((key) => deleteDirectMessageUpload(key))
+      mediaKeys.map(async (key) => {
+        const { deleteDirectMessageUpload } = await import('@/lib/storage/DirectMessagesUpload')
+        return deleteDirectMessageUpload(key)
+      })
     )
     cleanupResults.forEach((result) => {
       if (result.status === 'rejected') {
@@ -332,5 +335,6 @@ export async function DELETE(_req: Request, { params }: Context) {
       500
     )
   }
-}
+  })
+}}
     
