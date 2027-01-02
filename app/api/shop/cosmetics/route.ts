@@ -1,34 +1,35 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getCoinBalance, hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const userId = session.user.id
-    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
-    const isUnlimited = await hasUnlimitedCoins(userId)
+    if (!(await isActiveUser(userId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
+    const isUnlimited = await hasUnlimitedCoins(userId, db)
     const [frames, titles, banners, bannerEffects, chatBubbles, items, ownedFrames, ownedTitles, ownedBanners, ownedBannerEffects, ownedChatBubbles, ownedItems, balance] = await Promise.all([
-      prisma.avatarFrame.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.title.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.profileBanner.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.bannerEffect.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.chatBubble.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.inventoryItem.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.userAvatarFrame.findMany({ where: { userId }, select: { frameId: true } }),
-      prisma.userTitle.findMany({ where: { userId }, select: { titleId: true } }),
-      prisma.userProfileBanner.findMany({ where: { userId }, select: { bannerId: true } }),
-      prisma.userBannerEffect.findMany({ where: { userId }, select: { effectId: true } }),
-      prisma.userChatBubble.findMany({ where: { userId }, select: { bubbleId: true } }),
-      prisma.userInventory.findMany({ where: { userId }, select: { itemId: true } }),
-      getCoinBalance(userId),
+      db.avatarFrame.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.title.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.profileBanner.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.bannerEffect.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.chatBubble.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.inventoryItem.findMany({ where: isUnlimited ? {} : { isAvailable: true }, orderBy: [{ price: 'asc' }, { createdAt: 'desc' }] }),
+      db.userAvatarFrame.findMany({ where: { userId }, select: { frameId: true } }),
+      db.userTitle.findMany({ where: { userId }, select: { titleId: true } }),
+      db.userProfileBanner.findMany({ where: { userId }, select: { bannerId: true } }),
+      db.userBannerEffect.findMany({ where: { userId }, select: { effectId: true } }),
+      db.userChatBubble.findMany({ where: { userId }, select: { bubbleId: true } }),
+      db.userInventory.findMany({ where: { userId }, select: { itemId: true } }),
+      getCoinBalance(userId, db),
     ])
     return NextResponse.json({
       success: true,
@@ -47,14 +48,16 @@ export async function GET() {
     console.error('SHOP_COSMETICS_GET:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat katalog Shop.' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const userId = session.user.id
-    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
+    if (!(await isActiveUser(userId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat berbelanja.' }, { status: 403 })
 
     let body: unknown
     try {
@@ -72,8 +75,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Produk tidak valid.' }, { status: 400 })
     }
 
-    const isUnlimited = await hasUnlimitedCoins(userId)
-    const result = await prisma.$transaction(async (tx) => {
+    const isUnlimited = await hasUnlimitedCoins(userId, db)
+    const result = await db.$transaction(async (tx) => {
       const account = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
@@ -203,4 +206,5 @@ export async function POST(req: Request) {
     console.error('SHOP_COSMETICS_POST:', error)
     return NextResponse.json({ success: false, message: 'Pembelian gagal diproses.' }, { status: 500 })
   }
+  })
 }
