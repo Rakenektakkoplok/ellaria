@@ -1,9 +1,9 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
 
@@ -32,8 +32,8 @@ const revenuePolicySchema = z.object({
   })),
 })
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       isBanned: true,
@@ -42,7 +42,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned || !(await isActiveUser(userId))) return null
+  if (!user || user.isBanned || !(await isActiveUser(userId, db))) return null
 
   return Array.from(new Set([
     user.role,
@@ -55,9 +55,10 @@ async function notifyFollowers(
   type: 'NEW_SERIES' | 'NEW_CHAPTER',
   title: string,
   message: string,
-  data: { seriesId: string; chapterId?: string }
+  data: { seriesId: string; chapterId?: string },
+  db: import('@prisma/client').PrismaClient
 ) {
-  const followers = await prisma.follow.findMany({
+  const followers = await db.follow.findMany({
     where: { followingId: creatorId },
     select: { followerId: true },
   })
@@ -81,7 +82,7 @@ async function notifyFollowers(
 
   if (recipientIds.length === 0) return
 
-  await prisma.notification.createMany({
+  await db.notification.createMany({
     data: recipientIds.map((userId) => ({
       userId,
       type,
@@ -93,8 +94,9 @@ async function notifyFollowers(
 }
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -103,7 +105,7 @@ export async function PUT(req: Request) {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -145,7 +147,7 @@ export async function PUT(req: Request) {
       )
     }
 
-    const publication = await prisma.$transaction(async (tx) => {
+    const publication = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -258,6 +260,7 @@ export async function PUT(req: Request) {
           title: 'Series Baru',
           message: `Series baru telah dipublikasikan: ${series.title}`,
           data: { seriesId: series.id },
+          db,
         }
       }
 
@@ -411,5 +414,6 @@ export async function PUT(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
