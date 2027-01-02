@@ -36,6 +36,7 @@ type ImagesHandle = {
 }
 type ImagesBinding = {
   input(input: ArrayBuffer | ArrayBufferView): ImagesHandle
+  info(input: ArrayBuffer | ArrayBufferView): Promise<{ width: number | null; height: number | null; format: string; fileSize: number }>
   text(content: string, options: { color: string; size: number }): ImagesTextHandle
 }
 
@@ -70,8 +71,9 @@ export class WatermarkService {
         throw new Error('Cloudflare Images binding IMAGES is unavailable for chapter watermarking.')
       }
       const format = getImageFormat(imageBuffer)
-      const width = imageBuffer.length
-      const fontSize = Math.max(13, Math.min(25, Math.floor(width / 34)))
+      const metadata = await binding.info(new Uint8Array(imageBuffer))
+      if (!metadata.width || !metadata.height) return imageBuffer
+      const fontSize = Math.max(13, Math.min(25, Math.floor(metadata.width / 34)))
       const repeatedText = binding.text(label, { color: '#ffffff', size: fontSize })
       const cornerText = binding.text(label, { color: '#ffffff', size: fontSize })
       const result = await binding.input(new Uint8Array(imageBuffer))
