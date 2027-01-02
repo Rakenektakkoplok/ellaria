@@ -1,13 +1,11 @@
 
 import { NextResponse } from 'next/server'
-import { randomUUID } from 'crypto'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { createDirectMessageUploadUrl } from '@/lib/storage/DirectMessagesUpload'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 type Context = {
@@ -43,10 +41,11 @@ export async function POST(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return respond(
@@ -55,7 +54,7 @@ export async function POST(
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
     }
 
@@ -69,7 +68,7 @@ export async function POST(
       )
     }
 
-    const access = await prisma.$transaction(
+    const access = await db.$transaction(
       async (tx) => {
         const currentUser = await tx.user.findUnique({
           where: { id: userId },
@@ -179,7 +178,7 @@ export async function POST(
       'dm',
       conversationId,
       userId,
-      randomUUID(),
+      crypto.randomUUID(),
     ].join('/')
 
     const upload = await createDirectMessageUploadUrl(
@@ -217,5 +216,6 @@ export async function POST(
       500
     )
   }
+  })
 }
     
