@@ -1,6 +1,6 @@
 # Cloudflare Database Migration Contract
 
-Status: provider design checkpoint; initial auth dependency-injection groundwork is committed, but no Cloudflare database provider is active.
+Status: Prisma 7 package/config migration and a request-scoped Hyperdrive client helper are committed; the helper is not wired into application routes and Cloudflare database access is not active.
 
 Target branch: `feature/cloudflare-workers-compat`
 
@@ -96,8 +96,8 @@ Before changing dependencies:
 
 ## Implementation sequence
 
-1. Verify adapter package metadata and driver requirements.
-2. Define provider API and request lifecycle without changing existing callers.
+1. Verify the committed Prisma 7 dependency/config migration with the authorized verification stage.
+2. Wire the request-scoped Hyperdrive helper through API routes and server-rendered request contexts.
 3. Refactor transaction-aware helper signatures and transaction call graph.
 4. Migrate auth as a cohesive unit.
 5. Migrate direct Prisma service imports and indirect service consumers.
@@ -127,12 +127,12 @@ This choice is a compatibility bridge for Ellaria's existing Next.js 15.5.31 / O
 
 ### Prisma package and adapter requirements
 
-- Pin `prisma`, `@prisma/client`, and `@prisma/adapter-pg` to the same exact Prisma 7 patch release.
-- Pin `pg` to a verified version at or above Cloudflare Hyperdrive's minimum of 8.16.3.
-- Verify package peer/dependency metadata before editing the manifest. The repository currently has Prisma 5.14.0 and no declared `pg` / `@prisma/adapter-pg`; do not make a partial dependency upgrade.
-- Prisma 7 PostgreSQL clients require a driver adapter. Both the Vercel Node path and Cloudflare Worker path need deliberate adapter configuration.
-- Preserve the current Vercel pooled/unpooled URL semantics and explicitly bound the Vercel pool so the migration does not multiply connections.
-- Prisma 7 CLI connection configuration moves to `prisma.config.ts`; preserve the existing production-only migration guard and never run migrations as part of a Cloudflare build.
+- Completed on this branch: `prisma`, `@prisma/client`, and `@prisma/adapter-pg` are pinned to 7.10.1; `pg` is pinned to 8.16.3 (Hyperdrive's documented minimum); `@types/pg` is declared.
+- The manifest also adds `dotenv` for Prisma CLI configuration and enables ESM package mode. The Next.js config is now `next.config.mjs`; PostCSS plugins are declared through the supported `postcss` package.json field.
+- Prisma 7 PostgreSQL clients require a driver adapter. The Vercel singleton now uses `PrismaPg` with a one-connection pool and a 20-second connection timeout.
+- `prisma.config.ts` now owns the migration URL and seed command. It prefers `DATABASE_URL_UNPOOLED`, then `DIRECT_URL`, then `DATABASE_URL`; a local placeholder is used only so client generation can run in secret-free build environments.
+- `prisma/schema.prisma` no longer contains datasource URL fields. No database schema model or migration file was changed or executed.
+- The existing production-only migration guard remains in place. The dependency upgrade has not been installed or verified by build/test yet; the repository has no lockfile.
 
 ### Runtime provider and lifecycle
 
@@ -185,3 +185,19 @@ The optional-client pattern has now also been applied to:
 - `lib/payments/payment.service.ts`: create, webhook, status, manual approval/rejection, and internal settlement paths accept and propagate an explicit client. Provider network calls remain outside interactive database transactions.
 
 The optional parameter is appended to public method signatures to preserve existing call sites. Existing callers still default to the Vercel singleton; these changes do not switch any request to Cloudflare automatically.
+
+
+## Prisma 7 source migration checkpoint (2027-01-02)
+
+The following source changes are committed on the target branch:
+
+- `package.json`: Prisma CLI, client, and PostgreSQL adapter are pinned to 7.10.1; `pg` is pinned to 8.16.3; `dotenv` and `@types/pg` are declared; ESM package mode is enabled.
+- `next.config.js` was converted to `next.config.mjs` with equivalent options and the same development-only OpenNext initialization.
+- PostCSS plugins moved into the supported `postcss` field in `package.json`, avoiding a CommonJS config under ESM mode.
+- `prisma/schema.prisma` retains the existing `prisma-client-js` generator and all models, but removes datasource URL fields now owned by Prisma Config.
+- `prisma.config.ts` loads environment variables, retains the migration directory and seed command, and prefers the unpooled migration URL.
+- `lib/db/prisma.ts` now constructs the Vercel Node singleton with `PrismaPg`, `max: 1`, and a 20-second connection timeout.
+- `prisma/seed.ts` now uses the PostgreSQL adapter.
+- `lib/db/cloudflare.ts` introduces `withCloudflarePrisma(operation)`: it obtains the request's Hyperdrive binding through OpenNext, creates a non-global client with `maxUses: 1`, passes it to the operation, and schedules disconnect through the request execution context.
+
+**Not yet complete:** the new Cloudflare helper has no application call sites yet. Existing API routes, auth, pages, metadata, server actions, and shared services still need to be migrated to pass the request-scoped client. Vercel's singleton remains the active default for legacy call sites. No build, install, test, lint, typecheck, preview, migration, or deployment has been run.
