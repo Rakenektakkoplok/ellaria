@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
@@ -61,8 +61,8 @@ const updateSchema = z.object({
   { message: 'Komentar harus berisi teks atau media' }
 )
 
-async function canAccessPost(postId: string, userId: string) {
-  const post = await prisma.post.findUnique({
+async function canAccessPost(postId: string, userId: string, db: import('@prisma/client').PrismaClient) {
+  const post = await db.post.findUnique({
     where: { id: postId },
     select: {
       id: true,
@@ -74,7 +74,7 @@ async function canAccessPost(postId: string, userId: string) {
   if (!post) return false
 
   if (post.userId !== userId) {
-    const block = await prisma.userBlock.findFirst({
+    const block = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: post.userId },
@@ -91,7 +91,7 @@ async function canAccessPost(postId: string, userId: string) {
   if (post.userId === userId) return true
   if (post.visibility === 'PRIVATE') return false
 
-  const follow = await prisma.follow.findUnique({
+  const follow = await db.follow.findUnique({
     where: {
       followerId_followingId: {
         followerId: userId,
@@ -104,11 +104,8 @@ async function canAccessPost(postId: string, userId: string) {
   return Boolean(follow)
 }
 
-async function getOwnedComment(
-  commentId: string,
-  userId: string
-): Promise<OwnedCommentResult> {
-  const comment = await prisma.postComment.findUnique({
+async function getOwnedComment(commentId: string, userId: string, db: import('@prisma/client').PrismaClient): Promise<OwnedCommentResult> {
+  const comment = await db.postComment.findUnique({
     where: { id: commentId },
     select: {
       id: true,
@@ -131,7 +128,7 @@ async function getOwnedComment(
     }
   }
 
-  const allowed = await canAccessPost(comment.postId, userId)
+  const allowed = await canAccessPost(comment.postId, userId, db)
 
   if (!allowed) {
     return {
@@ -168,10 +165,11 @@ function ownedCommentError(
 }
 
 export async function PATCH(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -180,7 +178,7 @@ export async function PATCH(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengubah komentar.' },
         { status: 403 }
@@ -210,7 +208,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const uniqueMentionIds = [...new Set(data.mentions)]
 
     if (uniqueMentionIds.length > 0) {
-      const mentionedUsers = await prisma.user.findMany({
+      const mentionedUsers = await db.user.findMany({
         where: { id: { in: uniqueMentionIds } },
         select: { id: true },
       })
@@ -223,7 +221,7 @@ export async function PATCH(req: Request, { params }: Context) {
       }
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       await tx.postCommentMedia.deleteMany({
         where: { commentId: result.comment.id },
       })
@@ -293,13 +291,15 @@ export async function PATCH(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -308,7 +308,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengubah komentar.' },
         { status: 403 }
@@ -324,7 +324,7 @@ export async function DELETE(req: Request, { params }: Context) {
       return ownedCommentError(result.error, 'menghapus')
     }
 
-    await prisma.postComment.delete({
+    await db.postComment.delete({
       where: { id: result.comment.id },
     })
 
@@ -339,5 +339,6 @@ export async function DELETE(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
