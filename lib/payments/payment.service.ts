@@ -54,7 +54,7 @@ export class PaymentService {
     packageId: string,
     metadata?: Record<string, unknown>,
     db?: PrismaClient
-  ) {
+  ): Promise<PaymentResult & { id: string; provider: string; providerRef: string }> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.createPayment(userId, packageId, metadata, client))
     const provider = this.getProvider(db)
 
@@ -474,7 +474,7 @@ export class PaymentService {
     })
   }
 
-  static async getPaymentStatus(paymentId: string, db?: PrismaClient) {
+  static async getPaymentStatus(paymentId: string, db?: PrismaClient): Promise<Prisma.PaymentGetPayload<{ include: { package: true; user: { select: { id: true; username: true; avatar: true } } } }> | null> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.getPaymentStatus(paymentId, client))
     const payment = await db.payment.findUnique({
       where: { id: paymentId },
@@ -599,7 +599,7 @@ export class PaymentService {
     adminUserId: string,
     note?: string,
     db?: PrismaClient
-  ) {
+  ): Promise<Prisma.PaymentGetPayload<{ include: { package: true } }>> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.manualApprove(paymentId, adminUserId, note, client))
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
@@ -674,7 +674,7 @@ export class PaymentService {
     adminUserId: string,
     note?: string,
     db?: PrismaClient
-  ) {
+  ): Promise<Prisma.PaymentGetPayload<{}>> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.manualReject(paymentId, adminUserId, note, client))
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
