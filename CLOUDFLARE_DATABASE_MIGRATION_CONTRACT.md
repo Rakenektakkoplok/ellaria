@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 91 API route files. This batch adds:
+The runtime-aware set has expanded to 105 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -376,3 +376,14 @@ The request-scoped API inventory is now 91 of 169 route files. Newly migrated:
 - Reader progress.
 
 The MissionService no longer eagerly imports the Vercel singleton; mission progression/completion accepts the request client. Daily Reward keeps claim, reward grants, wallet ledger updates, and cosmetic entitlements in the same transaction. Notifications are sent after the claim commits and use the same request client for preference checks.
+
+
+## Messaging, role requests, and notification preferences (2027-01-02)
+
+The runtime-aware inventory is now 105 of 169 API route files. Added:
+- Founder role-application review.
+- User role applications and general requests.
+- Notification read-state and preference management.
+- Direct/group conversation list, group management, message list/send, read-state, typing, streak, and message reaction routes.
+
+The conversation streak helper no longer eagerly imports the Vercel singleton. It accepts the request client and retains the Serializable transaction and bounded P2034 retry loop. Message routes also retain Ably event publication; the Ably HTTP client is still a separate Worker-runtime compatibility item and has not been verified by a Worker build.
