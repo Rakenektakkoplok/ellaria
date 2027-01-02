@@ -4,8 +4,8 @@ import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
 import { randomUUID } from 'crypto'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers)
@@ -63,8 +63,8 @@ const commentSchema = z.object({
   { message: 'Komentar harus berisi teks atau media' }
 )
 
-async function canAccessPost(postId: string, userId?: string) {
-  const post = await prisma.post.findUnique({
+async function canAccessPost(postId: string, userId: string | undefined, db: import('@prisma/client').PrismaClient) {
+  const post = await db.post.findUnique({
     where: { id: postId },
     select: {
       id: true,
@@ -76,7 +76,7 @@ async function canAccessPost(postId: string, userId?: string) {
   if (!post) return false
 
   if (userId && post.userId !== userId) {
-    const block = await prisma.userBlock.findFirst({
+    const block = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: post.userId },
@@ -94,7 +94,7 @@ async function canAccessPost(postId: string, userId?: string) {
   if (post.userId === userId) return true
   if (post.visibility === 'PRIVATE') return false
 
-  const follow = await prisma.follow.findUnique({
+  const follow = await db.follow.findUnique({
     where: {
       followerId_followingId: {
         followerId: userId,
@@ -108,12 +108,13 @@ async function canAccessPost(postId: string, userId?: string) {
 }
 
 export async function GET(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
-    const allowed = await canAccessPost(routeParams.id, userId)
+    const allowed = await canAccessPost(routeParams.id, userId, db)
 
     if (!allowed) {
       return privateJson(
@@ -158,13 +159,13 @@ export async function GET(req: Request, { params }: Context) {
     }
 
     const [rootPage, totalRoots] = await Promise.all([
-      prisma.postComment.findMany({
+      db.postComment.findMany({
         where: rootWhere,
         take: limit + 1,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         select: { id: true, createdAt: true },
       }),
-      prisma.postComment.count({ where: { postId: routeParams.id, parentId: null } }),
+      db.postComment.count({ where: { postId: routeParams.id, parentId: null } }),
     ])
 
     const hasMore = rootPage.length > limit
@@ -175,7 +176,7 @@ export async function GET(req: Request, { params }: Context) {
 
     // Fetch every nested reply by level so a paginated root never loses its descendants.
     while (frontier.length > 0) {
-      const next = await prisma.postComment.findMany({
+      const next = await db.postComment.findMany({
         where: { postId: routeParams.id, parentId: { in: frontier } },
         select: { id: true },
       })
@@ -184,7 +185,7 @@ export async function GET(req: Request, { params }: Context) {
     }
 
     const comments = allIds.size
-      ? await prisma.postComment.findMany({
+      ? await db.postComment.findMany({
           where: { id: { in: [...allIds] }, postId: routeParams.id },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           include: {
@@ -249,13 +250,15 @@ export async function GET(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -264,14 +267,14 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengirim komentar.' },
         { status: 403 }
       )
     }
 
-    const allowed = await canAccessPost(routeParams.id, session.user.id)
+    const allowed = await canAccessPost(routeParams.id, session.user.id, db)
 
     if (!allowed) {
       return NextResponse.json(
@@ -292,7 +295,7 @@ export async function POST(req: Request, { params }: Context) {
     const data = commentSchema.parse(body)
 
     if (data.parentId) {
-      const parent = await prisma.postComment.findFirst({
+      const parent = await db.postComment.findFirst({
         where: {
           id: data.parentId,
           postId: routeParams.id,
@@ -311,7 +314,7 @@ export async function POST(req: Request, { params }: Context) {
     if (data.mentions.length > 0) {
       const uniqueMentionIds = [...new Set(data.mentions)]
 
-      const mentionedUsers = await prisma.user.findMany({
+      const mentionedUsers = await db.user.findMany({
         where: { id: { in: uniqueMentionIds } },
         select: { id: true },
       })
@@ -324,7 +327,7 @@ export async function POST(req: Request, { params }: Context) {
       }
     }
 
-    const comment = await prisma.$transaction(async (tx) => {
+    const comment = await db.$transaction(async (tx) => {
       return tx.postComment.create({
         data: {
           id: randomUUID(),
@@ -394,5 +397,6 @@ export async function POST(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
