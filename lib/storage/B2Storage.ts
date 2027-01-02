@@ -1,4 +1,3 @@
-
 import {
   S3Client,
   PutObjectCommand,
@@ -10,113 +9,83 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import type { StorageProvider, StorageFile } from './StorageProvider'
 
-function required(name: string): string {
-  const value = process.env[name]
+export interface B2StorageConfig {
+  endpoint: string
+  region: string
+  bucketName: string
+  keyId: string
+  applicationKey: string
+}
 
-  if (!value) {
-    throw new Error(`${name} belum diatur di environment variables`)
-  }
-
-  return value
+function required(name: string, value?: string): string {
+  const resolved = value ?? process.env[name]
+  if (!resolved) throw new Error(`${name} belum diatur di environment variables`)
+  return resolved
 }
 
 function validateKey(key: string): string {
   if (
     !key ||
     key.startsWith('/') ||
-    key.includes('\\') ||
-    key.split('/').some(
-      (part) => !part || part === '.' || part === '..'
-    )
+    key.includes('\\\\') ||
+    key.split('/').some((part) => !part || part === '.' || part === '..')
   ) {
     throw new Error('Invalid storage key')
   }
-
   return key
 }
 
 function validatePrefix(prefix: string): string {
-  const normalized = prefix.replace(/\/+$/, '')
+  const normalized = prefix.replace(/\\/+$/, '')
   return `${validateKey(normalized)}/`
 }
 
 function storageUrl(key: string): string {
-  return `/api/storage/${validateKey(key)
-    .split('/')
-    .map(encodeURIComponent)
-    .join('/')}`
+  return `/api/storage/${validateKey(key).split('/').map(encodeURIComponent).join('/')}`
 }
 
 export class B2StorageProvider implements StorageProvider {
   private client: S3Client
   private bucket: string
 
-  constructor() {
-    const endpoint = required('B2_ENDPOINT')
-    const region = required('B2_REGION')
-
-    this.bucket = required('B2_BUCKET_NAME')
+  constructor(config?: B2StorageConfig) {
+    const endpoint = required('B2_ENDPOINT', config?.endpoint)
+    const region = required('B2_REGION', config?.region)
+    this.bucket = required('B2_BUCKET_NAME', config?.bucketName)
 
     this.client = new S3Client({
       region,
-      endpoint: endpoint.startsWith('http')
-        ? endpoint
-        : `https://${endpoint}`,
+      endpoint: endpoint.startsWith('http') ? endpoint : `https://${endpoint}`,
       forcePathStyle: true,
       credentials: {
-        accessKeyId: required('B2_KEY_ID'),
-        secretAccessKey: required('B2_APPLICATION_KEY'),
+        accessKeyId: required('B2_KEY_ID', config?.keyId),
+        secretAccessKey: required('B2_APPLICATION_KEY', config?.applicationKey),
       },
     })
   }
 
-  async upload(
-    key: string,
-    data: Buffer,
-    mimeType: string
-  ): Promise<string> {
+  async upload(key: string, data: Buffer, mimeType: string): Promise<string> {
     const safeKey = validateKey(key)
-
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: safeKey,
-        Body: data,
-        ContentType: mimeType,
-      })
-    )
-
+    await this.client.send(new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: safeKey,
+      Body: data,
+      ContentType: mimeType,
+    }))
     return storageUrl(safeKey)
   }
 
-  async getUrl(
-    key: string,
-    signed = false
-  ): Promise<string> {
+  async getUrl(key: string, signed = false): Promise<string> {
     const safeKey = validateKey(key)
-
-    return signed
-      ? this.getSignedUrl(safeKey)
-      : storageUrl(safeKey)
+    return signed ? this.getSignedUrl(safeKey) : storageUrl(safeKey)
   }
 
-  async getSignedUrl(
-    key: string,
-    expiresIn = 300
-  ): Promise<string> {
+  async getSignedUrl(key: string, expiresIn = 300): Promise<string> {
     const safeKey = validateKey(key)
-
-    const duration = Math.min(
-      Math.max(Math.floor(expiresIn), 1),
-      3600
-    )
-
+    const duration = Math.min(Math.max(Math.floor(expiresIn), 1), 3600)
     return getSignedUrl(
       this.client,
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: safeKey,
-      }),
+      new GetObjectCommand({ Bucket: this.bucket, Key: safeKey }),
       { expiresIn: duration }
     )
   }
@@ -124,12 +93,7 @@ export class B2StorageProvider implements StorageProvider {
   async exists(key: string): Promise<boolean> {
     const safeKey = validateKey(key)
     try {
-      await this.client.send(
-        new HeadObjectCommand({
-          Bucket: this.bucket,
-          Key: safeKey,
-        })
-      )
+      await this.client.send(new HeadObjectCommand({ Bucket: this.bucket, Key: safeKey }))
       return true
     } catch (error) {
       const details = error as { name?: string; $metadata?: { httpStatusCode?: number } }
@@ -137,22 +101,16 @@ export class B2StorageProvider implements StorageProvider {
         details.name === 'NotFound' ||
         details.name === 'NoSuchKey' ||
         details.$metadata?.httpStatusCode === 404
-      ) {
-        return false
-      }
+      ) return false
       throw error
     }
   }
 
   async delete(key: string): Promise<void> {
-    const safeKey = validateKey(key)
-
-    await this.client.send(
-      new DeleteObjectCommand({
-        Bucket: this.bucket,
-        Key: safeKey,
-      })
-    )
+    await this.client.send(new DeleteObjectCommand({
+      Bucket: this.bucket,
+      Key: validateKey(key),
+    }))
   }
 
   async list(prefix: string): Promise<StorageFile[]> {
@@ -161,18 +119,15 @@ export class B2StorageProvider implements StorageProvider {
     let continuationToken: string | undefined
 
     do {
-      const result = await this.client.send(
-        new ListObjectsV2Command({
-          Bucket: this.bucket,
-          Prefix: safePrefix,
-          ContinuationToken: continuationToken,
-          MaxKeys: 1000,
-        })
-      )
+      const result = await this.client.send(new ListObjectsV2Command({
+        Bucket: this.bucket,
+        Prefix: safePrefix,
+        ContinuationToken: continuationToken,
+        MaxKeys: 1000,
+      }))
 
       for (const item of result.Contents ?? []) {
         if (!item.Key || item.Key.endsWith('/')) continue
-
         files.push({
           key: item.Key,
           lastModified: item.LastModified ?? null,
@@ -180,12 +135,9 @@ export class B2StorageProvider implements StorageProvider {
         })
       }
 
-      continuationToken = result.IsTruncated
-        ? result.NextContinuationToken
-        : undefined
+      continuationToken = result.IsTruncated ? result.NextContinuationToken : undefined
     } while (continuationToken)
 
     return files
   }
 }
-    
