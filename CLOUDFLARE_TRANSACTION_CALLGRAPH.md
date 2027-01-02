@@ -200,3 +200,8 @@ Seven public handlers now use the provider:
 - leaderboard (with explicit client injection into `LeaderboardService.getLeaderboard`)
 
 No authenticated route has been migrated yet. NextAuth still constructs its handler and adapter against the Vercel singleton. All other direct DB routes, server components, metadata, server actions, and background jobs remain in scope. This slice is source-only and has not been built or tested.
+
+
+## Avoiding transitive singleton imports in the first Worker slice
+
+The leaderboard route's explicit client injection was not sufficient by itself because its service module and notification helper previously imported the global Prisma singleton at module evaluation. Both modules now defer loading the Vercel singleton until a legacy caller omits the explicit client. The Worker leaderboard path supplies the request-scoped client, so those dynamic Node-client imports are not executed.
