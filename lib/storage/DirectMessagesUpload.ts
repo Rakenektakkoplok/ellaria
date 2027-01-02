@@ -147,7 +147,7 @@ function detectMedia(bytes: Uint8Array): MediaKind | null {
   return null
 }
 
-async function useWorkerR2() {
+async function isWorkerR2Runtime() {
   try {
     getCloudflareContext()
     if ((process.env.STORAGE_PROVIDER || '').trim().toLowerCase() === 'r2') return true
@@ -159,7 +159,7 @@ async function useWorkerR2() {
 }
 
 async function withProvider<T>(worker: () => Promise<T>, node: (module: typeof import('./DirectMessagesUploadNode')) => Promise<T>): Promise<T> {
-  if (await useWorkerR2()) return worker()
+  if (await isWorkerR2Runtime()) return worker()
   return node(await import('./DirectMessagesUploadNode'))
 }
 
