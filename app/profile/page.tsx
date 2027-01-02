@@ -50,7 +50,7 @@ export default async function ProfilePage() {
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#DFE6E9]/50 to-[#DFE6E9]/95 backdrop-blur-md [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"/>
     <div className="absolute right-3 top-3 z-20 flex gap-2">
      <Link href="/profile/views" aria-label="Pengunjung profil" title="Pengunjung profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/80 text-[#263653] shadow-sm backdrop-blur"><Eye className="h-4 w-4"/></Link>
-     <Link href="/settings/profile" aria-label="Semua pengaturan" title="Semua pengaturan" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/80 text-[#263653] shadow-sm backdrop-blur"><Settings2 className="h-4 w-4"/></Link>
+     <Link href="/settings/profile" aria-label="Edit profil" title="Edit profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/80 text-[#263653] shadow-sm backdrop-blur"><Settings2 className="h-4 w-4"/></Link>
     </div>
    </div>
    <div className="px-4 pb-5 sm:px-6 sm:pb-7">
