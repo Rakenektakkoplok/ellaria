@@ -131,7 +131,10 @@ class RuntimeStorageProvider implements StorageProvider {
     }
     if (target.provider.readObject) return target.provider.readObject(safe)
     if (isProtected(safe) && target.provider.readPrivateFile) return target.provider.readPrivateFile(safe)
-    throw new Error('Direct object read is unavailable for this storage provider')
+    const signedUrl = await target.provider.getSignedUrl(safe, 60)
+    const response = await fetch(signedUrl, { cache: 'no-store' })
+    if (!response.ok) throw new Error('Stored object read failed')
+    return Buffer.from(await response.arrayBuffer())
   }
 
   async readPrivateFile(key: string): Promise<Buffer> {
