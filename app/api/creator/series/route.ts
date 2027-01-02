@@ -1,9 +1,9 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
 
@@ -38,8 +38,8 @@ const seriesSchema = z.object({
   genres: z.array(z.string().trim().min(1).max(128)).max(30).optional(),
 })
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -48,7 +48,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   return Array.from(
@@ -57,8 +57,9 @@ async function getCurrentUserRoles(userId: string) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -67,7 +68,7 @@ export async function GET() {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -85,7 +86,7 @@ export async function GET() {
 
     const canManageAll = roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))
 
-    const series = await prisma.series.findMany({
+    const series = await db.series.findMany({
       where: canManageAll
         ? {}
         : {
@@ -112,11 +113,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -125,7 +128,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -152,7 +155,7 @@ export async function POST(req: Request) {
     }
     const validated = seriesSchema.parse(body)
     const genreIds = Array.from(new Set(validated.genres ?? []))
-    const selectedGenreRecords = genreIds.length ? await prisma.genre.findMany({ where: { id: { in: genreIds }, isActive: true }, select: { name: true, slug: true } }) : []
+    const selectedGenreRecords = genreIds.length ? await db.genre.findMany({ where: { id: { in: genreIds }, isActive: true }, select: { name: true, slug: true } }) : []
     const hasSmut18PlusGenre = selectedGenreRecords.some((genre) => {
       const value = `${genre.name} ${genre.slug}`.toLocaleLowerCase('id-ID').replace(/[^a-z0-9]+/g, '')
       return value.includes('smut') && (value.includes('18') || value.includes('adult'))
@@ -164,7 +167,7 @@ export async function POST(req: Request) {
       )
     }
     if (genreIds.length) {
-      const activeGenres = await prisma.genre.findMany({
+      const activeGenres = await db.genre.findMany({
         where: { id: { in: genreIds }, isActive: true },
         select: { id: true },
       })
@@ -176,7 +179,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const series = await prisma.$transaction(async (tx) => {
+    const series = await db.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -321,5 +324,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
