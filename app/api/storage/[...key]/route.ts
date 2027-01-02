@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { WatermarkService } from '@/lib/watermark/watermark.service'
@@ -55,7 +55,8 @@ function getMimeType(key: string): string {
 }
 
 export async function GET(_request: Request, context: RouteContext) {
-  try {
+  return withRuntimePrisma(async (db) => {
+    try {
     const { key: parts } = await context.params
     const key = validKey(parts)
 
@@ -82,7 +83,7 @@ export async function GET(_request: Request, context: RouteContext) {
     let isChapterPrivileged = false
 
     if (isProof || isChapterImage) {
-      const session = await getServerSession(authOptions)
+      const session = await getServerSession(createAuthOptions(db))
       const userId = session?.user?.id
 
       if (isProof && !userId) {
@@ -93,7 +94,7 @@ export async function GET(_request: Request, context: RouteContext) {
       }
 
       if (userId) {
-        const viewer = await prisma.user.findUnique({
+        const viewer = await db.user.findUnique({
           where: { id: userId },
           select: {
             role: true,
@@ -103,7 +104,7 @@ export async function GET(_request: Request, context: RouteContext) {
           },
         })
 
-        const viewerActive = await isActiveUser(userId)
+        const viewerActive = await isActiveUser(userId, db)
         if (!viewer || viewer.isBanned || !viewerActive) {
           return NextResponse.json(
             { success: false, message: 'Tidak memiliki akses' },
@@ -298,5 +299,6 @@ export async function GET(_request: Request, context: RouteContext) {
       { success: false, message: 'Gambar tidak dapat diakses' },
       { status: 404 }
     )
-  }
+    }
+  })
 }
