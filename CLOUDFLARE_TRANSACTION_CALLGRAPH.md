@@ -47,8 +47,10 @@ Remaining call-site boundaries:
 
 ## Authentication boundary
 
-- `authOptions` is currently module-scoped and captures the global Prisma client.
-- Credentials authorization calls brute-force services and reads/updates the user using the global client.
+- `createAuthOptions(db)` now builds options against an explicit Prisma client; the compatibility export `authOptions` still uses the global Vercel singleton.
+- `createAuthHandler(db)` now exposes handler construction for a future request-bound runtime, while the active route remains module-scoped on Vercel.
+- Credentials authorization now passes its supplied client to brute-force protection and uses that client for user reads/updates.
+- Brute-force methods accept an explicit Prisma client while retaining the global singleton as the default for all existing callers.
 - JWT callback queries the DB on refresh and invalidates deleted users or changed `sessionVersion`.
 - The NextAuth route creates a module-level handler from module-level options.
 
@@ -82,3 +84,17 @@ The current Prisma adapter documentation says PostgreSQL driver support begins a
 ## Guardrails
 
 No builds, tests, lint, typecheck, previews, deployments, migrations, DB writes, or production configuration changes were run or made during this inspection.
+
+
+## Auth injection implementation checkpoint
+
+Committed groundwork:
+- Explicit Prisma-client parameters are supported by the brute-force service.
+- Auth options and the NextAuth handler can be constructed from a supplied client.
+- The existing Vercel route remains on the module-level singleton for behavior continuity.
+
+Remaining blockers:
+- The active route is not request-bound and does not call the Cloudflare provider.
+- Types still reference Prisma 5's `@prisma/client`.
+- The Prisma 7 dual-client dependency upgrade and request-scoped provider are not implemented.
+- No build, test, lint, typecheck, preview, or deployment was run.
