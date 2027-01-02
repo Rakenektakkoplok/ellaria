@@ -436,16 +436,6 @@ export async function DELETE(req: Request) {
     )
   } catch (error) {
     console.error('HISTORY_DELETE_ERROR:', error)
-
-    return privateJson(
-      {
-        success: false,
-        message: 'Gagal menghapus riwayat',
-      },
-      { status: 500 }
-    )
-  } catch (error) {
-    console.error('HISTORY_DELETE_ERROR:', error)
     return privateJson(
       { success: false, message: 'Gagal menghapus riwayat' },
       { status: 500 }
