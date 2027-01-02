@@ -1,17 +1,18 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma, Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -21,7 +22,7 @@ async function requireAdmin() {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
@@ -68,13 +69,14 @@ function parsePackage(body: Record<string, unknown>) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
     }
 
-    const packages = await prisma.coinPackage.findMany({
+    const packages = await db.coinPackage.findMany({
       select: {
         id: true,
         name: true,
@@ -96,11 +98,13 @@ export async function GET() {
     console.error('ADMIN COIN PACKAGES GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat paket koin.' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
     }
@@ -121,7 +125,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: parsed.error }, { status: 400 })
     }
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const item = await tx.coinPackage.create({ data: parsed.value })
       await tx.auditLog.create({
@@ -142,11 +146,13 @@ export async function POST(request: Request) {
     console.error('ADMIN COIN PACKAGES POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat paket koin.' }, { status: 500 })
   }
+  })
 }
 
 export async function PATCH(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
     }
@@ -175,7 +181,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, message: 'Status paket tidak valid.' }, { status: 400 })
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const existing = await tx.coinPackage.findUnique({ where: { id } })
       if (!existing) throw new Error('COIN_PACKAGE_NOT_FOUND')
@@ -214,4 +220,5 @@ export async function PATCH(request: Request) {
     console.error('ADMIN COIN PACKAGES PATCH ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui paket koin.' }, { status: 500 })
   }
+  })
 }
