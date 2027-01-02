@@ -128,12 +128,7 @@ export default function ProfileStories({
             <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
             <p className="mt-1 text-xs text-[#7180a0]">Belum ada Story aktif.</p>
           </div>
-          <a
-            href="/discover/stories/create"
-            className="rounded-xl bg-[#97A7D3] px-3 py-2 text-xs font-semibold text-[#263653]"
-          >
-            Buat Story
-          </a>
+
         </div>
       </section>
     )
@@ -152,14 +147,7 @@ export default function ProfileStories({
             </p>
           </div>
 
-          {isOwner && (
-            <a
-              href="/settings/story-privacy"
-              className="text-xs text-[#97A7D3] hover:text-[#263653]"
-            >
-              Atur privasi
-            </a>
-          )}
+
         </div>
 
         <div className="flex gap-4 overflow-x-auto pb-2">
