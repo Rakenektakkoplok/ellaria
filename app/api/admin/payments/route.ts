@@ -1,20 +1,20 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { PaymentStatus, Role } from '@prisma/client'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { getStorageProvider } from '@/lib/storage/provider'
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -27,7 +27,7 @@ async function requireAdmin() {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
@@ -43,11 +43,13 @@ async function requireAdmin() {
   }
 
   return user
+  })
 }
 
 export async function GET(request: NextRequest) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
 
     const params = request.nextUrl.searchParams
@@ -73,8 +75,8 @@ export async function GET(request: NextRequest) {
       } : {}),
     }
 
-    const [payments, total, pending, paid, rejected, expired, cancelled, paidAmount] = await prisma.$transaction([
-      prisma.payment.findMany({
+    const [payments, total, pending, paid, rejected, expired, cancelled, paidAmount] = await db.$transaction([
+      db.payment.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -84,13 +86,13 @@ export async function GET(request: NextRequest) {
           package: { select: { id: true, name: true, coins: true, price: true } },
         },
       }),
-      prisma.payment.count({ where }),
-      prisma.payment.count({ where: { status: 'PENDING' } }),
-      prisma.payment.count({ where: { status: 'PAID' } }),
-      prisma.payment.count({ where: { status: 'REJECTED' } }),
-      prisma.payment.count({ where: { status: 'EXPIRED' } }),
-      prisma.payment.count({ where: { status: 'CANCELLED' } }),
-      prisma.payment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
+      db.payment.count({ where }),
+      db.payment.count({ where: { status: 'PENDING' } }),
+      db.payment.count({ where: { status: 'PAID' } }),
+      db.payment.count({ where: { status: 'REJECTED' } }),
+      db.payment.count({ where: { status: 'EXPIRED' } }),
+      db.payment.count({ where: { status: 'CANCELLED' } }),
+      db.payment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
     ])
 
     return NextResponse.json({
@@ -103,9 +105,11 @@ export async function GET(request: NextRequest) {
     console.error('ADMIN PAYMENTS GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil pembayaran' }, { status: 500 })
   }
+  })
 }
 
 export async function PATCH(request: NextRequest) {
+  return withRuntimePrisma(async (db) => {
   try {
     const admin = await requireAdmin()
 
@@ -177,7 +181,7 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    const payment = await prisma.payment.findUnique({
+    const payment = await db.payment.findUnique({
       where: { id: paymentId },
       include: {
         package: true,
@@ -263,7 +267,7 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const currentAdmin = await tx.user.findUnique({
         where: { id: admin.id },
         select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
@@ -369,9 +373,9 @@ export async function PATCH(request: NextRequest) {
 
     try {
       const notificationType = action === 'APPROVE' ? 'PAYMENT_APPROVED' : 'PAYMENT_REJECTED'
-      const shouldNotify = await shouldSendNotification(payment.userId, notificationType)
+      const shouldNotify = await shouldSendNotification(payment.userId, notificationType, new Date(), db)
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: payment.userId,
             type: notificationType,
