@@ -148,6 +148,36 @@ Reference: https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
 
 
 
+## Updated runtime and dependency decision (2027-01-02)
+
+### Prisma version policy
+
+Prisma ORM 8 is now the current release (published 2026-12-22), while Prisma ORM 7 remains supported through 2028-06-22. Do not use an unpinned `prisma` install or `latest` in this repository. The selected migration baseline remains **Prisma 7**, with exact matching versions for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`. This is an intentional compatibility target, not a claim that v7 is the newest release. Prisma 8's changed ORM architecture must be assessed separately rather than mixed into this migration.
+
+Prisma 7's generated `prisma-client` generator requires explicit output paths. The intended single-schema layout remains two generated clients:
+- Node runtime output for Vercel.
+- `workerd` runtime output for Cloudflare.
+
+Both outputs must come from the same schema and migration history. Keep all runtime imports explicit so a Worker bundle cannot accidentally pull in the Node client. Keep the Prisma CLI/client/adapter versions aligned; do not update dependencies until a complete compatible package set and package-manager convention are established.
+
+### Hyperdrive driver requirements
+
+Cloudflare's current Hyperdrive guidance sets `pg@8.16.3` as the minimum supported node-postgres version and recommends `pg` for PostgreSQL access. The existing `wrangler.jsonc` already has `nodejs_compat`, a compatibility date of `2026-12-17`, and the existing `HYPERDRIVE` binding. Do not change the binding ID or Worker settings as part of source migration.
+
+When adding the adapter, explicitly pin `pg` to a verified version at or above `8.16.3`; do not rely on an unconstrained transitive dependency. Verify the exact peer/dependency metadata of the chosen Prisma 7 adapter release before editing the manifest.
+
+### Worker client lifetime
+
+Cloudflare's Prisma Worker guidance warns against reusing a module-global pooled Prisma client/socket across requests. The Worker database client must be created from the active request's `env.HYPERDRIVE.connectionString`, used only for that request, and closed after the request. In the OpenNext integration, confirm the supported request-context API and its execution-context `waitUntil` lifecycle before implementing cleanup. Do not use a module-level cache, `globalThis` singleton, or a synchronous proxy for the request-bound Worker client.
+
+The Vercel Node client remains a separate warm-instance client with an explicitly bounded pool. Do not close the Vercel client after each request.
+
+### Route migration scope
+
+The branch tree currently contains **169 API route handlers** under `app/api/**/route.ts`. The initial scan confirms that direct Prisma imports are present across the API surface. Migrating only shared service entry points does not activate Cloudflare DB access: every direct Prisma route and every indirect service call must receive the runtime-selected client. Server components, metadata, server actions, auth, scheduled/background tasks, and middleware require separate treatment; do not assume the 169 API handlers are the complete database call graph.
+
+No database route should be switched to the Worker provider until the route's full call graph has been migrated, including transaction-only helpers and notification/preferences helpers.
+
 ## Initial auth injection groundwork (source-only)
 
 The following groundwork is now committed on the target branch:
