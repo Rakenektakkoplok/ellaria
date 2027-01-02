@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -16,8 +16,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 const noStore = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -29,14 +30,14 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan arsip Story.' },
         { status: 403, headers: noStore }
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: {
         id: session.user.id,
       },
@@ -70,14 +71,16 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
     
 
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   const headers = { 'Cache-Control': 'private, no-store, max-age=0' }
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) {
       return privateJson({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401, headers })
@@ -93,7 +96,7 @@ export async function PATCH(req: Request) {
       return privateJson({ success: false, message: 'Status arsip harus berupa boolean.' }, { status: 400, headers })
     }
     const enabled = (body as { enabled: boolean }).enabled
-    const result = await prisma.user.updateMany({
+    const result = await db.user.updateMany({
       where: { id: userId, isBanned: false },
       data: { storyArchiveEnabled: enabled },
     })
@@ -105,4 +108,5 @@ export async function PATCH(req: Request) {
     console.error('UPDATE STORY ARCHIVE SETTINGS ERROR:', error)
     return privateJson({ success: false, message: 'Gagal memperbarui pengaturan arsip Story.' }, { status: 500, headers })
   }
+  })
 }
