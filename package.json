@@ -54,5 +54,11 @@
     "vitest": "2.1.9",
     "wrangler": "4.177.0"
   },
-  "type": "module"
+  "type": "module",
+  "postcss": {
+    "plugins": {
+      "tailwindcss": {},
+      "autoprefixer": {}
+    }
+  }
 }
