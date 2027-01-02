@@ -39,7 +39,7 @@ export async function GET() {
     }
 
     const userId = session.user.id
-    const roles = await getCurrentUserRoles(userId)
+    const roles = await getCurrentUserRoles(userId, db)
 
     if (!roles) {
       return NextResponse.json(
