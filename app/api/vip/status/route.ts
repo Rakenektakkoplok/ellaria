@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -19,11 +20,11 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses status VIP.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
     }
 
-    const vip = await prisma.userVIP.findUnique({
+    const vip = await db.userVIP.findUnique({
       where: {
         userId: session.user.id,
       },
@@ -65,4 +66,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
