@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { timingSafeEqual } from 'crypto'
@@ -14,12 +14,13 @@ const founderSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const forwardedFor = req.headers.get('x-forwarded-for')
     const clientIp = (req.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
     const attemptIdentifier = `founder-setup:${clientIp}`
 
-    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp, db))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan setup. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Secret setup tidak valid.' }, { status: 401 })
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const existingFounder = await tx.user.findFirst({
         where: {
           OR: [
@@ -95,10 +96,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Email atau username sudah digunakan.' }, { status: 409 })
     }
 
-    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
     return NextResponse.json({ success: true, message: 'Akun Founder Ellaria berhasil dibuat.', user: result.user }, { status: 201 })
   } catch (error) {
     console.error('SETUP_FOUNDER_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat akun Founder. Periksa konfigurasi dan coba lagi.' }, { status: 500 })
   }
+  })
 }
