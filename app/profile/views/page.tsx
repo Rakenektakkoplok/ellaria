@@ -2,18 +2,19 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { ArrowLeft, Eye, Users } from 'lucide-react'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export default async function ProfileVisitorsPage() {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) redirect('/login')
-  const owner = await prisma.user.findUnique({ where: { id: session.user.id }, select: { username: true } })
+  const owner = await db.user.findUnique({ where: { id: session.user.id }, select: { username: true } })
   if (!owner) redirect('/login')
 
-  const visits = await prisma.profileView.findMany({
+  const visits = await db.profileView.findMany({
     where: { profileId: session.user.id, viewer: { isBanned: false } },
     orderBy: { lastVisitedAt: 'desc' },
     take: 100,
@@ -41,4 +42,5 @@ export default async function ProfileVisitorsPage() {
       </section>
     </main>
   )
+  })
 }
