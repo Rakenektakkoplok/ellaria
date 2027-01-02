@@ -45,6 +45,7 @@ model User {
   isBanned       Boolean  @default(false)
   show18Plus     Boolean  @default(false)
   storyArchiveEnabled Boolean @default(true)
+  profileViewHistoryEnabled Boolean @default(true)
   lastActiveAt   DateTime?
   timezone       String   @default("Asia/Jakarta")
   followersCount Int      @default(0)
