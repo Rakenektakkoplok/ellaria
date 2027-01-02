@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 
@@ -30,7 +30,7 @@ function jsonResponse(
 }
 
 async function getMessageAccess(messageId: string, userId: string) {
-  const message = await prisma.directMessage.findUnique({
+  const message = await db.directMessage.findUnique({
     where: { id: messageId },
     select: {
       id: true,
@@ -41,7 +41,7 @@ async function getMessageAccess(messageId: string, userId: string) {
 
   if (!message || message.isDeleted) return null
 
-  const participant = await prisma.conversationParticipant.findFirst({
+  const participant = await db.conversationParticipant.findFirst({
     where: {
       conversationId: message.conversationId,
       userId,
@@ -51,7 +51,7 @@ async function getMessageAccess(messageId: string, userId: string) {
 
   if (!participant) return null
 
-  const conversation = await prisma.conversation.findUnique({
+  const conversation = await db.conversation.findUnique({
     where: { id: message.conversationId },
     select: { isGroup: true, requestStatus: true },
   })
@@ -61,7 +61,7 @@ async function getMessageAccess(messageId: string, userId: string) {
   if (!conversation.isGroup && conversation.requestStatus !== 'ACCEPTED') return null
 
   if (!conversation.isGroup) {
-    const others = await prisma.conversationParticipant.findMany({
+    const others = await db.conversationParticipant.findMany({
       where: {
         conversationId: message.conversationId,
         userId: { not: userId },
@@ -72,7 +72,7 @@ async function getMessageAccess(messageId: string, userId: string) {
 
     if (others.length !== 1) return null
 
-    const blocked = await prisma.userBlock.findFirst({
+    const blocked = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: others[0].userId },
@@ -105,10 +105,11 @@ async function publishReaction(
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -117,7 +118,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -170,7 +171,7 @@ export async function POST(req: Request, { params }: Context) {
     let savedReaction
 
     try {
-      savedReaction = await prisma.directMessageReaction.create({
+      savedReaction = await db.directMessageReaction.create({
         data: {
           messageId: message.id,
           userId,
@@ -190,7 +191,7 @@ export async function POST(req: Request, { params }: Context) {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        savedReaction = await prisma.directMessageReaction.findUnique({
+        savedReaction = await db.directMessageReaction.findUnique({
           where: {
             messageId_userId_reaction: {
               messageId: message.id,
@@ -237,13 +238,15 @@ export async function POST(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -252,7 +255,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -302,7 +305,7 @@ export async function DELETE(req: Request, { params }: Context) {
 
     const normalizedReaction = reaction.trim()
 
-    const existing = await prisma.directMessageReaction.findUnique({
+    const existing = await db.directMessageReaction.findUnique({
       where: {
         messageId_userId_reaction: {
           messageId: message.id,
@@ -319,7 +322,7 @@ export async function DELETE(req: Request, { params }: Context) {
       })
     }
 
-    await prisma.directMessageReaction.delete({
+    await db.directMessageReaction.delete({
       where: {
         id: existing.id,
       },
@@ -348,5 +351,6 @@ export async function DELETE(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
