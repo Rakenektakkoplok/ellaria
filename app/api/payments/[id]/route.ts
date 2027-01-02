@@ -132,12 +132,14 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(
   req: Request,
   context: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   try {
     const session = await getServerSession(createAuthOptions(db))
 
