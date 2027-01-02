@@ -1,14 +1,13 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { Role } from '@prisma/client'
 import { z } from 'zod'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const MIN_AGE_MS = 24 * 60 * 60 * 1000
@@ -16,11 +15,11 @@ const keySchema = z.string().min(1).max(500)
   .regex(/^chapters\/[a-zA-Z0-9._/-]+$/)
   .refine(key => !key.split('/').some(part => part === '.' || part === '..'))
 
-async function getAdmin() {
-  const session = await getServerSession(authOptions)
+async function getAdmin(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -30,7 +29,7 @@ async function getAdmin() {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([
@@ -43,7 +42,7 @@ async function getAdmin() {
   return user
 }
 
-async function getReferencedKeys(keys: string[]) {
+async function getReferencedKeys(keys: string[], db: import('@prisma/client').PrismaClient) {
   const referenced = new Set<string>()
   const chunkSize = 40
 
@@ -59,7 +58,7 @@ async function getReferencedKeys(keys: string[]) {
       ]
     })
 
-    const rows = await prisma.chapterImage.findMany({
+    const rows = await db.chapterImage.findMany({
       where: {
         OR: [
           { storageKey: { in: chunk } },
@@ -88,7 +87,7 @@ async function getReferencedKeys(keys: string[]) {
   return referenced
 }
 
-async function getCandidates() {
+async function getCandidates(db: import('@prisma/client').PrismaClient) {
   const storage = getStorageProvider()
 
   if (!storage.list) {
@@ -107,7 +106,7 @@ async function getCandidates() {
   if (!oldFiles.length) return []
 
   const keys = oldFiles.map(file => file.key)
-  const referenced = await getReferencedKeys(keys)
+  const referenced = await getReferencedKeys(keys, db)
 
   return oldFiles
     .filter(file => !referenced.has(file.key))
@@ -119,8 +118,9 @@ async function getCandidates() {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await getAdmin()
+    const admin = await getAdmin(db)
 
     if (!admin) {
       return NextResponse.json(
@@ -129,7 +129,7 @@ export async function GET() {
       )
     }
 
-    const candidates = await getCandidates()
+    const candidates = await getCandidates(db)
 
     return NextResponse.json({
       success: true,
@@ -144,11 +144,12 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
-
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await getAdmin()
+    const admin = await getAdmin(db)
 
     if (!admin) {
       return NextResponse.json(
@@ -183,7 +184,7 @@ export async function POST(req: Request) {
       })
     }
 
-    const referenced = await getReferencedKeys(eligible)
+    const referenced = await getReferencedKeys(eligible, db)
     const safeKeys = eligible.filter(key => !referenced.has(key))
     const skipped = keys.filter(key => !safeKeys.includes(key))
 
@@ -202,7 +203,7 @@ export async function POST(req: Request) {
     }
 
     if (deleted.length) {
-      await prisma.auditLog.create({
+      await db.auditLog.create({
         data: {
           userId: admin.id,
           action: 'STORAGE_ORPHANS_DELETED',
@@ -234,5 +235,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
-    
