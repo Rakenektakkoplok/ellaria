@@ -128,9 +128,9 @@ export async function shouldSendNotification(
     return true
     }
 
-    if (db) return read(db)
+    if (db) return await read(db)
     const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
-    return withRuntimePrisma(read)
+    return await withRuntimePrisma(read)
   } catch (error) {
     console.error('NOTIFICATION PREFERENCE CHECK ERROR:', error)
     return false
