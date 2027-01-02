@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
-export const runtime = 'nodejs'
 
 const applicationSchema = z.object({
   motivation: z.string().trim().min(30, 'Motivasi minimal 30 karakter.').max(2000),
@@ -14,8 +13,9 @@ const applicationSchema = z.object({
 })
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -24,11 +24,11 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak tersedia.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
-    const applications = await prisma.$queryRaw<
+    const applications = await db.$queryRaw<
       Array<{
         id: string
         motivation: string
@@ -63,11 +63,13 @@ export async function GET() {
       { status: 500 },
     )
   }
-}
+  })
+}}
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -76,11 +78,11 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun yang dibatasi tidak dapat mengajukan moderator.' }, { status: 403 })
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         role: true,
@@ -125,7 +127,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existing = await prisma.$queryRaw<Array<{ id: string }>>`
+    const existing = await db.$queryRaw<Array<{ id: string }>>`
       SELECT "id"
       FROM "ModeratorApplication"
       WHERE "userId" = ${session.user.id}
@@ -141,7 +143,7 @@ export async function POST(req: Request) {
     }
 
     const id = crypto.randomUUID()
-    const [application] = await prisma.$queryRaw<
+    const [application] = await db.$queryRaw<
       Array<{
         id: string
         status: string
@@ -205,4 +207,5 @@ export async function POST(req: Request) {
       { status: 500 },
     )
   }
-}
+  })
+}}
