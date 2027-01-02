@@ -150,6 +150,8 @@ function detectMedia(bytes: Uint8Array): MediaKind | null {
 async function useWorkerR2() {
   try {
     getCloudflareContext()
+    if ((process.env.STORAGE_PROVIDER || '').trim().toLowerCase() === 'r2') return true
+    if (process.env.NODE_ENV === 'development') return false
     return true
   } catch {
     return false
