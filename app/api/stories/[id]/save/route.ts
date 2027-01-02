@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,17 +65,18 @@ function isTransactionConflict(error: unknown) {
 }
 
 export async function POST(_request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const { id: storyId } = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
 
     if (!viewerId) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const viewer = await tx.user.findUnique({
         where: { id: viewerId },
         select: { isBanned: true },
@@ -115,20 +116,22 @@ export async function POST(_request: Request, { params }: Context) {
     console.error('STORY SAVE ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menyimpan Story.' }, { status: 500 })
   }
+  })
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const { id: storyId } = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
 
     if (!viewerId) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
 
-    const viewer = await prisma.user.findUnique({
+    const viewer = await db.user.findUnique({
       where: { id: viewerId },
       select: { isBanned: true },
     })
@@ -136,10 +139,11 @@ export async function DELETE(_request: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah simpanan Story.' }, { status: 403 })
     }
 
-    await prisma.storySave.deleteMany({ where: { storyId, userId: viewerId } })
+    await db.storySave.deleteMany({ where: { storyId, userId: viewerId } })
     return NextResponse.json({ success: true, message: 'Story dihapus dari simpanan.' })
   } catch (error) {
     console.error('STORY UNSAVE ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus Story dari simpanan.' }, { status: 500 })
   }
+  })
 }
