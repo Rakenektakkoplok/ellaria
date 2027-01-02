@@ -1,0 +1,114 @@
+# Cloudflare Database Migration Contract
+
+Status: design checkpoint; no runtime code changed by this document.
+
+Target branch: `feature/cloudflare-workers-compat`
+
+## Purpose
+
+Define the database access and transaction contracts that must be satisfied before Ellaria can run on Cloudflare Workers without changing the existing Vercel production behavior. This is not an implementation claim and does not authorize production configuration, database, migration, or deployment changes.
+
+## Confirmed current behavior
+
+- `lib/db/prisma.ts` exports one module-global `PrismaClient` and stores it on `globalThis`.
+- `lib/auth/auth.ts` imports that singleton at module scope, builds a Prisma adapter at module scope, and uses the same client in Credentials authorization and JWT refresh callbacks.
+- `app/api/auth/[...nextauth]/route.ts` creates one NextAuth handler at module scope.
+- Wallet, missions, leaderboard, messaging streak, payments, brute-force protection, and VIP services use interactive transactions.
+- Several transactional paths call helpers that independently import the global Prisma singleton.
+- `shouldSendNotification` always reads notification preferences through the global client. It is called from transactional code in payment processing and from service flows surrounding transactions.
+- `BruteForceProtection.consumeAttempt` uses PostgreSQL transaction-scoped advisory locks. The lock and subsequent attempt count/insert must remain on the same transaction connection.
+- Wallet operations update both `coinWallet` and `user.coins`, and write a `coinTransaction` record atomically.
+- Payment processing changes payment state and grants Coins in one transaction. External provider verification must remain outside long-running database transactions.
+
+## Required provider contract
+
+The implementation must not replace the global singleton with a Worker client that is also global.
+
+The provider layer must support these distinct operations:
+
+1. **Vercel runtime:** preserve the existing native Prisma client behavior and current connection URL handling.
+2. **Cloudflare request runtime:** obtain the Hyperdrive connection string from the active request's Cloudflare environment and create a client whose lifecycle is bounded to that request/runtime context.
+3. **Explicit transaction propagation:** service functions participating in an existing transaction must accept and use the caller's transaction client rather than silently opening a second connection.
+4. **Non-transactional service entry points:** obtain a runtime-appropriate database client from the provider.
+5. **Static/build-time contexts:** never assume a request-bound Cloudflare context exists during build or static metadata generation. Each DB-backed route/metadata function must have an explicit rendering/runtime decision.
+
+A generic proxy that hides asynchronous request-context acquisition behind a synchronous `prisma` object is not an acceptable shortcut unless its behavior is proven across all Next.js execution contexts.
+
+## Transaction propagation requirements
+
+### Wallet and missions
+
+- Keep `addCoinsInTransaction` transaction-client based.
+- Wallet balance, user balance, and ledger record must commit or roll back together.
+- Mission completion must atomically claim the mission and grant all configured rewards.
+- Notification preference reads may occur before the transaction, or use a transaction-aware helper that receives the active transaction client. They must not escape the transaction accidentally.
+
+### Payments
+
+- Keep payment status transition and wallet grant atomic.
+- Preserve idempotency when callbacks or status checks are repeated.
+- Keep provider network calls outside database transactions.
+- Refactor `shouldSendNotification` usage so a preference read cannot silently use a second global client from inside payment processing.
+- Preserve manual approval/rejection semantics and current authorization checks.
+
+### Brute-force protection
+
+- Advisory lock, count, insert/delete must all use the same transaction client and connection.
+- Do not replace the advisory lock with an in-memory lock; it must coordinate across Worker instances.
+- Verify the selected PostgreSQL driver supports the existing raw SQL and transaction semantics.
+
+### Leaderboard, streaks, VIP
+
+- Preserve existing isolation levels and retry behavior.
+- Find and eliminate nested global-client lookups inside transactions.
+- Do not downgrade Serializable transactions or remove the P2034 retry path without a separate correctness analysis.
+- Notification preference checks should be explicit about whether they happen before or within the transaction.
+
+## Authentication is a separate migration unit
+
+Authentication cannot be migrated by changing only the Prisma import.
+
+The current auth module has module-level `authOptions`, a module-level Prisma adapter, Credentials authorization DB calls, brute-force calls, and JWT callback DB refreshes. The route also creates a module-level NextAuth handler.
+
+A safe migration must design request/runtime-aware auth construction as one unit and verify:
+
+- Credentials login and invalid-password behavior.
+- Brute-force attempt reservation and successful-attempt clearing.
+- Banned/deleted account handling.
+- Role aggregation and refresh.
+- Coins, EXP, level, avatar, and username refresh.
+- `sessionVersion` invalidation.
+- Session and logout behavior.
+- Prisma adapter behavior if OAuth/account linking is enabled in the future.
+
+The adapter must use the same runtime-appropriate provider strategy; it must not retain a hidden reference to a Vercel-only or stale global client.
+
+## Dependency gate
+
+Before changing dependencies:
+
+- Verify the exact `@prisma/adapter-pg` release matching the repository's Prisma CLI/client version.
+- Verify peer dependency metadata and its transitive `pg` range.
+- Verify the selected `pg` version meets Cloudflare Hyperdrive requirements.
+- Keep Prisma CLI, Prisma Client, and adapter versions aligned.
+- Do not upgrade Prisma as a Cloudflare-only shortcut because the same package set serves Vercel production.
+- Do not create a lockfile or dependency change until package compatibility and the repository's package-manager convention are established.
+
+## Implementation sequence
+
+1. Verify adapter package metadata and driver requirements.
+2. Define provider API and request lifecycle without changing existing callers.
+3. Refactor transaction-aware helper signatures and transaction call graph.
+4. Migrate auth as a cohesive unit.
+5. Migrate direct Prisma service imports and indirect service consumers.
+6. Migrate server-rendered pages and metadata with explicit runtime decisions.
+7. Audit Redis, Sharp, Ably, storage, and other Worker runtime integrations independently.
+8. Only after all source commits are complete, perform the separately agreed verification stage. Do not run builds, tests, previews, or deployments before that stage is authorized.
+
+## Safety boundaries
+
+- Keep Vercel as production.
+- Do not change Cloudflare build settings, Worker production state, DNS, secrets, database configuration, or storage backend.
+- Do not alter or run Prisma migrations.
+- Do not run build, test, lint, typecheck, preview, or deployment commands during the source-migration phase.
+- Treat a documentation/design checkpoint as progress, not as proof that Cloudflare compatibility is complete.
