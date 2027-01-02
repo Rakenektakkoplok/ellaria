@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const cronSecret = process.env.CRON_SECRET
     const authHeader = req.headers.get('authorization')
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
 
     // Prefer each payment's actual provider expiry (manual payments are 24 hours).
     // Keep a seven-day fallback only for older rows without an expiry timestamp.
-    const expiredPayments = await prisma.payment.updateMany({
+    const expiredPayments = await db.payment.updateMany({
       where: {
         status: 'PENDING',
         OR: [
@@ -44,4 +45,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
