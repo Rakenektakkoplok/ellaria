@@ -4,11 +4,13 @@ import type { Adapter } from 'next-auth/adapters'
 import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { BruteForceProtection } from '@/lib/security/bruteforce'
 
-export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma) as unknown as Adapter,
+export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
+  return {
+  adapter: PrismaAdapter(db) as unknown as Adapter,
   session: { strategy: 'jwt' },
   pages: { signIn: '/login', error: '/login' },
   providers: [
@@ -28,12 +30,12 @@ export const authOptions: NextAuthOptions = {
         const clientIp = request.headers?.['x-real-ip'] || (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : '') || 'unknown'
         const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
-        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp)
+        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp, db)
         if (!canAttempt) {
           throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
         }
 
-        const user = await prisma.user.findUnique({
+        const user = await db.user.findUnique({
           where: {
             email: normalizedEmail,
           },
@@ -59,7 +61,7 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email atau password salah')
         }
 
-        await BruteForceProtection.recordAttempt(attemptIdentifier, true)
+        await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
 
         await prisma.user.update({
           where: { id: user.id },
@@ -181,4 +183,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   secret: process.env.NEXTAUTH_SECRET,
+  }
 }
+
+export const authOptions = createAuthOptions()
