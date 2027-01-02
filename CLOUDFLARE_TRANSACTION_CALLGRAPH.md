@@ -122,3 +122,17 @@ These optional parameters are compatibility groundwork only. Existing callers st
 - Ensure helpers called inside an interactive transaction receive the transaction client rather than the root client.
 - Migrate the rest of the direct Prisma consumers across API routes, shared services, pages, and metadata.
 - Implement the async Hyperdrive provider and request-bound route lifecycle before enabling any Worker database route.
+
+
+## Additional direct-service database injection (2027-01-02)
+
+The following shared-library entry points now accept an explicit Prisma client while preserving the existing Vercel singleton as the default for unchanged callers:
+
+- `lib/posts/ensure-active-user.ts`: active post-user lookup.
+- `lib/comments/access.ts`: accessible-comment and chapter-discussion access checks; both queries use the supplied client consistently.
+- `lib/audit/audit.service.ts`: audit log writes and paginated log reads.
+- `lib/maintenance/reading.ts`: reading-maintenance settings lookup.
+- `lib/settings/telegram.ts`: active Telegram community URL lookup.
+- `lib/payments/ManualQRIS.ts`: constructor injection for the database used by unique-amount reservation; the existing no-argument provider construction remains compatible through the default singleton.
+
+All existing authorization predicates, selected fields, error behavior, Serializable transaction isolation, and P2034 retry handling in ManualQRIS were preserved. These changes are injection groundwork only: existing callers still omit the explicit client unless separately migrated, and no Cloudflare request-bound provider exists yet.
