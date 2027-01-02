@@ -173,3 +173,7 @@ The read/setup helpers `getWallet`, `hasUnlimitedCoins`, and `getCoinBalance` no
 The mutation helpers `addCoins`, `removeCoins`, `transferCoins`, and `refundCoins` intentionally remain root-client operations because they own their atomic transaction. `addCoinsInTransaction` remains the explicit transaction-scoped mutation primitive. Do not broaden these signatures to accept a transaction client unless their transaction ownership is redesigned first.
 
 This change does not activate a Cloudflare database provider or alter Prisma generation. The existing Vercel singleton remains the default for legacy call sites.
+
+## Brute-force status read propagation (2027-01-02)
+
+`BruteForceProtection.getRemainingAttempts` now accepts a root or transaction Prisma client because it performs only a count query. The reservation and successful-login clearing methods intentionally remain root-client-only: both acquire a PostgreSQL transaction-scoped advisory lock and own the transaction that protects the operation.
