@@ -2,7 +2,7 @@
 
 Date: 2027-01-02  
 Applies to: `feature/cloudflare-workers-compat`  
-Status: architecture decision; implementation not yet started
+Status: selected generator/config strategy implemented on the feature branch; request-scoped helper exists but is not wired into app call sites
 
 ## Decision
 
@@ -19,12 +19,12 @@ This is a deliberate compatibility choice, not a recommendation for new applicat
 
 ## Prisma 7 package and adapter requirements
 
-- Pin `prisma` and `@prisma/client` to the same exact Prisma 7 patch release.
-- Add a matching `@prisma/adapter-pg` and `pg` version. Cloudflare Hyperdrive requires `pg >= 8.16.3`.
-- Add matching TypeScript types for `pg` only if required by the selected package metadata.
-- Prisma 7 PostgreSQL clients must be constructed with a driver adapter; `new PrismaClient()` without one is no longer valid.
-- Do not install or upgrade packages until exact peer dependencies and the Vercel Node pool behavior have been reviewed.
-- Keep the existing Prisma migration history and schema models. Prisma 7 moves CLI connection configuration to `prisma.config.ts`; preserve pooled runtime URL versus unpooled migration URL semantics and the existing Vercel-only migration guard.
+- Implemented in source: `prisma`, `@prisma/client`, and `@prisma/adapter-pg` are pinned to 7.10.1; `pg` is pinned to 8.16.3 (Hyperdrive's minimum); `@types/pg` is declared.
+- Prisma 7 PostgreSQL clients in the Vercel runtime and seed script now use `PrismaPg`.
+- ESM package mode is enabled. The Next.js config is `next.config.mjs`; PostCSS configuration is the package.json `postcss` object; the existing `.cjs` migration guard remains CommonJS.
+- Prisma CLI connection configuration moved to `prisma.config.ts`; datasource URL fields were removed from the schema while all models and migrations were left intact.
+- Preserve pooled runtime URL versus unpooled migration URL semantics and the existing Vercel-only migration guard.
+- These changes are not yet installed or verified; no lockfile exists in the repository.
 
 ## Runtime provider contract
 
@@ -68,3 +68,12 @@ Prisma ORM 7.10.1 is ESM-first. Its upgrade guide requires `"type": "module"` in
 Therefore the package upgrade must not be performed independently. First convert and verify the Next.js/PostCSS config formats supported by the pinned Next.js 15.5.31 toolchain, audit other CommonJS `.js` files, then update the coordinated Prisma package set. The TypeScript config already uses `module: "esnext"` and `moduleResolution: "bundler"`.
 
 The exact Prisma package target identified at this checkpoint is 7.10.1 for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`. The `pg` version must be pinned at or above Hyperdrive's documented 8.16.3 minimum. No dependencies or module semantics have been changed in this commit.
+
+
+## Source implementation checkpoint (2027-01-02)
+
+- The Prisma 7 ESM/package migration is committed.
+- The Vercel Node singleton uses a bounded pg adapter pool.
+- `withCloudflarePrisma(operation)` now creates a request-scoped Prisma client from OpenNext's Hyperdrive binding and schedules cleanup with the request context.
+- This factory is groundwork only. No existing API route, auth handler, page, metadata function, or server action has been switched to it. The global Vercel singleton remains active for legacy imports.
+- Build/test/typecheck/preview/deploy and database migrations remain intentionally unrun.
