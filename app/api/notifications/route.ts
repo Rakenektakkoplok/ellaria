@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma, Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -63,16 +63,16 @@ function isJsonValue(
   return false
 }
 
-async function getAuthenticatedSession() {
-  const session = await getServerSession(authOptions)
+async function getAuthenticatedSession(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) return null
 
   return session
 }
 
-async function hasNotificationPermission(userId: string) {
-  const actor = await prisma.user.findUnique({
+async function hasNotificationPermission(userId: string, db: import('@prisma/client').PrismaClient) {
+  const actor = await db.user.findUnique({
     where: { id: userId },
     select: {
       isBanned: true,
@@ -95,8 +95,9 @@ async function hasNotificationPermission(userId: string) {
 
 // GET: Mengambil notifikasi milik pengguna yang sedang login.
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getAuthenticatedSession()
+    const session = await getAuthenticatedSession(db)
 
     if (!session) {
       return jsonResponse(
@@ -108,7 +109,7 @@ export async function GET(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
@@ -147,7 +148,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const notifications = await prisma.notification.findMany({
+    const notifications = await db.notification.findMany({
       where: {
         userId: session.user.id,
         ...(unreadParam === 'true' ? { isRead: false } : {}),
@@ -159,7 +160,7 @@ export async function GET(req: Request) {
       take: parsedLimit,
     })
 
-    const unreadCount = await prisma.notification.count({
+    const unreadCount = await db.notification.count({
       where: {
         userId: session.user.id,
         isRead: false,
@@ -182,13 +183,15 @@ export async function GET(req: Request) {
       500
     )
   }
+  })
 }
 
 // POST: Membuat notifikasi untuk pengguna tertentu.
 // Hanya FOUNDER, ADMIN, dan MODERATOR yang boleh menggunakannya.
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getAuthenticatedSession()
+    const session = await getAuthenticatedSession(db)
 
     if (!session) {
       return jsonResponse(
@@ -200,11 +203,11 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
-    if (!(await hasNotificationPermission(session.user.id))) {
+    if (!(await hasNotificationPermission(session.user.id, db))) {
       return jsonResponse(
         {
           success: false,
@@ -332,7 +335,7 @@ export async function POST(req: Request) {
       safeData = body.data
     }
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       // Recheck the sender's live account and roles at write time; session
       // claims can outlive a permission change.
       const [actor, recipient] = await Promise.all([
@@ -420,12 +423,14 @@ export async function POST(req: Request) {
       500
     )
   }
+  })
 }
 
 // PATCH: Menandai satu atau semua notifikasi sebagai sudah dibaca.
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getAuthenticatedSession()
+    const session = await getAuthenticatedSession(db)
 
     if (!session) {
       return jsonResponse(
@@ -437,7 +442,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
@@ -480,7 +485,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const result = await prisma.notification.updateMany({
+    const result = await db.notification.updateMany({
       where: {
         userId: session.user.id,
         isRead: false,
@@ -519,12 +524,14 @@ export async function PATCH(req: Request) {
       500
     )
   }
+  })
 }
 
 // DELETE: Menghapus notifikasi milik pengguna yang sedang login.
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getAuthenticatedSession()
+    const session = await getAuthenticatedSession(db)
 
     if (!session) {
       return jsonResponse(
@@ -536,7 +543,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse({ success: false, message: 'Akun tidak dapat mengakses notifikasi.' }, 403)
     }
 
@@ -553,7 +560,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const result = await prisma.notification.deleteMany({
+    const result = await db.notification.deleteMany({
       where: {
         id: notificationId,
         userId: session.user.id,
@@ -585,4 +592,5 @@ export async function DELETE(req: Request) {
       500
     )
   }
+  })
 }
