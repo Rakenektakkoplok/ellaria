@@ -12,7 +12,7 @@ type RouteContext = {
   params: Promise<{ key: string[] }>
 }
 
-const PUBLIC_FOLDERS = new Set(['covers', 'avatars', 'posts'])
+const PUBLIC_FOLDERS = new Set(['covers', 'avatars', 'posts', 'comments', 'cosmetics', 'banners'])
 
 function validKey(parts: string[]): string | null {
   if (
@@ -49,6 +49,10 @@ function getMimeType(key: string): string {
       return 'image/gif'
     case 'avif':
       return 'image/avif'
+    case 'mp4':
+      return 'video/mp4'
+    case 'webm':
+      return 'video/webm'
     default:
       return 'application/octet-stream'
   }
