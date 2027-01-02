@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import type { Prisma } from '@prisma/client'
 
 const VALID_TYPES = [
@@ -64,6 +64,7 @@ function isSeriesType(
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { searchParams } = new URL(req.url)
 
@@ -93,7 +94,7 @@ export async function GET(req: Request) {
     const skip = (page - 1) * limit
 
     // Always return active genres for the search interface.
-    const allGenres = await prisma.genre.findMany({
+    const allGenres = await db.genre.findMany({
       where: {
         isActive: true,
       },
@@ -190,7 +191,7 @@ export async function GET(req: Request) {
         where.type = contentType
       }
 
-      total = await prisma.series.count({
+      total = await db.series.count({
         where,
       })
 
@@ -229,7 +230,7 @@ export async function GET(req: Request) {
           break
       }
 
-      const rawSeries = await prisma.series.findMany({
+      const rawSeries = await db.series.findMany({
         where,
         select: {
           id: true,
@@ -294,11 +295,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      total = await prisma.user.count({
+      total = await db.user.count({
         where,
       })
 
-      results = await prisma.user.findMany({
+      results = await db.user.findMany({
         where,
         select: {
           id: true,
@@ -351,11 +352,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      total = await prisma.translatorProfile.count({
+      total = await db.translatorProfile.count({
         where,
       })
 
-      results = await prisma.translatorProfile.findMany({
+      results = await db.translatorProfile.findMany({
         where,
         select: {
           id: true,
@@ -414,11 +415,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      total = await prisma.creatorProfile.count({
+      total = await db.creatorProfile.count({
         where,
       })
 
-      results = await prisma.creatorProfile.findMany({
+      results = await db.creatorProfile.findMany({
         where,
         select: {
           id: true,
@@ -464,11 +465,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      total = await prisma.community.count({
+      total = await db.community.count({
         where,
       })
 
-      results = await prisma.community.findMany({
+      results = await db.community.findMany({
         where,
         select: {
           id: true,
@@ -524,11 +525,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      usersTotal = await prisma.user.count({
+      usersTotal = await db.user.count({
         where: userWhere,
       })
 
-      users = await prisma.user.findMany({
+      users = await db.user.findMany({
         where: userWhere,
         select: {
           id: true,
@@ -577,11 +578,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      translatorsTotal = await prisma.translatorProfile.count({
+      translatorsTotal = await db.translatorProfile.count({
         where: translatorWhere,
       })
 
-      translators = await prisma.translatorProfile.findMany({
+      translators = await db.translatorProfile.findMany({
         where: translatorWhere,
         select: {
           id: true,
@@ -636,11 +637,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      creatorsTotal = await prisma.creatorProfile.count({
+      creatorsTotal = await db.creatorProfile.count({
         where: creatorWhere,
       })
 
-      creators = await prisma.creatorProfile.findMany({
+      creators = await db.creatorProfile.findMany({
         where: creatorWhere,
         select: {
           id: true,
@@ -682,11 +683,11 @@ export async function GET(req: Request) {
         ]
       }
 
-      communitiesTotal = await prisma.community.count({
+      communitiesTotal = await db.community.count({
         where: communityWhere,
       })
 
-      communities = await prisma.community.findMany({
+      communities = await db.community.findMany({
         where: communityWhere,
         select: {
           id: true,
@@ -807,4 +808,5 @@ export async function GET(req: Request) {
       }
     )
   }
+  })
 }
