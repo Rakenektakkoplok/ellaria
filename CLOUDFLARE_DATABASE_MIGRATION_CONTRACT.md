@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 75 API route files. This batch adds:
+The runtime-aware set has expanded to 91 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -361,3 +361,18 @@ The runtime-aware inventory is now 75 of 169 API route files. Post comment trees
 - Existing proof ownership, role checks, unpublished chapter rules, premium entitlement checks, private no-store response headers, and watermark invocation remain in place.
 - This does **not** establish full Worker storage compatibility: the storage provider still uses environment-selected S3 clients, and chapter watermarking still imports native `sharp`. Those are separate blockers and must not be bypassed or weakened.
 - No storage objects, bindings, secrets, database records, migrations, builds, tests, previews, or deployments were changed or run.
+
+
+## Creator, rewards, and moderation API migration (2027-01-02)
+
+The request-scoped API inventory is now 91 of 169 route files. Newly migrated:
+
+- Creator publication, revenue-scheme selection, statistics, translation inbox, translator directory, and series creation/listing.
+- Daily Reward and Missions.
+- Founder cosmetic catalogue and management.
+- Moderator report review.
+- Series rating and reporting.
+- Story archive and privacy settings.
+- Reader progress.
+
+The MissionService no longer eagerly imports the Vercel singleton; mission progression/completion accepts the request client. Daily Reward keeps claim, reward grants, wallet ledger updates, and cosmetic entitlements in the same transaction. Notifications are sent after the claim commits and use the same request client for preference checks.
