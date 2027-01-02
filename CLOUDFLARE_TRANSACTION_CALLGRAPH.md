@@ -288,3 +288,13 @@ The request-scoped provider now covers 124 of 169 API route files. Sharing deliv
 ## Stories and Translator Studio
 
 The request-scoped provider now covers 135 of 169 API route files. Story management, views, replies, reports, saves, highlights and archive routes are migrated. Translator assignment and task review endpoints are migrated with the request client passed to notification preference checks.
+
+
+## Payment service runtime changes
+
+PaymentService now receives the runtime-selected database client instead of holding a module-global singleton/provider cache. Manual QRIS unique-amount generation uses Web Crypto. Checkout, payment history, Tripay webhook, and Duitku webhook paths use request-scoped DB access. External provider calls remain outside database transactions; payment settlement and wallet ledger writes remain atomic. Proof-image routes remain blocked by the current Node-oriented storage provider.
+
+
+## Route coverage count caveat (2027-01-02)
+
+Earlier progress sections recorded incremental route-file counts. Some route files had already been changed before the latest audit, and several files contain multiple handlers or partial database/storage migrations. Those historical counts are not a verified current coverage total. Do not use them as a final percentage. The repository currently contains 169 API `route.ts` files; a fresh content-level inventory is required before reporting an exact number of fully Worker-compatible routes. A route that imports a runtime database helper but still imports a Node-only storage dependency is not counted as Worker-ready.
