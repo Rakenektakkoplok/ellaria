@@ -156,7 +156,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    const access = await canAccessPost(routeParams.id, session.user.id)
+    const access = await canAccessPost(routeParams.id, session.user.id, db)
     if (!access.allowed) {
       return privateJson(
         { success: false, message: 'Postingan tidak tersedia' },
