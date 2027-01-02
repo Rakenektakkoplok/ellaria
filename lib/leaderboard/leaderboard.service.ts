@@ -4,13 +4,21 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 type ScoreMap = Map<string, number>
+type LeaderboardEntry = {
+  id: string
+  leaderboardId: string
+  userId: string
+  score: number
+  rank: number
+  user: { id: string; username: string; avatar: string | null; level: number }
+}
 
 function addScore(scores: ScoreMap, userId: string, points: number) {
   scores.set(userId, (scores.get(userId) || 0) + points)
 }
 
 export class LeaderboardService {
-  static async calculateAndResetLeaderboard(db?: PrismaClient) {
+  static async calculateAndResetLeaderboard(db?: PrismaClient): Promise<void> {
     if (!db) {
       const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
       return withRuntimePrisma((client) => this.calculateAndResetLeaderboard(client))
@@ -104,7 +112,7 @@ export class LeaderboardService {
     })
   }
 
-  static async getLeaderboard(category: string, limit = 20, db?: PrismaClient | Prisma.TransactionClient) {
+  static async getLeaderboard(category: string, limit = 20, db?: PrismaClient | Prisma.TransactionClient): Promise<LeaderboardEntry[]> {
     if (!db) {
       const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
       return withRuntimePrisma((client) => this.getLeaderboard(category, limit, client))
