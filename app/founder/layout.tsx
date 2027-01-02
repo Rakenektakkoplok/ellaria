@@ -1,20 +1,23 @@
 import { getServerSession } from 'next-auth'
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+
+export const dynamic = 'force-dynamic'
 
 export default async function FounderLayout({
   children,
 }: {
   children: ReactNode
 }) {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) redirect('/login')
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -23,7 +26,7 @@ export default async function FounderLayout({
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   const roles = new Set([
     user?.role,
     ...(user?.userRoles.map((item) => item.role) ?? []),
@@ -34,4 +37,5 @@ export default async function FounderLayout({
   }
 
   return children
+  })
 }
