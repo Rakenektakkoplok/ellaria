@@ -388,3 +388,21 @@ The following source-level review was completed after the Prisma/provider audit.
 | NextAuth middleware | JWT-only logic, OpenNext execution unverified | Verify middleware routing and secret/runtime handling |
 | NextAuth DB adapter | Global Prisma at module initialization | Migrate as one auth + provider unit |
 
+
+
+## Request-local rate limiter: source correction (2027-01-02)
+
+`lib/security/rate-limit.ts` previously created a module-scope `setInterval` to prune its in-memory Map. That timer is not suitable for the Workers lifecycle. The source has been changed to prune expired entries opportunistically during requests and cap the Map at 10,000 keys, avoiding a module-scope timer and unbounded key growth.
+
+This remains an isolate-local best-effort limiter. It is not a distributed security boundary and does not coordinate limits across Worker instances. A shared rate-limit service is still required for security-sensitive limits that must be consistent across instances. No cache provider or external service was added or reconfigured.
+
+## Hyperdrive driver floor verified against current Cloudflare documentation
+
+Cloudflare's current Hyperdrive driver matrix specifies `pg@8.16.3` as the minimum supported node-postgres version and requires `nodejs_compat` plus a compatibility date on or after 2024-09-23. Ellaria's Wrangler configuration already enables `nodejs_compat`, but the package manifest currently does not include `pg` or `@types/pg`.
+
+The Prisma package README's broad statement that the adapter supports Prisma 5.4.2+ does not prove that a specific adapter release exists with matching peer/dependency metadata for this repository's Prisma 5.14.0 pins. The npm version listing currently exposes only a 5.11.0 stable adapter tag in its abbreviated tags view, so exact package metadata must be established before any dependency edit. Do not assume the Prisma 7 adapter release can be paired with Prisma 5.14.0.
+
+References:
+- Cloudflare Hyperdrive supported driver matrix: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
+- Cloudflare node-postgres setup: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/
+- Prisma adapter package listing: https://www.npmjs.com/package/@prisma/adapter-pg?activeTab=versions
