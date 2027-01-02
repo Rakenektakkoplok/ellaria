@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -17,10 +17,11 @@ export async function POST(
   _req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -46,7 +47,7 @@ export async function POST(
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: {
         id: userId,
       },
@@ -67,7 +68,7 @@ export async function POST(
       )
     }
 
-    const result = await prisma.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const giveaway = await tx.sharingGiveaway.findUnique({
           where: {
@@ -189,7 +190,7 @@ export async function POST(
       )
 
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: result.creatorId,
             type: 'SHARING_CLAIM',
@@ -292,5 +293,6 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
     
