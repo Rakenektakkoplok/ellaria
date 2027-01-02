@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { findAccessibleComment } from '@/lib/comments/access'
 
@@ -14,8 +14,9 @@ const schema = z.object({
 })
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -24,7 +25,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -45,7 +46,8 @@ export async function PATCH(req: Request) {
     const comment = await findAccessibleComment(
       commentId,
       session.user.id,
-      [session.user.role, ...(session.user.roles ?? [])]
+      [session.user.role, ...(session.user.roles ?? [])],
+      db,
     )
 
     if (!comment) {
@@ -62,7 +64,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const updated = await prisma.comment.update({
+    const updated = await db.comment.update({
       where: { id: commentId },
       data: {
         content,
@@ -89,5 +91,6 @@ export async function PATCH(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
