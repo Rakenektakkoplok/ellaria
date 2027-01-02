@@ -206,7 +206,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const providerName = PaymentService.getProvider().name.toLowerCase()
+    const providerName = PaymentService.getProvider(db).name.toLowerCase()
 
     if (providerName === 'manual') {
       const payment = await PaymentService.createPayment(
