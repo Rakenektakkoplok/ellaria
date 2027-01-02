@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const cronSecret = process.env.CRON_SECRET
     const authHeader = req.headers.get('authorization')
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
     }
 
     const now = new Date()
-    const expiredVIPs = await prisma.userVIP.findMany({
+    const expiredVIPs = await db.userVIP.findMany({
       where: { expiresAt: { lte: now } },
       select: {
         id: true,
@@ -28,13 +29,13 @@ export async function GET(req: Request) {
     let skippedByPreference = 0
 
     for (const vip of expiredVIPs) {
-      if (!(await shouldSendNotification(vip.userId, 'VIP_EXPIRED'))) {
+      if (!(await shouldSendNotification(vip.userId, 'VIP_EXPIRED', now, db))) {
         skippedByPreference++
         continue
       }
 
       try {
-        const result = await prisma.$transaction(async (tx) => {
+        const result = await db.$transaction(async (tx) => {
           // Recheck that this exact VIP period is still expired; it may have
           // been renewed after the initial batch query.
           const currentVIP = await tx.userVIP.findFirst({
@@ -106,4 +107,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
