@@ -293,7 +293,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         <section className="overflow-hidden rounded-2xl border border-[#97A7D3]/45 bg-white/75 shadow-md shadow-black/10 backdrop-blur-md">
           <div className={`profile-banner relative h-40 overflow-hidden bg-gradient-to-r from-[#97A7D3]/25 via-[#97A7D3]/10 to-[#DFE6E9] md:h-52 ${activeBannerEffect ? `profile-banner--${activeBannerEffect.style}` : ""}`} style={profileCoverImage ? { backgroundImage: `linear-gradient(90deg, rgba(223,230,233,.24), rgba(223,230,233,.08)), url("${profileCoverImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
             {!profileCoverImage && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(231,169,198,0.20),transparent_35%)]" />}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#DFE6E9]/45 to-[#DFE6E9]/95 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#DFE6E9]/45 to-[#DFE6E9]/95 backdrop-blur-md [mask-image:linear-gradient(to_bottom,transparent,black_35%)]" />
           </div>
 
           <div className="px-4 pb-5 md:px-6">
