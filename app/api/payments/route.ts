@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { PaymentService } from '@/lib/payments/payment.service'
 import { tripayProvider } from '@/lib/payments/Tripay'
 import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
@@ -10,13 +10,14 @@ import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: { id: true, isBanned: true },
     })
@@ -31,8 +32,8 @@ export async function GET(request: Request) {
     const limit = Number.isSafeInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 20) : 8
     const where = { userId: user.id }
 
-    const [payments, total] = await prisma.$transaction([
-      prisma.payment.findMany({
+    const [payments, total] = await db.$transaction([
+      db.payment.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
           package: { select: { name: true, coins: true } },
         },
       }),
-      prisma.payment.count({ where }),
+      db.payment.count({ where }),
     ])
 
     return NextResponse.json({
@@ -70,6 +71,7 @@ export async function GET(request: Request) {
     console.error('GET /api/payments error:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil riwayat pembayaran.' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(req: Request) {
@@ -95,10 +97,11 @@ export async function POST(req: Request) {
     )
   }
 
+  return withRuntimePrisma(async (db) => {
   let paymentId: string | null = null
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -107,7 +110,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -173,7 +176,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const coinPackage = await prisma.coinPackage.findUnique({
+    const coinPackage = await db.coinPackage.findUnique({
       where: { id: packageId },
       select: {
         id: true,
@@ -213,7 +216,8 @@ export async function POST(req: Request) {
           method,
           username: user.username || 'Ellaria User',
           email: user.email || '',
-        }
+        },
+        db
       )
 
       paymentId = payment.id
@@ -295,7 +299,8 @@ export async function POST(req: Request) {
           returnUrl: process.env.NEXT_PUBLIC_APP_URL
             ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/coins`
             : undefined,
-        }
+        },
+        db
       )
 
       paymentId = payment.id
@@ -366,7 +371,7 @@ export async function POST(req: Request) {
       .substring(2, 10)
       .toUpperCase()}`
 
-    const payment = await prisma.payment.create({
+    const payment = await db.payment.create({
       data: {
         userId: user.id,
         packageId: coinPackage.id,
@@ -408,7 +413,7 @@ export async function POST(req: Request) {
         expiresAt: result.expiresAt || null,
       }
 
-      await prisma.payment.update({
+      await db.payment.update({
         where: { id: payment.id },
         data: {
           providerRef: result.providerReference,
@@ -434,7 +439,7 @@ export async function POST(req: Request) {
     } catch (providerError) {
       console.error('TRIPAY CREATE PAYMENT ERROR:', providerError)
 
-      await prisma.payment.update({
+      await db.payment.update({
         where: { id: payment.id },
         data: {
           status: 'REJECTED',
@@ -464,5 +469,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
