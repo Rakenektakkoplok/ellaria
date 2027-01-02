@@ -402,3 +402,15 @@ Sharing notification preferences and active-account checks receive the same requ
 ## Stories and Translator Studio route migration (2027-01-02)
 
 The runtime-aware inventory is now 135 of 169 route files. Added Story archive/highlight/reply/report/save/view/viewers and archive-list endpoints, plus Translator assignment list and task list/review endpoints. Story replies pass the same request client into direct-message streak processing; translation notifications use the request client for preference checks.
+
+
+## Payment runtime provider groundwork (2027-01-02)
+
+PaymentService no longer imports or caches the module-global Vercel Prisma client. It accepts an explicit Prisma client for provider creation and all database operations; legacy callers resolve the active runtime provider lazily. The Manual QRIS provider now requires the caller's client and uses Web Crypto for cryptographically secure unique-amount candidates instead of Node's `randomInt`.
+
+The payment history/checkout route, Tripay callback route, and Duitku webhook route now select the runtime database client. Provider HTTP calls remain outside database transactions; settlement writes and wallet ledger updates remain transactional. The payment proof route and admin proof-verification path still depend on the existing Node-oriented storage provider and are not Worker-ready.
+
+
+## Route coverage count caveat (2027-01-02)
+
+Earlier progress sections recorded incremental route-file counts. Some route files had already been changed before the latest audit, and several files contain multiple handlers or partial database/storage migrations. Those historical counts are not a verified current coverage total. Do not use them as a final percentage. The repository currently contains 169 API `route.ts` files; a fresh content-level inventory is required before reporting an exact number of fully Worker-compatible routes. A route that imports a runtime database helper but still imports a Node-only storage dependency is not counted as Worker-ready.
