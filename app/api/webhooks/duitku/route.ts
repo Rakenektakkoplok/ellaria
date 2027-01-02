@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { PaymentService } from '@/lib/payments/payment.service'
-
-export const runtime = 'nodejs'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const rawBody = await req.text()
     const contentType = req.headers.get('content-type')?.toLowerCase() || ''
@@ -26,7 +26,8 @@ export async function POST(req: Request) {
     const result = await PaymentService.processWebhook(
       'duitku',
       payload,
-      signature
+      signature,
+      db,
     )
 
     // Duitku expects an HTTP 200 response to acknowledge a handled callback.
@@ -43,4 +44,5 @@ export async function POST(req: Request) {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     })
   }
+  })
 }
