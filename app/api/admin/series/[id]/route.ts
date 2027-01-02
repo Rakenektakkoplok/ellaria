@@ -25,7 +25,7 @@ const updateSchema = z.object({
   genres: z.array(z.string()).optional(),
 })
 
-async function getAdminRoles() {
+async function getAdminRoles(db: PrismaClient) {
   const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
@@ -47,8 +47,8 @@ async function getAdminRoles() {
   ])
 }
 
-async function isAdmin() {
-  const roles = await getAdminRoles()
+async function isAdmin(db: PrismaClient) {
+  const roles = await getAdminRoles(db)
   return Boolean(
     roles &&
     (roles.has(Role.ADMIN) || roles.has(Role.FOUNDER))
@@ -62,7 +62,7 @@ export async function GET(
   return withRuntimePrisma(async (db) => {
   const { id } = await params
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
