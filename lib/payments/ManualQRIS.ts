@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 import type {
   PaymentProvider,
   CreatePaymentParams,
@@ -8,6 +9,11 @@ import type {
 
 export class ManualQRISProvider implements PaymentProvider {
   name = 'manual'
+  private readonly db: PrismaClient
+
+  constructor(db: PrismaClient = prisma) {
+    this.db = db
+  }
 
   async createPayment(params: CreatePaymentParams): Promise<PaymentResult> {
     const qrImage = process.env.QRIS_IMAGE_URL?.trim()
@@ -39,7 +45,7 @@ export class ManualQRISProvider implements PaymentProvider {
       const candidate = Math.round(params.amount) + randomInt(100, 1000)
 
       try {
-        const reserved = await prisma.$transaction(async (tx) => {
+        const reserved = await this.db.$transaction(async (tx) => {
           const existing = await tx.payment.findFirst({
             where: {
               provider: 'manual',
