@@ -1,14 +1,15 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const targetUser = await prisma.user.findUnique({
+    const targetUser = await db.user.findUnique({
       where: { id: followingId },
       select: { id: true, username: true, isBanned: true },
     })
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const blocked = await prisma.userBlock.findFirst({
+    const blocked = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: followerId, blockedId: followingId },
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existingFollow = await prisma.follow.findUnique({
+    const existingFollow = await db.follow.findUnique({
       where: {
         followerId_followingId: {
           followerId,
@@ -106,12 +107,9 @@ export async function POST(req: Request) {
       })
     }
 
-    const shouldNotify = await shouldSendNotification(
-      followingId,
-      'FOLLOW'
-    )
+    const shouldNotify = await shouldSendNotification(followingId, 'FOLLOW', db)
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       const inserted = await tx.follow.createMany({
         data: [{ followerId, followingId }],
         skipDuplicates: true,
@@ -160,11 +158,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -173,7 +173,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -202,7 +202,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const existingFollow = await prisma.follow.findUnique({
+    const existingFollow = await db.follow.findUnique({
       where: {
         followerId_followingId: {
           followerId,
@@ -219,7 +219,7 @@ export async function DELETE(req: Request) {
       })
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const deleted = await tx.follow.deleteMany({
         where: { followerId, followingId },
       })
@@ -249,14 +249,16 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { searchParams } = new URL(req.url)
     const userId = searchParams.get('userId')
     const list = searchParams.get('list')
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id ?? null
 
     if (!userId) {
@@ -269,7 +271,7 @@ export async function GET(req: Request) {
     // Public profile lists are readable without login. Block relationships are
     // still respected whenever a signed-in viewer is available.
     if (list === 'followers' || list === 'following') {
-      const target = await prisma.user.findUnique({
+      const target = await db.user.findUnique({
         where: { id: userId },
         select: { id: true },
       })
@@ -283,7 +285,7 @@ export async function GET(req: Request) {
       const relationWhere = list === 'followers'
         ? { followingId: userId }
         : { followerId: userId }
-      const relations = await prisma.follow.findMany({
+      const relations = await db.follow.findMany({
         where: relationWhere,
         select: {
           follower: {
@@ -300,7 +302,7 @@ export async function GET(req: Request) {
         .map((relation) => list === 'followers' ? relation.follower : relation.following)
         .filter((item) => !item.isBanned && item.id !== viewerId)
       const blocked = viewerId && candidates.length
-        ? await prisma.userBlock.findMany({
+        ? await db.userBlock.findMany({
             where: {
               OR: [
                 { blockerId: viewerId, blockedId: { in: candidates.map((item) => item.id) } },
@@ -333,7 +335,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -351,7 +353,7 @@ export async function GET(req: Request) {
     }
 
     const [follow, blocked] = await Promise.all([
-      prisma.follow.findUnique({
+      db.follow.findUnique({
         where: {
           followerId_followingId: {
             followerId: viewerId,
@@ -359,7 +361,7 @@ export async function GET(req: Request) {
           },
         },
       }),
-      prisma.userBlock.findFirst({
+      db.userBlock.findFirst({
         where: {
           OR: [
             { blockerId: viewerId, blockedId: userId },
@@ -384,4 +386,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
