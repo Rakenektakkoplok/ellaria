@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma, Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -52,8 +52,8 @@ type TargetStatusInput =
 type CommentActionInput =
   (typeof ALLOWED_COMMENT_ACTIONS)[number]
 
-async function getAuthorizedModerator() {
-  const session = await getServerSession(authOptions)
+async function getAuthorizedModerator(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) {
     return {
@@ -68,7 +68,7 @@ async function getAuthorizedModerator() {
     }
   }
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: {
       id: session.user.id,
     },
@@ -131,8 +131,9 @@ async function assertModeratorInTransaction(tx: Prisma.TransactionClient, userId
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const access = await getAuthorizedModerator()
+    const access = await getAuthorizedModerator(db)
 
     if (!access.user) {
       return access.response
@@ -172,7 +173,7 @@ export async function GET(req: Request) {
 
     const [generalReports, commentReports, generalTotal, commentTotal] =
       await Promise.all([
-        prisma.report.findMany({
+        db.report.findMany({
           where: reportWhere,
           orderBy: {
             createdAt: 'desc',
@@ -189,7 +190,7 @@ export async function GET(req: Request) {
           },
         }),
 
-        prisma.commentReport.findMany({
+        db.commentReport.findMany({
           where: reportWhere,
           orderBy: {
             createdAt: 'desc',
@@ -230,8 +231,8 @@ export async function GET(req: Request) {
             },
           },
         }),
-        prisma.report.count({ where: reportWhere }),
-        prisma.commentReport.count({ where: reportWhere }),
+        db.report.count({ where: reportWhere }),
+        db.commentReport.count({ where: reportWhere }),
       ])
 
     const storyIds = generalReports.filter((report) => report.targetType === 'STORY').map((report) => report.targetId)
@@ -244,7 +245,7 @@ export async function GET(req: Request) {
       .map((report) => report.targetId)
 
     const reportedUsers = reportedUserIds.length
-      ? await prisma.user.findMany({
+      ? await db.user.findMany({
           where: { id: { in: reportedUserIds } },
           select: {
             id: true,
@@ -262,7 +263,7 @@ export async function GET(req: Request) {
     )
 
     const reportedStories = storyIds.length
-      ? await prisma.story.findMany({
+      ? await db.story.findMany({
           where: { id: { in: storyIds } },
           select: {
             id: true,
@@ -285,15 +286,15 @@ export async function GET(req: Request) {
     )
 
     const [reportedPosts, reportedPostComments, reportedSeries] = await Promise.all([
-      postIds.length ? prisma.post.findMany({
+      postIds.length ? db.post.findMany({
         where: { id: { in: postIds } },
         select: { id: true, content: true, mediaUrls: true, user: { select: { id: true, username: true, avatar: true } } },
       }) : Promise.resolve([]),
-      postCommentIds.length ? prisma.postComment.findMany({
+      postCommentIds.length ? db.postComment.findMany({
         where: { id: { in: postCommentIds } },
         select: { id: true, content: true, user: { select: { id: true, username: true, avatar: true } }, post: { select: { id: true } } },
       }) : Promise.resolve([]),
-      seriesIds.length ? prisma.series.findMany({
+      seriesIds.length ? db.series.findMany({
         where: { id: { in: seriesIds } },
         select: { id: true, title: true, type: true, owner: { select: { id: true, username: true, avatar: true } } },
       }) : Promise.resolve([]),
@@ -401,11 +402,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const access = await getAuthorizedModerator()
+    const access = await getAuthorizedModerator(db)
 
     if (!access.user) {
       return access.response
@@ -479,7 +482,7 @@ export async function PATCH(req: Request) {
       if (reportType !== 'REPORT') {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan akun' }, { status: 400 })
       }
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await db.$transaction(async (tx) => {
         await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
@@ -541,7 +544,7 @@ export async function PATCH(req: Request) {
       if (reportType !== 'REPORT') {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan Story' }, { status: 400 })
       }
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await db.$transaction(async (tx) => {
         await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
@@ -599,7 +602,7 @@ export async function PATCH(req: Request) {
       if (reportType !== 'REPORT') {
         return privateJson({ success: false, message: 'Tindakan ini hanya berlaku untuk laporan komentar postingan' }, { status: 400 })
       }
-      const result = await prisma.$transaction(async (tx) => {
+      const result = await db.$transaction(async (tx) => {
         await assertModeratorInTransaction(tx, currentUser.id)
         const report = await tx.report.findUnique({
           where: { id },
@@ -664,7 +667,7 @@ export async function PATCH(req: Request) {
       const action =
         rawAction as CommentActionInput
 
-      const result = await prisma.$transaction(
+      const result = await db.$transaction(
         async (tx) => {
           await assertModeratorInTransaction(tx, currentUser.id)
           const report =
@@ -827,7 +830,7 @@ export async function PATCH(req: Request) {
         status as (typeof FINAL_RESOLUTION_STATUSES)[number]
       )
 
-    const result = await prisma.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         await assertModeratorInTransaction(tx, currentUser.id)
         if (reportType === 'REPORT') {
@@ -1006,4 +1009,5 @@ export async function PATCH(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
