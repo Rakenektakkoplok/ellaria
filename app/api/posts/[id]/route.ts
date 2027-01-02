@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers)
@@ -36,13 +36,14 @@ export async function GET(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
 
-    const post = await prisma.post.findUnique({
+    const post = await db.post.findUnique({
       where: { id: routeParams.id },
       include: {
         user: {
@@ -81,7 +82,7 @@ export async function GET(
 
     if (post.userId !== userId) {
       if (userId) {
-        const block = await prisma.userBlock.findFirst({
+        const block = await db.userBlock.findFirst({
           where: {
             OR: [
               {
@@ -129,7 +130,7 @@ export async function GET(
           )
         }
 
-        const follow = await prisma.follow.findUnique({
+        const follow = await db.follow.findUnique({
           where: {
             followerId_followingId: {
               followerId: userId,
@@ -177,6 +178,7 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 // UPDATE OWN POST
@@ -184,10 +186,11 @@ export async function PATCH(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -199,7 +202,7 @@ export async function PATCH(
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengubah postingan.' },
         { status: 403 }
@@ -227,7 +230,7 @@ export async function PATCH(
       )
     }
 
-    const post = await prisma.post.findUnique({
+    const post = await db.post.findUnique({
       where: { id: routeParams.id },
       select: {
         id: true,
@@ -268,7 +271,7 @@ export async function PATCH(
       )
     }
 
-    const updatedPost = await prisma.post.update({
+    const updatedPost = await db.post.update({
       where: { id: post.id },
       data: { content },
       include: {
@@ -315,6 +318,7 @@ export async function PATCH(
       { status: 500 }
     )
   }
+  })
 }
 
 // DELETE OWN POST
@@ -322,10 +326,11 @@ export async function DELETE(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -337,14 +342,14 @@ export async function DELETE(
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengubah postingan.' },
         { status: 403 }
       )
     }
 
-    const post = await prisma.post.findUnique({
+    const post = await db.post.findUnique({
       where: { id: routeParams.id },
       select: {
         id: true,
@@ -372,7 +377,7 @@ export async function DELETE(
       )
     }
 
-    await prisma.post.delete({
+    await db.post.delete({
       where: { id: post.id },
     })
 
@@ -391,5 +396,6 @@ export async function DELETE(
       { status: 500 }
     )
   }
+  })
 }
     
