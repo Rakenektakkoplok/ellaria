@@ -165,3 +165,11 @@ The following read-oriented helpers now accept either the Vercel root `PrismaCli
 These helpers only use delegates available on both root and transaction clients; transaction-owning methods such as VIP grant, leaderboard rebuild, and brute-force reservation continue to require a root client because they open their own transaction. Do not pass a transaction client to those methods.
 
 This is an incremental compatibility layer, not request-scoped Cloudflare wiring. The imports still reference the current generated `@prisma/client`, and the module-global Vercel singleton remains active. No Prisma dependency, schema, migration, or runtime binding was changed. Build/type verification remains intentionally deferred under the project's verification gate.
+
+## Wallet read-helper propagation (2027-01-02)
+
+The read/setup helpers `getWallet`, `hasUnlimitedCoins`, and `getCoinBalance` now accept either a root `PrismaClient` or a `Prisma.TransactionClient`. This allows callers already inside a transaction to reuse the same transaction connection for wallet reads and wallet upsert.
+
+The mutation helpers `addCoins`, `removeCoins`, `transferCoins`, and `refundCoins` intentionally remain root-client operations because they own their atomic transaction. `addCoinsInTransaction` remains the explicit transaction-scoped mutation primitive. Do not broaden these signatures to accept a transaction client unless their transaction ownership is redesigned first.
+
+This change does not activate a Cloudflare database provider or alter Prisma generation. The existing Vercel singleton remains the default for legacy call sites.
