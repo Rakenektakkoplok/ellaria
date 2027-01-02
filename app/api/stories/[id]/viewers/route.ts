@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -12,10 +12,11 @@ type Context = {
 }
 
 export async function GET(_request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
 
     if (!userId) {
@@ -25,7 +26,7 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melihat daftar penonton.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
@@ -44,7 +45,7 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
-    const story = await prisma.story.findUnique({
+    const story = await db.story.findUnique({
       where: { id: routeParams.id },
       select: {
         id: true,
@@ -62,7 +63,7 @@ export async function GET(_request: Request, { params }: Context) {
     }
 
     if (cursor) {
-      const cursorView = await prisma.storyView.findFirst({
+      const cursorView = await db.storyView.findFirst({
         where: { id: cursor, storyId: story.id },
         select: { id: true },
       })
@@ -77,7 +78,7 @@ export async function GET(_request: Request, { params }: Context) {
 
     const where = { storyId: story.id, user: { isBanned: false } }
     const [views, total] = await Promise.all([
-      prisma.storyView.findMany({
+      db.storyView.findMany({
         where,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
@@ -96,7 +97,7 @@ export async function GET(_request: Request, { params }: Context) {
           },
         },
       }),
-      prisma.storyView.count({
+      db.storyView.count({
         where,
       }),
     ])
@@ -119,5 +120,6 @@ export async function GET(_request: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
