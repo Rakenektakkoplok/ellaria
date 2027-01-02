@@ -1,0 +1,151 @@
+# Cloudflare Workers migration plan
+
+Status: planning baseline only — no runtime or dependency changes are authorized by this document.
+Branch: `feature/cloudflare-workers-compat`
+Baseline reviewed: `bc57b1247b0ad120496cd46fdca9d8b15bfd7fe1`
+Date: 2027-01-02
+
+## Goal and invariants
+
+Make the Cloudflare Worker runtime a supported deployment target without breaking the existing Vercel production path.
+
+The following are hard constraints throughout the migration:
+
+- Vercel remains the production deployment until a separate cutover decision.
+- Keep the existing Neon Postgres database and data. No database reset, schema rewrite, migration deletion, or destructive data operation.
+- Keep current storage objects and storage provider. Validate R2/B2 access without moving objects.
+- Preserve current application behavior, authorization, transaction atomicity, payment/reward semantics, and API response contracts.
+- Preserve the Vercel Prisma connection URL behavior (`connection_limit=1`, `pool_timeout=20`) unless separately measured and approved.
+- Keep `scripts/deploy-migrations.cjs` production-only Vercel behavior unchanged. Cloudflare builds must not run production migrations.
+- Do not expose secrets in source, logs, or browser bundles.
+- No build, test, lint, typecheck, preview, or deployment until all implementation commits are complete and the user authorizes the agreed verification stage.
+
+## Current verified baseline
+
+- Next.js 15.5.31; React 18.2.0.
+- Prisma CLI and `@prisma/client` 5.14.0.
+- `prisma/schema.prisma` uses `prisma-client-js`; no driver-adapter preview feature.
+- `package.json` does not declare `pg`, `@prisma/adapter-pg`, or `@types/pg`; repository tree has no lockfile.
+- `lib/db/prisma.ts` exports a module-global PrismaClient singleton.
+- OpenNext Cloudflare adapter 1.21.2; Wrangler 4.177.0.
+- Wrangler config already contains `nodejs_compat`, Hyperdrive binding `HYPERDRIVE`, Images binding, and Worker self-reference.
+- Hyperdrive config is `ellaria-neon`; do not change its ID or production settings as part of source migration.
+- The normal Vercel build invokes the guarded migration script, Prisma generate, then Next build. Cloudflare uses the separate OpenNext build script.
+
+## Blocking architecture decisions
+
+### 1. Prisma client generation and driver
+
+Do not assume Prisma 5.14.0 is Worker-compatible simply because driver adapters were introduced in an earlier Prisma release. The current official Worker/OpenNext examples use a Worker-targeted generated client and request-scoped adapter-backed clients. Hyperdrive requires a sufficiently recent node-postgres driver (`pg >= 8.16.3`).
+
+Before changing dependencies, record and verify the exact compatible versions of:
+- `prisma`
+- `@prisma/client`
+- `@prisma/adapter-pg`
+- `pg`
+- any required type packages
+
+The Prisma CLI and client must remain version-aligned. Review the upgrade against Vercel, existing migrations, NextAuth, generated types, and the current schema. Do not install an unpinned latest adapter into the current Prisma 5.14 application.
+
+Choose one supported Worker generation strategy based on the selected Prisma release:
+- Prisma 6.16+ Rust-free client (`engineType = "client"`) with a compatible driver adapter, if the exact release and OpenNext runtime are verified; or
+- Prisma 7 Worker-targeted `prisma-client` generator/runtime configuration, if the migration impact is acceptable.
+
+Do not combine generator syntax from different major versions. The schema and package changes must be one coordinated unit.
+
+### 2. Runtime-specific database provider
+
+The current exported singleton cannot simply be replaced by a Cloudflare request-context client. Hundreds of route/service paths rely on the existing import, and some own interactive transactions.
+
+Required target design:
+- Vercel continues using a cached native Prisma client with its existing URL/pool settings.
+- Cloudflare obtains Hyperdrive from the active Worker request context and creates a client scoped to that request or supported invocation lifecycle.
+- Never cache a request-bound Worker client in module-global state or reuse it across unrelated requests.
+- Define a typed database contract for ordinary queries and transaction clients.
+- Propagate the active transaction client through nested service calls; do not silently open a second client or transaction inside an existing transaction.
+- Define cleanup/disconnect behavior that is correct for Workers and does not terminate a client before awaited work completes.
+
+The provider API must be designed before changing `lib/db/prisma.ts`. Do not leave mixed call sites where some code uses the new provider and other code silently uses a global Prisma singleton on Workers.
+
+### 3. Transaction-sensitive services
+
+Migrate and preserve these flows as complete units:
+
+- Wallet balance, mirrored user Coins, and ledger writes.
+- Mission claim and all associated Coins/EXP/inventory/frame/title/banner rewards.
+- Leaderboard rebuild, VIP rewards, and notification writes.
+- Messaging streak Serializable transaction and its P2034 retry behavior.
+- Payment approval/webhook/status changes and reward grants.
+- VIP Serializable transaction and notification behavior.
+- Brute-force protection's PostgreSQL advisory transaction lock. The lock must execute through the same transaction client/connection as the protected attempt update.
+- Notification preference checks. A caller already inside a transaction must pass that transaction client into the helper.
+
+Do not move network requests into long database transactions. Keep post-commit mission notification behavior post-commit.
+
+### 4. Authentication
+
+Authentication is a separate migration unit but depends on the database provider contract.
+
+Current dependencies include:
+- module-level NextAuth v4 `authOptions` and PrismaAdapter construction;
+- Credentials authorization using global Prisma;
+- brute-force checks using global Prisma;
+- JWT callback database lookup for roles/profile/Coins/EXP and sessionVersion;
+- module-level GET/POST NextAuth handler.
+
+Migrate these together. Preserve credentials login, password verification, banned-user handling, session refresh, sessionVersion invalidation, and GET/POST behavior. The current JWT strategy does not remove the database dependency in authorize/JWT callbacks. Middleware's JWT-only maintenance gate must be validated separately.
+
+### 5. Application call sites
+
+The previous audit identified direct Prisma use in 170 API route files (direct or shared-service inventory), 15 server-rendered app modules, and 16 shared library modules. The complete inventory is in `CLOUDFLARE_WORKERS_AUDIT.md`.
+
+Migrate all direct and indirect database consumers, not just the modules that import Prisma directly. Keep database access in server boundaries; do not move Prisma into client components.
+
+Rendering context needs explicit handling:
+- Request-time dynamic pages can use the request-scoped provider.
+- Profile/admin/founder/moderator/series routes need their actual rendering context confirmed.
+- `app/sitemap.ts` must not blindly use a request-only Cloudflare context during static/build invocation. Choose and document a supported dynamic or generated sitemap strategy while preserving Vercel behavior.
+
+### 6. External integrations
+
+These are independent runtime gates; do not silently disable features to make a Worker bundle compile.
+
+| Integration | Current implementation | Required work |
+|---|---|---|
+| Redis | `ioredis` client constructed at module evaluation when configured | Verify Worker protocol/client and lifecycle; if incompatible, add an isolated Worker-compatible REST path and preserve Vercel behavior plus uncached fallback. |
+| Image optimization | Native `sharp` statically imported by optimizer | Keep Sharp for Vercel if needed; provide a Worker-compatible service or WASM path preserving resize, format, quality, metadata, and validation. |
+| Ably | Lazy module-cached `@ably/pubsub-server` client | Verify Worker transport, crypto, lifecycle, and private-channel authorization. Never expose server API key. |
+| Storage | Lazy R2/B2 provider selected from process environment | Resolve Worker bindings/config in request context where required; validate upload/download/delete and signed URL flows separately. Do not migrate objects. |
+| NextAuth middleware | NextAuth v4 JWT middleware | Verify exact Next.js/OpenNext Worker behavior independently from database/auth callback work. |
+
+## Implementation sequence and completion gates
+
+1. **Dependency and generator proof** — confirm exact package metadata and version alignment; document the selected Prisma generation approach and Vercel impact. No package edits until this gate is resolved.
+2. **Provider contract** — implement and document runtime detection, Vercel compatibility, Worker request-context access, client lifecycle, and transaction typing.
+3. **Transaction services** — migrate transaction-owning services and their callers; preserve lock, isolation, retry, and notification semantics.
+4. **Authentication** — migrate Credentials, brute-force, JWT refresh, adapter, and route lifecycle as one unit.
+5. **API routes and shared services** — complete all direct and indirect consumers; preserve authorization and response contracts.
+6. **Pages and metadata** — migrate server-rendered pages/layouts and explicitly resolve sitemap rendering.
+7. **External integrations** — implement and validate Redis, image, Ably, and storage Worker paths without disabling Vercel paths.
+8. **Source review** — inspect diff and search for remaining direct global Prisma imports, unsupported native imports, and module-global request-bound clients. Commit all planned source changes.
+9. **Authorized verification** — only after user approval, run builds/tests/type checks and isolated Cloudflare preview. Use non-production/read-only database checks first, then representative auth, transaction, image, storage, and realtime checks. No production cutover without a separate explicit decision.
+
+## Definition of done
+
+The migration is not complete until:
+- all direct and indirect database call sites use the correct runtime provider;
+- no Worker request-bound client is held in module-global state;
+- all transaction boundaries, advisory locks, isolation levels, and retry semantics are preserved;
+- auth flows and session invalidation are verified;
+- Worker paths exist for Redis/image/realtime/storage or the affected capability has an explicitly approved alternative;
+- Vercel continues to use its existing supported path;
+- Cloudflare build/preview and representative runtime checks pass after authorization;
+- no production DB, storage, DNS, secret, or deployment setting was changed without explicit approval.
+
+## Official references
+
+- Prisma v6 Edge deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge
+- Prisma v6 Cloudflare deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge/deploy-to-cloudflare
+- Prisma Cloudflare Workers guide: https://www.prisma.io/docs/guides/deployment/cloudflare-workers
+- OpenNext Cloudflare database guide: https://opennext.js.org/cloudflare/howtos/db
+- Cloudflare Hyperdrive PostgreSQL requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
