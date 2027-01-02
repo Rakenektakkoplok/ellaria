@@ -1,6 +1,6 @@
 # Cloudflare Database Migration Contract
 
-Status: Prisma 7 package/config migration and a request-scoped Hyperdrive client helper are committed; the helper is not wired into application routes and Cloudflare database access is not active.
+Status: Prisma 7 package/config migration and a request-scoped Hyperdrive client helper are committed; the helper is now wired into seven public read/tracking API handlers; authenticated routes, auth, server-rendered modules, metadata, server actions, and background jobs remain unmigrated.
 
 Target branch: `feature/cloudflare-workers-compat`
 
@@ -201,3 +201,22 @@ The following source changes are committed on the target branch:
 - `lib/db/cloudflare.ts` introduces `withCloudflarePrisma(operation)`: it obtains the request's Hyperdrive binding through OpenNext, creates a non-global client with `maxUses: 1`, passes it to the operation, and schedules disconnect through the request execution context.
 
 **Not yet complete:** the new Cloudflare helper has no application call sites yet. Existing API routes, auth, pages, metadata, server actions, and shared services still need to be migrated to pass the request-scoped client. Vercel's singleton remains the active default for legacy call sites. No build, install, test, lint, typecheck, preview, migration, or deployment has been run.
+
+
+## First API request-context migration (2027-01-02)
+
+`withRuntimePrisma(operation)` now selects the runtime deliberately:
+- Cloudflare requests obtain OpenNext's active request context, require the `HYPERDRIVE` binding, create a non-global Prisma client using `maxUses: 1`, pass it to the route callback, and schedule disconnect with `ctx.waitUntil`.
+- Vercel falls back to the existing bounded Node singleton only when `getCloudflareContext({ async: true })` fails and the runtime explicitly identifies itself as Vercel.
+- A missing Hyperdrive binding in a Worker is an error; it must never silently fall back to the Vercel global client.
+
+Migrated API handlers:
+- `GET /api/announcements`
+- `GET /api/banners`
+- `GET /api/search`
+- `GET /api/series`
+- `GET /api/series/[slug]`
+- `POST /api/series/[slug]/view`
+- `GET /api/leaderboard` (passes the supplied client into `LeaderboardService.getLeaderboard`)
+
+These handlers preserve their existing query filters, sort order, pagination, response shape, and status handling. This is only the first public API slice; the other API routes and all authenticated routes still need migration. The handler changes have not been built or tested.
