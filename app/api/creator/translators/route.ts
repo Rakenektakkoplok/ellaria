@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -15,7 +16,7 @@ export async function GET() {
       )
     }
 
-    const currentUser = await prisma.user.findUnique({
+    const currentUser = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         role: true,
@@ -46,7 +47,7 @@ export async function GET() {
       )
     }
 
-    const translators = await prisma.user.findMany({
+    const translators = await db.user.findMany({
       where: {
         isBanned: false,
         OR: [
@@ -82,4 +83,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
