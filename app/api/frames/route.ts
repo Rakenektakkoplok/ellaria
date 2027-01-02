@@ -1,22 +1,23 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses kosmetik.' }, { status: 403 })
     }
 
-    const frames = await prisma.userAvatarFrame.findMany({
+    const frames = await db.userAvatarFrame.findMany({
       where: { userId: session.user.id },
       include: { frame: true },
       orderBy: { awardedAt: 'desc' },
@@ -30,17 +31,19 @@ export async function GET() {
     console.error('GET AVATAR FRAMES ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat avatar frame.' }, { status: 500 })
   }
+  })
 }
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah kosmetik.' }, { status: 403 })
     }
 
@@ -56,7 +59,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ success: false, message: 'Avatar frame tidak valid.' }, { status: 400 })
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       if (typeof frameId === 'string') {
         const owned = await tx.userAvatarFrame.findUnique({
           where: { userId_frameId: { userId, frameId } },
@@ -94,4 +97,5 @@ export async function PUT(req: Request) {
     console.error('PUT AVATAR FRAME ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengubah avatar frame.' }, { status: 500 })
   }
+  })
 }
