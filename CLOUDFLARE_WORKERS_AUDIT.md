@@ -303,3 +303,23 @@ The implementation should be split into complete, reviewable units in this order
 7. **Isolated verification:** only after all source changes are committed, run the agreed build and tests, then a non-production Cloudflare preview with read-only database checks and representative auth/storage/realtime/image tests.
 
 No application source or dependency was changed in this inventory pass. The provider contract remains intentionally unimplemented until the complete migration can be made without leaving mixed global and request-scoped database access.
+
+### Prisma version gate clarified by current official runtime guidance
+
+The compatibility question is broader than whether Prisma 5.14 accepts a PostgreSQL driver adapter:
+
+- Prisma's current Edge deployment guidance says the Rust-free `engineType = "client"` architecture became generally available in Prisma 6.16.0 and requires a driver adapter.
+- The current OpenNext Cloudflare database guide documents Prisma 7's `prisma-client` generator with `runtime = "cloudflare"` (or `workerd`) and a request-scoped `PrismaPg` client. It warns that omitting the Worker runtime setting can produce a successful build while queries fail at runtime because WebAssembly compilation is disallowed.
+- Prisma's current Cloudflare Worker guide similarly uses a Worker-targeted generated client and creates/closes database clients per request. It explicitly warns against reusing a module-level client across Worker requests.
+- Cloudflare Hyperdrive requires node-postgres `pg@8.16.3` or newer. The project's current manifest does not declare `pg` or `@prisma/adapter-pg`.
+
+This means the earlier statement that Prisma 5.14.0 falls within the broad driver-adapter support range (5.4.2+) is **not sufficient evidence** that the existing generated Prisma 5.14 client can run in Workerd. Do not add only `driverAdapters` and `@prisma/adapter-pg` as a presumed fix.
+
+**Implementation decision:** treat the Prisma 5.14-to-Cloudflare path as unverified and blocked pending a version-specific proof. The likely supported route requires a coordinated Prisma upgrade to at least the release line that supports the Rust-free client runtime, plus a matching adapter/driver and generated-client configuration. Because Prisma CLI/client are also used by Vercel production and migrations, any upgrade must be planned as a shared application dependency change, not a Cloudflare-only patch. Keep Vercel production untouched until that migration is complete and independently verified.
+
+Official evidence:
+- Prisma v6 edge deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge
+- Prisma v6 Cloudflare deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge/deploy-to-cloudflare
+- Current Prisma Cloudflare Worker guide: https://www.prisma.io/docs/guides/deployment/cloudflare-workers
+- OpenNext Cloudflare database guide: https://opennext.js.org/cloudflare/howtos/db
+- Cloudflare Hyperdrive pg minimum: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
