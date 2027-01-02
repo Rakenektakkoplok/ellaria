@@ -220,3 +220,14 @@ Migrated API handlers:
 - `GET /api/leaderboard` (passes the supplied client into `LeaderboardService.getLeaderboard`)
 
 These handlers preserve their existing query filters, sort order, pagination, response shape, and status handling. This is only the first public API slice; the other API routes and all authenticated routes still need migration. The handler changes have not been built or tested.
+
+
+## Eager-singleton import audit for migrated routes (2027-01-02)
+
+The first API slice also required removing indirect eager imports of the Vercel singleton:
+
+- `LeaderboardService` no longer imports `lib/db/prisma` at module evaluation. Its methods use an explicitly supplied client when available and dynamically load the Vercel singleton only for legacy callers that omit the client.
+- `shouldSendNotification` follows the same pattern. Calls that receive the transaction client use it directly and do not load the Vercel singleton.
+- The leaderboard API passes the request-selected client into `LeaderboardService.getLeaderboard`.
+
+This prevents the migrated leaderboard route from accidentally constructing a module-global Node pool merely by importing its service module. Other services still require the same audit before they can be imported by Worker routes.
