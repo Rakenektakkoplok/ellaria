@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 const DEFAULT_LIMIT = 20
@@ -15,8 +15,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
 
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses daftar blokir.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
@@ -49,7 +50,7 @@ export async function GET(req: Request) {
     const cursor = searchParams.get('cursor')
 
     if (cursor) {
-      const cursorRecord = await prisma.userBlock.findFirst({
+      const cursorRecord = await db.userBlock.findFirst({
         where: {
           id: cursor,
           blockerId: userId,
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
     }
 
     const [records, total] = await Promise.all([
-      prisma.userBlock.findMany({
+      db.userBlock.findMany({
         where: {
           blockerId: userId,
         },
@@ -102,7 +103,7 @@ export async function GET(req: Request) {
         },
       }),
 
-      prisma.userBlock.count({
+      db.userBlock.count({
         where: {
           blockerId: userId,
         },
@@ -143,5 +144,6 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
