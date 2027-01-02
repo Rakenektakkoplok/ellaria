@@ -65,7 +65,7 @@ export default function ProfileViewPrivacySettingsPage() {
         <section className="liquid-glass overflow-hidden rounded-2xl">
           <header className="flex items-center gap-3 border-b border-white/[0.09] p-4 sm:p-5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B8CDE2]/20 bg-[#B8CDE2]/[0.09] text-[#DCE7F2]"><Eye className="h-5 w-5" /></span>
-            <div><h1 className="text-base font-semibold">Riwayat Kunjungan Profil</h1><p className="mt-1 text-xs text-white/50">Kontrol siapa yang dapat melihat aktivitas kunjungan profil.</p></div>
+            <div><h1 className="text-base font-semibold">Riwayat Kunjungan Profil</h1><p className="mt-1 text-xs text-white/50">Atur riwayat kunjungan yang tampil di profilmu dan kunjunganmu ke profil orang lain.</p></div>
           </header>
           <div className="space-y-4 p-4 sm:p-5">
             {error && <p role="alert" className="rounded-xl border border-red-300/20 bg-red-400/10 p-3 text-xs text-red-200">{error}</p>}
