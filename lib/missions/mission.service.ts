@@ -1,13 +1,19 @@
-import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import type { PrismaClient } from '@prisma/client'
 
+async function withMissionDatabase<T>(db: PrismaClient | undefined, operation: (client: PrismaClient) => Promise<T>): Promise<T> {
+  if (db) return operation(db)
+  const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+  return withRuntimePrisma(operation)
+}
+
 export class MissionService {
-  static async checkAndCompleteMissions(userId: string, db: PrismaClient = prisma) {
-    if (!(await isActiveUser(userId, db))) return
-    const pendingMissions = await db.userMission.findMany({
+  static async checkAndCompleteMissions(userId: string, db?: PrismaClient) {
+    return withMissionDatabase(db, async (client) => {
+    if (!(await isActiveUser(userId, client))) return
+    const pendingMissions = await client.userMission.findMany({
       where: {
         userId,
         completed: false,
@@ -29,7 +35,7 @@ export class MissionService {
         continue
       }
 
-      const completedNow = await db.$transaction(async (tx) => {
+      const completedNow = await client.$transaction(async (tx) => {
         const account = await tx.user.findUnique({
           where: { id: userId },
           select: { isBanned: true },
@@ -130,9 +136,9 @@ export class MissionService {
 
       if (completedNow) {
         try {
-          const canNotify = await shouldSendNotification(userId, 'MISSION_COMPLETED', new Date(), db)
+          const canNotify = await shouldSendNotification(userId, 'MISSION_COMPLETED', new Date(), client)
           if (canNotify) {
-            await db.notification.create({
+            await client.notification.create({
               data: {
                 userId,
                 type: 'MISSION_COMPLETED',
@@ -150,19 +156,21 @@ export class MissionService {
         }
       }
     }
+    })
   }
 
-  static async updateProgress(userId: string, missionType: string, increment = 1, db: PrismaClient = prisma) {
-    if (!(await isActiveUser(userId, db))) return
+  static async updateProgress(userId: string, missionType: string, increment = 1, db?: PrismaClient) {
+    return withMissionDatabase(db, async (client) => {
+    if (!(await isActiveUser(userId, client))) return
     if (!userId || !missionType || !Number.isSafeInteger(increment) || increment <= 0) return
 
-    const missions = await db.mission.findMany({
+    const missions = await client.mission.findMany({
       where: { type: missionType, isActive: true },
       select: { id: true },
     })
 
     for (const mission of missions) {
-      await db.userMission.upsert({
+      await client.userMission.upsert({
         where: {
           userId_missionId: { userId, missionId: mission.id },
         },
@@ -170,12 +178,13 @@ export class MissionService {
         create: { userId, missionId: mission.id, progress: 0 },
       })
 
-      await db.userMission.updateMany({
+      await client.userMission.updateMany({
         where: { userId, missionId: mission.id, completed: false },
         data: { progress: { increment } },
       })
     }
 
-    await this.checkAndCompleteMissions(userId, db)
+    await this.checkAndCompleteMissions(userId, client)
+    })
   }
 }
