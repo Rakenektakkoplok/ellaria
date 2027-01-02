@@ -52,7 +52,7 @@ The current migration guard in `scripts/deploy-migrations.cjs` explicitly exits 
 The repository tree contains 446 files. In addition to Prisma, the application uses runtime integrations that need explicit Worker validation, including:
 
 - Node.js crypto imports in payment-related services (including `node:crypto` use in manual payment and payment services)
-- Redis via `ioredis` (currently instantiated at module load when `REDIS_URL` is present; compatibility and connection lifecycle are unverified)
+- Redis via `ioredis` (the Node TCP client is dynamically imported and initialized lazily on first cache use; Worker transport compatibility remains unverified)
 - Ably server-side realtime integration
 - AWS S3 SDK and custom storage providers (including R2/B2/Cloudinary); storage provider selection is also cached in a module-global singleton
 - Image processing and `sharp` (native image processing needs a Worker-compatible replacement or a confirmed compatible remote processing path)
@@ -210,7 +210,7 @@ The current `scripts/deploy-migrations.cjs` explicitly exits successfully outsid
 
 | Area | Confirmed source behavior | Current disposition |
 |---|---|---|
-| Redis | ioredis connection created during module evaluation when configured | Worker compatibility and lifecycle unverified; possible startup blocker |
+| Redis | ioredis is dynamically imported and connected lazily on first cache operation; failures become cache misses/no-ops | Still not a supported Worker transport; use a separate Worker-compatible HTTP implementation or uncached fallback |
 | Sharp | Native image package statically imported by optimizer | High-confidence incompatibility risk; requires alternate Cloudflare path |
 | Ably | Server client lazily cached in module scope | Package/runtime transport unverified |
 | R2/B2 | Provider lazily selected and cached; local storage rejected in production | Validate bindings, SDK, and upload/download flows independently |
@@ -351,9 +351,9 @@ The following source-level review was completed after the Prisma/provider audit.
 
 ### Redis — `lib/cache/redis.ts`
 
-- Imports `ioredis` and creates a module-level Redis client immediately when `REDIS_URL` exists.
+- Imports only the `ioredis` type at module scope. The runtime package is dynamically imported and connected lazily on first cache operation; this avoids opening a socket during module evaluation but does not make the TCP client Worker-compatible.
 - Cache errors are intentionally fail-open: reads return `null`, writes/deletes are ignored, and `getOrSet` falls back to the source function. Preserve this behavior.
-- Worker compatibility of the current ioredis transport and socket lifecycle is unverified. Do not initialize a TCP client at module evaluation. If the configured Redis provider exposes a supported HTTP interface, a separate Worker HTTP implementation can be evaluated; otherwise retain uncached fallback on Worker rather than breaking application requests. Do not invent a Redis REST endpoint or move cache data.
+- Worker compatibility of the current ioredis TCP transport remains unverified. The lazy import prevents module-evaluation socket creation, but a cache operation in a Worker may still fail and fall back to an uncached source read/write no-op. If the configured Redis provider exposes a supported HTTP interface, evaluate a separate Worker HTTP implementation; otherwise retain the uncached fallback. Do not invent a Redis REST endpoint or move cache data.
 
 ### Image processing — `lib/image/optimizer.ts`
 
