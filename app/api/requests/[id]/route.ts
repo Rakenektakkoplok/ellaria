@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -14,10 +14,11 @@ export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -29,11 +30,11 @@ export async function PUT(
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
     const [actor, active] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
       }),
-      isActiveUser(session.user.id),
+      isActiveUser(session.user.id, db),
     ])
     const roles = new Set(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
 
@@ -53,7 +54,7 @@ export async function PUT(
     }
     const validated = updateSchema.parse(body)
 
-    const request = await prisma.request.update({
+    const request = await db.request.update({
       where: { id: routeParams.id },
       data: {
         status: validated.status,
@@ -63,7 +64,7 @@ export async function PUT(
     })
 
     // Notify user
-    await prisma.notification.create({
+    await db.notification.create({
       data: {
         userId: request.userId,
         type: 'REQUEST_UPDATED',
@@ -88,4 +89,5 @@ export async function PUT(
       { status: 500 }
     )
   }
+  })
 }
