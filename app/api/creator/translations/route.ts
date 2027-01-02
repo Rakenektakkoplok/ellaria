@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -16,7 +17,7 @@ export async function GET() {
       )
     }
 
-    const inboxResult = await prisma.$transaction(async (tx) => {
+    const inboxResult = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -136,4 +137,5 @@ export async function GET() {
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
+  })
 }
