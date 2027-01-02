@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { createAuthOptions } from '@/lib/auth/auth'
 
-export function createAuthHandler(db: PrismaClient) {
+function createAuthHandler(db: PrismaClient) {
   return NextAuth(createAuthOptions(db))
 }
 
