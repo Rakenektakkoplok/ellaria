@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses riwayat transaksi.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
@@ -33,8 +34,8 @@ export async function GET(req: Request) {
     const limit = Number.isSafeInteger(limitParam) ? Math.min(Math.max(1, limitParam), 50) : 20
     const skip = (page - 1) * limit
 
-    const [transactions, total] = await prisma.$transaction([
-      prisma.coinTransaction.findMany({
+    const [transactions, total] = await db.$transaction([
+      db.coinTransaction.findMany({
         where: {
           userId: session.user.id,
         },
@@ -45,7 +46,7 @@ export async function GET(req: Request) {
         take: limit,
       }),
 
-      prisma.coinTransaction.count({
+      db.coinTransaction.count({
         where: {
           userId: session.user.id,
         },
@@ -73,4 +74,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
