@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +15,7 @@ function json(body: Record<string, unknown>, status = 200) {
 }
 
 async function getGroup(id: string, userId: string) {
-  return prisma.conversation.findFirst({
+  return db.conversation.findFirst({
     where: {
       id,
       isGroup: true,
@@ -54,10 +54,11 @@ function isGroupAdmin(group: GroupRecord, userId: string) {
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
@@ -83,13 +84,15 @@ export async function GET(_req: Request, { params }: Context) {
     console.error('GET_GROUP_DETAILS_ERROR:', error)
     return json({ success: false, message: 'Gagal memuat info grup.' }, 500)
   }
+  })
 }
 
 export async function PATCH(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
@@ -100,7 +103,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const username = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
     const name = typeof payload.name === 'string' ? payload.name.trim() : ''
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
       if (!actor || actor.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
 
@@ -186,13 +189,15 @@ export async function PATCH(req: Request, { params }: Context) {
     console.error('UPDATE_GROUP_ERROR:', error)
     return json({ success: false, message: 'Pengaturan grup gagal diperbarui.' }, 500)
   }
+  })
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
@@ -208,7 +213,7 @@ export async function POST(req: Request, { params }: Context) {
       .map((value) => value.trim().replace(/^@/, '').toLowerCase()).filter(Boolean)))
     if (!usernames.length || usernames.length > 20) return json({ success: false, message: 'Masukkan 1 sampai 20 username.' }, 400)
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const actorAccount = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
       if (!actorAccount || actorAccount.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
 
@@ -288,13 +293,15 @@ export async function POST(req: Request, { params }: Context) {
     console.error('ADD_GROUP_MEMBERS_ERROR:', error)
     return json({ success: false, message: 'Anggota gagal ditambahkan.' }, 500)
   }
+  })
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
@@ -304,7 +311,7 @@ export async function DELETE(req: Request, { params }: Context) {
     const isLeaving = payload.leave === true
     const targetUsername = typeof payload.username === 'string' ? payload.username.trim().replace(/^@/, '') : ''
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({ where: { id: userId }, select: { isBanned: true } })
       if (!actor || actor.isBanned) throw new Error('GROUP_ACCESS_REVOKED')
 
@@ -366,4 +373,5 @@ export async function DELETE(req: Request, { params }: Context) {
     console.error('REMOVE_GROUP_MEMBER_ERROR:', error)
     return json({ success: false, message: 'Anggota gagal dikeluarkan.' }, 500)
   }
+  })
 }
