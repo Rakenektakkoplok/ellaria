@@ -3,8 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 
-import { prisma } from '@/lib/db/prisma'
-import { authOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
+import { createAuthOptions } from '@/lib/auth/auth'
 import MangaReader from '@/components/reader/MangaReader'
 import NovelReader from '@/components/reader/NovelReader'
 import CommentsSection from '@/components/reader/CommentsSection'
@@ -35,12 +35,13 @@ type PageProps = {
 export const dynamic = 'force-dynamic'
 
 export default async function ReaderPage({ params }: PageProps) {
+  return withRuntimePrisma(async (db) => {
   const { slug, chapterId } = await params
 
   let maintenanceEnabled = true
 
   try {
-    const maintenance = await getReadingMaintenance()
+    const maintenance = await getReadingMaintenance(db)
     maintenanceEnabled = maintenance.enabled
   } catch {
     redirect(ROUTES.readerMaintenance)
@@ -50,7 +51,7 @@ export default async function ReaderPage({ params }: PageProps) {
     redirect(ROUTES.readerMaintenance)
   }
 
-  const chapter = await prisma.chapter.findFirst({
+  const chapter = await db.chapter.findFirst({
     where: {
       id: chapterId,
       isPublished: true,
@@ -82,7 +83,7 @@ export default async function ReaderPage({ params }: PageProps) {
   // Konten berlabel 18+ tidak boleh disajikan melalui reader umum.
   if (chapter.series.is18Plus) notFound()
 
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(createAuthOptions(db))
   const userId = session?.user?.id
   const userRoles = Array.isArray(session?.user?.roles)
     ? session.user.roles
@@ -110,7 +111,7 @@ export default async function ReaderPage({ params }: PageProps) {
     let hasEntitlement = false
 
     if (userId && !session?.user?.isBanned) {
-      const entitlement = await prisma.chapterEntitlement.findUnique({
+      const entitlement = await db.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
             userId,
@@ -137,7 +138,7 @@ export default async function ReaderPage({ params }: PageProps) {
     }
   }
 
-  const chapters = await prisma.chapter.findMany({
+  const chapters = await db.chapter.findMany({
     where: {
       seriesId: chapter.seriesId,
       isPublished: true,
@@ -226,4 +227,5 @@ export default async function ReaderPage({ params }: PageProps) {
       <CommentsSection chapterId={chapter.id} />
     </>
   )
+  })
 }
