@@ -171,7 +171,7 @@ export async function POST(req: Request) {
     }
 
     const keys = [...new Set(parsed.data.keys)]
-    const candidates = await getCandidates()
+    const candidates = await getCandidates(db)
     const allowed = new Set(candidates.map(file => file.key))
     const eligible = keys.filter(key => allowed.has(key))
 
