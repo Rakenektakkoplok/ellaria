@@ -184,3 +184,19 @@ This change does not activate a Cloudflare database provider or alter Prisma gen
 - `lib/db/cloudflare.ts` adds a callback-based request-scoped Hyperdrive client factory and defers disconnect using the request execution context.
 - The helper is not wired into any API route yet. No Worker route should be considered database-ready.
 - No package install, lockfile generation, build, test, lint, typecheck, preview, deployment, or migration has been run.
+
+
+## Runtime provider and first public API slice (2027-01-02)
+
+`lib/db/cloudflare.ts` now exports `withRuntimePrisma(operation)`. It uses OpenNext request context and Hyperdrive on Cloudflare, and only falls back to the Vercel singleton when the runtime explicitly reports `VERCEL=1/true`. A missing Worker context or Hyperdrive binding is not silently converted into a Node-client fallback.
+
+Seven public handlers now use the provider:
+- announcements
+- banners
+- search
+- series list
+- series detail
+- series view tracking
+- leaderboard (with explicit client injection into `LeaderboardService.getLeaderboard`)
+
+No authenticated route has been migrated yet. NextAuth still constructs its handler and adapter against the Vercel singleton. All other direct DB routes, server components, metadata, server actions, and background jobs remain in scope. This slice is source-only and has not been built or tested.
