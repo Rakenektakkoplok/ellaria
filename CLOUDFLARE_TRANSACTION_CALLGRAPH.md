@@ -244,8 +244,15 @@ The VIP grant route now uses the request client for actor/target/plan checks and
 
 ## Admin and comment route migration
 
-The request-scoped provider now covers 54 API route files. Newly migrated areas include admin announcement/banner/series/user/voucher/coin-package/coin-transaction/genre/settings management, account roles, analytics, audit logs, registration/password changes, bookmarks, chapter detail/unlock, and the comment CRUD/reaction/report endpoints.
+The request-scoped provider now covers 68 API route files. Newly migrated areas include admin announcement/banner/series/user/voucher/coin-package/coin-transaction/genre/settings management, account roles, analytics, audit logs, registration/password changes, bookmarks, chapter detail/unlock, and the comment CRUD/reaction/report endpoints.
 
 AuditService and comment access helpers no longer eagerly import the Vercel singleton. The migrated comment routes pass the request client through access checks and notification preferences. Registration/password-change paths pass the same client into brute-force checks.
 
 Node-only storage routes and forced-Node routes are deliberately left out until their runtime dependencies are replaced or isolated.
+
+
+## Community and Creator API migration
+
+Community directory/join/member/invitation/message routes now use request-scoped Prisma. Creator earnings, genres, chapter management, Novel content, chapter settings, and translation assignment routes have also been migrated, with the same client passed to authorization and notification helpers. Admin chapter list/create is included.
+
+The image/storage-dependent admin payment, chapter deletion, and chapter image routes remain outside the Worker slice until the Node-oriented storage provider is replaced. This avoids introducing a Worker route that still imports unsupported Node filesystem/image dependencies.
