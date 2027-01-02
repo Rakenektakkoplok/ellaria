@@ -56,37 +56,42 @@ Before changing dependencies, record and verify the exact compatible versions of
 
 The Prisma CLI and client must remain version-aligned. Review the upgrade against Vercel, existing migrations, NextAuth, generated types, and the current schema. Do not install an unpinned latest adapter into the current Prisma 5.14 application.
 
-### Version target decision (updated 2027-01-02)
+### Version target and generator decision (updated 2027-01-02)
 
-Prisma ORM 8.0.1 is now the current release (published 2026-12-22), so the earlier wording that treated Prisma 7 as the latest path is outdated. Prisma 8 is not a drop-in upgrade: it removes the generated `PrismaClient`, changes the schema into a contract, moves connection/configuration into `prisma.config.ts`, and replaces `generate` with `emit`. The PostgreSQL migration guide also describes a rewrite of application query usage and a new set of `@prisma/orm-*` packages.
+**Selected target: Prisma 7, using the `prisma-client-js` generator for the initial Next.js 15 / OpenNext migration.**
 
-**Selected migration direction for Ellaria: Prisma 7 as the first Cloudflare-compatible target, not Prisma 8.** This is a staged compatibility decision, not a claim that Prisma 7 is the newest release. Prisma 7 still has a documented Cloudflare Workers path using the Worker-targeted `prisma-client` generator, `runtime = "cloudflare"`/ `workerd`, and a matching PostgreSQL adapter. That path is much closer to the existing generated-client query API than Prisma 8's contract/query rewrite.
+Prisma 8 is the current major release, but its ORM architecture changes are outside this compatibility project. Prisma 7 is the deliberate target because it preserves the generated-client query API more closely while providing a documented Cloudflare PostgreSQL adapter path. Keep this as a pinned, coordinated upgrade; do not install `latest`.
 
-Because Ellaria is currently on Prisma 5.14.0, do not jump directly to Prisma 7. Use the supported upgrade guidance one major version at a time: 5 -> 6 -> 7. Prisma 6 is now unsupported (no fixes since 2026-11-19), so treat it only as a short-lived migration bridge: do not deploy or leave production running on Prisma 6 as the target. Complete the Prisma 5 -> 6 compatibility step and proceed to Prisma 7 in the same controlled migration series, with a review checkpoint between them. Keep `prisma` and `@prisma/client` aligned at every step. Pin exact versions only after checking package peer dependencies and the Hyperdrive/pg minimum; do not install an unpinned latest adapter merely because it appears in npm search results.
+The generator choice is now explicitly resolved:
+- Keep `provider = "prisma-client-js"`.
+- Do not set a custom generator `output`.
+- Continue importing the generated client from `@prisma/client`.
+- Do not add dual Node/Worker generated outputs or rewrite application imports.
+- OpenNext 1.20.15+ patches this generated client for Workerd.
+- Do not switch to Prisma 7's newer `prisma-client` generator on this Next.js 15 webpack build: it emits WASM and OpenNext documents that Next.js 15 requires the Turbopack build path for that generator.
+
+This is a compatibility decision for the current stack, not a universal recommendation. Reassess only after a planned Next.js/Turbopack upgrade.
 
 ### Verified compatibility constraints for the Prisma 7 step
 
-- Vercel's configured Node.js runtime is 22.x, which meets Prisma 7's Node 20.19+ minimum and recommended Node 22 line.
-- The repository currently pins TypeScript 5.4.5, which meets Prisma 7's minimum 5.4.0, but is below Prisma's recommended 5.9.x. Do not silently upgrade TypeScript together with the ORM; review its separate Next.js/React type impact.
-- Prisma 7's `prisma-client` generator supports both ESM and CommonJS through its `moduleFormat` field. The current application uses CommonJS conventions (`next.config.js` with `require/module.exports`) and has no `"type": "module"`. Prefer evaluating `moduleFormat = "cjs"` for the generated client rather than converting the entire repository to ESM. This avoids an unnecessary global module-format migration, but still requires review of generated import extensions and every build/runtime consumer.
-- Prisma 7 requires the `prisma-client` generator with an explicit output path for the Worker target, plus updating every `@prisma/client` import to the generated entry point. The Cloudflare guide specifies `runtime = "cloudflare"` (or `workerd`) and a PostgreSQL driver adapter.
-- Prisma 7 requires a driver adapter for PostgreSQL. The current Prisma 5 singleton has no adapter. The adapter's underlying `pg` pool defaults differ from Prisma 6 and the existing Vercel connection limit. Explicitly configure pool size, connection timeout, idle timeout, and error handling to preserve the existing Vercel connection budget; separately configure Hyperdrive-backed Worker usage.
-- Prisma 7 moves CLI connection configuration from schema datasource URL/directUrl fields to root `prisma.config.ts`; environment loading is no longer implicit. Preserve the distinction between pooled runtime `DATABASE_URL` and unpooled migration `DATABASE_URL_UNPOOLED`/legacy `DIRECT_URL`. The existing production-only migration guard must remain unchanged in behavior.
-- Prisma 7 changes SSL certificate validation defaults and removes Prisma Client middleware. Search for middleware and SSL assumptions before the major upgrade; do not apply insecure certificate bypasses as a shortcut.
+- Keep `prisma`, `@prisma/client`, and `@prisma/adapter-pg` on the same exact Prisma 7 patch release.
+- Verify the adapter's exact peer/dependency metadata before editing package files.
+- Pin `pg` at or above Hyperdrive's documented minimum, 8.16.3.
+- Prisma 7 requires a PostgreSQL driver adapter for both Vercel and Cloudflare clients; the existing Prisma 5-style `new PrismaClient()` construction cannot simply remain unchanged.
+- Preserve Vercel's current pooled runtime URL and unpooled migration URL semantics. Configure the Vercel adapter pool explicitly to preserve its existing connection budget.
+- Prisma 7 moves CLI connection configuration to `prisma.config.ts`. Preserve the production-only migration guard and ensure Cloudflare builds never run production migrations.
+- Do not change the repository's module format or generated import paths for this initial approach.
+- Do not alter the schema or migration history merely to enable the Worker runtime.
 
-Prisma 7 remains maintained with bug and security fixes until 2028-06-22. Prisma 6 is unsupported as of 2026-11-19. This supports Prisma 7 as the practical target rather than stopping at the transitional 6.x release.
+### Request-scoped Worker client requirements
 
-Prisma 8 remains a possible later modernization project, but it is explicitly out of scope for the initial Cloudflare compatibility work. Reconsider it only after the Prisma 7 path is stable, or if a separate cost/benefit review shows the full query and schema migration is justified.
-
-Do not combine generator syntax from different major versions. Keep the Vercel migration tooling and Cloudflare runtime generation strategy coordinated and version-aligned.
-
-### Generated clients for two runtimes
-
-The same Ellaria source tree must continue to run on Vercel Node.js while also supporting Cloudflare Workerd. The Prisma 7 generator exposes a runtime target (`nodejs` or `workerd`/`cloudflare`) and allows multiple generator blocks in one schema. Before implementing the provider, verify whether two generated clients should be emitted from the same schema into separate output folders:
-- Node.js generated client for the Vercel path (`runtime = "nodejs"`);
-- Workerd generated client for Cloudflare (`runtime = "cloudflare"`).
-
-Do not assume a Workerd-targeted generated client is interchangeable with a Node.js-targeted client. Keep generated outputs separate until the exact bundling/runtime behavior is proven. Both runtime clients will use the PostgreSQL adapter in Prisma 7; configure Vercel's adapter pool explicitly to preserve its current one-connection budget. Use `moduleFormat = "cjs"` if required to preserve the repository's current CommonJS setup, and explicitly set compatible generated/import file extensions after checking the selected Prisma 7 release.
+- Obtain `env.HYPERDRIVE.connectionString` through OpenNext's active request context.
+- Create the Worker adapter/client within the request/render scope; never cache it in module-global state.
+- OpenNext's documented React `cache()` pattern is scoped to a Server Component render/request and is not a global client cache.
+- Use `maxUses: 1` for the Worker-side pg connection as shown in the OpenNext Hyperdrive example, then implement cleanup only in a way consistent with the adapter and request lifecycle.
+- Never disconnect before pending queries or transactions complete.
+- Keep Vercel's warm Node client separate and do not close it after every request.
+- All routes and indirect service calls must receive the correct runtime client; transaction callbacks must pass their transaction client to nested helpers.
 
 ### 2. Runtime-specific database provider
 
