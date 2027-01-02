@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
@@ -20,8 +20,9 @@ const querySchema = z.object({
 })
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         isBanned: true,
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
       },
     })
 
-    const active = await isActiveUser(session.user.id)
+    const active = await isActiveUser(session.user.id, db)
     if (!user || user.isBanned || !active) {
       return privateJson(
         { success: false, message: 'Akun tidak tersedia.' },
@@ -79,7 +80,7 @@ export async function GET(req: Request) {
     const { page, status } = parsed.data
     const pageSize = 20
 
-    const creatorProfile = await prisma.creatorProfile.findUnique({
+    const creatorProfile = await db.creatorProfile.findUnique({
       where: { userId: session.user.id },
       select: { id: true },
     })
@@ -103,7 +104,7 @@ export async function GET(req: Request) {
     }
 
     const [items, total] = await Promise.all([
-      prisma.creatorEarning.findMany({
+      db.creatorEarning.findMany({
         where,
         orderBy: [
           { createdAt: 'desc' },
@@ -133,7 +134,7 @@ export async function GET(req: Request) {
           },
         },
       }),
-      prisma.creatorEarning.count({ where }),
+      db.creatorEarning.count({ where }),
     ])
 
     return privateJson({
@@ -164,5 +165,6 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
