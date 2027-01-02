@@ -84,7 +84,7 @@ export async function GET() {
     )
   }
   })
-}}
+}
 
 const updateSchema = z.object({
   enabled: z.boolean(),
@@ -212,5 +212,5 @@ export async function PATCH(req: Request) {
     )
   }
   })
-}}
+}
       
