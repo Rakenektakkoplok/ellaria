@@ -286,8 +286,8 @@ export async function GET(_request: Request, context: RouteContext) {
     }
 
     const signedUrl = await storage.getSignedUrl(key, 300)
-    if (signedUrl.startsWith('/api/storage/') && storage.readObject) {
-      const file = await storage.readObject(key)
+    if (storage.read) {
+      const file = await storage.read(key)
       return new NextResponse(new Uint8Array(file), {
         status: 200,
         headers: {
