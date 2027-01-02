@@ -2,7 +2,18 @@ import type { StorageFile, StorageProvider } from './StorageProvider'
 
 type R2BucketBinding = ConstructorParameters<typeof import('./CloudflareR2Storage').CloudflareR2StorageProvider>[0]
 
+interface CloudflareStorageEnvironment {
+  ELLARIA_BUCKET?: R2BucketBinding
+  B2_ENDPOINT?: string
+  B2_REGION?: string
+  B2_BUCKET_NAME?: string
+  B2_KEY_ID?: string
+  B2_APPLICATION_KEY?: string
+  STORAGE_PROVIDER?: string
+}
+
 let nodeStorageProvider: StorageProvider | undefined
+let cloudflareStorageProvider: StorageProvider | undefined
 
 function isNodeRuntime() {
   return process.env.VERCEL === '1' ||
@@ -15,16 +26,37 @@ async function resolveStorageProvider(): Promise<StorageProvider> {
   try {
     const { getCloudflareContext } = await import('@opennextjs/cloudflare')
     const context = await getCloudflareContext({ async: true })
-    const environment = context.env as unknown as {
-      ELLARIA_BUCKET?: R2BucketBinding
-    }
+    const environment = context.env as unknown as CloudflareStorageEnvironment
 
     if (environment.ELLARIA_BUCKET) {
       const { CloudflareR2StorageProvider } = await import('./CloudflareR2Storage')
       return new CloudflareR2StorageProvider(environment.ELLARIA_BUCKET)
     }
 
-    throw new Error('Cloudflare ELLARIA_BUCKET binding is not configured.')
+    const configuredProvider = environment.STORAGE_PROVIDER?.trim().toLowerCase()
+    const hasB2Configuration = Boolean(
+      environment.B2_ENDPOINT &&
+      environment.B2_REGION &&
+      environment.B2_BUCKET_NAME &&
+      environment.B2_KEY_ID &&
+      environment.B2_APPLICATION_KEY
+    )
+
+    if (configuredProvider === 'b2' || hasB2Configuration) {
+      const { B2StorageProvider } = await import('./B2Storage')
+      cloudflareStorageProvider ??= new B2StorageProvider({
+        endpoint: environment.B2_ENDPOINT ?? '',
+        region: environment.B2_REGION ?? '',
+        bucketName: environment.B2_BUCKET_NAME ?? '',
+        keyId: environment.B2_KEY_ID ?? '',
+        applicationKey: environment.B2_APPLICATION_KEY ?? '',
+      })
+      return cloudflareStorageProvider
+    }
+
+    throw new Error(
+      'Cloudflare storage belum dikonfigurasi. Tambahkan STORAGE_PROVIDER=b2 dan lima secret B2_* pada Worker.'
+    )
   } catch (error) {
     if (!isNodeRuntime()) throw error
   }
