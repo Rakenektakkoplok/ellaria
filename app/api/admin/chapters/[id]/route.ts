@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -32,15 +32,15 @@ const revenuePolicySchema = z.object({
   })),
 })
 
-async function hasValidRevenueScheme(creatorUserId: string | null) {
+async function hasValidRevenueScheme(creatorUserId: string | null, db: import('@prisma/client').PrismaClient) {
   if (!creatorUserId) return false
 
   const [profile, setting] = await Promise.all([
-    prisma.creatorProfile.findUnique({
+    db.creatorProfile.findUnique({
       where: { userId: creatorUserId },
       select: { revenueSchemeKey: true },
     }),
-    prisma.siteSetting.findUnique({
+    db.siteSetting.findUnique({
       where: { key: 'creator_revenue_policy' },
       select: { value: true },
     }),
@@ -70,11 +70,11 @@ async function hasValidRevenueScheme(creatorUserId: string | null) {
   )
 }
 
-async function authorized() {
-  const session = await getServerSession(authOptions)
+async function authorized(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       isBanned: true,
@@ -83,7 +83,7 @@ async function authorized() {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return false
 
   const roles = new Set<Role>([
@@ -98,16 +98,17 @@ async function authorized() {
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  return withRuntimePrisma(async (db) => {
   const { id } = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     }
 
     const validated = updateSchema.parse(await req.json())
-    const actor = await prisma.user.findUnique({
+    const actor = await db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
@@ -120,7 +121,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     }
     const actorIsFounder = actorRoles.has(Role.FOUNDER)
 
-    const existingChapter = await prisma.chapter.findUnique({
+    const existingChapter = await db.chapter.findUnique({
       where: { id },
       include: {
         series: {
@@ -148,7 +149,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const willBePremium = validated.isPremium ?? existingChapter.isPremium
     const willBePublished = validated.isPublished ?? existingChapter.isPublished
     if (willBePremium && willBePublished) {
-      const validScheme = await hasValidRevenueScheme(existingChapter.series.creator?.userId ?? null)
+      const validScheme = await hasValidRevenueScheme(existingChapter.series.creator?.userId ?? null, db)
       if (!validScheme) {
         return NextResponse.json({
           success: false,
@@ -158,7 +159,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
     }
 
-    const chapter = await prisma.$transaction(async (tx) => {
+    const chapter = await db.$transaction(async (tx) => {
       const currentActor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -235,18 +236,19 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     console.error('ADMIN CHAPTER UPDATE ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui chapter.' }, { status: 500 })
   }
+  })
 }
-
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  return withRuntimePrisma(async (db) => {
   const { id } = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     }
 
-    const deletion = await prisma.$transaction(async (tx) => {
+    const deletion = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -365,4 +367,5 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     console.error('ADMIN CHAPTER DELETE ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }
+  })
 }
