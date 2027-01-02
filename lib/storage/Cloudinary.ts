@@ -1,14 +1,13 @@
-import { createHash, randomUUID } from 'crypto'
-
 function required(name: string): string {
   const value = process.env[name]
   if (!value) throw new Error(`${name} belum diatur di environment variables`)
   return value
 }
 
-function createSignature(params: Record<string, string>, secret: string) {
+async function createSignature(params: Record<string, string>, secret: string) {
   const content = Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&')
-  return createHash('sha1').update(content + secret).digest('hex')
+  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(content + secret))
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 export async function uploadToCloudinary(
@@ -27,9 +26,9 @@ export async function uploadToCloudinary(
 
   const timestamp = Math.floor(Date.now() / 1000).toString()
   const folder = `ellaria/${category}`
-  const publicId = randomUUID()
+  const publicId = crypto.randomUUID()
   const params = { folder, public_id: publicId, timestamp }
-  const signature = createSignature(params, apiSecret)
+  const signature = await createSignature(params, apiSecret)
 
   const form = new FormData()
   form.append('file', new Blob([new Uint8Array(buffer)], { type: mimeType }))
