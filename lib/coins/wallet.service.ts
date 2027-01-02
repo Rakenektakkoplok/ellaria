@@ -1,6 +1,6 @@
 
 import { prisma } from '@/lib/db/prisma'
-import type { Prisma, TransactionType } from '@prisma/client'
+import type { Prisma, PrismaClient, TransactionType } from '@prisma/client'
 
 function validateAmount(amount: number) {
   if (!Number.isSafeInteger(amount) || amount <= 0) {
@@ -8,8 +8,8 @@ function validateAmount(amount: number) {
   }
 }
 
-export async function getWallet(userId: string) {
-  return prisma.coinWallet.upsert({
+export async function getWallet(userId: string, db: PrismaClient = prisma) {
+  return db.coinWallet.upsert({
     where: { userId },
     create: {
       userId,
@@ -19,16 +19,16 @@ export async function getWallet(userId: string) {
   })
 }
 
-export async function hasUnlimitedCoins(userId: string) {
-  const user = await prisma.user.findUnique({
+export async function hasUnlimitedCoins(userId: string, db: PrismaClient = prisma) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { role: true, userRoles: { select: { role: true } } },
   })
   return Boolean(user && (user.role === 'FOUNDER' || user.userRoles.some((item) => item.role === 'FOUNDER')))
 }
 
-export async function getCoinBalance(userId: string) {
-  const wallet = await getWallet(userId)
+export async function getCoinBalance(userId: string, db: PrismaClient = prisma) {
+  const wallet = await getWallet(userId, db)
   return wallet.balance
 }
 
@@ -37,11 +37,12 @@ export async function addCoins(
   amount: number,
   type: TransactionType = 'BONUS',
   description?: string,
-  referenceId?: string
+  referenceId?: string,
+  db: PrismaClient = prisma
 ) {
   validateAmount(amount)
 
-  return prisma.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await tx.coinWallet.upsert({
       where: { userId },
       create: { userId, balance: 0 },
@@ -82,11 +83,12 @@ export async function removeCoins(
   amount: number,
   type: TransactionType = 'PURCHASE',
   description?: string,
-  referenceId?: string
+  referenceId?: string,
+  db: PrismaClient = prisma
 ) {
   validateAmount(amount)
 
-  return prisma.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     const account = await tx.user.findUnique({
       where: { id: userId },
       select: { role: true, userRoles: { select: { role: true } } },
@@ -163,14 +165,16 @@ export async function transferCoins(
   userId: string,
   amount: number,
   description?: string,
-  referenceId?: string
+  referenceId?: string,
+  db: PrismaClient = prisma
 ) {
   return removeCoins(
     userId,
     amount,
     'PURCHASE',
     description,
-    referenceId
+    referenceId,
+    db
   )
 }
 
@@ -178,14 +182,16 @@ export async function refundCoins(
   userId: string,
   amount: number,
   description?: string,
-  referenceId?: string
+  referenceId?: string,
+  db: PrismaClient = prisma
 ) {
   return addCoins(
     userId,
     amount,
     'REFUND',
     description,
-    referenceId
+    referenceId,
+    db
   )
 }
 
