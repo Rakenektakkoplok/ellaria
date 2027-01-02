@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -76,10 +76,11 @@ function differenceInDays(first: Date, second: Date) {
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -88,7 +89,7 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -98,7 +99,7 @@ export async function GET(_req: Request, { params }: Context) {
     const userId = session.user.id
     const conversationId = routeParams.id
 
-    const conversation = await prisma.conversation.findUnique({
+    const conversation = await db.conversation.findUnique({
       where: { id: conversationId },
       select: { isGroup: true, requestStatus: true },
     })
@@ -110,7 +111,7 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    const participants = await prisma.conversationParticipant.findMany({
+    const participants = await db.conversationParticipant.findMany({
       where: { conversationId },
       orderBy: { joinedAt: 'asc' },
       select: {
@@ -152,7 +153,7 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    const blocked = await prisma.userBlock.findFirst({
+    const blocked = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: other.userId },
@@ -179,10 +180,10 @@ export async function GET(_req: Request, { params }: Context) {
     const today = getLocalDate(conversationTimezone, now)
 
     const [streak, days, firstMessage] = await Promise.all([
-      prisma.conversationStreak.findUnique({
+      db.conversationStreak.findUnique({
         where: { conversationId },
       }),
-      prisma.conversationStreakDay.findMany({
+      db.conversationStreakDay.findMany({
         where: { conversationId },
         orderBy: { localDate: 'desc' },
         take: 30,
@@ -192,7 +193,7 @@ export async function GET(_req: Request, { params }: Context) {
           qualifiedMessageCount: true,
         },
       }),
-      prisma.directMessage.findFirst({
+      db.directMessage.findFirst({
         where: {
           conversationId,
           isDeleted: false,
@@ -274,5 +275,6 @@ export async function GET(_req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
