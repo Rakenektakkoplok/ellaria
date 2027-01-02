@@ -1,30 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role, TransactionType, Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
 const allowedTypes = Object.values(TransactionType)
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
   return roles.has(Role.ADMIN) || roles.has(Role.FOUNDER) ? user : null
 }
 
 export async function GET(request: NextRequest) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
     const params = request.nextUrl.searchParams
@@ -49,8 +51,8 @@ export async function GET(request: NextRequest) {
       } : {}),
     }
 
-    const [transactions, total, aggregate] = await prisma.$transaction([
-      prisma.coinTransaction.findMany({
+    const [transactions, total, aggregate] = await db.$transaction([
+      db.coinTransaction.findMany({
         where,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * limit,
@@ -61,8 +63,8 @@ export async function GET(request: NextRequest) {
           user: { select: { id: true, username: true, email: true } },
         },
       }),
-      prisma.coinTransaction.count({ where }),
-      prisma.coinTransaction.aggregate({ where, _sum: { amount: true } }),
+      db.coinTransaction.count({ where }),
+      db.coinTransaction.aggregate({ where, _sum: { amount: true } }),
     ])
 
     return NextResponse.json({
@@ -75,4 +77,5 @@ export async function GET(request: NextRequest) {
     console.error('ADMIN COIN TRANSACTIONS GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat riwayat transaksi Coins.' }, { status: 500 })
   }
+  })
 }
