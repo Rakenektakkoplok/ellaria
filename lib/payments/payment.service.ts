@@ -16,6 +16,7 @@ import { DuitkuProvider } from './Duitku'
 import type {
   Prisma,
   PaymentStatus as PrismaPaymentStatus,
+  PrismaClient,
 } from '@prisma/client'
 
 export class PaymentService {
@@ -51,11 +52,12 @@ export class PaymentService {
   static async createPayment(
     userId: string,
     packageId: string,
-    metadata?: Record<string, unknown>
+    metadata?: Record<string, unknown>,
+    db: PrismaClient = prisma
   ) {
     const provider = this.getProvider()
 
-    const packageData = await prisma.coinPackage.findUnique({
+    const packageData = await db.coinPackage.findUnique({
       where: { id: packageId },
     })
 
@@ -100,7 +102,7 @@ export class PaymentService {
       packageId,
     }
 
-    const payment = await prisma.payment.create({
+    const payment = await db.payment.create({
       data: {
         userId,
         packageId,
@@ -144,7 +146,7 @@ export class PaymentService {
             : undefined,
       }
 
-      await prisma.payment.update({
+      await db.payment.update({
         where: { id: payment.id },
         data: {
           providerRef,
@@ -174,7 +176,7 @@ export class PaymentService {
         providerRef,
       }
     } catch (error) {
-      await prisma.payment.update({
+      await db.payment.update({
         where: { id: payment.id },
         data: { status: 'CANCELLED' },
       })
@@ -186,7 +188,8 @@ export class PaymentService {
   static async processWebhook(
     provider: string,
     body: unknown,
-    signature?: string
+    signature?: string,
+    db: PrismaClient = prisma
   ): Promise<{ success: boolean; message: string }> {
     const normalizedProvider = provider.toLowerCase()
 
@@ -321,7 +324,7 @@ export class PaymentService {
       }
 
       const callbackAmount = Number(amountText)
-      const matchingPayment = await prisma.payment.findFirst({
+      const matchingPayment = await db.payment.findFirst({
         where: {
           providerRef: providerReference,
           provider: normalizedProvider,
@@ -342,7 +345,8 @@ export class PaymentService {
     if (status === 'PAID') {
       const result = await this.processPaymentInternal(
         providerReference,
-        normalizedProvider
+        normalizedProvider,
+        db
       )
 
       return {
@@ -356,7 +360,7 @@ export class PaymentService {
       status === 'REJECTED' ||
       status === 'CANCELLED'
     ) {
-      await prisma.payment.updateMany({
+      await db.payment.updateMany({
         where: {
           providerRef: providerReference,
           provider: normalizedProvider,
@@ -374,9 +378,10 @@ export class PaymentService {
 
   private static async processPaymentInternal(
     providerReference: string,
-    provider: string
+    provider: string,
+    db: PrismaClient = prisma
   ): Promise<{ success: boolean; message: string }> {
-    return prisma.$transaction(async (tx) => {
+    return db.$transaction(async (tx) => {
       const payment = await tx.payment.findFirst({
         where: {
           providerRef: providerReference,
@@ -467,8 +472,8 @@ export class PaymentService {
     })
   }
 
-  static async getPaymentStatus(paymentId: string) {
-    const payment = await prisma.payment.findUnique({
+  static async getPaymentStatus(paymentId: string, db: PrismaClient = prisma) {
+    const payment = await db.payment.findUnique({
       where: { id: paymentId },
       include: {
         package: true,
@@ -539,14 +544,15 @@ export class PaymentService {
 
         await this.processPaymentInternal(
           payment.providerRef,
-          payment.provider
+          payment.provider,
+          db
         )
       } else if (
         verifiedStatus === 'EXPIRED' ||
         verifiedStatus === 'REJECTED' ||
         verifiedStatus === 'CANCELLED'
       ) {
-        await prisma.payment.updateMany({
+        await db.payment.updateMany({
           where: {
             id: payment.id,
             status: 'PENDING',
@@ -564,7 +570,7 @@ export class PaymentService {
         verifiedStatus === 'REJECTED' ||
         verifiedStatus === 'CANCELLED'
       ) {
-        return await prisma.payment.findUnique({
+        return await db.payment.findUnique({
           where: { id: paymentId },
           include: {
             package: true,
@@ -588,11 +594,12 @@ export class PaymentService {
   static async manualApprove(
     paymentId: string,
     adminUserId: string,
-    note?: string
+    note?: string,
+    db: PrismaClient = prisma
   ) {
     void adminUserId
 
-    return prisma.$transaction(async (tx) => {
+    return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
         where: { id: paymentId },
         include: { package: true },
@@ -663,11 +670,12 @@ export class PaymentService {
   static async manualReject(
     paymentId: string,
     adminUserId: string,
-    note?: string
+    note?: string,
+    db: PrismaClient = prisma
   ) {
     void adminUserId
 
-    return prisma.$transaction(async (tx) => {
+    return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
         where: { id: paymentId },
       })
