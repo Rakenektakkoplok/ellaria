@@ -2,7 +2,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import type { SeriesStatus, SeriesType } from '@prisma/client'
 import BookmarkButton from '@/components/series/BookmarkButton'
 import SeriesViewCount from '@/components/series/SeriesViewCount'
@@ -67,7 +67,7 @@ function getTypeLabel(type: SeriesType) {
 
 export async function generateMetadata({ params }: SeriesPageProps): Promise<Metadata> {
   const { slug } = await params
-  const series = await prisma.series.findFirst({
+  const series = await withRuntimePrisma((db) => db.series.findFirst({
     where: { slug, published: true },
     select: {
       title: true,
@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: SeriesPageProps): Promise<Met
       cover: true,
       is18Plus: true,
     },
-  })
+  }))
 
   if (!series) {
     return {
@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: SeriesPageProps): Promise<Met
 
 export default async function SeriesPage({ params }: SeriesPageProps) {
   const { slug } = await params
-  const series = await prisma.series.findUnique({
+  const series = await withRuntimePrisma((db) => db.series.findUnique({
     where: {
       slug,
       published: true,
@@ -170,7 +170,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         },
       },
     },
-  })
+  }))
 
   if (!series) notFound()
 
