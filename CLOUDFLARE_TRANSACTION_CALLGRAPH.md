@@ -124,6 +124,12 @@ These optional parameters are compatibility groundwork only. Existing callers st
 - Implement the async Hyperdrive provider and request-bound route lifecycle before enabling any Worker database route.
 
 
+## Optional Redis cache lifecycle hardening (2027-01-02)
+
+`lib/cache/redis.ts` no longer constructs an `ioredis` client during module evaluation. The Node TCP client is dynamically imported and initialized on the first cache operation, with lazy connection, bounded retry behavior, and the existing fail-open cache semantics. A Redis connection failure returns a cache miss/no-op rather than breaking the underlying database-backed operation.
+
+This removes module-import-time socket creation from shared route graphs and reduces one Worker initialization hazard. It does **not** make `ioredis` a supported Cloudflare transport: the TCP client still requires a compatible Node runtime and a reachable Redis endpoint. A Worker-native REST/cache binding remains a separate integration task; do not enable Redis-dependent Worker paths based on this change alone.
+
 ## Additional direct-service database injection (2027-01-02)
 
 The following shared-library entry points now accept an explicit Prisma client while preserving the existing Vercel singleton as the default for unchanged callers:
