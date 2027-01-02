@@ -1,7 +1,6 @@
 
 import 'server-only'
 
-import { prisma } from '@/lib/db/prisma'
 import type { PrismaClient } from '@prisma/client'
 
 type UpdateStreakInput = {
@@ -84,11 +83,12 @@ function isSerializationConflict(error: unknown) {
   )
 }
 
-export async function updateConversationStreak({
-  conversationId,
-  senderId,
-  messageId,
-}: UpdateStreakInput, db: PrismaClient = prisma) {
+export async function updateConversationStreak(input: UpdateStreakInput, db?: PrismaClient) {
+  if (!db) {
+    const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+    return withRuntimePrisma((client) => updateConversationStreak(input, client))
+  }
+  const { conversationId, senderId, messageId } = input
   const message = await db.directMessage.findFirst({
     where: {
       id: messageId,
