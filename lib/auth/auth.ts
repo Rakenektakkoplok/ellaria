@@ -10,10 +10,10 @@ import { BruteForceProtection } from '@/lib/security/bruteforce'
 
 export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
   return {
-  adapter: PrismaAdapter(db) as unknown as Adapter,
-  session: { strategy: 'jwt' },
-  pages: { signIn: '/login', error: '/login' },
-  providers: [
+    adapter: PrismaAdapter(db) as unknown as Adapter,
+    session: { strategy: 'jwt' },
+    pages: { signIn: '/login', error: '/login' },
+    providers: [
     CredentialsProvider({
       name: 'credentials',
       credentials: {
@@ -63,7 +63,7 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
 
         await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
 
-        await prisma.user.update({
+        await db.user.update({
           where: { id: user.id },
           data: { lastActiveAt: new Date() },
         })
@@ -90,8 +90,8 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
         }
       },
     }),
-  ],
-  callbacks: {
+    ],
+    callbacks: {
     async jwt({ token, user }) {
       if (user) {
         if ('id' in user) token.id = user.id
@@ -115,7 +115,7 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
           : token.sub
 
       if (userId) {
-        const currentUser = await prisma.user.findUnique({
+        const currentUser = await db.user.findUnique({
           where: { id: userId },
           select: {
             username: true,
@@ -181,9 +181,9 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
 
       return session
     },
-  },
-  secret: process.env.NEXTAUTH_SECRET,
-  }
+    },
+    secret: process.env.NEXTAUTH_SECRET,
+    }
 }
 
 export const authOptions = createAuthOptions()
