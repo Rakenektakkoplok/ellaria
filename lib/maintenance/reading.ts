@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export const READING_MAINTENANCE_KEY = 'reading_maintenance'
 
@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS: ReadingMaintenanceSettings = {
 }
 
 export async function getReadingMaintenance(
-  db: PrismaClient = prisma
+  db: PrismaClient | Prisma.TransactionClient = prisma
 ): Promise<ReadingMaintenanceSettings> {
   try {
     const setting = await db.siteSetting.findUnique({
