@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { Role, Prisma } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
-async function requireAdmin(): Promise<boolean> {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient): Promise<boolean> {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -18,7 +19,7 @@ async function requireAdmin(): Promise<boolean> {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return false
 
   const roles = new Set<Role>([
@@ -30,8 +31,9 @@ async function requireAdmin(): Promise<boolean> {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await requireAdmin())) {
+    if (!(await requireAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
@@ -47,15 +49,15 @@ export async function GET(req: Request) {
     if (seriesId) where.seriesId = seriesId
     if (search) where.OR = [{ title: { contains: search, mode: 'insensitive' } }]
 
-    const [chapters, total] = await prisma.$transaction([
-      prisma.chapter.findMany({
+    const [chapters, total] = await db.$transaction([
+      db.chapter.findMany({
         where,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ seriesId: 'asc' }, { chapterNumber: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
         include: { series: { select: { id: true, title: true, slug: true } } },
       }),
-      prisma.chapter.count({ where }),
+      db.chapter.count({ where }),
     ])
 
     return NextResponse.json({
@@ -67,15 +69,17 @@ export async function GET(req: Request) {
     console.error('ADMIN CHAPTERS GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil chapter' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await requireAdmin())) {
+    if (!(await requireAdmin(db))) {
       return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     let parsedBody: unknown
     try {
@@ -110,7 +114,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const series = await prisma.series.findUnique({
+    const series = await db.series.findUnique({
       where: { id: seriesId },
       include: {
         owner: { select: { role: true, userRoles: { select: { role: true } } } },
@@ -121,7 +125,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Series tidak ditemukan' }, { status: 404 })
     }
 
-    const actor = await prisma.user.findUnique({
+    const actor = await db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
@@ -146,7 +150,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Harga Coin tidak valid.' }, { status: 400 })
     }
 
-    const chapter = await prisma.$transaction(async (tx) => {
+    const chapter = await db.$transaction(async (tx) => {
       const currentActor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -224,4 +228,5 @@ export async function POST(req: Request) {
     console.error('ADMIN CHAPTERS POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat chapter' }, { status: 500 })
   }
+  })
 }
