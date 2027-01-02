@@ -441,3 +441,10 @@ Still blocked or pending:
 - The Worker Images watermark path and REST integrations are source changes only and have not been tested in a Worker runtime.
 - The remaining API, server-rendered, server-action, and shared-library inventory still requires a fresh content-level audit.
 - No build, test, lint, typecheck, preview, migration, or deployment has been run.
+
+
+## Server-rendered page and shared-library migration (2027-01-02)
+
+The 15 previously identified DB-backed server-rendered modules now obtain the runtime client through `withRuntimePrisma` or a scoped helper: home, series detail/metadata, public and private profiles, profile connections and visitors, chapter reader, admin dashboard, Founder layout, Moderator dashboard, reading maintenance, creator publish pages, Trending, and VIP.
+
+The shared-library audit removed eager Node singleton imports from the auth, wallet, comments, audit, notifications, mission, leaderboard, VIP, streak, payment, user-activity, and Telegram settings helpers. `lib/db/prisma.ts` remains the intentional Vercel Node singleton and is loaded lazily only for Node runtime fallback. No server actions using direct Prisma imports were found in the app source tree.
