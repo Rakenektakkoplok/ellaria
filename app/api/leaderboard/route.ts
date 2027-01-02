@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { LeaderboardService } from '@/lib/leaderboard/leaderboard.service'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 const categories = ['reader', 'creator-translator', 'donator', 'community']
 
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const entries = await LeaderboardService.getLeaderboard(category, limit)
+    const entries = await withRuntimePrisma((db) => LeaderboardService.getLeaderboard(category, limit, db))
     return NextResponse.json(
       { success: true, data: { category, entries } },
       { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
