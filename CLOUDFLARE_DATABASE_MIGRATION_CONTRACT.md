@@ -448,3 +448,17 @@ Still blocked or pending:
 The 15 previously identified DB-backed server-rendered modules now obtain the runtime client through `withRuntimePrisma` or a scoped helper: home, series detail/metadata, public and private profiles, profile connections and visitors, chapter reader, admin dashboard, Founder layout, Moderator dashboard, reading maintenance, creator publish pages, Trending, and VIP.
 
 The shared-library audit removed eager Node singleton imports from the auth, wallet, comments, audit, notifications, mission, leaderboard, VIP, streak, payment, user-activity, and Telegram settings helpers. `lib/db/prisma.ts` remains the intentional Vercel Node singleton and is loaded lazily only for Node runtime fallback. No server actions using direct Prisma imports were found in the app source tree.
+
+
+## Full API route source inventory (2027-01-02)
+
+A fresh content-level scan of all 169 `app/api/**/route.ts` files is complete:
+
+- **168 route files** use `withRuntimePrisma` for request-scoped Cloudflare/Vercel database selection.
+- The remaining `/api/translator/chapters` route is an intentional HTTP 410 response and has no database access.
+- No API route file retains a static import from `@/lib/db/prisma` or a direct `prisma.` reference.
+- No API route declares `runtime = 'nodejs'`.
+- No API route statically imports Sharp, ioredis, Node filesystem/path modules, or AWS S3 SDK modules. Node-only storage and S3 helpers are loaded dynamically behind runtime selection.
+- A malformed duplicate closing brace in `app/api/messages/[messageId]/route.ts` was found during this scan and corrected.
+
+This confirms **source-level database-provider coverage for all API route files**, not successful Worker execution. The remaining verification risks are indirect package/runtime compatibility, R2 binding/secrets, Prisma package installation/lockfile, and transaction/runtime behavior. No build, test, lint, typecheck, preview, migration, or deployment was run.
