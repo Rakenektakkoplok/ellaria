@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 type RouteContext = {
   params: Promise<{
@@ -23,10 +23,11 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id ?? null
     const giveawayId = routeParams.id
 
@@ -40,7 +41,7 @@ export async function GET(
       )
     }
 
-    const giveaway = await prisma.sharingGiveaway.findUnique({
+    const giveaway = await db.sharingGiveaway.findUnique({
       where: {
         id: giveawayId,
       },
@@ -116,7 +117,7 @@ export async function GET(
     }
 
     if (viewerId && giveaway.creatorId !== viewerId) {
-      const block = await prisma.userBlock.findFirst({
+      const block = await db.userBlock.findFirst({
         where: {
           OR: [
             {
@@ -191,5 +192,6 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
     
