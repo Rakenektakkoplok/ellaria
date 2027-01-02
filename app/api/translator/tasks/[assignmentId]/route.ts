@@ -422,10 +422,7 @@ export async function PUT(request: Request, { params }: Context) {
 
     if (isSubmitted && notificationRecipientId) {
       try {
-        const shouldNotify = await shouldSendNotification(
-          notificationRecipientId,
-          'TRANSLATION_SUBMITTED'
-        )
+        const shouldNotify = await shouldSendNotification(notificationRecipientId, 'TRANSLATION_SUBMITTED', new Date(), db)
         if (shouldNotify) {
           await db.notification.create({
             data: {
