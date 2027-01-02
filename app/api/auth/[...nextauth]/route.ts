@@ -1,7 +1,18 @@
 import NextAuth from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import type { PrismaClient } from '@prisma/client'
+import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
 
-const handler = NextAuth(authOptions)
+/**
+ * Build a NextAuth handler around the database client selected by the caller.
+ * Vercel keeps the existing warm-instance singleton; request-bound runtimes
+ * can supply their own client without capturing it in this module.
+ */
+export function createAuthHandler(db: PrismaClient) {
+  return NextAuth(createAuthOptions(db))
+}
+
+const handler = createAuthHandler(prisma)
 
 export {
   handler as GET,
