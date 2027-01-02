@@ -123,12 +123,9 @@ export default function ProfileStories({
 
     return (
       <section className="mt-7 rounded-2xl border border-[#97A7D3]/10 bg-white/75 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
-            <p className="mt-1 text-xs text-[#7180a0]">Belum ada Story aktif.</p>
-          </div>
-
+        <div>
+          <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
+          <p className="mt-1 text-xs text-[#7180a0]">Belum ada Story aktif.</p>
         </div>
       </section>
     )
@@ -139,15 +136,9 @@ export default function ProfileStories({
   return (
     <>
       <section className="mt-7 rounded-2xl border border-[#97A7D3]/10 bg-white/75 p-4 backdrop-blur-xl">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
-            <p className="mt-1 text-xs text-[#7180a0]">
-              {stories.length} Story aktif
-            </p>
-          </div>
-
-
+        <div className="mb-4">
+          <h2 className="text-sm font-semibold text-[#263653]">Story</h2>
+          <p className="mt-1 text-xs text-[#7180a0]">{stories.length} Story aktif</p>
         </div>
 
         <div className="flex gap-4 overflow-x-auto pb-2">
