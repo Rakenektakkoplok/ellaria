@@ -84,3 +84,30 @@ The connected Cloudflare Workers Builds project currently targets `main` and its
 - OpenNext issue #1322 and maintainer's fix note: https://github.com/opennextjs/opennextjs-cloudflare/issues/1322
 - OpenNext fix #1429: https://github.com/opennextjs/opennextjs-cloudflare/issues/1429
 - OpenNext follow-up #1484: https://github.com/opennextjs/opennextjs-cloudflare/issues/1484
+
+
+## Focused transaction and runtime call-site review
+
+A second focused review of the core database-backed services found several migration hazards that must be handled explicitly:
+
+- The wallet service exposes `addCoinsInTransaction(tx, ...)` and is called from mission completion. This is a useful existing pattern: transaction-owned helpers must continue accepting the caller's transaction client instead of silently opening another client.
+- Mission completion performs a multi-record atomic operation: it marks a mission complete, awards Coins/EXP, and grants inventory/cosmetic entitlements in one interactive transaction. A refactor must preserve that single atomic boundary.
+- The leaderboard reset also runs a long interactive transaction and invokes `shouldSendNotification` from inside it. That helper must be inspected for database access; if it uses the module-global client, it can escape the transaction boundary. The notification decision should either use the transaction client or be deliberately moved outside the transaction with an explicit consistency trade-off.
+- The messaging streak service uses an interactive transaction with retry handling for Prisma serialization conflicts. The adapter migration must preserve the transaction isolation/retry behavior and must not wrap the transaction callback in a way that loses the transaction-scoped client.
+- Brute-force protection uses PostgreSQL transaction-scoped advisory locks via `pg_advisory_xact_lock(hashtext(...))`. This is PostgreSQL-specific behavior that must be tested through Hyperdrive; replacing it with a non-atomic in-memory limiter would weaken login protection.
+- Payment service code imports `randomUUID` from `node:crypto` and performs database writes around external provider calls. Worker compatibility must be assessed separately from database changes, and payment operations must not be moved into long-lived database transactions around network requests.
+- Redis, Ably, and storage provider modules cache clients/providers in module-level variables. These are not automatically equivalent to a Prisma client: their Worker support and lifecycle need independent validation. The current Redis implementation also imports `ioredis` and opens a connection during module initialization when `REDIS_URL` is configured.
+
+### Safe refactor constraints
+
+The following constraints are now explicit for the implementation plan:
+
+1. Keep the existing Vercel Prisma engine path operational and retain its current `DATABASE_URL` behavior.
+2. Cloudflare must obtain its Hyperdrive connection string from the request's Cloudflare context, not from a build-time environment snapshot.
+3. A Cloudflare Prisma client must not be cached globally across requests. Any request-local reuse must be bounded to the current request and use the documented Worker-compatible adapter.
+4. Existing transaction helpers must receive and reuse the caller's transaction client. Do not replace them with independent calls to a global provider.
+5. NextAuth v4 currently constructs its Prisma adapter at module initialization and its JWT callback performs a database query. A generic request-scoped Prisma getter alone will not fix this; auth configuration/handler construction needs its own supported request-context design.
+6. Static generation, metadata, sitemap, and ISR code cannot assume a request context exists. These call sites need a deliberate async Cloudflare-context path or must remain on a runtime that supports their current access pattern.
+7. No schema or migration change is justified by the current evidence. Do not change `prisma/migrations`, reset the database, or apply a live migration as part of this compatibility work.
+
+This review remains source-only. It does not establish runtime compatibility, and no build, test, preview, or deployment has been run.
