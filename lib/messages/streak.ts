@@ -2,6 +2,7 @@
 import 'server-only'
 
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 
 type UpdateStreakInput = {
   conversationId: string
@@ -87,8 +88,8 @@ export async function updateConversationStreak({
   conversationId,
   senderId,
   messageId,
-}: UpdateStreakInput) {
-  const message = await prisma.directMessage.findFirst({
+}: UpdateStreakInput, db: PrismaClient = prisma) {
+  const message = await db.directMessage.findFirst({
     where: {
       id: messageId,
       conversationId,
@@ -107,7 +108,7 @@ export async function updateConversationStreak({
     return { qualified: false, reason: 'message_not_qualified' }
   }
 
-  const participants = await prisma.conversationParticipant.findMany({
+  const participants = await db.conversationParticipant.findMany({
     where: { conversationId },
     orderBy: { joinedAt: 'asc' },
     select: {
@@ -138,7 +139,7 @@ export async function updateConversationStreak({
     .trim()
     .replace(/\s+/g, ' ')
 
-  const recentMessages = await prisma.directMessage.findMany({
+  const recentMessages = await db.directMessage.findMany({
     where: {
       id: { not: message.id },
       conversationId,
@@ -178,7 +179,7 @@ export async function updateConversationStreak({
     attempt++
   ) {
     try {
-      return await prisma.$transaction(
+      return await db.$transaction(
         async (tx) => {
           const currentMessage = await tx.directMessage.findFirst({
             where: {
