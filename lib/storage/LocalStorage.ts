@@ -133,6 +133,16 @@ export class LocalStorageProvider implements StorageProvider {
     return this.publicUrl(safeKey)
   }
 
+  async readObject(key: string): Promise<Buffer> {
+    const safeKey = this.validateKey(key)
+    const isPrivate = this.isPrivateKey(safeKey)
+    const fullPath = this.resolvePath(
+      isPrivate ? this.privateDir : this.baseDir,
+      safeKey
+    )
+    return readFile(fullPath)
+  }
+
   async readPrivateFile(key: string): Promise<Buffer> {
     const safeKey = this.validateKey(key)
 
