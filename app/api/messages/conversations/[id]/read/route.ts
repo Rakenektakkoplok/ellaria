@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 
@@ -33,11 +33,11 @@ async function getConversationAccess(
   userId: string
 ) {
   const [conversation, ownParticipant] = await Promise.all([
-    prisma.conversation.findUnique({
+    db.conversation.findUnique({
       where: { id: conversationId },
       select: { isGroup: true, requestStatus: true },
     }),
-    prisma.conversationParticipant.findFirst({
+    db.conversationParticipant.findFirst({
       where: { conversationId, userId },
       select: { id: true, userId: true, lastReadAt: true },
     }),
@@ -49,14 +49,14 @@ async function getConversationAccess(
     return { ownParticipant, otherParticipant: null }
   }
 
-  const otherParticipant = await prisma.conversationParticipant.findFirst({
+  const otherParticipant = await db.conversationParticipant.findFirst({
     where: { conversationId, userId: { not: userId } },
     select: { id: true, userId: true, lastReadAt: true },
   })
 
   if (!otherParticipant) return null
 
-  const blocked = await prisma.userBlock.findFirst({
+  const blocked = await db.userBlock.findFirst({
     where: {
       OR: [
         { blockerId: userId, blockedId: otherParticipant.userId },
@@ -71,10 +71,11 @@ async function getConversationAccess(
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -83,7 +84,7 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -112,7 +113,7 @@ export async function GET(_req: Request, { params }: Context) {
     }
 
     if (!access.otherParticipant) {
-      const participants = await prisma.conversationParticipant.findMany({
+      const participants = await db.conversationParticipant.findMany({
         where: { conversationId, userId: { not: session.user.id } },
         select: { userId: true, lastReadAt: true },
       })
@@ -152,13 +153,15 @@ export async function GET(_req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
 
 export async function POST(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -167,7 +170,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -198,7 +201,7 @@ export async function POST(_req: Request, { params }: Context) {
 
     const readAt = new Date()
 
-    await prisma.conversationParticipant.update({
+    await db.conversationParticipant.update({
       where: {
         id: access.ownParticipant.id,
       },
@@ -240,5 +243,6 @@ export async function POST(_req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
