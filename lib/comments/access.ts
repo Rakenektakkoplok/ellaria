@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/db/prisma'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export async function findAccessibleComment(
   commentId: string,
   userId?: string,
   roles: string[] = [],
-  db: PrismaClient = prisma
+  db: PrismaClient | Prisma.TransactionClient = prisma
 ) {
   const comment = await db.comment.findFirst({
     where: { id: commentId, isHidden: false },
