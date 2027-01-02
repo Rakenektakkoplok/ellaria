@@ -281,7 +281,7 @@ These are source changes only. The authentication and route paths have not been 
 
 ## Wallet, inventory, and Shop runtime migration (2027-01-02)
 
-The runtime-aware API set has expanded to 28 handlers. The additional migrated endpoints are:
+The runtime-aware API set has expanded to 32 route files (out of 169 route files). The additional migrated endpoints are:
 
 - Shop cosmetics catalogue and purchase.
 - Coin balance.
@@ -292,4 +292,11 @@ The runtime-aware API set has expanded to 28 handlers. The additional migrated e
 
 The wallet service no longer eagerly imports the Vercel Prisma singleton. Read helpers accept a supplied root/transaction client; root-client mutations resolve through `withRuntimePrisma` when no client is supplied. The Shop route passes the request client through the wallet helpers and keeps its existing Serializable purchase transaction, ownership checks, founder-unlimited behavior, balance/ledger writes, and error mapping.
 
+VIP grant and the leaderboard-reset, payment-expiry, and VIP-expiry cron routes also now use the runtime provider. VIP grant passes the same request client into its service; VIP expiry notification preference checks use the same request client before the Serializable notification transaction.
+
 Voucher redemption still performs voucher claim, redemption creation, wallet update, and ledger write inside one transaction. No wallet logic or DB transaction was moved outside that atomic boundary.
+
+
+## Route inventory correction (2027-01-02)
+
+The migration inventory counts route files, not individual HTTP methods. There are 169 `route.ts` files under `app/api`; 32 route files currently use the runtime database provider. Some migrated files export multiple methods (for example GET/POST or GET/PUT). This count is not a claim that only 32 individual HTTP methods exist or that the remaining 137 files all directly use Prisma.
