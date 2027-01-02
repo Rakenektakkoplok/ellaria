@@ -81,6 +81,15 @@ export class WatermarkService {
       cloudflareContext = null
     }
 
+    const isNodeRuntime =
+      process.env.VERCEL === '1' ||
+      process.env.VERCEL === 'true' ||
+      process.env.NETLIFY === 'true' ||
+      process.env.NODE_ENV === 'development'
+    if (!cloudflareContext && !isNodeRuntime) {
+      throw new Error('Cloudflare Images request context is unavailable for chapter watermarking.')
+    }
+
     const label = this.generateWatermarkText(userId, username, timestamp)
     if (cloudflareContext) {
       const binding = (cloudflareContext.env as unknown as { IMAGES?: ImagesBinding }).IMAGES
