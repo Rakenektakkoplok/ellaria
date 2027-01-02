@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const forwardedFor = request.headers.get('x-forwarded-for')
     const clientIp = (request.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
     const attemptIdentifier = `${userId}:change-password`
-    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp, db))) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         sessionVersion: { increment: 1 },
       },
     })
-    await BruteForceProtection.recordAttempt(attemptIdentifier, true)
+    await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
 
     return NextResponse.json({
       success: true,
