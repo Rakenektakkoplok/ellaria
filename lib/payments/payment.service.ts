@@ -173,9 +173,16 @@ export class PaymentService {
         },
       })
 
+      const expiresAt = providerResult.expiresAt
+        ? providerResult.expiresAt instanceof Date
+          ? providerResult.expiresAt
+          : new Date(providerResult.expiresAt)
+        : payment.expiresAt
+
       return {
         ...payment,
         ...providerResult,
+        expiresAt,
         provider: provider.name,
         providerRef,
       }
