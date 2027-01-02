@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 import { findAccessibleComment } from '@/lib/comments/access'
@@ -13,8 +13,9 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
       data.commentId,
       session.user.id,
       [session.user.role, ...(session.user.roles ?? [])]
+      db,
     )
 
     if (!comment) {
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const report = await prisma.$transaction(async (tx) => {
+    const report = await db.$transaction(async (tx) => {
       const existingReport = await tx.commentReport.findFirst({
         where: {
           commentId: data.commentId,
@@ -130,4 +132,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
