@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -22,8 +22,9 @@ function jsonResponse(
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
 
     if (cursor) {
       const cursorAccess =
-        await prisma.conversationParticipant.findFirst({
+        await db.conversationParticipant.findFirst({
           where: {
             conversationId: cursor,
             userId,
@@ -72,7 +73,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const conversations = await prisma.conversation.findMany({
+    const conversations = await db.conversation.findMany({
       where: {
         AND: [
           { participants: { some: { userId } } },
@@ -137,7 +138,7 @@ export async function GET(req: Request) {
       .filter((id): id is string => Boolean(id))
 
     const blocks = otherUserIds.length
-      ? await prisma.userBlock.findMany({
+      ? await db.userBlock.findMany({
           where: {
             OR: [
               {
@@ -175,7 +176,7 @@ export async function GET(req: Request) {
           (participant) => participant.userId !== userId
         )
 
-        const unreadCount = await prisma.directMessage.count({
+        const unreadCount = await db.directMessage.count({
           where: {
             conversationId: conversation.id,
             senderId: { not: userId },
@@ -239,5 +240,6 @@ export async function GET(req: Request) {
       500
     )
   }
+  })
 }
     
