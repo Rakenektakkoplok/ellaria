@@ -250,3 +250,30 @@ The runtime-aware provider now covers eleven API handlers:
 - `POST /api/chapters/[chapterId]/view`
 
 The added profile and chapter-view routes are public reads/tracking operations and do not import NextAuth. Their original filters, selected fields, ordering, response data, cache headers, and error responses are retained. The remaining authenticated routes are intentionally not mechanically rewritten because the active NextAuth handler still binds the Vercel singleton; auth and database request-context propagation must be migrated together.
+
+
+## Authenticated API and session migration (2027-01-02)
+
+The runtime-aware route set has expanded to 22 handlers. In addition to the public slice, these authenticated handlers now create one request-scoped database client and pass it to NextAuth and their database operations:
+
+- `/api/auth/[...nextauth]` GET/POST handlers now create the NextAuth handler with the selected request client.
+- Badge read/award.
+- Avatar frame inventory/equip.
+- Title inventory/equip.
+- Banner effect equip.
+- Chat bubble equip.
+- Profile banner equip.
+- Coin package catalogue.
+- Profile view tracking/listing.
+- Continue-reading history.
+- Reading history GET/POST.
+- Follow/unfollow and follower/following lists.
+
+Auth refactor details:
+- `createAuthOptions(db)` accepts a request-scoped Prisma client. Credentials authorization, brute-force checks, JWT refresh, and the Prisma adapter use that supplied client.
+- The exported default `authOptions` no longer imports the Vercel Prisma singleton eagerly. Its JWT and credentials database callbacks resolve the active runtime client lazily.
+- The brute-force helper no longer imports the Node singleton at module evaluation. Advisory-lock transactions still run on the supplied root client.
+- Active-account guards now accept an injected root or transaction client and resolve the runtime provider only when called without one.
+- Migrated routes pass the same request client into `getServerSession(createAuthOptions(db))` and their account guards.
+
+These are source changes only. The authentication and route paths have not been typechecked or tested, and the remaining route handlers and transitive service imports still need migration.
