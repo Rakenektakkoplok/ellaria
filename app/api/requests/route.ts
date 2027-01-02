@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { SeriesType } from '@prisma/client'
 import type { Prisma } from '@prisma/client'
@@ -15,8 +15,9 @@ const requestSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!session.user?.id || !(await isActiveUser(session.user.id))) {
+    if (!session.user?.id || !(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat membuat request.' }, { status: 403 })
     }
 
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     }
     const validated = requestSchema.parse(body)
 
-    const request = await prisma.request.create({
+    const request = await db.request.create({
       data: {
         userId: session.user.id,
         title: validated.title,
@@ -62,11 +63,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -78,11 +81,11 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
     const [actor, active] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
       }),
-      isActiveUser(session.user.id),
+      isActiveUser(session.user.id, db),
     ])
     if (!actor || actor.isBanned || !active) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses request.' }, { status: 403 })
@@ -102,7 +105,7 @@ export async function GET(req: Request) {
     }
 
     const [requests, total] = await Promise.all([
-      prisma.request.findMany({
+      db.request.findMany({
         where,
         include: {
           user: {
@@ -117,7 +120,7 @@ export async function GET(req: Request) {
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.request.count({ where }),
+      db.request.count({ where }),
     ])
 
     return NextResponse.json({
@@ -138,4 +141,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
