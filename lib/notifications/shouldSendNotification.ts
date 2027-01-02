@@ -1,4 +1,3 @@
-import { prisma } from '@/lib/db/prisma'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 const CATEGORY_BY_TYPE: Record<string, string> = {
@@ -80,13 +79,14 @@ export async function shouldSendNotification(
   userId: string,
   type: string,
   now: Date = new Date(),
-  db: NotificationSettingsClient = prisma
+  db?: NotificationSettingsClient
 ): Promise<boolean> {
   try {
+    const client = db ?? (await import('@/lib/db/prisma')).prisma
     const category = CATEGORY_BY_TYPE[type]
     if (!category) return false
 
-    const setting = await db.siteSetting.findUnique({
+    const setting = await client.siteSetting.findUnique({
       where: { key: `notification_preferences:${userId}` },
       select: { value: true },
     })
