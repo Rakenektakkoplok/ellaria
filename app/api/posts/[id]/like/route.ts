@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -15,8 +15,8 @@ type Context = {
   params: Promise<{ id: string }>
 }
 
-async function canAccessPost(postId: string, userId: string) {
-  const post = await prisma.post.findUnique({
+async function canAccessPost(postId: string, userId: string, db: import('@prisma/client').PrismaClient) {
+  const post = await db.post.findUnique({
     where: { id: postId },
     select: {
       id: true,
@@ -30,7 +30,7 @@ async function canAccessPost(postId: string, userId: string) {
   }
 
   if (post.userId !== userId) {
-    const block = await prisma.userBlock.findFirst({
+    const block = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: post.userId },
@@ -53,7 +53,7 @@ async function canAccessPost(postId: string, userId: string) {
     return { allowed: false, status: 403, post }
   }
 
-  const follow = await prisma.follow.findUnique({
+  const follow = await db.follow.findUnique({
     where: {
       followerId_followingId: {
         followerId: userId,
@@ -71,10 +71,11 @@ async function canAccessPost(postId: string, userId: string) {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -83,14 +84,14 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
         { status: 403 }
       )
     }
 
-    const access = await canAccessPost(routeParams.id, session.user.id)
+    const access = await canAccessPost(routeParams.id, session.user.id, db)
 
     if (!access.allowed) {
       return privateJson(
@@ -105,7 +106,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    await prisma.postLike.upsert({
+    await db.postLike.upsert({
       where: {
         postId_userId: {
           postId: routeParams.id,
@@ -127,13 +128,15 @@ export async function POST(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -142,7 +145,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat berinteraksi dengan postingan.' },
         { status: 403 }
@@ -157,7 +160,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    await prisma.postLike.deleteMany({
+    await db.postLike.deleteMany({
       where: {
         postId: routeParams.id,
         userId: session.user.id,
@@ -172,4 +175,5 @@ export async function DELETE(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
