@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 
@@ -11,18 +11,19 @@ export const dynamic = 'force-dynamic'
 type Context = { params: Promise<{ chapterId: string }> }
 
 export async function DELETE(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     })
-    const active = await isActiveUser(userId)
+    const active = await isActiveUser(userId, db)
     if (!user || user.isBanned || !active) {
       return NextResponse.json({ success: false, message: 'Akun tidak diizinkan mengelola chapter.' }, { status: 403 })
     }
@@ -35,7 +36,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     }
 
     const { chapterId } = await params
-    const chapter = await prisma.chapter.findUnique({
+    const chapter = await db.chapter.findUnique({
       where: { id: chapterId },
       include: {
         series: {
@@ -57,7 +58,7 @@ export async function DELETE(_req: Request, { params }: Context) {
       return NextResponse.json({ success: false, message: 'Kamu tidak memiliki akses ke chapter ini.' }, { status: 403 })
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const currentActor = await tx.user.findUnique({
         where: { id: userId },
         select: {
@@ -204,4 +205,5 @@ export async function DELETE(_req: Request, { params }: Context) {
     console.error('CREATOR_CHAPTER_DELETE_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }
+  })
 }
