@@ -47,11 +47,17 @@ Before changing dependencies, record and verify the exact compatible versions of
 
 The Prisma CLI and client must remain version-aligned. Review the upgrade against Vercel, existing migrations, NextAuth, generated types, and the current schema. Do not install an unpinned latest adapter into the current Prisma 5.14 application.
 
-Choose one supported Worker generation strategy based on the selected Prisma release:
-- Prisma 6.16+ Rust-free client (`engineType = "client"`) with a compatible driver adapter, if the exact release and OpenNext runtime are verified; or
-- Prisma 7 Worker-targeted `prisma-client` generator/runtime configuration, if the migration impact is acceptable.
+### Version target decision (updated 2027-01-02)
 
-Do not combine generator syntax from different major versions. The schema and package changes must be one coordinated unit.
+Prisma ORM 8.0.1 is now the current release (published 2026-12-22), so the earlier wording that treated Prisma 7 as the latest path is outdated. Prisma 8 is not a drop-in upgrade: it removes the generated `PrismaClient`, changes the schema into a contract, moves connection/configuration into `prisma.config.ts`, and replaces `generate` with `emit`. The PostgreSQL migration guide also describes a rewrite of application query usage and a new set of `@prisma/orm-*` packages.
+
+**Selected migration direction for Ellaria: Prisma 7 as the first Cloudflare-compatible target, not Prisma 8.** This is a staged compatibility decision, not a claim that Prisma 7 is the newest release. Prisma 7 still has a documented Cloudflare Workers path using the Worker-targeted `prisma-client` generator, `runtime = "cloudflare"`/ `workerd`, and a matching PostgreSQL adapter. That path is much closer to the existing generated-client query API than Prisma 8's contract/query rewrite.
+
+Because Ellaria is currently on Prisma 5.14.0, do not jump directly to Prisma 7. First plan and review the major-version migration from 5 to 6, then from 6 to 7, checking each release's breaking changes and generated types. Keep `prisma` and `@prisma/client` aligned at every step. Pin the exact Prisma 7 adapter and driver versions only after checking peer dependencies and the Hyperdrive minimum. Do not use `@prisma/adapter-pg@7.10.1` or another latest package merely because it appears in npm search results.
+
+Prisma 8 remains a possible later modernization project, but it is explicitly out of scope for the initial Cloudflare compatibility work. Reconsider it only after the Prisma 7 path is stable, or if a separate cost/benefit review shows the full query and schema migration is justified.
+
+Do not combine generator syntax from different major versions. Keep the Vercel migration tooling and Cloudflare runtime generation strategy coordinated and version-aligned.
 
 ### 2. Runtime-specific database provider
 
@@ -144,8 +150,10 @@ The migration is not complete until:
 
 ## Official references
 
-- Prisma v6 Edge deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge
-- Prisma v6 Cloudflare deployment: https://www.prisma.io/docs/orm/v6/prisma-client/deployment/edge/deploy-to-cloudflare
-- Prisma Cloudflare Workers guide: https://www.prisma.io/docs/guides/deployment/cloudflare-workers
+- Prisma ORM release status (Prisma 8 current; Prisma 7 support): https://www.prisma.io/docs/orm/release-status
+- Prisma ORM 7 Cloudflare Workers guide: https://www.prisma.io/docs/orm/v7/prisma-client/deployment/edge/deploy-to-cloudflare
+- Prisma ORM 7 migration guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
+- Prisma ORM 8 migration guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql
+- Prisma ORM 8 route-by-route migration guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql-incremental
 - OpenNext Cloudflare database guide: https://opennext.js.org/cloudflare/howtos/db
 - Cloudflare Hyperdrive PostgreSQL requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
