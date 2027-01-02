@@ -5,6 +5,7 @@ import { getServerSession } from 'next-auth'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { Role, SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { getStorageProvider } from '@/lib/storage/provider'
 
 const updateSchema = z.object({
@@ -114,7 +115,7 @@ export async function PUT(
   return withRuntimePrisma(async (db) => {
   const { id } = await params
   try {
-    if (!(await isAdmin())) {
+    if (!(await isAdmin(db))) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
         { status: 401 }
