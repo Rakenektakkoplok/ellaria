@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -19,8 +19,8 @@ const assignmentSchema = z.object({
   targetLanguage: z.string().trim().min(2).max(50),
 })
 
-async function getRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -31,7 +31,7 @@ async function getRoles(userId: string) {
     },
   })
 
-  if (!user || user.isBanned || !(await isActiveUser(userId))) return null
+  if (!user || user.isBanned || !(await isActiveUser(userId, db))) return null
 
   return Array.from(
     new Set([
@@ -45,10 +45,11 @@ export async function POST(
   request: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -57,7 +58,7 @@ export async function POST(
       )
     }
 
-    const roles = await getRoles(session.user.id)
+    const roles = await getRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -124,7 +125,7 @@ export async function POST(
       ['ADMIN', 'FOUNDER'].includes(role)
     )
 
-    const chapter = await prisma.chapter.findFirst({
+    const chapter = await db.chapter.findFirst({
       where: {
         id: routeParams.chapterId,
         ...(isAdmin
@@ -178,7 +179,7 @@ export async function POST(
       )
     }
 
-    const translator = await prisma.user.findUnique({
+    const translator = await db.user.findUnique({
       where: { id: translatorId },
       select: {
         id: true,
@@ -190,7 +191,7 @@ export async function POST(
       },
     })
 
-    const translatorActive = await isActiveUser(translatorId)
+    const translatorActive = await isActiveUser(translatorId, db)
     if (!translator || translator.isBanned || !translatorActive) {
       return NextResponse.json(
         {
@@ -216,7 +217,7 @@ export async function POST(
       )
     }
 
-    const assignmentResult = await prisma.$transaction(async (tx) => {
+    const assignmentResult = await db.$transaction(async (tx) => {
       const currentActor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -398,12 +399,9 @@ export async function POST(
     const wasExisting = assignmentResult.existing
 
     try {
-      const shouldNotify = await shouldSendNotification(
-        translatorId,
-        'TRANSLATION_ASSIGNED'
-      )
+      const shouldNotify = await shouldSendNotification(translatorId, 'TRANSLATION_ASSIGNED', new Date(), db)
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: translatorId,
             type: 'TRANSLATION_ASSIGNED',
@@ -451,4 +449,5 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
