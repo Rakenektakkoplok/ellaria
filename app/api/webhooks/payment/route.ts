@@ -1,11 +1,12 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { addCoinsInTransaction } from '@/lib/coins/wallet.service'
 import { tripayProvider } from '@/lib/payments/Tripay'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const signature =
       req.headers.get('x-callback-signature') || ''
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const payment = await prisma.payment.findFirst({
+    const payment = await db.payment.findFirst({
       where: {
         provider: 'TRIPAY',
         providerRef: reference,
@@ -125,7 +126,7 @@ export async function POST(req: Request) {
     }
 
     if (status === 'PAID') {
-      const credited = await prisma.$transaction(async (tx) => {
+      const credited = await db.$transaction(async (tx) => {
         const updated = await tx.payment.updateMany({
           where: {
             id: payment.id,
@@ -168,11 +169,13 @@ export async function POST(req: Request) {
         try {
           const shouldNotify = await shouldSendNotification(
             payment.userId,
-            'TOPUP_COMPLETED'
+            'TOPUP_COMPLETED',
+            new Date(),
+            db
           )
 
           if (shouldNotify) {
-            await prisma.notification.create({
+            await db.notification.create({
               data: {
                 userId: payment.userId,
                 type: 'TOPUP_COMPLETED',
@@ -203,7 +206,7 @@ export async function POST(req: Request) {
     }
 
     if (status === 'EXPIRED' || status === 'FAILED') {
-      await prisma.payment.updateMany({
+      await db.payment.updateMany({
         where: {
           id: payment.id,
           status: 'PENDING',
@@ -227,5 +230,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
