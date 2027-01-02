@@ -1,10 +1,10 @@
 import { prisma } from '@/lib/db/prisma'
 import { addDays } from 'date-fns'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export class VIPService {
-  static async getActiveVIP(userId: string, db: PrismaClient = prisma) {
+  static async getActiveVIP(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
     return await db.userVIP.findFirst({
       where: {
         userId,
@@ -14,7 +14,7 @@ export class VIPService {
     })
   }
 
-  static async isVIP(userId: string, db: PrismaClient = prisma): Promise<boolean> {
+  static async isVIP(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma): Promise<boolean> {
     const vip = await this.getActiveVIP(userId, db)
     return !!vip
   }
@@ -101,8 +101,8 @@ export class VIPService {
     }, { isolationLevel: 'Serializable' })
   }
 
-  static async getBenefits(userId: string) {
-    const vip = await this.getActiveVIP(userId)
+  static async getBenefits(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
+    const vip = await this.getActiveVIP(userId, db)
     if (!vip) return null
 
     return {
@@ -115,7 +115,7 @@ export class VIPService {
     }
   }
 
-  static async expireVIP(userId: string, db: PrismaClient = prisma) {
+  static async expireVIP(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
     await db.userVIP.updateMany({
       where: {
         userId,
