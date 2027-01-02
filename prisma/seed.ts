@@ -1,6 +1,15 @@
+import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 
-const prisma = new PrismaClient()
+const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DIRECT_URL ?? process.env.DATABASE_URL
+
+if (!connectionString) {
+  throw new Error('DATABASE_URL_UNPOOLED, DIRECT_URL, or DATABASE_URL is required to seed Ellaria.')
+}
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString, max: 1, connectionTimeoutMillis: 20_000 }),
+})
 
 const genres = [
   'Shounen', 'Seinen', 'Shoujo', 'Josei', 'Kodomo',
