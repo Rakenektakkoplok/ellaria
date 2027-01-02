@@ -396,6 +396,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
             </div>
 
+            <div className="mt-3"><FollowStats followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username} /></div>
             <div className="mt-5 grid grid-cols-3 gap-2">
               <StatCard icon={<Coins className="h-3.5 w-3.5" />} label="Coin" value={isFounder ? 'Unlimited' : user.coins.toLocaleString('id-ID')} founder={isFounder} />
               <StatCard icon={<Crown className="h-3.5 w-3.5" />} label="Level" value={isFounder ? 'Unlimited' : user.level.toLocaleString('id-ID')} founder={isFounder} />
@@ -405,7 +406,6 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               <div className="flex items-center justify-between gap-3"><span className="text-xs font-medium text-[#263653]/45">Level {user.level}</span><span className="text-xs font-semibold text-[#34496f]">{user.exp.toLocaleString('id-ID')} EXP</span></div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#97A7D3]/20"><div className="h-full rounded-full bg-[#7185B8] transition-all" style={{ width: `${expProgress}%` }} /></div>
             </div>}
-            <div className="mt-3"><FollowStats followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username} /></div>
             {isOwner && <ProfileVisitorsPanel username={user.username} />}
           </div>
         </section>
