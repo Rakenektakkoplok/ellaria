@@ -309,8 +309,9 @@ No application source or dependency was changed in this inventory pass. The prov
 The compatibility question is broader than whether Prisma 5.14 accepts a PostgreSQL driver adapter:
 
 - Prisma's current Edge deployment guidance says the Rust-free `engineType = "client"` architecture became generally available in Prisma 6.16.0 and requires a driver adapter.
-- The current OpenNext Cloudflare database guide documents Prisma 7's `prisma-client` generator with `runtime = "cloudflare"` (or `workerd`) and a request-scoped `PrismaPg` client. It warns that omitting the Worker runtime setting can produce a successful build while queries fail at runtime because WebAssembly compilation is disallowed.
-- Prisma's current Cloudflare Worker guide similarly uses a Worker-targeted generated client and creates/closes database clients per request. It explicitly warns against reusing a module-level client across Worker requests.
+- The Prisma ORM 7 Cloudflare deployment guide documents the `prisma-client` generator with `runtime = "cloudflare"` (or `workerd`) and a PostgreSQL driver adapter. Prisma 7 is still maintained; Prisma 8 is current, but it is a materially larger contract/query API migration.
+- OpenNext's database guidance requires request/invocation-scoped Worker clients and warns against a module-global client/pool reused across requests. For Hyperdrive specifically, Cloudflare documents that Worker-side clients are cleaned up at invocation end while Hyperdrive retains the pooled origin connections; do not add an unconditional `client.end()` cleanup without confirming adapter semantics.
+- OpenNext `getCloudflareContext()` must be called within request/runtime context, not during module evaluation. Static-generation routes require async context mode, and routes that need incoming-request bindings must be dynamic.
 - Cloudflare Hyperdrive requires node-postgres `pg@8.16.3` or newer. The project's current manifest does not declare `pg` or `@prisma/adapter-pg`.
 
 This means the earlier statement that Prisma 5.14.0 falls within the broad driver-adapter support range (5.4.2+) is **not sufficient evidence** that the existing generated Prisma 5.14 client can run in Workerd. Do not add only `driverAdapters` and `@prisma/adapter-pg` as a presumed fix.
@@ -323,3 +324,22 @@ Official evidence:
 - Current Prisma Cloudflare Worker guide: https://www.prisma.io/docs/guides/deployment/cloudflare-workers
 - OpenNext Cloudflare database guide: https://opennext.js.org/cloudflare/howtos/db
 - Cloudflare Hyperdrive pg minimum: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
+
+
+## Prisma 7 / Hyperdrive implementation constraints (updated 2027-01-02)
+
+The version-specific review now selects Prisma 7 as the initial Worker-compatible target. Prisma 6 is no longer supported as of 2026-11-19, so it is only a short-lived compatibility bridge while moving from 5.14 to 7; it is not a production target. Prisma 7 remains maintained until 2028-06-22.
+
+The repository baseline is compatible with Prisma 7's minimum toolchain versions: Vercel is configured for Node 22.x and TypeScript is 5.4.5 (Prisma 7 minimum 5.4.0). However, Prisma 7 is ESM-first, changes the generator to `prisma-client` with explicit output, requires driver adapters, moves datasource CLI configuration into `prisma.config.ts`, and changes environment loading. Current CommonJS config/scripts and all `@prisma/client` imports must be treated as migration work; do not change package module mode or dependencies until the selected Prisma 7 generator/module format is proven against Next.js, Vercel, Wrangler, OpenNext, scripts, seed, and NextAuth.
+
+For PostgreSQL, Prisma 7's `@prisma/adapter-pg` defaults to a pool maximum of 10 and no connection-acquire timeout, unlike the existing Vercel Prisma setup that explicitly sets `connection_limit=1` and `pool_timeout=20`. Set explicit adapter pool limits/timeouts for Vercel and Cloudflare; do not assume the URL parameters continue to control the driver adapter. Hyperdrive pools origin connections across Worker invocations, so create the Worker-side adapter/client in the active invocation and let Hyperdrive own origin pooling. No database connection string or secret belongs in this repository.
+
+The branch also has a source-only build-isolation correction in `next.config.js`: `initOpenNextCloudflareForDev()` now runs only when `NODE_ENV === 'development'`. This is intended to stop Wrangler's local Hyperdrive proxy from being initialized during Vercel Preview builds. It has not been build-verified; keep the verification gate closed until all implementation commits are complete and the user authorizes it.
+
+Official references:
+- Prisma ORM 7 upgrade guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
+- Prisma ORM release support: https://www.prisma.io/docs/orm/release-status
+- Prisma ORM 7 Cloudflare Workers guide: https://www.prisma.io/docs/orm/v7/prisma-client/deployment/edge/deploy-to-cloudflare
+- Prisma ORM 7 connection pool: https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/databases-connections/connection-pool
+- OpenNext bindings/request context: https://opennext.js.org/cloudflare/bindings
+- Cloudflare Hyperdrive lifecycle: https://developers.cloudflare.com/hyperdrive/concepts/connection-lifecycle/
