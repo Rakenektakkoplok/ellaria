@@ -54,7 +54,7 @@ export class PaymentService {
     packageId: string,
     metadata?: Record<string, unknown>,
     db?: PrismaClient
-  ): Promise<PaymentResult & { id: string; provider: string; providerRef: string }> {
+  ): Promise<Prisma.PaymentGetPayload<Prisma.PaymentDefaultArgs> & Omit<PaymentResult, 'expiresAt'> & { provider: string; providerRef: string }> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.createPayment(userId, packageId, metadata, client))
     const provider = this.getProvider(db)
 
