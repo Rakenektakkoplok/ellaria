@@ -1,4 +1,3 @@
-import { prisma } from '@/lib/db/prisma'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 export const READING_MAINTENANCE_KEY = 'reading_maintenance'
@@ -18,8 +17,13 @@ const DEFAULT_SETTINGS: ReadingMaintenanceSettings = {
 }
 
 export async function getReadingMaintenance(
-  db: PrismaClient | Prisma.TransactionClient = prisma
+  db?: PrismaClient | Prisma.TransactionClient
 ): Promise<ReadingMaintenanceSettings> {
+  if (!db) {
+    const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+    return withRuntimePrisma((runtimeDb) => getReadingMaintenance(runtimeDb))
+  }
+
   try {
     const setting = await db.siteSetting.findUnique({
       where: { key: READING_MAINTENANCE_KEY },
