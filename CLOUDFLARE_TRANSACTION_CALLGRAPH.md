@@ -226,3 +226,10 @@ The runtime-aware route count is now 22 handlers, including auth GET/POST, badge
 The auth options factory accepts the selected request database client. The default exported options avoid importing the Vercel Prisma singleton at module evaluation and resolve the runtime provider lazily for legacy session readers. The NextAuth route itself creates a handler per request. Brute-force protection and active-user guards no longer eagerly import the global Node client.
 
 All migrated routes preserve their existing access checks, transaction boundaries, and response behavior in source. They have not been built or tested. The other 147 route handlers are not yet declared migrated; further work must classify routes that do not touch Prisma and migrate authenticated routes together with their service dependencies.
+
+
+## Shop and wallet request-scoped migration
+
+The request-scoped API set is now 28 handlers. The Shop cosmetics catalogue/purchase path, coin balance/history, inventory, VIP status, and voucher redemption now use the runtime database provider.
+
+Wallet helpers no longer eagerly import the Vercel singleton. The Shop request passes its selected client into wallet reads; voucher reward mutation continues using the existing transaction-scoped `addCoinsInTransaction` helper. The Serializable Shop purchase and voucher atomicity boundaries remain unchanged in source. No build or test has been run.
