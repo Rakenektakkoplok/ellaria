@@ -1,10 +1,10 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { uploadToCloudinary } from '@/lib/storage/Cloudinary'
-import { prisma } from '@/lib/db/prisma'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { Role } from '@prisma/client'
 import { z } from 'zod'
@@ -41,8 +41,8 @@ const PROOF_MAX_SIZE = 3 * 1024 * 1024
 const COSMETIC_MAX_SIZE = 3 * 1024 * 1024
 const VIDEO_MAX_SIZE = 3 * 1024 * 1024
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -53,7 +53,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   return Array.from(
@@ -177,8 +177,9 @@ function decodeVideo(input: string, expectedMime: string): Buffer | null {
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -187,7 +188,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -195,7 +196,7 @@ export async function POST(req: Request) {
       },
     })
 
-    const active = await isActiveUser(session.user.id)
+    const active = await isActiveUser(session.user.id, db)
     if (!user || user.isBanned || !active) {
       return NextResponse.json(
         {
@@ -261,7 +262,7 @@ export async function POST(req: Request) {
     const data = validated.data
 
     if (data.folder === 'banners') {
-      const roles = await getCurrentUserRoles(user.id)
+      const roles = await getCurrentUserRoles(user.id, db)
       const canManageBanners = roles?.some(
         (role) => role === Role.ADMIN || role === Role.FOUNDER
       )
@@ -271,7 +272,7 @@ export async function POST(req: Request) {
     }
 
     if (data.folder === 'cosmetics') {
-      const roles = await getCurrentUserRoles(user.id)
+      const roles = await getCurrentUserRoles(user.id, db)
       if (!roles?.includes(Role.FOUNDER)) {
         return NextResponse.json(
           { success: false, message: 'Hanya Founder yang dapat mengunggah aset kosmetik.' },
@@ -291,7 +292,7 @@ export async function POST(req: Request) {
         )
       }
 
-      const roles = await getCurrentUserRoles(user.id)
+      const roles = await getCurrentUserRoles(user.id, db)
 
       const canManageAll = roles?.some(
         (role) =>
@@ -316,7 +317,7 @@ export async function POST(req: Request) {
         )
       }
 
-      const chapter = await prisma.chapter.findUnique({
+      const chapter = await db.chapter.findUnique({
         where: { id: data.chapterId },
         select: {
           id: true,
@@ -425,7 +426,7 @@ export async function POST(req: Request) {
     }
 
     if (data.folder === 'chapters' && data.chapterId) {
-      const stillAllowed = await prisma.$transaction(async (tx) => {
+      const stillAllowed = await db.$transaction(async (tx) => {
         const actor = await tx.user.findUnique({
           where: { id: user.id },
           select: {
@@ -577,5 +578,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
-}
+  })
+}}
     
