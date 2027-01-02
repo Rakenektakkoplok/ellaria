@@ -1,6 +1,6 @@
 # Cloudflare Database Migration Contract
 
-Status: design checkpoint; no runtime code changed by this document.
+Status: provider design checkpoint; initial auth dependency-injection groundwork is committed, but no Cloudflare database provider is active.
 
 Target branch: `feature/cloudflare-workers-compat`
 
@@ -146,3 +146,16 @@ The migration must keep a transaction client as the sole database handle for eve
 
 Reference: https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
 
+
+
+## Initial auth injection groundwork (source-only)
+
+The following groundwork is now committed on the target branch:
+
+- `BruteForceProtection.consumeAttempt`, `recordAttempt`, and `getRemainingAttempts` accept an explicit Prisma client, while preserving the existing singleton as the default for unchanged callers.
+- `createAuthOptions(db)` builds Credentials authorization and JWT refresh callbacks against the supplied client. The existing exported `authOptions` remains backed by the current Vercel singleton.
+- `createAuthHandler(db)` exposes a handler factory; the current route still constructs its module-level Vercel handler from the existing singleton.
+
+This is deliberately **not** a Cloudflare-ready auth route yet. The current route still uses the Vercel singleton. A Worker route must wait until the request-bound provider exists, and must create its handler with that request's client. The explicit db type is still the current Prisma 5 client type and must be migrated to the selected Prisma 7 generated-client types during the aligned dependency upgrade.
+
+No login behavior, credential policy, advisory-lock SQL, or production session configuration was intentionally changed. These changes have not been build- or test-verified because verification remains held until the source-migration phase is complete.
