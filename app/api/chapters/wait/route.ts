@@ -1,13 +1,11 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
-export const runtime = 'nodejs'
 
 const schema = z.object({
   chapterId: z.string().min(1),
@@ -27,37 +25,57 @@ function getSecret() {
   return process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || ''
 }
 
-function sign(value: string) {
+function encodeBase64Url(bytes: Uint8Array) {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
+function decodeBase64Url(value: string) {
+  const normalized = value.replace(/-/g, '+').replace(/_/g, '/')
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
+  const binary = atob(padded)
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0))
+}
+
+async function importWaitSigningKey() {
   const secret = getSecret()
   if (!secret) throw new Error('WAIT_TOKEN_SECRET_MISSING')
-  return createHmac('sha256', secret).update(value).digest('base64url')
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  )
 }
 
-function createToken(payload: WaitPayload) {
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url')
-  return encoded + '.' + sign(encoded)
+async function sign(value: string) {
+  const key = await importWaitSigningKey()
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value))
+  return encodeBase64Url(new Uint8Array(signature))
 }
 
-function verifyToken(token: string, userId: string, chapterId: string): WaitPayload | null {
+async function createToken(payload: WaitPayload) {
+  const encoded = encodeBase64Url(new TextEncoder().encode(JSON.stringify(payload)))
+  return encoded + '.' + await sign(encoded)
+}
+
+async function verifyToken(token: string, userId: string, chapterId: string): Promise<WaitPayload | null> {
   const [encoded, signature, extra] = token.split('.')
   if (!encoded || !signature || extra) return null
 
-  let expected: string
   try {
-    expected = sign(encoded)
-  } catch {
-    return null
-  }
+    const key = await importWaitSigningKey()
+    const validSignature = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      decodeBase64Url(signature),
+      new TextEncoder().encode(encoded),
+    )
+    if (!validSignature) return null
 
-  const actualBuffer = Buffer.from(signature)
-  const expectedBuffer = Buffer.from(expected)
-  if (
-    actualBuffer.length !== expectedBuffer.length ||
-    !timingSafeEqual(actualBuffer, expectedBuffer)
-  ) return null
-
-  try {
-    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as WaitPayload
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(encoded))) as WaitPayload
     if (
       payload.userId !== userId ||
       payload.chapterId !== chapterId ||
@@ -68,24 +86,25 @@ function verifyToken(token: string, userId: string, chapterId: string): WaitPayl
       payload.availableAt < payload.startedAt
     ) return null
     return payload
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === 'WAIT_TOKEN_SECRET_MISSING') throw error
     return null
   }
 }
 
-async function authenticate() {
-  const session = await getServerSession(authOptions)
+async function authenticate(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) {
     return { response: NextResponse.json({ success: false, message: 'Silakan masuk ke Ellaria.' }, { status: 401 }) }
   }
-  if (session.user.isBanned || !(await isActiveUser(session.user.id))) {
+  if (session.user.isBanned || !(await isActiveUser(session.user.id, db))) {
     return { response: NextResponse.json({ success: false, message: 'Akun tidak dapat menggunakan fitur ini.' }, { status: 403 }) }
   }
   return { userId: session.user.id }
 }
 
-async function getWaitableChapter(chapterId: string, userId: string) {
-  const chapter = await prisma.chapter.findUnique({
+async function getWaitableChapter(chapterId: string, userId: string, db: import('@prisma/client').PrismaClient) {
+  const chapter = await db.chapter.findUnique({
     where: { id: chapterId },
     select: {
       id: true,
@@ -124,8 +143,9 @@ async function getWaitableChapter(chapterId: string, userId: string) {
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await authenticate()
+    const auth = await authenticate(db)
     if ('response' in auth) return auth.response
 
     const parsed = schema.safeParse(await req.json())
@@ -134,10 +154,10 @@ export async function POST(req: Request) {
     }
 
     const { chapterId, action, token } = parsed.data
-    const context = await getWaitableChapter(chapterId, auth.userId)
+    const context = await getWaitableChapter(chapterId, auth.userId, db)
     if ('response' in context) return context.response
 
-    const entitlement = await prisma.chapterEntitlement.findUnique({
+    const entitlement = await db.chapterEntitlement.findUnique({
       where: { userId_chapterId: { userId: auth.userId, chapterId } },
       select: { id: true },
     })
@@ -156,7 +176,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: true,
         waiting: true,
-        token: createToken(payload),
+        token: await createToken(payload),
         availableAt: new Date(payload.availableAt).toISOString(),
         remainingSeconds: waitSeconds,
       })
@@ -166,7 +186,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Sesi waktu tunggu tidak ditemukan.' }, { status: 400 })
     }
 
-    const payload = verifyToken(token, auth.userId, chapterId)
+    const payload = await verifyToken(token, auth.userId, chapterId)
     if (!payload) {
       return NextResponse.json({ success: false, message: 'Sesi waktu tunggu tidak valid atau sudah kedaluwarsa. Mulai ulang waktu tunggu.' }, { status: 410 })
     }
@@ -190,7 +210,7 @@ export async function POST(req: Request) {
       }, { status: 425 })
     }
 
-    await prisma.chapterEntitlement.upsert({
+    await db.chapterEntitlement.upsert({
       where: { userId_chapterId: { userId: auth.userId, chapterId } },
       create: { userId: auth.userId, chapterId },
       update: {},
@@ -208,4 +228,5 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ success: false, message: 'Gagal memproses waktu tunggu chapter.' }, { status: 500 })
   }
+  })
 }
