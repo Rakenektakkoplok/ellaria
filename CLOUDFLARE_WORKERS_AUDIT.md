@@ -117,3 +117,23 @@ This review remains source-only. It does not establish runtime compatibility, an
 The notification helper review confirms a concrete issue: `shouldSendNotification()` imports and queries the module-global Prisma singleton directly. It is called from inside the leaderboard reset transaction before the notification record is created. Consequently, that preference lookup currently runs outside the surrounding transaction client. This is already a transaction-boundary inconsistency and becomes a migration hazard if the global singleton is replaced with request-scoped clients.
 
 Implementation requirement: introduce a transaction-aware notification preference helper that accepts a Prisma transaction client (or read the preference before opening the transaction). Keep the existing non-transactional helper for other callers if needed. Do not make nested service helpers silently obtain a second request client when the caller already owns a transaction.
+
+## NextAuth v4 request-context assessment
+
+The current auth configuration is a module-level `authOptions` object. It constructs `PrismaAdapter(prisma)` at import time, configures JWT sessions, and uses only the Credentials provider in the current provider list. The credentials `authorize()` callback performs account lookup, brute-force reservation, password verification, and `lastActiveAt` update through the imported global Prisma client. The JWT callback then performs another database lookup to refresh account roles/profile/Coins/EXP and validate `sessionVersion`.
+
+Implications:
+
+- The current Credentials login path does not become Worker-compatible merely by changing the adapter construction; its `authorize()` callback and brute-force service still require a request-aware database provider.
+- JWT session reads also access the database through the module-global singleton, so protected page/API requests can fail even after a successful sign-in unless the callback's DB access is addressed.
+- `PrismaAdapter(prisma)` is instantiated once at module import. Although the current provider list contains Credentials only, adapter behavior should not be assumed irrelevant: future OAuth/account-linking use would require adapter calls to resolve the same request-scoped client.
+- `middleware.ts` uses `next-auth/middleware` and reads JWT token claims without an explicit database query. Its compatibility should be checked independently against the Cloudflare runtime; it is not a substitute for fixing the database access in the JWT callback.
+- The auth route currently constructs one module-level `NextAuth(authOptions)` handler and exports it for GET/POST. Any Cloudflare-specific handler change must be tested with both methods and must preserve the Vercel path.
+
+### Architecture decision: no partial Prisma singleton replacement
+
+Do not replace `lib/db/prisma.ts` with a request-scoped getter yet. The codebase has many direct imports of the exported `prisma` object, and core services depend on both delegate calls and interactive transactions. A partial replacement would create a mixed model where some calls use request-bound clients and others still use a global client; it could also break transaction callback clients and NextAuth callback execution.
+
+Before changing the singleton, the implementation needs a compile-time-compatible provider contract and a complete call-site migration strategy. The provider must distinguish Vercel from Cloudflare, resolve Cloudflare context at invocation time, and make transaction clients flow explicitly through nested services. The auth path must be handled as part of that same migration rather than as a standalone patch.
+
+This assessment is source-level only. No runtime compatibility is claimed and no build/test/preview/deployment has been run.
