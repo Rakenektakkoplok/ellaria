@@ -18,7 +18,7 @@ export async function POST(_req: Request, { params }: Context) {
     const profile = await prisma.user.findUnique({ where: { username }, select: { id: true, isBanned: true, profileViewHistoryEnabled: true } })
     if (!profile || profile.isBanned) return NextResponse.json({ success: false }, { status: 404, headers: noStore })
     const viewer = await prisma.user.findUnique({ where: { id: viewerId }, select: { profileViewHistoryEnabled: true } })
-    if (!viewer?.profileViewHistoryEnabled) return NextResponse.json({ success: true, recorded: false }, { headers: noStore })
+    if (!viewer?.profileViewHistoryEnabled || !profile.profileViewHistoryEnabled) return NextResponse.json({ success: true, recorded: false }, { headers: noStore })
     if (profile.id === viewerId) return NextResponse.json({ success: true, recorded: false }, { headers: noStore })
 
     const blocked = await prisma.userBlock.findFirst({
@@ -48,16 +48,18 @@ export async function GET(_req: Request, { params }: Context) {
     const owner = await prisma.user.findUnique({ where: { id: ownerId }, select: { username: true } })
     if (!owner || owner.username !== username) return NextResponse.json({ success: false, message: 'Tidak diizinkan.' }, { status: 403, headers: noStore })
 
-    const [visits, settings] = await Promise.all([prisma.profileView.findMany({
-      where: { profileId: ownerId, viewer: { isBanned: false } },
+    const settings = await prisma.user.findUnique({ where: { id: ownerId }, select: { profileViewHistoryEnabled: true } })
+    const enabled = settings?.profileViewHistoryEnabled ?? true
+    const visits = enabled ? await prisma.profileView.findMany({
+      where: { profileId: ownerId, viewer: { isBanned: false, profileViewHistoryEnabled: true } },
       orderBy: { lastVisitedAt: 'desc' },
       take: 100,
       select: {
         lastVisitedAt: true,
         viewer: { select: { id: true, username: true, displayName: true, avatar: true, role: true, level: true } },
       },
-    }), prisma.user.findUnique({ where: { id: ownerId }, select: { profileViewHistoryEnabled: true } })])
-    return NextResponse.json({ success: true, visitors: visits, enabled: settings?.profileViewHistoryEnabled ?? true }, { headers: noStore })
+    }) : []
+    return NextResponse.json({ success: true, visitors: visits, enabled }, { headers: noStore })
   } catch (error) {
     console.error('PROFILE VISITORS ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat pengunjung.' }, { status: 500, headers: noStore })
@@ -77,7 +79,7 @@ export async function PATCH(req: Request, { params }: Context) {
     if (typeof body?.enabled !== 'boolean') return NextResponse.json({ success: false, message: 'Pengaturan tidak valid.' }, { status: 400, headers: noStore })
     if (!body.enabled) {
       await prisma.$transaction([
-        prisma.profileView.deleteMany({ where: { viewerId: ownerId } }),
+        prisma.profileView.deleteMany({ where: { OR: [{ viewerId: ownerId }, { profileId: ownerId }] } }),
         prisma.user.update({ where: { id: ownerId }, data: { profileViewHistoryEnabled: false } }),
       ])
     } else {
