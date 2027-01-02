@@ -89,6 +89,12 @@ const runtimeStorageProvider: StorageProvider = {
     if (provider.read) return provider.read(key)
     return readUsingSignedUrl(provider, key)
   },
+  readObject: async (key) => {
+    const provider = await resolveStorageProvider()
+    if (provider.readObject) return provider.readObject(key)
+    if (provider.read) return provider.read(key)
+    return readUsingSignedUrl(provider, key)
+  },
   readPrivateFile: async (key) => {
     const provider = await resolveStorageProvider()
     if (provider.readPrivateFile) return provider.readPrivateFile(key)
