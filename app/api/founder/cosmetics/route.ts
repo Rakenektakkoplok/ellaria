@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
-async function founder() {
-  const session = await getServerSession(authOptions)
+async function founder(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return { ok: false as const, status: 401, message: 'Silakan login.' }
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   const roles = new Set([user.role, ...user.userRoles.map((entry) => entry.role)])
   if (!roles.has('FOUNDER')) return { ok: false as const, status: 403, message: 'Khusus Founder.' }
@@ -56,26 +56,29 @@ function fail(message: string, status = 400) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await founder()
+    const auth = await founder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
     const [frames, titles, banners, bannerEffects, chatBubbles] = await Promise.all([
-      prisma.avatarFrame.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.title.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.profileBanner.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.bannerEffect.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.chatBubble.findMany({ orderBy: { createdAt: 'desc' } }),
+      db.avatarFrame.findMany({ orderBy: { createdAt: 'desc' } }),
+      db.title.findMany({ orderBy: { createdAt: 'desc' } }),
+      db.profileBanner.findMany({ orderBy: { createdAt: 'desc' } }),
+      db.bannerEffect.findMany({ orderBy: { createdAt: 'desc' } }),
+      db.chatBubble.findMany({ orderBy: { createdAt: 'desc' } }),
     ])
     return NextResponse.json({ success: true, data: { frames, titles, banners, bannerEffects, chatBubbles } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     console.error('FOUNDER_COSMETICS_GET:', error)
     return fail('Gagal memuat katalog kosmetik.', 500)
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await founder()
+    const auth = await founder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
     const parsed = schema.safeParse(await req.json())
     if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data kosmetik tidak valid.')
@@ -83,7 +86,7 @@ export async function POST(req: Request) {
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
     if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail('Pilih gaya kosmetik.')
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
   const actor = await tx.user.findUnique({
     where: { id: auth.userId },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -126,11 +129,13 @@ const created = data.kind === 'chatBubble'
     console.error('FOUNDER_COSMETICS_POST:', error)
     return fail('Gagal membuat kosmetik.', 500)
   }
+  })
 }
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await founder()
+    const auth = await founder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
     const body = await req.json()
     const id = z.string().min(1).safeParse(body?.id)
@@ -140,7 +145,7 @@ export async function PATCH(req: Request) {
     if (data.kind === 'banner' && !data.image) return fail('Gambar banner wajib diunggah.')
     if (data.image && !isOwnedCosmeticImage(data.image)) return fail('Gambar kosmetik harus berasal dari upload resmi Ellaria.')
     if ((data.kind === 'bannerEffect' || data.kind === 'chatBubble') && !data.style) return fail(data.kind === 'chatBubble' ? 'Pilih gaya chat bubble.' : 'Pilih gaya efek banner.')
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
   const actor = await tx.user.findUnique({
     where: { id: auth.userId },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -183,11 +188,13 @@ const updated = data.kind === 'chatBubble'
     console.error('FOUNDER_COSMETICS_PATCH:', error)
     return fail('Gagal memperbarui kosmetik.', 500)
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await founder()
+    const auth = await founder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
     const body = await req.json()
     const parsed = z.object({
@@ -198,7 +205,7 @@ export async function DELETE(req: Request) {
     const { kind, id } = parsed.data
 
     // Keep ownership and purchase history intact: archive instead of hard-delete.
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: auth.userId },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -251,4 +258,5 @@ const updated = kind === 'chatBubble'
     console.error('FOUNDER_COSMETICS_DELETE:', error)
     return fail('Gagal mengarsipkan kosmetik.', 500)
   }
+  })
 }
