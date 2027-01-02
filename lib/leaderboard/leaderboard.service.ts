@@ -1,6 +1,4 @@
-import { prisma } from '@/lib/db/prisma'
 import { addDays } from 'date-fns'
-import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -12,11 +10,13 @@ function addScore(scores: ScoreMap, userId: string, points: number) {
 }
 
 export class LeaderboardService {
-  static async calculateAndResetLeaderboard(db: PrismaClient = prisma) {
+  static async calculateAndResetLeaderboard(db?: PrismaClient) {
+    const client = db ?? (await import('@/lib/db/prisma')).prisma
+    const { shouldSendNotification } = await import('@/lib/notifications/shouldSendNotification')
     const now = new Date()
     const weekAgo = new Date(now.getTime() - WEEK_MS)
 
-    await db.$transaction(async (tx) => {
+    await client.$transaction(async (tx) => {
       const existingLeaderboard = await tx.leaderboard.findFirst({
         where: { category: 'reader' },
         select: { id: true },
@@ -100,13 +100,14 @@ export class LeaderboardService {
     })
   }
 
-  static async getLeaderboard(category: string, limit = 20, db: PrismaClient | Prisma.TransactionClient = prisma) {
+  static async getLeaderboard(category: string, limit = 20, db?: PrismaClient | Prisma.TransactionClient) {
+    const client = db ?? (await import('@/lib/db/prisma')).prisma
     const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.floor(limit), 1), 1000) : 20
     const weekAgo = new Date(Date.now() - WEEK_MS)
     let scores: ScoreMap = new Map()
 
     if (category === 'reader') {
-      const activity = await db.readingHistory.groupBy({
+      const activity = await client.readingHistory.groupBy({
         by: ['userId'],
         where: { lastReadAt: { gte: weekAgo }, user: { isBanned: false } },
         _count: { _all: true },
@@ -116,19 +117,19 @@ export class LeaderboardService {
       scores = new Map(activity.map((item) => [item.userId, item._count._all]))
     } else if (category === 'creator-translator') {
       const [completedTranslations, publishedSeries] = await Promise.all([
-        db.translationAssignment.groupBy({
+        client.translationAssignment.groupBy({
           by: ['translatorId'],
           where: { status: 'APPROVED', updatedAt: { gte: weekAgo }, translator: { isBanned: false } },
           _count: { _all: true },
         }),
-        db.series.groupBy({
+        client.series.groupBy({
           by: ['creatorId'],
           where: { published: true, creatorId: { not: null }, createdAt: { gte: weekAgo }, creator: { is: { user: { isBanned: false } } } },
           _count: { _all: true },
         }),
       ])
       for (const item of completedTranslations) addScore(scores, item.translatorId, item._count._all)
-      const creatorProfiles = await db.creatorProfile.findMany({
+      const creatorProfiles = await client.creatorProfile.findMany({
         where: { id: { in: publishedSeries.map((item) => item.creatorId).filter((id): id is string => id !== null) } },
         select: { id: true, userId: true, user: { select: { isBanned: true } } },
       })
@@ -138,7 +139,7 @@ export class LeaderboardService {
         if (userId) addScore(scores, userId, item._count._all)
       }
     } else if (category === 'donator') {
-      const payments = await db.payment.groupBy({
+      const payments = await client.payment.groupBy({
         by: ['userId'],
         where: { status: 'PAID', reviewedAt: { gte: weekAgo }, user: { isBanned: false } },
         _sum: { amount: true },
@@ -148,12 +149,12 @@ export class LeaderboardService {
       scores = new Map(payments.map((item) => [item.userId, Math.round(item._sum.amount || 0)]))
     } else if (category === 'community') {
       const [posts, comments] = await Promise.all([
-        db.post.groupBy({
+        client.post.groupBy({
           by: ['userId'],
           where: { visibility: 'PUBLIC', createdAt: { gte: weekAgo }, user: { isBanned: false } },
           _count: { _all: true },
         }),
-        db.postComment.groupBy({
+        client.postComment.groupBy({
           by: ['userId'],
           where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
           _count: { _all: true },
@@ -167,7 +168,7 @@ export class LeaderboardService {
 
       let postLikeCursor: { id: string } | undefined
       while (true) {
-        const batch = await db.postLike.findMany({
+        const batch = await client.postLike.findMany({
           where: { createdAt: { gte: weekAgo }, post: { visibility: 'PUBLIC' }, user: { isBanned: false } },
           select: { id: true, userId: true, post: { select: { userId: true } } },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -183,7 +184,7 @@ export class LeaderboardService {
 
       let commentLikeCursor: { id: string } | undefined
       while (true) {
-        const batch = await db.postCommentLike.findMany({
+        const batch = await client.postCommentLike.findMany({
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
           select: { id: true, userId: true, comment: { select: { userId: true } } },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -199,7 +200,7 @@ export class LeaderboardService {
 
       let reactionCursor: { id: string } | undefined
       while (true) {
-        const batch = await db.postCommentReaction.findMany({
+        const batch = await client.postCommentReaction.findMany({
           where: { createdAt: { gte: weekAgo }, comment: { post: { visibility: 'PUBLIC' } }, user: { isBanned: false } },
           select: { id: true, userId: true, reaction: true, comment: { select: { userId: true } } },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -220,7 +221,7 @@ export class LeaderboardService {
       let messageCursor: { id: string } | undefined
 
       while (true) {
-        const messages = await db.chatMessage.findMany({
+        const messages = await client.chatMessage.findMany({
           where: {
             createdAt: { gte: weekAgo },
             user: { isBanned: false },
@@ -252,7 +253,7 @@ export class LeaderboardService {
     }
 
     if (scores.size === 0) return []
-    const users = await db.user.findMany({
+    const users = await client.user.findMany({
       where: { id: { in: [...scores.keys()] }, isBanned: false },
       select: { id: true, username: true, avatar: true, level: true },
     })
