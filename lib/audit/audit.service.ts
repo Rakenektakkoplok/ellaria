@@ -10,7 +10,7 @@ export class AuditService {
     details?: Prisma.InputJsonValue,
     ipAddress?: string,
     userAgent?: string,
-    db: PrismaClient = prisma
+    db: PrismaClient | Prisma.TransactionClient = prisma
   ) {
     try {
       await db.auditLog.create({
@@ -35,7 +35,7 @@ export class AuditService {
     limit = 50,
     userId?: string,
     action?: string,
-    db: PrismaClient = prisma
+    db: PrismaClient | Prisma.TransactionClient = prisma
   ) {
     const where: Prisma.AuditLogWhereInput = {}
     if (userId) where.userId = userId
