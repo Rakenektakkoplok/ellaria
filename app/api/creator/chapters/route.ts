@@ -1,9 +1,9 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 
 const chapterSchema = z.object({
@@ -59,15 +59,15 @@ const revenuePolicySchema = z.object({
   ),
 })
 
-async function hasValidRevenueScheme(userId: string | null) {
+async function hasValidRevenueScheme(userId: string | null, db: import('@prisma/client').PrismaClient) {
   if (!userId) return false
 
   const [profile, setting] = await Promise.all([
-    prisma.creatorProfile.findUnique({
+    db.creatorProfile.findUnique({
       where: { userId },
       select: { revenueSchemeKey: true },
     }),
-    prisma.siteSetting.findUnique({
+    db.siteSetting.findUnique({
       where: { key: 'creator_revenue_policy' },
       select: { value: true },
     }),
@@ -101,8 +101,8 @@ async function hasValidRevenueScheme(userId: string | null) {
   )
 }
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       isBanned: true,
@@ -113,7 +113,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   return Array.from(
@@ -125,8 +125,9 @@ async function getCurrentUserRoles(userId: string) {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -135,7 +136,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -165,7 +166,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const series = await prisma.series.findUnique({
+    const series = await db.series.findUnique({
       where: { id: seriesId },
       select: {
         id: true,
@@ -196,7 +197,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const chapters = await prisma.chapter.findMany({
+    const chapters = await db.chapter.findMany({
       where: { seriesId },
       orderBy: [
         { chapterNumber: 'asc' },
@@ -234,11 +235,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -247,7 +250,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
@@ -279,7 +282,7 @@ export async function POST(req: Request) {
 
     const validated = chapterSchema.parse(body)
 
-    const creation = await prisma.$transaction(async (tx) => {
+    const creation = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -476,5 +479,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
