@@ -11,7 +11,11 @@ function addScore(scores: ScoreMap, userId: string, points: number) {
 
 export class LeaderboardService {
   static async calculateAndResetLeaderboard(db?: PrismaClient) {
-    const client = db ?? (await import('@/lib/db/prisma')).prisma
+    if (!db) {
+      const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+      return withRuntimePrisma((client) => this.calculateAndResetLeaderboard(client))
+    }
+    const client = db
     const { shouldSendNotification } = await import('@/lib/notifications/shouldSendNotification')
     const now = new Date()
     const weekAgo = new Date(now.getTime() - WEEK_MS)
@@ -101,7 +105,11 @@ export class LeaderboardService {
   }
 
   static async getLeaderboard(category: string, limit = 20, db?: PrismaClient | Prisma.TransactionClient) {
-    const client = db ?? (await import('@/lib/db/prisma')).prisma
+    if (!db) {
+      const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+      return withRuntimePrisma((client) => this.getLeaderboard(category, limit, client))
+    }
+    const client = db
     const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.floor(limit), 1), 1000) : 20
     const weekAgo = new Date(Date.now() - WEEK_MS)
     let scores: ScoreMap = new Map()
@@ -272,8 +280,12 @@ export class LeaderboardService {
       }))
   }
 
-  static async getUserRank(userId: string, category: string) {
-    const entries = await this.getLeaderboard(category, 1000)
+  static async getUserRank(
+    userId: string,
+    category: string,
+    db?: PrismaClient | Prisma.TransactionClient
+  ) {
+    const entries = await this.getLeaderboard(category, 1000, db)
     const entry = entries.find((item) => item.userId === userId)
     return entry?.rank || null
   }
