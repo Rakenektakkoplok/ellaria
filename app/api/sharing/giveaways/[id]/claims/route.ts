@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -28,10 +28,11 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -47,7 +48,7 @@ export async function GET(
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengelola giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
-    const giveaway = await prisma.sharingGiveaway.findUnique({
+    const giveaway = await db.sharingGiveaway.findUnique({
       where: {
         id: giveawayId,
       },
@@ -97,7 +98,7 @@ export async function GET(
       )
     }
 
-    const claims = await prisma.sharingClaim.findMany({
+    const claims = await db.sharingClaim.findMany({
       where: {
         giveawayId,
       },
@@ -153,16 +154,18 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PATCH(
   req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -178,7 +181,7 @@ export async function PATCH(
     if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengelola giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: {
         id: userId,
       },
@@ -202,7 +205,7 @@ export async function PATCH(
     const body = await req.json()
     const data = selectRecipientsSchema.parse(body)
 
-    const result = await prisma.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const giveaway = await tx.sharingGiveaway.findUnique({
           where: {
@@ -370,7 +373,7 @@ export async function PATCH(
         )
 
         if (shouldNotify) {
-          await prisma.notification.create({
+          await db.notification.create({
             data: {
               userId: delivery.recipientId,
               type: 'SHARING_SELECTED',
@@ -486,5 +489,6 @@ export async function PATCH(
       { status: 500 }
     )
   }
+  })
 }
     
