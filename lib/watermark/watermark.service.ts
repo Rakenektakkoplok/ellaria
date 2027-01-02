@@ -116,7 +116,7 @@ export class WatermarkService {
     // Native Sharp is loaded only on Node/Vercel. Worker requests must use
     // the Images binding above, preserving watermark enforcement.
     const { default: sharp } = await import('sharp')
-    const image = sharp(imageBuffer, { failOn: 'none' })
+    const image = sharp(imageBuffer, { failOn: 'none', animated: true })
     const metadata = await image.metadata()
     const width = metadata.width ?? 0
     const height = metadata.height ?? 0
@@ -138,7 +138,7 @@ export class WatermarkService {
 
     const watermarked = image.composite([{ input: Buffer.from(svg), blend: 'over' }])
     if (getImageFormat(imageBuffer) === 'image/webp') {
-      return watermarked.webp({ quality: 90, animated: Boolean(metadata.pages && metadata.pages > 1) }).toBuffer()
+      return watermarked.webp({ quality: 90 }).toBuffer()
     }
     return watermarked.toBuffer()
   }
