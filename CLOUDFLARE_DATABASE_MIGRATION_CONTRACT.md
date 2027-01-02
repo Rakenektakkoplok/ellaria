@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 68 API route files. This batch adds:
+The runtime-aware set has expanded to 71 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -337,3 +337,13 @@ The 68 migrated route files now also include:
 These routes use the request-selected client for their database reads, writes, authorization checks, and existing transactions. Notification preference lookups in community messages and translation assignment receive the same client. Creator chapter settings and chapter creation retain Serializable transactions.
 
 The following are still intentionally blocked from Worker routing because they import the current Node-oriented storage provider: admin payment review/proof verification, chapter deletion, chapter page-image management, and related image workflows. They must be migrated with a Worker-native storage provider, not by simply wrapping their database calls.
+
+
+## Notifications and social posts (2027-01-02)
+
+The migrated route inventory is now 71 of 169 API route files. The latest additions are:
+
+- Notification list/create/read/update/delete handlers.
+- Social post feed/create and post detail/edit/delete handlers.
+
+Post mention notification fan-out now receives the same request-scoped client. The notifications route uses the same client for session callbacks, active-account checks, moderator/admin permission checks, and its Serializable notification-creation transaction.
