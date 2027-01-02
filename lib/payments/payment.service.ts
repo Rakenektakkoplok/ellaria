@@ -445,7 +445,9 @@ export class PaymentService {
 
       const shouldNotify = await shouldSendNotification(
         payment.userId,
-        'PAYMENT_APPROVED'
+        'PAYMENT_APPROVED',
+        new Date(),
+        tx
       )
       if (shouldNotify) {
         await tx.notification.create({
