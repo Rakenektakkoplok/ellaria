@@ -1,7 +1,13 @@
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 
-export async function findAccessibleComment(commentId: string, userId?: string, roles: string[] = []) {
-  const comment = await prisma.comment.findFirst({
+export async function findAccessibleComment(
+  commentId: string,
+  userId?: string,
+  roles: string[] = [],
+  db: PrismaClient = prisma
+) {
+  const comment = await db.comment.findFirst({
     where: { id: commentId, isHidden: false },
     select: {
       id: true,
@@ -22,7 +28,7 @@ export async function findAccessibleComment(commentId: string, userId?: string, 
 
   if (requiresUnlock && !privileged && !owner) {
     if (!userId) return null
-    const entitlement = await prisma.chapterEntitlement.findUnique({
+    const entitlement = await db.chapterEntitlement.findUnique({
       where: { userId_chapterId: { userId, chapterId: comment.chapter?.id ?? '' } },
       select: { id: true },
     })
@@ -32,8 +38,13 @@ export async function findAccessibleComment(commentId: string, userId?: string, 
   return comment
 }
 
-export async function canAccessChapterDiscussion(chapterId: string, userId?: string, roles: string[] = []) {
-  const chapter = await prisma.chapter.findUnique({
+export async function canAccessChapterDiscussion(
+  chapterId: string,
+  userId?: string,
+  roles: string[] = [],
+  db: PrismaClient = prisma
+) {
+  const chapter = await db.chapter.findUnique({
     where: { id: chapterId },
     select: {
       id: true,
@@ -66,7 +77,7 @@ export async function canAccessChapterDiscussion(chapterId: string, userId?: str
   if (!requiresUnlock || privileged || owner) return true
   if (!userId) return false
 
-  const entitlement = await prisma.chapterEntitlement.findUnique({
+  const entitlement = await db.chapterEntitlement.findUnique({
     where: { userId_chapterId: { userId, chapterId: chapter.id } },
     select: { id: true },
   })
