@@ -1,11 +1,12 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,7 +49,8 @@ async function notifyMentionedUsers(
   content: string | null,
   authorId: string,
   postId: string,
-  visibility: string
+  visibility: string,
+  db: PrismaClient
 ) {
   if (!content || visibility === 'PRIVATE') return
 
@@ -63,7 +65,7 @@ async function notifyMentionedUsers(
 
   if (usernames.length === 0) return
 
-  const mentionedUsers = await prisma.user.findMany({
+  const mentionedUsers = await db.user.findMany({
     where: {
       username: { in: usernames },
       isBanned: false,
@@ -80,7 +82,7 @@ async function notifyMentionedUsers(
   let recipients = mentionedUsers
 
   if (visibility === 'FOLLOWERS') {
-    const followers = await prisma.follow.findMany({
+    const followers = await db.follow.findMany({
       where: {
         followingId: authorId,
         followerId: {
@@ -101,7 +103,7 @@ async function notifyMentionedUsers(
 
   if (recipients.length === 0) return
 
-  const blocks = await prisma.userBlock.findMany({
+  const blocks = await db.userBlock.findMany({
     where: {
       OR: [
         {
@@ -140,7 +142,7 @@ async function notifyMentionedUsers(
 
   if (finalRecipients.length === 0) return
 
-  await prisma.notification.createMany({
+  await db.notification.createMany({
     data: finalRecipients.map((user) => ({
       userId: user.id,
       type: 'POST_MENTION',
@@ -156,8 +158,9 @@ async function notifyMentionedUsers(
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
 
     const { searchParams } = new URL(req.url)
@@ -175,11 +178,11 @@ export async function GET(req: Request) {
 
     const [following, blocks] = viewerId
       ? await Promise.all([
-          prisma.follow.findMany({
+          db.follow.findMany({
             where: { followerId: viewerId },
             select: { followingId: true },
           }),
-          prisma.userBlock.findMany({
+          db.userBlock.findMany({
             where: {
               OR: [
                 { blockerId: viewerId },
@@ -243,7 +246,7 @@ export async function GET(req: Request) {
             { id: 'desc' as const },
           ]
 
-    const posts = await prisma.post.findMany({
+    const posts = await db.post.findMany({
       where: {
         ...visibilityFilter,
         AND: conditions,
@@ -309,11 +312,13 @@ export async function GET(req: Request) {
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -325,7 +330,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat membuat postingan.' },
         { status: 403 }
@@ -385,7 +390,7 @@ export async function POST(req: Request) {
 
     const visibility = data.visibility || 'PUBLIC'
 
-    const post = await prisma.post.create({
+    const post = await db.post.create({
       data: {
         userId: session.user.id,
         content,
@@ -409,7 +414,8 @@ export async function POST(req: Request) {
         content,
         session.user.id,
         post.id,
-        visibility
+        visibility,
+        db,
       )
     } catch (notificationError) {
       console.error(
@@ -447,5 +453,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
