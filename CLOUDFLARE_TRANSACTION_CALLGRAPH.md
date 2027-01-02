@@ -230,6 +230,13 @@ All migrated routes preserve their existing access checks, transaction boundarie
 
 ## Shop and wallet request-scoped migration
 
-The request-scoped API set is now 28 handlers. The Shop cosmetics catalogue/purchase path, coin balance/history, inventory, VIP status, and voucher redemption now use the runtime database provider.
+The request-scoped API set is now 32 route files out of 169. The Shop cosmetics catalogue/purchase path, coin balance/history, inventory, VIP status, and voucher redemption now use the runtime database provider.
 
 Wallet helpers no longer eagerly import the Vercel singleton. The Shop request passes its selected client into wallet reads; voucher reward mutation continues using the existing transaction-scoped `addCoinsInTransaction` helper. The Serializable Shop purchase and voucher atomicity boundaries remain unchanged in source. No build or test has been run.
+
+
+## VIP and cron migration inventory
+
+The VIP grant route now uses the request client for actor/target/plan checks and passes it into the VIP service. The VIP service no longer eagerly imports the Vercel singleton; its read and grant methods resolve through the runtime provider when no client is supplied. Leaderboard reset, payment expiry, and VIP expiry cron routes also use the runtime provider. VIP expiry passes the request client into notification preference checks and keeps its Serializable transaction.
+
+**Counting convention:** the project has 169 API `route.ts` files; 32 route files currently use the runtime provider. Several files contain more than one HTTP method. The remaining 137 files are not necessarily all database-backed; each still needs classification and any required indirect-service migration.
