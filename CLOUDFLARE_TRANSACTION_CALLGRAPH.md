@@ -305,3 +305,10 @@ Earlier progress sections recorded incremental route-file counts. Some route fil
 - Founder bootstrap now uses the runtime database client and passes it into brute-force protection. Its Serializable single-Founder creation transaction remains unchanged.
 - Founder reward and reading-maintenance routes now use the runtime provider; malformed extra closing braces in both route modules were corrected.
 - Chapter wait no longer forces the Node.js runtime. Its HMAC wait tokens now use Web Crypto `crypto.subtle` and standard base64url helpers instead of Node `crypto` and `Buffer`. The existing token payload, expiry checks, signature verification, and chapter entitlement write remain intact.
+
+
+## Server-rendered page and shared-library migration (2027-01-02)
+
+The 15 previously identified DB-backed server-rendered modules now obtain the runtime client through `withRuntimePrisma` or a scoped helper: home, series detail/metadata, public and private profiles, profile connections and visitors, chapter reader, admin dashboard, Founder layout, Moderator dashboard, reading maintenance, creator publish pages, Trending, and VIP.
+
+The shared-library audit removed eager Node singleton imports from the auth, wallet, comments, audit, notifications, mission, leaderboard, VIP, streak, payment, user-activity, and Telegram settings helpers. `lib/db/prisma.ts` remains the intentional Vercel Node singleton and is loaded lazily only for Node runtime fallback. No server actions using direct Prisma imports were found in the app source tree.
