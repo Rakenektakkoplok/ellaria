@@ -1,9 +1,10 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { Prisma } from '@prisma/client'
-import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -17,7 +18,7 @@ async function getReaderAccess(
   roles: string[],
   chapterId: string,
   seriesId: string,
-  client: typeof prisma | Prisma.TransactionClient = prisma
+  client: PrismaClient | Prisma.TransactionClient
 ) {
   const account = await client.user.findUnique({
     where: { id: userId },
@@ -92,19 +93,19 @@ async function getReaderAccess(
   return { allowed: true, status: 200 }
 }
 
-async function getAuthenticatedReader() {
-  const session = await getServerSession(authOptions)
+async function getAuthenticatedReader(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) {
     return { error: 'Unauthorized', status: 401 }
   }
 
   const [user, active] = await Promise.all([
-    prisma.user.findUnique({
+    db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
     }),
-    isActiveUser(session.user.id),
+    isActiveUser(session.user.id, db),
   ])
 
   if (!user || user.isBanned || !active) {
@@ -125,8 +126,9 @@ async function getAuthenticatedReader() {
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const reader = await getAuthenticatedReader()
+    const reader = await getAuthenticatedReader(db)
 
     if ('error' in reader) {
       return privateJson(
@@ -166,7 +168,8 @@ export async function POST(req: Request) {
       reader.userId,
       reader.roles,
       chapterId,
-      seriesId
+      seriesId,
+      db
     )
 
     if (!access.allowed) {
@@ -203,7 +206,7 @@ export async function POST(req: Request) {
     const lastPage = Math.floor(rawLastPage)
     const progress = rawProgress
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const currentAccess = await getReaderAccess(
         reader.userId,
         reader.roles,
@@ -330,11 +333,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const reader = await getAuthenticatedReader()
+    const reader = await getAuthenticatedReader(db)
 
     if ('error' in reader) {
       return privateJson(
@@ -361,7 +366,8 @@ export async function GET(req: Request) {
       reader.userId,
       reader.roles,
       chapterId,
-      seriesId
+      seriesId,
+      db
     )
 
     if (!access.allowed) {
@@ -377,7 +383,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const progress = await prisma.readingProgress.findUnique({
+    const progress = await db.readingProgress.findUnique({
       where: {
         userId_seriesId_chapterId: {
           userId: reader.userId,
@@ -402,5 +408,6 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
