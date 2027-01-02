@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-export async function getActiveTelegram(db?: PrismaClient | Prisma.TransactionClient) {
+export async function getActiveTelegram(db?: PrismaClient | Prisma.TransactionClient): Promise<Prisma.JsonValue | null> {
   if (!db) {
     const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
     return withRuntimePrisma((client) => getActiveTelegram(client))
