@@ -1,8 +1,8 @@
 # Cloudflare Workers migration plan
 
-Status: planning baseline only — no runtime or dependency changes are authorized by this document.
+Status: implementation in progress on `feature/cloudflare-workers-compat`; production deployment remains on Vercel.
 Branch: `feature/cloudflare-workers-compat`
-Baseline reviewed: `bc57b1247b0ad120496cd46fdca9d8b15bfd7fe1`
+Baseline reviewed: `a087b7442023b9a612f5792b81c253bcb772cede`
 Date: 2027-01-02
 
 ## Goal and invariants
@@ -19,6 +19,7 @@ The following are hard constraints throughout the migration:
 - Keep `scripts/deploy-migrations.cjs` production-only Vercel behavior unchanged. Cloudflare builds must not run production migrations.
 - Do not expose secrets in source, logs, or browser bundles.
 - No build, test, lint, typecheck, preview, or deployment until all implementation commits are complete and the user authorizes the agreed verification stage.
+- Do not trigger Vercel or Cloudflare deployment for documentation-only or intermediate source commits. The user wants deployment reserved until the UI work and an intentional verification/deployment stage.
 
 ## Current verified baseline
 
@@ -31,6 +32,14 @@ The following are hard constraints throughout the migration:
 - Wrangler config already contains `nodejs_compat`, Hyperdrive binding `HYPERDRIVE`, Images binding, and Worker self-reference.
 - Hyperdrive config is `ellaria-neon`; do not change its ID or production settings as part of source migration.
 - The normal Vercel build invokes the guarded migration script, Prisma generate, then Next build. Cloudflare uses the separate OpenNext build script.
+
+## Build isolation correction (committed)
+
+The branch's `next.config.js` previously called `initOpenNextCloudflareForDev()` unconditionally while Next.js loads its config. OpenNext documents this helper as integration for the Next.js development server so local bindings are available during `next dev`. The unconditional call also caused Wrangler's local platform proxy to initialize during Vercel Preview's `next build`, which matches the observed missing local Hyperdrive connection-string failure.
+
+The call is now guarded by `process.env.NODE_ENV === 'development'`. This keeps local Next.js development integration while avoiding local Wrangler/Hyperdrive setup during production builds. This is a source-level correction only; it has not yet been build-verified, and no local or production connection string was added. The next authorized verification stage must confirm both Vercel Preview's normal Next build and the OpenNext Cloudflare build.
+
+Cloudflare's `localConnectionString` / `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` is for local Worker development. Do not set it to a production Neon credential merely to make a Vercel build pass. Keep local development credentials outside Git and use an appropriately isolated database when local Hyperdrive testing is later authorized.
 
 ## Blocking architecture decisions
 
@@ -156,4 +165,6 @@ The migration is not complete until:
 - Prisma ORM 8 migration guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql
 - Prisma ORM 8 route-by-route migration guide: https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql-incremental
 - OpenNext Cloudflare database guide: https://opennext.js.org/cloudflare/howtos/db
+- OpenNext Cloudflare local development: https://opennext.js.org/cloudflare/get-started
+- Cloudflare Hyperdrive local development: https://developers.cloudflare.com/hyperdrive/configuration/local-development/
 - Cloudflare Hyperdrive PostgreSQL requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
