@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
 
     if (!admin) {
       return NextResponse.json(
@@ -440,5 +440,5 @@ export async function PATCH(request: NextRequest) {
       { status: 500 }
     )
   }
+  })
 }
-    
