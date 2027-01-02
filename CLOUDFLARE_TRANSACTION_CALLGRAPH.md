@@ -217,3 +217,12 @@ In addition to the original seven handlers, these public endpoints now use `with
 - Chapter view tracking
 
 This increases the migrated set to eleven of 169 route handlers. The other 158 routes have not been declared migrated; some may not directly access Prisma, and many require authentication, storage, or other runtime work to be handled as a cohesive vertical slice.
+
+
+## Authenticated request-scoped route slice (2027-01-02)
+
+The runtime-aware route count is now 22 handlers, including auth GET/POST, badge operations, cosmetics inventory/equip routes, coin packages, profile views, continue-reading, history, and follow operations.
+
+The auth options factory accepts the selected request database client. The default exported options avoid importing the Vercel Prisma singleton at module evaluation and resolve the runtime provider lazily for legacy session readers. The NextAuth route itself creates a handler per request. Brute-force protection and active-user guards no longer eagerly import the global Node client.
+
+All migrated routes preserve their existing access checks, transaction boundaries, and response behavior in source. They have not been built or tested. The other 147 route handlers are not yet declared migrated; further work must classify routes that do not touch Prisma and migrate authenticated routes together with their service dependencies.
