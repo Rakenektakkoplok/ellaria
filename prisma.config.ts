@@ -6,10 +6,9 @@ const migrationDatabaseUrl =
   process.env.DIRECT_URL ??
   process.env.DATABASE_URL
 
-if (!migrationDatabaseUrl) {
-  throw new Error('DATABASE_URL_UNPOOLED, DIRECT_URL, or DATABASE_URL is required for Prisma CLI database operations.')
-}
-
+// Generation also runs in Cloudflare's build environment, where database
+// secrets are intentionally not required. The placeholder is never used for
+// a migration: scripts/deploy-migrations.cjs enforces a real direct URL first.
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
@@ -17,6 +16,6 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: migrationDatabaseUrl,
+    url: migrationDatabaseUrl ?? 'postgresql://build:build@127.0.0.1:5432/ellaria',
   },
 })
