@@ -421,3 +421,23 @@ Earlier progress sections recorded incremental route-file counts. Some route fil
 - Founder bootstrap now uses the runtime database client and passes it into brute-force protection. Its Serializable single-Founder creation transaction remains unchanged.
 - Founder reward and reading-maintenance routes now use the runtime provider; malformed extra closing braces in both route modules were corrected.
 - Chapter wait no longer forces the Node.js runtime. Its HMAC wait tokens now use Web Crypto `crypto.subtle` and standard base64url helpers instead of Node `crypto` and `Buffer`. The existing token payload, expiry checks, signature verification, and chapter entitlement write remain intact.
+
+## Worker storage, cache, watermark, and messaging adapters (2027-01-02)
+
+Source-only runtime adapters added after the database migration checkpoints:
+
+- `lib/storage/provider.ts` resolves storage per request. Workers can use an `ELLARIA_BUCKET` R2 binding without eagerly importing Node filesystem or S3 SDK modules. Node/Vercel continues to load existing Local/R2/B2 providers lazily.
+- The Worker R2 adapter supports object upload, metadata lookup, deletion, listing, and direct reads. Protected proof/chapter objects still pass through the authenticated storage API and retain owner, role, publication, premium entitlement, and wait-unlock checks.
+- The Worker R2 adapter requires an `ELLARIA_BUCKET` binding. It has intentionally **not** been added to `wrangler.jsonc` or configured in Cloudflare because production resource changes require explicit approval. Worker storage is not operational until that binding is approved and configured.
+- The project's existing Wrangler configuration already has the Cloudflare Images binding `IMAGES`. Chapter watermarking now uses its text-overlay pipeline on Workers; Node/Vercel retains Sharp. A missing Worker Images binding throws rather than serving unwatermarked chapter pages.
+- Redis cache and rate-limit operations can use `REDIS_REST_URL` and `REDIS_REST_TOKEN` from Worker environment/secrets. Rate-limit increments use one atomic Redis Lua operation with expiry. Without REST configuration, the bounded isolate-local fallback remains best-effort.
+- Ably conversation events now publish through the HTTPS REST endpoint with server-side Basic authentication; the API key remains server-only.
+- Cloudinary signatures and upload IDs now use Web Crypto and the Worker global UUID API.
+- Founder bulk import, watermark API, orphan-storage maintenance, admin/creator chapter image management, admin chapter updates/deletion, and creator chapter deletion now use the runtime database provider.
+
+Still blocked or pending:
+- Direct-message media upload/download routes still use the S3 SDK-backed `DirectMessagesUpload` service and declare Node runtime. They need a Worker-compatible upload/signing design before those routes can move.
+- The Worker R2 binding is not configured; do not claim storage migration is operational until it is approved and tested.
+- The Worker Images watermark path and REST integrations are source changes only and have not been tested in a Worker runtime.
+- The remaining API, server-rendered, server-action, and shared-library inventory still requires a fresh content-level audit.
+- No build, test, lint, typecheck, preview, migration, or deployment has been run.
