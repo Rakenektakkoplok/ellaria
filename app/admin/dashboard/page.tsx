@@ -1,10 +1,10 @@
 
 import { StorageCleanupPanel } from './StorageCleanupPanel'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { StatsCards } from '@/components/admin/StatsCards'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -75,12 +75,15 @@ function activityLabel(action: string, targetType: string | null) {
   return labels[action] || action.replace(/_/g, ' ')
 }
 
+export const dynamic = 'force-dynamic'
+
 export default async function AdminDashboard() {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) redirect('/login')
 
-  const currentUser = await prisma.user.findUnique({
+  const currentUser = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -88,7 +91,7 @@ export default async function AdminDashboard() {
       userRoles: { select: { role: true } },
     },
   })
-  const active = currentUser ? await isActiveUser(session.user.id) : false
+  const active = currentUser ? await isActiveUser(session.user.id, db) : false
   const roles = currentUser
     ? Array.from(new Set([currentUser.role, ...currentUser.userRoles.map((item) => item.role)]))
     : []
@@ -121,9 +124,9 @@ export default async function AdminDashboard() {
     pendingGeneralReports,
     recentActivities,
   ] = await Promise.all([
-    prisma.user.count(),
+    db.user.count(),
 
-    prisma.user.count({
+    db.user.count({
       where: {
         lastActiveAt: {
           gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
@@ -131,41 +134,41 @@ export default async function AdminDashboard() {
       },
     }),
 
-    prisma.series.count({
+    db.series.count({
       where: { published: true },
     }),
 
-    prisma.chapter.count({
+    db.chapter.count({
       where: { isPublished: true },
     }),
 
-    prisma.series.aggregate({
+    db.series.aggregate({
       _sum: { views: true },
     }),
 
     isAdminOrFounder
-      ? prisma.payment.count({
+      ? db.payment.count({
           where: { status: 'PENDING' },
         })
       : Promise.resolve(null),
 
-    prisma.request.count({
+    db.request.count({
       where: { status: 'PENDING' },
     }),
 
     canAccessReports
-      ? prisma.commentReport.count({
+      ? db.commentReport.count({
           where: { status: 'PENDING' },
         })
       : Promise.resolve(0),
 
     canAccessReports
-      ? prisma.report.count({
+      ? db.report.count({
           where: { status: 'PENDING' },
         })
       : Promise.resolve(0),
 
-    prisma.auditLog.findMany({
+    db.auditLog.findMany({
       take: 8,
       orderBy: { createdAt: 'desc' },
       select: {
@@ -337,5 +340,6 @@ export default async function AdminDashboard() {
       </div>
     </div>
   )
+  })
 }
     
