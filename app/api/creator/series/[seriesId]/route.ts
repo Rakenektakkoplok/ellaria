@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role, SeriesStatus, SeriesType } from '@prisma/client'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 
@@ -27,7 +27,7 @@ const updateSchema = z.object({
 })
 
 async function getAccess(userId: string) {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -57,10 +57,11 @@ export async function GET(
   _req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -76,7 +77,7 @@ export async function GET(
       )
     }
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         id: routeParams.seriesId,
         ...(access.canManageAll
@@ -134,16 +135,18 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PUT(
   req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -159,7 +162,7 @@ export async function PUT(
       )
     }
 
-    const existing = await prisma.series.findFirst({
+    const existing = await db.series.findFirst({
       where: {
         id: routeParams.seriesId,
         ...(access.canManageAll
@@ -205,7 +208,7 @@ export async function PUT(
     const { genres, ...fields } = parsed.data
     const uniqueGenreIds = genres ? Array.from(new Set(genres)) : null
 
-    const updateResult = await prisma.$transaction(async (tx) => {
+    const updateResult = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -331,7 +334,7 @@ export async function PUT(
       )
     }
 
-    const updated = await prisma.series.findUnique({
+    const updated = await db.series.findUnique({
       where: { id: existing.id },
       select: {
         id: true,
@@ -388,6 +391,7 @@ export async function PUT(
       { status: 500 }
     )
   }
+  })
 }
     
 
@@ -396,9 +400,10 @@ export async function DELETE(
   _req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
@@ -408,7 +413,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, message: 'Akses Creator diperlukan.' }, { status: 403 })
     }
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         id: routeParams.seriesId,
         ...(access.canManageAll
@@ -435,7 +440,7 @@ export async function DELETE(
       ...(series.creator?.user ? [series.creator.user.role] : []),
       ...(series.creator?.user?.userRoles.map((item) => item.role) ?? []),
     ])
-    const actor = await prisma.user.findUnique({
+    const actor = await db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, userRoles: { select: { role: true } } },
     })
@@ -445,8 +450,8 @@ export async function DELETE(
     }
 
     const [earningsCount, entitlementCount] = await Promise.all([
-      prisma.creatorEarning.count({ where: { seriesId: series.id } }),
-      prisma.chapterEntitlement.count({ where: { chapter: { seriesId: series.id } } }),
+      db.creatorEarning.count({ where: { seriesId: series.id } }),
+      db.chapterEntitlement.count({ where: { chapter: { seriesId: series.id } } }),
     ])
     if (earningsCount > 0 || entitlementCount > 0) {
       return NextResponse.json({
@@ -457,7 +462,7 @@ export async function DELETE(
     }
 
     const storageKeys = series.chapters.flatMap((chapter) => chapter.images.map((image) => image.storageKey)).filter(Boolean)
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const currentActor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -592,4 +597,5 @@ export async function DELETE(
 
     return NextResponse.json({ success: false, message: 'Gagal menghapus series.' }, { status: 500 })
   }
+  })
 }
