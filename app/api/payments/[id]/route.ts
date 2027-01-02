@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { PaymentService } from '@/lib/payments/payment.service'
 import { getStorageProvider } from '@/lib/storage/provider'
 import { parsePaymentCheckoutDetails } from '@/lib/payments/payment-details'
@@ -16,8 +16,9 @@ export async function GET(
   _req: Request,
   context: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -37,7 +38,7 @@ export async function GET(
       )
     }
 
-    const paymentAccess = await prisma.payment.findUnique({
+    const paymentAccess = await db.payment.findUnique({
       where: { id: paymentId },
       select: {
         id: true,
@@ -52,7 +53,7 @@ export async function GET(
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -88,7 +89,7 @@ export async function GET(
       )
     }
 
-    const payment = await PaymentService.getPaymentStatus(paymentId)
+    const payment = await PaymentService.getPaymentStatus(paymentId, db)
 
     if (!payment) {
       return NextResponse.json(
@@ -138,7 +139,7 @@ export async function POST(
   context: RouteContext
 ) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -158,7 +159,7 @@ export async function POST(
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -223,7 +224,7 @@ export async function POST(
       )
     }
 
-    const payment = await prisma.payment.findFirst({
+    const payment = await db.payment.findFirst({
       where: {
         id: paymentId,
         userId: user.id,
@@ -282,7 +283,7 @@ export async function POST(
     }
 
     const proofSubmittedAt = new Date()
-    const updated = await prisma.payment.updateMany({
+    const updated = await db.payment.updateMany({
       where: {
         id: payment.id,
         userId: user.id,
@@ -300,7 +301,7 @@ export async function POST(
     })
 
     if (updated.count !== 1) {
-      const latestPayment = await prisma.payment.findUnique({
+      const latestPayment = await db.payment.findUnique({
         where: { id: payment.id },
         select: { status: true, expiresAt: true, proofImage: true },
       })
@@ -338,5 +339,6 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
     
