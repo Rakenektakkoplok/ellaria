@@ -82,7 +82,7 @@ export async function shouldSendNotification(
   db?: NotificationSettingsClient
 ): Promise<boolean> {
   try {
-    const client = db ?? (await import('@/lib/db/prisma')).prisma
+    const read = async (client: NotificationSettingsClient) => {
     const category = CATEGORY_BY_TYPE[type]
     if (!category) return false
 
@@ -126,6 +126,11 @@ export async function shouldSendNotification(
     }
 
     return true
+    }
+
+    if (db) return read(db)
+    const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+    return withRuntimePrisma(read)
   } catch (error) {
     console.error('NOTIFICATION PREFERENCE CHECK ERROR:', error)
     return false
