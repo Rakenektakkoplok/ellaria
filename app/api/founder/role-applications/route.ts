@@ -66,13 +66,13 @@ export async function GET(req: Request) {
     console.error('FOUNDER_ROLE_APPLICATIONS_GET:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat pengajuan.' }, { status: 500, headers: privateHeaders })
   }
+  })
 }
 
 const reviewSchema = z.object({
   applicationId: z.string().trim().min(1),
   decision: z.enum(['APPROVE', 'REJECT']),
   reviewNote: z.string().trim().max(1000).optional().default(''),
-  })
 })
 
 export async function PATCH(req: Request) {
