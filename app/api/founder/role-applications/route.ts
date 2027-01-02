@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -10,11 +10,11 @@ export const dynamic = 'force-dynamic'
 
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
-async function requireFounder() {
-  const session = await getServerSession(authOptions)
+async function requireFounder(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return { ok: false as const, status: 401, message: 'Silakan login.' }
-  if (!(await isActiveUser(session.user.id))) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
-  const user = await prisma.user.findUnique({
+  if (!(await isActiveUser(session.user.id, db))) return { ok: false as const, status: 403, message: 'Akses ditolak.' }
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { role: true, userRoles: { select: { role: true } } },
   })
@@ -25,8 +25,9 @@ async function requireFounder() {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
     if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status, headers: privateHeaders })
     const params = new URL(req.url).searchParams
     const rawStatus = (params.get('status') || 'PENDING').toUpperCase()
@@ -46,9 +47,9 @@ export async function GET(req: Request) {
       status: rawStatus as 'PENDING' | 'APPROVED' | 'REJECTED',
       ...(rawRole !== 'ALL' ? { requestedRole: rawRole as Role } : {}),
     }
-    const [total, data] = await prisma.$transaction([
-      prisma.roleApplication.count({ where }),
-      prisma.roleApplication.findMany({
+    const [total, data] = await db.$transaction([
+      db.roleApplication.count({ where }),
+      db.roleApplication.findMany({
         where,
         orderBy: { createdAt: 'asc' },
         skip: (rawPage - 1) * pageSize,
@@ -71,11 +72,13 @@ const reviewSchema = z.object({
   applicationId: z.string().trim().min(1),
   decision: z.enum(['APPROVE', 'REJECT']),
   reviewNote: z.string().trim().max(1000).optional().default(''),
+  })
 })
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
     if (!auth.ok) return NextResponse.json({ success: false, message: auth.message }, { status: auth.status, headers: privateHeaders })
     let body: unknown
     try {
@@ -87,7 +90,7 @@ export async function PATCH(req: Request) {
     if (!parsed.success) return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message || 'Data keputusan tidak valid.' }, { status: 400, headers: privateHeaders })
     const { applicationId, decision, reviewNote } = parsed.data
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: auth.userId },
         select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
@@ -157,4 +160,5 @@ export async function PATCH(req: Request) {
     console.error('FOUNDER_ROLE_APPLICATIONS_PATCH:', error)
     return NextResponse.json({ success: false, message: 'Gagal memproses pengajuan.' }, { status: 500, headers: privateHeaders })
   }
+  })
 }
