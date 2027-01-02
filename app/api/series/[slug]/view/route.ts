@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 type Params = {
   params: Promise<{ slug: string }>
@@ -8,9 +8,10 @@ type Params = {
 export const dynamic = 'force-dynamic'
 
 export async function POST(_request: Request, { params }: Params) {
-  try {
+  return withRuntimePrisma(async (db) => {
+    try {
     const { slug } = await params
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         slug,
         published: true,
@@ -26,7 +27,7 @@ export async function POST(_request: Request, { params }: Params) {
       )
     }
 
-    await prisma.series.update({
+    await db.series.update({
       where: { id: series.id },
       data: { views: { increment: 1 } },
       select: { id: true },
@@ -43,4 +44,5 @@ export async function POST(_request: Request, { params }: Params) {
       { status: 500 }
     )
   }
+  })
 }
