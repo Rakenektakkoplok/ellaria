@@ -29,7 +29,7 @@ export default async function ProfileVisitorsPage() {
           <div><h1 className="font-semibold">Pengunjung Profil</h1><p className="text-xs text-[#52638E]">Akun yang pernah mengunjungi profilmu.</p></div>
           <span className="ml-auto text-sm font-semibold">{visits.length}</span>
         </header>
-        {visits.length ? <ul className="divide-y divide-[#97A7D3]/15">
+        {!owner.profileViewHistoryEnabled ? <div className="flex flex-col items-center px-6 py-14 text-center"><Eye className="mb-3 h-9 w-9 text-[#7185B8]" /><p className="font-semibold">Riwayat kunjungan disembunyikan</p><p className="mt-1 text-sm text-[#7180a0]">Aktifkan kembali melalui pengaturan privasi profil jika ingin melihat pengunjung.</p><Link href="/settings/profile-views" className="mt-4 rounded-xl border border-[#97A7D3]/35 px-4 py-2 text-xs font-semibold text-[#52638E] hover:bg-[#97A7D3]/10">Pengaturan Privasi</Link></div> : visits.length ? <ul className="divide-y divide-[#97A7D3]/15">
           {visits.map(({ viewer, lastVisitedAt }) => <li key={viewer.id}>
             <Link href={`/profile/${encodeURIComponent(viewer.username)}`} className="flex items-center gap-3 p-4 transition hover:bg-[#97A7D3]/10">
               {viewer.avatar ? <img src={viewer.avatar} alt="" className="h-11 w-11 rounded-full object-cover" /> : <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#97A7D3]/20 font-bold">{viewer.username[0]?.toUpperCase()}</span>}
