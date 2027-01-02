@@ -155,7 +155,7 @@ export async function PUT(
       )
     }
 
-    const access = await getAccess(session.user.id)
+    const access = await getAccess(session.user.id, db)
     if (!access?.canManage) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
@@ -409,7 +409,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu.' }, { status: 401 })
     }
 
-    const access = await getAccess(session.user.id)
+    const access = await getAccess(session.user.id, db)
     if (!access?.canManage) {
       return NextResponse.json({ success: false, message: 'Akses Creator diperlukan.' }, { status: 403 })
     }
