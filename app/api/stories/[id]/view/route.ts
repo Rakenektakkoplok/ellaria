@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,17 +22,18 @@ function isTransactionConflict(error: unknown) {
 }
 
 export async function POST(_request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const { id: storyId } = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
 
     if (!viewerId) {
       return privateJson({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const viewer = await tx.user.findUnique({
         where: { id: viewerId },
         select: { isBanned: true },
@@ -113,4 +114,5 @@ export async function POST(_request: Request, { params }: Context) {
     console.error('STORY VIEW ERROR:', error)
     return privateJson({ success: false, message: 'Gagal mencatat tayangan Story.' }, 500)
   }
+  })
 }
