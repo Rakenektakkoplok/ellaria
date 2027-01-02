@@ -414,3 +414,10 @@ The payment history/checkout route, Tripay callback route, and Duitku webhook ro
 ## Route coverage count caveat (2027-01-02)
 
 Earlier progress sections recorded incremental route-file counts. Some route files had already been changed before the latest audit, and several files contain multiple handlers or partial database/storage migrations. Those historical counts are not a verified current coverage total. Do not use them as a final percentage. The repository currently contains 169 API `route.ts` files; a fresh content-level inventory is required before reporting an exact number of fully Worker-compatible routes. A route that imports a runtime database helper but still imports a Node-only storage dependency is not counted as Worker-ready.
+
+
+## Founder setup, rewards, and chapter wait runtime migration (2027-01-02)
+
+- Founder bootstrap now uses the runtime database client and passes it into brute-force protection. Its Serializable single-Founder creation transaction remains unchanged.
+- Founder reward and reading-maintenance routes now use the runtime provider; malformed extra closing braces in both route modules were corrected.
+- Chapter wait no longer forces the Node.js runtime. Its HMAC wait tokens now use Web Crypto `crypto.subtle` and standard base64url helpers instead of Node `crypto` and `Buffer`. The existing token payload, expiry checks, signature verification, and chapter entitlement write remain intact.
