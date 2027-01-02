@@ -2,20 +2,21 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) {
     return NextResponse.json({ success: false, message: 'Silakan masuk terlebih dahulu.' }, { status: 401 })
   }
 
-  if (!(await isActiveUser(session.user.id))) {
+  if (!(await isActiveUser(session.user.id, db))) {
     return NextResponse.json({ success: false, message: 'Akun tidak dapat menggunakan fitur ini.' }, { status: 403 })
   }
 
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const account = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { isBanned: true },
@@ -111,4 +112,5 @@ export async function POST(request: Request) {
     console.error('VOUCHER REDEEM ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menukarkan kode. Coba lagi.' }, { status: 500 })
   }
+  })
 }
