@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -13,8 +13,9 @@ function json(body: Record<string, unknown>, status = 200) {
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
 
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
       return json({ success: false, message: 'Masukkan 2 sampai 19 username anggota.' }, 400)
     }
 
-    const conversation = await prisma.$transaction(async (tx) => {
+    const conversation = await db.$transaction(async (tx) => {
       const creator = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true },
@@ -135,4 +136,5 @@ export async function POST(req: Request) {
     console.error('CREATE_MESSAGE_GROUP_ERROR:', error)
     return json({ success: false, message: 'Grup gagal dibuat.' }, 500)
   }
+  })
 }
