@@ -1,6 +1,4 @@
 
-import { randomUUID } from 'node:crypto'
-import { prisma } from '@/lib/db/prisma'
 import { WalletService } from '@/lib/coins/wallet.service'
 import type {
   PaymentProvider,
@@ -19,12 +17,17 @@ import type {
   PrismaClient,
 } from '@prisma/client'
 
+async function withPaymentDatabase<T>(db: PrismaClient | undefined, operation: (client: PrismaClient) => Promise<T>): Promise<T> {
+  if (db) return operation(db)
+  const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
+  return withRuntimePrisma(operation)
+}
+
 export class PaymentService {
-  private static provider?: PaymentProvider
 
   private static createProvider(
     providerName: string,
-    db: PrismaClient = prisma
+    db: PrismaClient
   ): PaymentProvider {
     switch (providerName.toLowerCase()) {
       case 'midtrans':
@@ -41,26 +44,18 @@ export class PaymentService {
     }
   }
 
-  static getProvider(db: PrismaClient = prisma): PaymentProvider {
-    // Keep the warm-instance cache only for the existing Vercel singleton.
-    // Explicit request-scoped clients must never be captured by module state.
-    if (db === prisma && this.provider) return this.provider
-
-    const providerName = (
-      process.env.PAYMENT_PROVIDER || 'manual'
-    ).toLowerCase()
-    const provider = this.createProvider(providerName, db)
-
-    if (db === prisma) this.provider = provider
-    return provider
+  static getProvider(db: PrismaClient): PaymentProvider {
+    const providerName = (process.env.PAYMENT_PROVIDER || 'manual').toLowerCase()
+    return this.createProvider(providerName, db)
   }
 
   static async createPayment(
     userId: string,
     packageId: string,
     metadata?: Record<string, unknown>,
-    db: PrismaClient = prisma
+    db?: PrismaClient
   ) {
+    if (!db) return withPaymentDatabase(undefined, (client) => this.createPayment(userId, packageId, metadata, client))
     const provider = this.getProvider(db)
 
     const packageData = await db.coinPackage.findUnique({
@@ -71,7 +66,7 @@ export class PaymentService {
       throw new Error('Paket tidak ditemukan')
     }
 
-    const merchantRef = `ELLARIA-${Date.now()}-${randomUUID().replace(/-/g, '').slice(0, 16)}`
+    const merchantRef = `ELLARIA-${Date.now()}-${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`
 
     const params: CreatePaymentParams = {
       merchantRef,
@@ -195,8 +190,9 @@ export class PaymentService {
     provider: string,
     body: unknown,
     signature?: string,
-    db: PrismaClient = prisma
+    db?: PrismaClient
   ): Promise<{ success: boolean; message: string }> {
+    if (!db) return withPaymentDatabase(undefined, (client) => this.processWebhook(provider, body, signature, client))
     const normalizedProvider = provider.toLowerCase()
 
     if (
@@ -385,7 +381,7 @@ export class PaymentService {
   private static async processPaymentInternal(
     providerReference: string,
     provider: string,
-    db: PrismaClient = prisma
+    db: PrismaClient
   ): Promise<{ success: boolean; message: string }> {
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findFirst({
@@ -478,7 +474,8 @@ export class PaymentService {
     })
   }
 
-  static async getPaymentStatus(paymentId: string, db: PrismaClient = prisma) {
+  static async getPaymentStatus(paymentId: string, db?: PrismaClient) {
+    if (!db) return withPaymentDatabase(undefined, (client) => this.getPaymentStatus(paymentId, client))
     const payment = await db.payment.findUnique({
       where: { id: paymentId },
       include: {
@@ -601,10 +598,9 @@ export class PaymentService {
     paymentId: string,
     adminUserId: string,
     note?: string,
-    db: PrismaClient = prisma
+    db?: PrismaClient
   ) {
-    void adminUserId
-
+    if (!db) return withPaymentDatabase(undefined, (client) => this.manualApprove(paymentId, adminUserId, note, client))
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
         where: { id: paymentId },
@@ -677,10 +673,9 @@ export class PaymentService {
     paymentId: string,
     adminUserId: string,
     note?: string,
-    db: PrismaClient = prisma
+    db?: PrismaClient
   ) {
-    void adminUserId
-
+    if (!db) return withPaymentDatabase(undefined, (client) => this.manualReject(paymentId, adminUserId, note, client))
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
         where: { id: paymentId },
