@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const cronSecret = process.env.CRON_SECRET
     const authHeader = req.headers.get('authorization')
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
     }
 
     // Get backup configuration
-    const settings = await prisma.siteSetting.findUnique({ where: { key: 'backup_config' } })
+    const settings = await db.siteSetting.findUnique({ where: { key: 'backup_config' } })
 
     const backupConfig =
       (settings?.value as { enabled: boolean; frequency: 'daily' | 'weekly'; retentionDays: number }) || {
@@ -29,17 +30,17 @@ export async function GET(req: Request) {
       version: '1.0',
       backupType: 'METADATA_ONLY',
       tables: {
-        users: await prisma.user.count(),
-        series: await prisma.series.count(),
-        chapters: await prisma.chapter.count(),
-        payments: await prisma.payment.count(),
-        transactions: await prisma.coinTransaction.count(),
+        users: await db.user.count(),
+        series: await db.series.count(),
+        chapters: await db.chapter.count(),
+        payments: await db.payment.count(),
+        transactions: await db.coinTransaction.count(),
       },
       settings: backupConfig,
     }
 
     // Store backup metadata in database (optional)
-    await prisma.backupRecord.create({
+    await db.backupRecord.create({
       data: {
         key: `backup-${Date.now()}`,
         path: '/backups',
@@ -57,4 +58,5 @@ export async function GET(req: Request) {
     console.error('BACKUP ERROR:', error)
     return NextResponse.json({ success: false, message: 'Internal server error' }, { status: 500 })
   }
-}
+  })
+}}
