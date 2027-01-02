@@ -1,5 +1,4 @@
 import type { StorageFile, StorageProvider } from './StorageProvider'
-import type { CloudflareR2StorageProvider } from './CloudflareR2Storage'
 
 type R2BucketBinding = ConstructorParameters<typeof import('./CloudflareR2Storage').CloudflareR2StorageProvider>[0]
 
