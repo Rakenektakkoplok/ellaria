@@ -1,14 +1,14 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
-
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -20,7 +20,7 @@ export async function GET() {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -38,7 +38,7 @@ export async function GET() {
       )
     }
 
-    const packages = await prisma.coinPackage.findMany({
+    const packages = await db.coinPackage.findMany({
       where: {
         isActive: true,
       },
@@ -70,5 +70,6 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
     
