@@ -1,12 +1,11 @@
 import Link from 'next/link'
 import { Heart, Users } from 'lucide-react'
 
-export default function FollowStats({ userId, followersCount, followingCount, likesCount = 0, username }: { userId: string; followersCount: number; followingCount: number; likesCount?: number; username?: string }) {
-  const base = username ? `/profile/${encodeURIComponent(username)}/connections` : `/profile/connections`
-  const query = username ? '' : `?userId=${encodeURIComponent(userId)}`
+export default function FollowStats({ followersCount, followingCount, likesCount = 0, username }: { followersCount: number; followingCount: number; likesCount?: number; username: string }) {
+  const base = `/profile/${encodeURIComponent(username)}/connections`
   const items = [
-    { label: 'Following', value: followingCount, href: `${base}${query}${username ? '?tab=following' : '&tab=following'}`, Icon: Users },
-    { label: 'Followers', value: followersCount, href: `${base}${query}${username ? '?tab=followers' : '&tab=followers'}`, Icon: Users },
+    { label: 'Following', value: followingCount, href: `${base}?tab=following`, Icon: Users },
+    { label: 'Followers', value: followersCount, href: `${base}?tab=followers`, Icon: Users },
     { label: 'Suka', value: likesCount, href: username ? `/profile/${encodeURIComponent(username)}?tab=liked` : '#', Icon: Heart },
   ]
   return (
