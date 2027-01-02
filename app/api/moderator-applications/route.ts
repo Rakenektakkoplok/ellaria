@@ -64,7 +64,7 @@ export async function GET() {
     )
   }
   })
-}}
+}
 
 export async function POST(req: Request) {
   return withRuntimePrisma(async (db) => {
@@ -208,4 +208,4 @@ export async function POST(req: Request) {
     )
   }
   })
-}}
+}
