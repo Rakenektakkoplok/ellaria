@@ -436,10 +436,10 @@ Source-only runtime adapters added after the database migration checkpoints:
 - Founder bulk import, watermark API, orphan-storage maintenance, admin/creator chapter image management, admin chapter updates/deletion, and creator chapter deletion now use the runtime database provider.
 
 Still blocked or pending:
-- Direct-message media upload/download routes still use the S3 SDK-backed `DirectMessagesUpload` service and declare Node runtime. They need a Worker-compatible upload/signing design before those routes can move.
+- Direct-message media upload/download routes now use Web Crypto SigV4 against the R2 S3 endpoint on Workers; their three API routes no longer force Node runtime. The AWS SDK implementation remains isolated for Node/Vercel.
 - The Worker R2 binding is not configured; do not claim storage migration is operational until it is approved and tested.
 - The Worker Images watermark path and REST integrations are source changes only and have not been tested in a Worker runtime.
-- The remaining API, server-rendered, server-action, and shared-library inventory still requires a fresh content-level audit.
+- The API and server-rendered migration slices have been implemented. A fresh content-level audit of all route call graphs and runtime-only dependencies is still required before claiming complete Worker compatibility.
 - No build, test, lint, typecheck, preview, migration, or deployment has been run.
 
 
