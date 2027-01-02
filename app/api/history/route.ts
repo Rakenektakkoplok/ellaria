@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -11,8 +11,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
         { status: 401 }
       )
     }
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
         { status: 403 }
@@ -35,7 +36,7 @@ export async function GET(req: Request) {
     const requestedChapterId = searchParams.get('chapterId')
 
     if (requestedSeriesId && requestedChapterId) {
-      const chapterHistory = await prisma.readingHistory.findFirst({
+      const chapterHistory = await db.readingHistory.findFirst({
         where: {
           userId: session.user.id,
           chapterId: requestedChapterId,
@@ -64,7 +65,7 @@ export async function GET(req: Request) {
       ? Math.min(50, Math.max(1, Math.floor(requestedLimit)))
       : 20
 
-    const history = await prisma.readingHistory.findMany({
+    const history = await db.readingHistory.findMany({
       where: {
         userId: session.user.id,
         series: {
@@ -121,11 +122,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -137,7 +140,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
         { status: 403 }
@@ -216,7 +219,7 @@ export async function POST(req: Request) {
         ? Math.max(0, Math.min(100, body.progress))
         : 0
 
-    const chapter = await prisma.chapter.findFirst({
+    const chapter = await db.chapter.findFirst({
       where: {
         id: chapterId,
         seriesId,
@@ -272,7 +275,7 @@ export async function POST(req: Request) {
       Number(chapter.coinPrice || 0) > 0
 
     if (requiresUnlock && !isOwner && !isPrivileged) {
-      const entitlement = await prisma.chapterEntitlement.findUnique({
+      const entitlement = await db.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
             userId: session.user.id,
@@ -290,7 +293,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const history = await prisma.$transaction(async (tx) => {
+    const history = await db.$transaction(async (tx) => {
       const now = new Date()
 
       await tx.readingHistory.upsert({
@@ -348,11 +351,12 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -364,7 +368,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses riwayat baca.' },
         { status: 403 }
@@ -376,7 +380,7 @@ export async function DELETE(req: Request) {
     const deleteAll = searchParams.get('all') === 'true'
 
     if (historyId) {
-      const history = await prisma.readingHistory.findFirst({
+      const history = await db.readingHistory.findFirst({
         where: { id: historyId, userId: session.user.id },
         select: { chapterId: true },
       })
@@ -388,11 +392,11 @@ export async function DELETE(req: Request) {
         )
       }
 
-      await prisma.$transaction([
-        prisma.readingHistory.deleteMany({
+      await db.$transaction([
+        db.readingHistory.deleteMany({
           where: { id: historyId, userId: session.user.id },
         }),
-        prisma.readingProgress.deleteMany({
+        db.readingProgress.deleteMany({
           where: {
             userId: session.user.id,
             chapterId: history.chapterId,
@@ -407,11 +411,11 @@ export async function DELETE(req: Request) {
     }
 
     if (deleteAll) {
-      await prisma.$transaction([
-        prisma.readingHistory.deleteMany({
+      await db.$transaction([
+        db.readingHistory.deleteMany({
           where: { userId: session.user.id },
         }),
-        prisma.readingProgress.deleteMany({
+        db.readingProgress.deleteMany({
           where: { userId: session.user.id },
         }),
       ])
