@@ -2,20 +2,21 @@ import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export default async function VIPPage() {
-  const session = await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) {
     redirect('/login')
   }
 
   const [plans, vip] = await Promise.all([
-    prisma.vIPPlan.findMany({
+    db.vIPPlan.findMany({
       where: {
         isActive: true,
       },
@@ -23,7 +24,7 @@ export default async function VIPPage() {
         days: 'asc',
       },
     }),
-    prisma.userVIP.findUnique({
+    db.userVIP.findUnique({
       where: {
         userId: session.user.id,
       },
@@ -210,4 +211,5 @@ export default async function VIPPage() {
       </div>
     </main>
   )
+  })
 }
