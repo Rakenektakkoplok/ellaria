@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
@@ -81,9 +81,10 @@ const updateSchema = z.object({
 })
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const session =
-      await getServerSession(authOptions)
+      await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -95,7 +96,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak aktif dan tidak dapat mengubah profil.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
@@ -123,7 +124,7 @@ export async function PATCH(req: Request) {
 
     if (data.username) {
       const existing =
-        await prisma.user.findFirst({
+        await db.user.findFirst({
           where: {
             username: { equals: data.username, mode: 'insensitive' },
             NOT: {
@@ -144,7 +145,7 @@ export async function PATCH(req: Request) {
     }
 
     const user =
-      await prisma.user.update({
+      await db.user.update({
         where: {
           id: session.user.id,
         },
@@ -230,4 +231,5 @@ export async function PATCH(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
