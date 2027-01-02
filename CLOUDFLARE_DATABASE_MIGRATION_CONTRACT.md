@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 71 API route files. This batch adds:
+The runtime-aware set has expanded to 75 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -347,3 +347,8 @@ The migrated route inventory is now 71 of 169 API route files. The latest additi
 - Social post feed/create and post detail/edit/delete handlers.
 
 Post mention notification fan-out now receives the same request-scoped client. The notifications route uses the same client for session callbacks, active-account checks, moderator/admin permission checks, and its Serializable notification-creation transaction.
+
+
+## Post interaction API migration (2027-01-02)
+
+The runtime-aware inventory is now 75 of 169 API route files. Post comment trees, post likes, post bookmarks, and post sharing now use the request-scoped client. Post visibility/block/follow access checks use the same client, and share notification preferences are checked through that client as well.
