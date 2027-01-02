@@ -423,3 +423,12 @@ Client IP resolution now prefers Cloudflare's `cf-connecting-ip`, then `x-real-i
 - The three Direct Message media API routes no longer force Node runtime and pass their request-scoped Prisma client into authorization and persistence.
 - **Not operational yet:** `wrangler.jsonc` still has no `ELLARIA_BUCKET` binding. The source code deliberately does not modify Cloudflare production configuration or secrets. The R2 bucket name and access-key secrets must be confirmed and approved before enabling the Worker storage path.
 - These changes remain unbuilt and untested by instruction; no R2 object has been moved, deleted, or rewritten.
+
+
+## Server components and shared runtime dependencies (2027-01-02)
+
+- All 15 DB-backed server-rendered modules identified in the initial audit now use request-scoped database access. The pages are marked dynamic where request-bound Cloudflare bindings are needed.
+- Telegram settings no longer import the Node singleton eagerly.
+- ImageOptimizer now uses the Cloudflare Images binding on Workers and loads Sharp dynamically only on Node.
+- Redis Worker cache uses the HTTPS REST path; the shared rate limiter uses an atomic Redis Lua script when REST credentials are configured, otherwise it remains a bounded isolate-local best-effort fallback.
+- The app tree contains no dedicated `use server` action modules with direct Prisma imports; server mutations remain in API route handlers.
