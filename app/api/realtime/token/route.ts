@@ -2,13 +2,14 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { createHttpClient } from '@ably/pubsub-server'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses realtime.' }, { status: 403 })
     }
 
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const participant = await prisma.conversationParticipant.findFirst({
+    const participant = await db.conversationParticipant.findFirst({
       where: {
         conversationId,
         userId: session.user.id,
@@ -51,13 +52,13 @@ export async function POST(req: Request) {
       )
     }
 
-    const conversation = await prisma.conversation.findUnique({
+    const conversation = await db.conversation.findUnique({
       where: { id: conversationId },
       select: { isGroup: true },
     })
 
     const otherParticipants =
-      await prisma.conversationParticipant.findMany({
+      await db.conversationParticipant.findMany({
         where: {
           conversationId,
           userId: { not: session.user.id },
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
 
     const otherUserId = otherParticipants[0]?.userId
 
-    const blocked = conversation.isGroup ? null : await prisma.userBlock.findFirst({
+    const blocked = conversation.isGroup ? null : await db.userBlock.findFirst({
       where: {
         OR: [
           {
@@ -134,5 +135,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
