@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,8 +15,9 @@ export async function GET(
 ) {
   const routeParams = await params
 
-  try {
-    const series = await prisma.series.findFirst({
+  return withRuntimePrisma(async (db) => {
+    try {
+    const series = await db.series.findFirst({
       where: {
         slug: routeParams.slug,
         published: true,
@@ -94,4 +95,5 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
