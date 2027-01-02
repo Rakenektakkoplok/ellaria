@@ -343,3 +343,48 @@ Official references:
 - Prisma ORM 7 connection pool: https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/databases-connections/connection-pool
 - OpenNext bindings/request context: https://opennext.js.org/cloudflare/bindings
 - Cloudflare Hyperdrive lifecycle: https://developers.cloudflare.com/hyperdrive/concepts/connection-lifecycle/
+
+
+## External runtime integrations: concrete source findings (2027-01-02)
+
+The following source-level review was completed after the Prisma/provider audit. It is not a runtime compatibility claim; no build or Worker test was run.
+
+### Redis — `lib/cache/redis.ts`
+
+- Imports `ioredis` and creates a module-level Redis client immediately when `REDIS_URL` exists.
+- Cache errors are intentionally fail-open: reads return `null`, writes/deletes are ignored, and `getOrSet` falls back to the source function. Preserve this behavior.
+- Worker compatibility of the current ioredis transport and socket lifecycle is unverified. Do not initialize a TCP client at module evaluation. If the configured Redis provider exposes a supported HTTP interface, a separate Worker HTTP implementation can be evaluated; otherwise retain uncached fallback on Worker rather than breaking application requests. Do not invent a Redis REST endpoint or move cache data.
+
+### Image processing — `lib/image/optimizer.ts`
+
+- Statically imports native `sharp`; exposes resize (inside/no enlargement), WebP/JPEG/PNG quality conversion, metadata, and image validation.
+- Native Sharp is not a safe Cloudflare Workers runtime dependency. Keep the existing Sharp implementation for Vercel. A Worker path must preserve the public method contract and output behavior, including MIME/format, resize bounds, quality, metadata, and validation. The existing Wrangler Images binding is declared, but its API does not automatically provide an equivalent drop-in `Buffer` optimizer/metadata contract. Do not replace this with a no-op or silently skip optimization.
+
+### Ably — `lib/realtime/ably.ts`
+
+- Uses `@ably/pubsub-server` `createHttpClient`, not a raw TCP client; the API key is read server-side and the client is cached at module scope.
+- HTTP transport is a promising Worker path, but package runtime compatibility, Web Crypto requirements, module initialization, and request publishing behavior still require isolated verification. Preserve private conversation channel naming and never expose `ABLY_API_KEY` to client code. Do not remove real-time events as a compile workaround.
+
+### Storage — `lib/storage/provider.ts`, `R2Storage.ts`, `B2Storage.ts`
+
+- Provider selection is cached module-wide and driven by `STORAGE_PROVIDER`; production/serverless refuses local storage, which must remain.
+- Both deployed providers currently use AWS SDK v3 `S3Client` and S3 presigning, not a native Cloudflare R2 bucket binding. Wrangler currently declares Images and Hyperdrive bindings but no `r2_buckets` binding. The current S3 HTTP handler/runtime compatibility and streaming Body handling must be verified in Workers.
+- R2 protected paths for `proofs/` and `chapters/` route through the application's protected storage endpoint; preserve that authorization behavior. B2 uses the same protected route contract. Keep existing keys, URLs, buckets, and objects unchanged. Do not migrate storage or add new bindings without explicit approval.
+
+### Middleware and NextAuth — `middleware.ts`, `lib/auth/auth.ts`
+
+- Middleware uses NextAuth v4 `withAuth` and JWT claims only; the maintenance gate does not directly query Prisma. OpenNext/Next.js middleware execution and JWT secret propagation still need Worker verification.
+- `lib/auth/auth.ts` constructs `PrismaAdapter(prisma)` at module initialization and Credentials/JWT callbacks query the global Prisma singleton. This cannot be fixed by changing only the database provider export. Adapter lifecycle, Credentials authorize, brute-force transaction scope, JWT refresh/sessionVersion invalidation, and GET/POST handler must be migrated together.
+- The session callback imports the generated `Role` type from `@prisma/client`; Prisma 7's custom generated output requires updating this and all other type/value imports, not only the singleton module.
+
+### Current disposition
+
+| Integration | Current Worker readiness | Safe next step |
+|---|---|---|
+| Redis | Unverified; module-level ioredis client | Inspect supported provider transport and preserve fail-open uncached fallback |
+| Sharp | Native dependency blocks direct Worker bundling/runtime | Design a Worker image adapter with equivalent semantics; retain Sharp on Vercel |
+| Ably | HTTP transport promising, package runtime unverified | Verify package/runtime behavior and channel publishing in isolated preview |
+| R2/B2 | S3 SDK path unverified in Workerd; no native R2 bucket binding | Verify fetch transport/streaming/presigning without touching stored objects |
+| NextAuth middleware | JWT-only logic, OpenNext execution unverified | Verify middleware routing and secret/runtime handling |
+| NextAuth DB adapter | Global Prisma at module initialization | Migrate as one auth + provider unit |
+
