@@ -4,8 +4,8 @@ import { getServerSession } from 'next-auth'
 import { Prisma, Role } from '@prisma/client'
 import { z } from 'zod'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getStorageProvider } from '@/lib/storage/provider'
 
@@ -81,8 +81,8 @@ async function getAccessInTransaction(
   )
 }
 
-async function getAccess(userId: string, chapterId: string) {
-  const user = await prisma.user.findUnique({
+async function getAccess(userId: string, chapterId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -93,7 +93,7 @@ async function getAccess(userId: string, chapterId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) {
     return { allowed: false, chapter: null }
   }
@@ -112,7 +112,7 @@ async function getAccess(userId: string, chapterId: string) {
     return { allowed: false, chapter: null }
   }
 
-  const chapter = await prisma.chapter.findUnique({
+  const chapter = await db.chapter.findUnique({
     where: { id: chapterId },
     select: {
       id: true,
@@ -160,8 +160,8 @@ async function getAccess(userId: string, chapterId: string) {
   return { allowed: true, chapter }
 }
 
-async function deleteStorageIfUnused(storageKey: string) {
-  const remainingReference = await prisma.chapterImage.findFirst({
+async function deleteStorageIfUnused(storageKey: string, db: import('@prisma/client').PrismaClient) {
+  const remainingReference = await db.chapterImage.findFirst({
     where: { storageKey },
     select: { id: true },
   })
@@ -184,10 +184,11 @@ export async function GET(
   _req: Request,
   { params }: RouteParams
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -211,7 +212,7 @@ export async function GET(
       )
     }
 
-    const images = await prisma.chapterImage.findMany({
+    const images = await db.chapterImage.findMany({
       where: { chapterId: routeParams.chapterId },
       orderBy: { pageNumber: 'asc' },
       select: {
@@ -241,16 +242,17 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
-
 export async function POST(
   req: Request,
   { params }: RouteParams
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -319,7 +321,7 @@ export async function POST(
     const storage = getStorageProvider()
     const url = await storage.getUrl(data.storageKey)
 
-    const saved = await prisma.$transaction(async (tx) => {
+    const saved = await db.$transaction(async (tx) => {
       const allowed = await getAccessInTransaction(
         tx,
         session.user.id,
@@ -383,7 +385,7 @@ export async function POST(
       saved.previousStorageKey &&
       saved.previousStorageKey !== data.storageKey
     ) {
-      await deleteStorageIfUnused(saved.previousStorageKey)
+      await deleteStorageIfUnused(saved.previousStorageKey, db)
     }
 
     return NextResponse.json({
@@ -445,16 +447,17 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
-
 export async function PATCH(
   req: Request,
   { params }: RouteParams
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
@@ -479,7 +482,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Urutan halaman tidak valid.' }, { status: 400 })
     }
 
-    const images = await prisma.$transaction(async (tx) => {
+    const images = await db.$transaction(async (tx) => {
       const allowed = await getAccessInTransaction(
         tx,
         session.user.id,
@@ -564,16 +567,17 @@ export async function PATCH(
       { status: 500 }
     )
   }
+  })
 }
-
 export async function DELETE(
   req: Request,
   { params }: RouteParams
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -640,7 +644,7 @@ export async function DELETE(
 
       // Only allow cleanup of an unreferenced file created for this
       // user's chapter. Never delete a file still referenced by a page.
-      const canDeleteTemporaryFile = await prisma.$transaction(async (tx) => {
+      const canDeleteTemporaryFile = await db.$transaction(async (tx) => {
         const allowed = await getAccessInTransaction(
           tx,
           session.user.id,
@@ -669,7 +673,7 @@ export async function DELETE(
       })
     }
 
-    const deleted = await prisma.$transaction(async (tx) => {
+    const deleted = await db.$transaction(async (tx) => {
       const allowed = await getAccessInTransaction(
         tx,
         session.user.id,
@@ -718,7 +722,7 @@ export async function DELETE(
       )
     }
 
-    await deleteStorageIfUnused(deleted.storageKey)
+    await deleteStorageIfUnused(deleted.storageKey, db)
 
     return NextResponse.json({
       success: true,
@@ -752,5 +756,5 @@ export async function DELETE(
       { status: 500 }
     )
   }
+  })
 }
-    
