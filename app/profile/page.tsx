@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
-import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Grid3X3, Coins, Repeat2, Bookmark, Heart, Palette, Languages, User, ShieldCheck } from 'lucide-react'
+import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Settings2, Grid3X3, Coins, Repeat2, Bookmark, Heart, Palette, Languages, User, ShieldCheck } from 'lucide-react'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import ProfileVisitorsPanel from '@/components/profile/ProfileVisitorsPanel'
 import { authOptions } from '@/lib/auth/auth'
@@ -49,7 +49,6 @@ export default async function ProfilePage() {
    <div className="relative h-40 overflow-hidden bg-gradient-to-r from-[#97A7D3]/70 via-[#97A7D3]/35 to-[#DFE6E9] sm:h-52 md:h-60" style={banner?{backgroundImage:`linear-gradient(90deg,rgba(20,35,58,.12),rgba(20,35,58,.02)),url("${banner}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined}>
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-[#DFE6E9]/50 to-[#DFE6E9]/95 backdrop-blur-md [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"/>
     <div className="absolute right-3 top-3 z-20 flex gap-2">
-     <Link href="/profile/views" aria-label="Pengunjung profil" title="Pengunjung profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/80 text-[#263653] shadow-sm backdrop-blur"><Eye className="h-4 w-4"/></Link>
      <Link href="/settings/profile" aria-label="Edit profil" title="Edit profil" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/80 text-[#263653] shadow-sm backdrop-blur"><Settings2 className="h-4 w-4"/></Link>
     </div>
    </div>
