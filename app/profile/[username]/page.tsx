@@ -21,8 +21,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import ProfileStories from '@/components/profile/ProfileStories'
 import StartChatButton from '@/components/profile/StartChatButton'
 import FollowButton from '@/components/profile/FollowButton'
@@ -47,13 +47,16 @@ const ROLE_META: Record<string, { label: string; Icon: typeof User }> = {
   USER: { label: 'Reader', Icon: BookOpen },
 }
 
+export const dynamic = 'force-dynamic'
+
 export default async function PublicProfilePage({ params, searchParams }: Props) {
+  return withRuntimePrisma(async (db) => {
   const [{ username }, query] = await Promise.all([params, searchParams])
   const decodedUsername = decodeURIComponent(username)
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(createAuthOptions(db))
   const viewerId = session?.user?.id ?? null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { username: decodedUsername },
     select: {
       id: true,
@@ -108,7 +111,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   if (!user) notFound()
 
   const isOwner = viewerId === user.id
-  const likesReceived = await prisma.postLike.count({ where: { post: { userId: user.id } } })
+  const likesReceived = await db.postLike.count({ where: { post: { userId: user.id } } })
   const roles = Array.from(new Set([
     user.role,
     ...user.userRoles.map(item => item.role),
@@ -117,7 +120,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const isVerified = user.badges.some(({ badge }) => badge.category.toLowerCase().includes('verified') || badge.name.toLowerCase().includes('verified'))
   const CustomRoleIcon = user.profileRoleIcon === 'shield' ? Shield : user.profileRoleIcon === 'sparkles' ? Sparkles : user.profileRoleIcon === 'book' ? BookOpen : Crown
 
-  const series = await prisma.series.findMany({
+  const series = await db.series.findMany({
     where: {
       published: true,
       is18Plus: false,
@@ -149,7 +152,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
   if (viewerId && !isOwner) {
     const [follow, block] = await Promise.all([
-      prisma.follow.findUnique({
+      db.follow.findUnique({
         where: {
           followerId_followingId: {
             followerId: viewerId,
@@ -158,7 +161,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         },
         select: { id: true },
       }),
-      prisma.userBlock.findFirst({
+      db.userBlock.findFirst({
         where: {
           OR: [
             { blockerId: viewerId, blockedId: user.id },
@@ -182,7 +185,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       : 'PUBLIC'
 
   const stories = canSeeStories
-    ? await prisma.story.findMany({
+    ? await db.story.findMany({
         where: {
           userId: user.id,
           isArchived: false,
@@ -233,7 +236,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         : { userId: user.id, visibility: { in: ['PUBLIC', ...(isOwner ? ['FOLLOWERS', 'PRIVATE'] as const : isFollowing ? ['FOLLOWERS'] as const : [])] } }
   const profilePosts = !canSeeProfilePosts || activeTab === 'series' || (activeTab === 'favorites' && !canSeeFavorites)
     ? []
-    : await prisma.post.findMany({
+    : await db.post.findMany({
         where: {
           ...postWhere,
           ...(activeFilter === 'photos' ? { type: 'IMAGE' } : {}),
@@ -639,5 +642,6 @@ function StatCard({
       <p className="mt-2 text-xl font-bold text-[#263653]">{value}</p>
     </div>
   )
+  })
 }
     
