@@ -1,16 +1,17 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
-    if (!(await isActiveUser(session.user.id))) return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
+    if (!(await isActiveUser(session.user.id, db))) return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
 
-    const notifications = await prisma.notification.findMany({
+    const notifications = await db.notification.findMany({
       where: { userId: session.user.id, type: 'COMMUNITY_INVITE' },
       orderBy: { createdAt: 'desc' },
       take: 50,
@@ -22,19 +23,19 @@ export async function GET() {
         : {}
       const communityId = typeof data.communityId === 'string' ? data.communityId : ''
       if (!communityId) {
-        await prisma.notification.delete({ where: { id: notification.id } }).catch(() => null)
+        await db.notification.delete({ where: { id: notification.id } }).catch(() => null)
         continue
       }
-      const community = await prisma.community.findFirst({
+      const community = await db.community.findFirst({
         where: { id: communityId, isActive: true },
         select: { id: true, name: true, description: true, type: true },
       })
       if (!community) {
-        await prisma.notification.delete({ where: { id: notification.id } }).catch(() => null)
+        await db.notification.delete({ where: { id: notification.id } }).catch(() => null)
         continue
       }
       const inviterId = typeof data.inviterId === 'string' ? data.inviterId : ''
-      const inviter = inviterId ? await prisma.user.findUnique({
+      const inviter = inviterId ? await db.user.findUnique({
         where: { id: inviterId },
         select: { username: true, displayName: true },
       }) : null
@@ -50,4 +51,5 @@ export async function GET() {
     console.error('GET COMMUNITY INVITATIONS ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat undangan komunitas.' }, { status: 500 })
   }
+  })
 }
