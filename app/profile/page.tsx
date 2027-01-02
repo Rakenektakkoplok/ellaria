@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { Crown, Shield, Sparkles, BookOpen, BadgeCheck, Eye, Settings2, Plus, Grid3x3, Lock, Coins, Repeat2, Bookmark, Heart } from 'lucide-react'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 import FollowStats from '@/components/profile/FollowStats'
 import ProfileStories from '@/components/profile/ProfileStories'
@@ -13,9 +13,10 @@ import ProfileHighlights from '@/components/profile/ProfileHighlights'
 export const dynamic = 'force-dynamic'
 
 export default async function ProfilePage() {
- const session=await getServerSession(authOptions)
+  return withRuntimePrisma(async (db) => {
+ const session=await getServerSession(createAuthOptions(db))
  if(!session?.user?.id) redirect('/login')
- const user=await prisma.user.findUnique({where:{id:session.user.id},select:{
+ const user=await db.user.findUnique({where:{id:session.user.id},select:{
   id:true,displayName:true,username:true,avatar:true,coverImage:true,bio:true,role:true,userRoles:{select:{role:true}},coins:true,exp:true,level:true,followersCount:true,followingCount:true,profileNameColor:true,profileNameFont:true,profileRoleIcon:true,profileVerifiedBadgeColor:true,
   titles:{where:{isActive:true},select:{title:{select:{id:true,name:true,color:true}}},take:1},
   frames:{where:{isActive:true},select:{frame:{select:{image:true,name:true}}},take:1},
@@ -24,7 +25,7 @@ export default async function ProfilePage() {
   _count:{select:{stories:{where:{isArchived:false,expiresAt:{gt:new Date()}}},postLikes:true}}
  }})
  if(!user) redirect('/login')
- const [unlimited,visitors,likesReceived,profileStories]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}}),prisma.postLike.count({where:{post:{userId:user.id}}}),prisma.story.findMany({where:{userId:user.id,isArchived:false,expiresAt:{gt:new Date()}},select:{id:true,mediaUrl:true,mediaType:true,caption:true,visibility:true,createdAt:true,user:{select:{username:true,displayName:true,avatar:true}},_count:{select:{views:true}}},orderBy:{createdAt:'desc'},take:30})])
+ const [unlimited,visitors,likesReceived,profileStories]=await Promise.all([hasUnlimitedCoins(user.id, db),db.profileView.count({where:{profileId:user.id}}),db.postLike.count({where:{post:{userId:user.id}}}),db.story.findMany({where:{userId:user.id,isArchived:false,expiresAt:{gt:new Date()}},select:{id:true,mediaUrl:true,mediaType:true,caption:true,visibility:true,createdAt:true,user:{select:{username:true,displayName:true,avatar:true}},_count:{select:{views:true}}},orderBy:{createdAt:'desc'},take:30})])
  const name=user.displayName?.trim()||user.username
  const roles=Array.from(new Set([user.role,...user.userRoles.map(x=>x.role)])).filter(x=>x!=='USER')
  const title=user.titles[0]?.title
@@ -94,4 +95,5 @@ export default async function ProfilePage() {
   </nav>
   <div className="mx-auto mt-3 max-w-4xl rounded-xl border border-[#97A7D3]/25 bg-white/60 px-4 py-3 text-xs text-[#7180a0]"><Link href={`/profile/${encodeURIComponent(user.username)}?tab=posts`} className="font-semibold text-[#536A9F]">Buka semua postingan</Link><span> · </span><Link href="/settings/profile" className="font-semibold text-[#536A9F]">Atur tampilan profil</Link></div>
  </main>
+  })
 }
