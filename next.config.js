@@ -1,6 +1,12 @@
 const { initOpenNextCloudflareForDev } = require('@opennextjs/cloudflare')
 
-initOpenNextCloudflareForDev()
+// Cloudflare bindings are needed by the Next.js dev server only.
+// Do not start Wrangler's local platform proxy during Vercel or OpenNext builds;
+// doing so requires a local Hyperdrive connection string that production builds
+// must not need.
+if (process.env.NODE_ENV === 'development') {
+  initOpenNextCloudflareForDev()
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
