@@ -149,3 +149,19 @@ All existing authorization predicates, selected fields, error behavior, Serializ
 The ManualQRIS constructor injection is now wired through `PaymentService`: `createProvider(providerName, db)` supplies the caller's database client to `ManualQRISProvider`, and `createPayment(..., db)` selects the provider with that same client. The static provider cache is retained only when the caller uses the existing module singleton (`db === prisma`); explicitly supplied clients are never captured by the module-level cache. This preserves the current Vercel warm-instance behavior while preventing a future request-scoped client from being retained across requests.
 
 Webhook and status-check provider construction also receives the explicit database argument, while the currently supported external webhook providers remain stateless with respect to Prisma. No provider network call was moved into a database transaction.
+
+## Transaction-client propagation pass (2027-01-02)
+
+The following read-oriented helpers now accept either the Vercel root `PrismaClient` or a caller-owned `Prisma.TransactionClient`, while retaining the existing singleton default for unmigrated Vercel callers:
+
+- `AuditService.log` and `AuditService.getLogs`
+- `findAccessibleComment` and `canAccessChapterDiscussion`
+- `isActivePostUser` and `isActiveUser`
+- `getActiveTelegram`
+- `getReadingMaintenance`
+- `VIPService.getActiveVIP`, `isVIP`, `getBenefits`, and `expireVIP`
+- `LeaderboardService.getLeaderboard`
+
+These helpers only use delegates available on both root and transaction clients; transaction-owning methods such as VIP grant, leaderboard rebuild, and brute-force reservation continue to require a root client because they open their own transaction. Do not pass a transaction client to those methods.
+
+This is an incremental compatibility layer, not request-scoped Cloudflare wiring. The imports still reference the current generated `@prisma/client`, and the module-global Vercel singleton remains active. No Prisma dependency, schema, migration, or runtime binding was changed. Build/type verification remains intentionally deferred under the project's verification gate.
