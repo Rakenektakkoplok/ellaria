@@ -13,7 +13,7 @@ function isWorkerRequest(): boolean {
 }
 
 function getRestConfig(): { url: string; token: string } | null {
-  const url = process.env.REDIS_REST_URL?.replace(/\\/+$/, '')
+  const url = process.env.REDIS_REST_URL?.replace(/\/+$/, '')
   const token = process.env.REDIS_REST_TOKEN
   return url && token ? { url, token } : null
 }
