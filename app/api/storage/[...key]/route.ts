@@ -286,6 +286,19 @@ export async function GET(_request: Request, context: RouteContext) {
     }
 
     const signedUrl = await storage.getSignedUrl(key, 300)
+    if (signedUrl.startsWith('/api/storage/') && storage.readObject) {
+      const file = await storage.readObject(key)
+      return new NextResponse(new Uint8Array(file), {
+        status: 200,
+        headers: {
+          'Content-Type': getMimeType(key),
+          'Content-Length': String(file.length),
+          'Cache-Control': 'public, max-age=60',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Disposition': 'inline',
+        },
+      })
+    }
     return NextResponse.redirect(signedUrl, {
       status: 302,
       headers: {
