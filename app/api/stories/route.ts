@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -84,12 +84,13 @@ const userSelect = {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
     const { searchParams } = new URL(req.url)
 
-    if (viewerId && !(await isActiveUser(viewerId))) {
+    if (viewerId && !(await isActiveUser(viewerId, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengakses Stories.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
@@ -111,11 +112,11 @@ export async function GET(req: Request) {
 
     if (viewerId) {
       const [following, blocks] = await Promise.all([
-        prisma.follow.findMany({
+        db.follow.findMany({
           where: { followerId: viewerId },
           select: { followingId: true },
         }),
-        prisma.userBlock.findMany({
+        db.userBlock.findMany({
           where: {
             OR: [
               { blockerId: viewerId },
@@ -172,7 +173,7 @@ export async function GET(req: Request) {
     }
 
     if (cursor) {
-      const cursorStory = await prisma.story.findFirst({
+      const cursorStory = await db.story.findFirst({
         where: { ...where, id: cursor },
         select: { id: true },
       })
@@ -184,7 +185,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const rows = await prisma.story.findMany({
+    const rows = await db.story.findMany({
       where,
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -241,11 +242,13 @@ export async function GET(req: Request) {
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -257,14 +260,14 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat menerbitkan Story.' },
         { status: 403, headers: { 'Cache-Control': 'no-store' } }
       )
     }
 
-    const currentUser = await prisma.user.findUnique({
+    const currentUser = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         id: true,
@@ -294,7 +297,7 @@ export async function POST(req: Request) {
 
     const data = createStorySchema.parse(body)
 
-    const story = await prisma.$transaction(async (tx) => {
+    const story = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: currentUser.id },
         select: { isBanned: true },
@@ -367,5 +370,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
