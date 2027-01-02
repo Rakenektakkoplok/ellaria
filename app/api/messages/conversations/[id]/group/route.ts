@@ -96,7 +96,7 @@ export async function PATCH(req: Request, { params }: Context) {
     const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId, db))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const body: unknown = await req.json().catch(() => null)
     const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {}
@@ -201,9 +201,9 @@ export async function POST(req: Request, { params }: Context) {
     const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId, db))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(routeParams.id, userId)
+    const group = await getGroup(routeParams.id, userId, db)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
     if (!isGroupAdmin(group, userId)) return json({ success: false, message: 'Hanya pemilik atau admin grup yang dapat menambahkan anggota.' }, 403)
 
@@ -276,7 +276,7 @@ export async function POST(req: Request, { params }: Context) {
       })
     }, { isolationLevel: 'Serializable' })
 
-    const refreshed = await getGroup(group.id, userId)
+    const refreshed = await getGroup(group.id, userId, db)
     if (!refreshed) return json({ success: false, message: 'Grup tidak ditemukan.' }, 404)
     return json({ success: true, message: 'Anggota berhasil ditambahkan.', data: { members: membersOf(refreshed), memberCount: refreshed.participants.length } }, 201)
   } catch (error) {
@@ -305,7 +305,7 @@ export async function DELETE(req: Request, { params }: Context) {
     const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId, db))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     const body: unknown = await req.json().catch(() => ({}))
     const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {}
@@ -353,7 +353,7 @@ export async function DELETE(req: Request, { params }: Context) {
     }, { isolationLevel: 'Serializable' })
 
     if (result.left) return json({ success: true, message: 'Kamu telah keluar dari grup.' })
-    const refreshed = await getGroup(result.groupId, userId)
+    const refreshed = await getGroup(result.groupId, userId, db)
     return json({
       success: true,
       message: 'Anggota berhasil dikeluarkan.',
