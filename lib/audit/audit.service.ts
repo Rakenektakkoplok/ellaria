@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export class AuditService {
   static async log(
@@ -9,10 +9,11 @@ export class AuditService {
     targetType?: string,
     details?: Prisma.InputJsonValue,
     ipAddress?: string,
-    userAgent?: string
+    userAgent?: string,
+    db: PrismaClient = prisma
   ) {
     try {
-      await prisma.auditLog.create({
+      await db.auditLog.create({
         data: {
           userId,
           action,
@@ -33,14 +34,15 @@ export class AuditService {
     page = 1,
     limit = 50,
     userId?: string,
-    action?: string
+    action?: string,
+    db: PrismaClient = prisma
   ) {
     const where: Prisma.AuditLogWhereInput = {}
     if (userId) where.userId = userId
     if (action) where.action = action
 
     const [logs, total] = await Promise.all([
-      prisma.auditLog.findMany({
+      db.auditLog.findMany({
         where,
         include: {
           user: {
@@ -55,7 +57,7 @@ export class AuditService {
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.auditLog.count({ where }),
+      db.auditLog.count({ where }),
     ])
 
     return {
