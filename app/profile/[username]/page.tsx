@@ -15,6 +15,8 @@ import {
   Languages,
   Crown,
   ShieldCheck,
+  Settings,
+  Coins,
   Shield,
   Palette,
   BadgeCheck,
@@ -32,7 +34,7 @@ import FollowStats from '@/components/profile/FollowStats'
 import ShareProfileButton from '@/components/profile/ShareProfileButton'
 import ProfileViewTracker from '@/components/profile/ProfileViewTracker'
 import ProfileHighlights from '@/components/profile/ProfileHighlights'
-import ProfileHighlights from '@/components/profile/ProfileHighlights'
+import ProfileVisitorsPanel from '@/components/profile/ProfileVisitorsPanel'
 
 type Props = {
   params: Promise<{ username: string }>
@@ -72,6 +74,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
       userRoles: { select: { role: true } },
       exp: true,
       level: true,
+      coins: true,
       followersCount: true,
       followingCount: true,
       createdAt: true,
@@ -115,8 +118,8 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     ...user.userRoles.map(item => item.role),
   ]))
   const visibleRoles = roles.filter(role => role !== 'USER')
-  const isVerified = user.badges.some(({ badge }) => badge.category.toLowerCase().includes('verified') || badge.name.toLowerCase().includes('verified'))
-  const CustomRoleIcon = user.profileRoleIcon === 'shield' ? Shield : user.profileRoleIcon === 'sparkles' ? Sparkles : user.profileRoleIcon === 'book' ? BookOpen : Crown
+  const isFounder = roles.includes('FOUNDER')
+  const isVerified = isFounder || user.badges.some(({ badge }) => badge.category.toLowerCase().includes('verified') || badge.name.toLowerCase().includes('verified'))
 
   const series = await prisma.series.findMany({
     where: {
@@ -320,8 +323,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold md:text-2xl" style={{ color: user.profileNameColor || undefined, fontFamily: user.profileNameFont === 'serif' ? 'Georgia,serif' : user.profileNameFont === 'mono' ? 'monospace' : user.profileNameFont === 'rounded' ? 'ui-rounded,system-ui,sans-serif' : undefined }}>{displayName}</h1>
-                {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
-                {isVerified && <BadgeCheck className="h-5 w-5" style={{ color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label="Verified" />}
+                {isVerified && <BadgeCheck className="h-5 w-5 fill-[#3B82F6]/10 text-[#3B82F6]" style={isFounder ? { color: '#D6A84F' } : { color: user.profileVerifiedBadgeColor || '#3B82F6' }} aria-label={isFounder ? 'Founder verified' : 'Verified'} /> }
                 {visibleRoles.map(role => {
                   const meta = ROLE_META[role] ?? { label: role, Icon: User }
                   const RoleIcon = meta.Icon
@@ -330,7 +332,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                       key={role}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#97A7D3]/40 bg-[#97A7D3]/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#34496f]"
                     >
-                      <CustomRoleIcon size={11} />
+                      <RoleIcon size={11} />
                       {meta.label}
                     </span>
                   )
@@ -348,8 +350,9 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
               <p className="mt-1 text-sm text-[#263653]/40">@{user.username}</p>
 
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <ShareProfileButton username={user.username} />
+                {isOwner && <Link href="/settings" aria-label="Pengaturan akun" title="Pengaturan akun" className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#97A7D3]/35 bg-white/75 text-[#52638E] transition hover:border-[#7185B8] hover:bg-[#97A7D3]/15"><Settings className="h-4 w-4" /></Link>}
                 {isOwner && (
                   <Link href="/settings/profile" className="inline-flex items-center rounded-xl border border-[#97A7D3]/35 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-[#263653]/70 transition hover:border-[#7185B8] hover:text-[#34496f]">
                     Edit Profile
@@ -392,36 +395,19 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4">
-              <StatCard icon={<User className="h-3.5 w-3.5" />} label="Level" value={user.level.toLocaleString('id-ID')} />
-              <StatCard icon={<FileText className="h-3.5 w-3.5" />} label="EXP" value={user.exp.toLocaleString('id-ID')} />
-              <FollowStats
-                userId={user.id}
-                followersCount={user.followersCount}
-                followingCount={user.followingCount}
-                likesCount={likesReceived}
-                username={user.username}
-              />
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <StatCard icon={<Coins className="h-3.5 w-3.5" />} label="Coin" value={isFounder ? 'Unlimited' : user.coins.toLocaleString('id-ID')} founder={isFounder} />
+              <StatCard icon={<Crown className="h-3.5 w-3.5" />} label="Level" value={isFounder ? 'Unlimited' : user.level.toLocaleString('id-ID')} founder={isFounder} />
+              <StatCard icon={<Sparkles className="h-3.5 w-3.5" />} label="EXP" value={isFounder ? 'Unlimited' : user.exp.toLocaleString('id-ID')} founder={isFounder} />
             </div>
-
-            <div className="mt-4 rounded-2xl border border-[#97A7D3]/40 bg-[#DFE6E9]/65 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium text-[#263653]/45">Level {user.level}</span>
-                <span className="text-xs font-semibold text-[#34496f]">
-                  {user.exp.toLocaleString('id-ID')} EXP
-                </span>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#97A7D3]/20">
-                <div
-                  className="h-full rounded-full bg-[#7185B8] transition-all"
-                  style={{ width: `${expProgress}%` }}
-                />
-              </div>
-            </div>
+            {!isFounder && <div className="mt-3 rounded-2xl border border-[#97A7D3]/35 bg-[#DFE6E9]/55 p-3">
+              <div className="flex items-center justify-between gap-3"><span className="text-xs font-medium text-[#263653]/45">Level {user.level}</span><span className="text-xs font-semibold text-[#34496f]">{user.exp.toLocaleString('id-ID')} EXP</span></div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#97A7D3]/20"><div className="h-full rounded-full bg-[#7185B8] transition-all" style={{ width: `${expProgress}%` }} /></div>
+            </div>}
+            <div className="mt-3"><FollowStats userId={user.id} followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username} /></div>
+            {isOwner && <ProfileVisitorsPanel username={user.username} />}
           </div>
         </section>
-
-        <ProfileHighlights username={user.username} isOwner={isOwner} />
 
         <ProfileHighlights username={user.username} isOwner={isOwner} />
 
@@ -437,6 +423,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               <Link
                 key={tab}
                 href={`/profile/${encodeURIComponent(user.username)}?tab=${tab}`}
+                scroll={false}
                 aria-current={activeTab === tab ? 'page' : undefined}
                 className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? 'border-[#97A7D3] text-[#263653]' : 'border-transparent text-[#263653]/45 hover:text-[#263653]/80'}`}
               >
@@ -461,6 +448,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
                   <Link
                     key={filter}
                     href={`/profile/${encodeURIComponent(user.username)}?tab=${activeTab}&filter=${filter}`}
+                    scroll={false}
                     aria-current={activeFilter === filter ? 'page' : undefined}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${activeFilter === filter ? 'border-[#97A7D3]/50 bg-[#97A7D3]/20 text-[#263653]' : 'border-[#97A7D3]/35 text-[#263653]/45 hover:text-[#263653]/80'}`}
                   >
@@ -514,22 +502,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
               isOwner={isOwner}
             /></div>
 
-            {isOwner && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Link
-                  href="/discover/stories/create"
-                  className="rounded-xl border border-[#97A7D3]/40 bg-white/70 px-3 py-2 text-xs text-[#34496f]"
-                >
-                  Buat Story
-                </Link>
-                <Link
-                  href="/settings/story-privacy"
-                  className="rounded-xl border border-[#97A7D3]/40 bg-white/70 px-3 py-2 text-xs text-[#34496f]"
-                >
-                  Kelola privasi Story
-                </Link>
-              </div>
-            )}
+
           </>
         )}
 
@@ -628,18 +601,20 @@ function StatCard({
   icon,
   label,
   value,
+  founder = false,
 }: {
   icon: React.ReactNode
   label: string
   value: string
+  founder?: boolean
 }) {
   return (
-    <div className="rounded-2xl border border-[#97A7D3]/40 bg-[#DFE6E9]/65 p-4">
-      <div className="flex items-center gap-2">
-        <span className="text-[#97A7D3]/80">{icon}</span>
-        <p className="text-xs text-[#263653]/45">{label}</p>
+    <div className={`min-w-0 rounded-2xl border p-3 ${founder ? 'border-[#D6A84F]/45 bg-gradient-to-br from-[#FFF8E8] to-[#EAD7A6]/35 shadow-[inset_0_1px_0_rgba(255,255,255,.9)]' : 'border-[#97A7D3]/35 bg-[#DFE6E9]/65'}`}>
+      <div className="flex items-center gap-1.5">
+        <span className={founder ? 'text-[#A77B24]' : 'text-[#97A7D3]/80'}>{icon}</span>
+        <p className={`text-[10px] ${founder ? 'font-semibold text-[#8A6826]' : 'text-[#263653]/45'}`}>{label}</p>
       </div>
-      <p className="mt-2 text-xl font-bold text-[#263653]">{value}</p>
+      <p className={`mt-2 truncate text-sm font-bold sm:text-base ${founder ? 'text-[#805D1C]' : 'text-[#263653]'}`}>{value}</p>
     </div>
   )
 }
