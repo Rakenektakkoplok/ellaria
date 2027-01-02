@@ -55,15 +55,15 @@ export default function ProfileVisitorsPanel({ username }: { username: string })
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#97A7D3]/15 text-[#536895]"><Eye className="h-4 w-4" /></span>
           <div className="min-w-0">
             <h2 className="text-xs font-semibold text-[#263653]">Pengunjung profil</h2>
-            <p className="text-[10px] text-[#7180a0]">{loading ? 'Memuat pengunjung…' : `${visitors.length} akun terakhir berkunjung`}</p>
+            <p className="text-[10px] text-[#7180a0]">{loading ? 'Memuat pengunjung…' : enabled ? `${visitors.length} akun terakhir berkunjung` : 'Riwayat kunjungan disembunyikan'}</p>
           </div>
         </div>
         <button type="button" onClick={() => void toggleHistory()} disabled={saving || loading} aria-pressed={enabled} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#97A7D3]/35 bg-white/75 px-2.5 py-2 text-[10px] font-semibold text-[#52638E] transition hover:bg-[#97A7D3]/15 disabled:opacity-50" title="Atur riwayat kunjungan">
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : enabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-          {enabled ? 'Aktif' : 'Disembunyikan'}
+          {enabled ? 'Riwayat aktif' : 'Riwayat nonaktif'}
         </button>
       </div>
-      <p className="mt-2 text-[10px] leading-4 text-[#7180a0]">Saat dinonaktifkan, kunjunganmu ke profil orang lain tidak akan tercatat.</p>
+      <p className="mt-2 text-[10px] leading-4 text-[#7180a0]">Saat dimatikan, kunjunganmu ke profil orang lain tidak tercatat dan daftar pengunjung profilmu disembunyikan.</p>
       {loading ? (
         <div className="flex items-center gap-2 py-4 text-xs text-[#7180a0]"><Loader2 className="h-4 w-4 animate-spin" /> Memuat…</div>
       ) : visitors.length ? (
