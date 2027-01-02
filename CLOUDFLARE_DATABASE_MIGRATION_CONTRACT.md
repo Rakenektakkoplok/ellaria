@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 124 API route files. This batch adds:
+The runtime-aware set has expanded to 135 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -397,3 +397,8 @@ The runtime-aware API inventory is now 124 of 169 route files. Added:
 - Post-comment like/unlike, reactions, edit/delete, and post reporting.
 
 Sharing notification preferences and active-account checks receive the same request client. Post-comment visibility checks now use the same request client for post visibility, user blocks, and follow relationships. No image-storage route was included in this batch.
+
+
+## Stories and Translator Studio route migration (2027-01-02)
+
+The runtime-aware inventory is now 135 of 169 route files. Added Story archive/highlight/reply/report/save/view/viewers and archive-list endpoints, plus Translator assignment list and task list/review endpoints. Story replies pass the same request client into direct-message streak processing; translation notifications use the request client for preference checks.
