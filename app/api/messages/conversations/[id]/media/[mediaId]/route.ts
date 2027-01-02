@@ -1,12 +1,11 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getDirectMessageSignedUrl } from '@/lib/storage/DirectMessagesUpload'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 type Context = {
@@ -34,10 +33,11 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return respond(
@@ -61,7 +61,7 @@ export async function GET(
       )
     }
 
-    const access = await prisma.$transaction(
+    const access = await db.$transaction(
       async (tx) => {
         const currentUser = await tx.user.findUnique({
           where: { id: userId },
@@ -189,5 +189,6 @@ export async function GET(
       500
     )
   }
+  })
 }
     
