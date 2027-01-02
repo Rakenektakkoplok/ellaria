@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -101,14 +101,15 @@ function normalizePreferences(value: unknown): Preferences | null {
   }
 }
 
-async function getUserId() {
-  const session = await getServerSession(authOptions)
+async function getUserId(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   return session?.user?.id || null
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const userId = await getUserId()
+    const userId = await getUserId(db)
 
     if (!userId) {
       return json(
@@ -117,14 +118,14 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return json(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan notifikasi.' },
         403
       )
     }
 
-    const setting = await prisma.siteSetting.findUnique({
+    const setting = await db.siteSetting.findUnique({
       where: { key: `${SETTING_PREFIX}${userId}` },
       select: { value: true },
     })
@@ -145,11 +146,13 @@ export async function GET() {
       500
     )
   }
+  })
 }
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const userId = await getUserId()
+    const userId = await getUserId(db)
 
     if (!userId) {
       return json(
@@ -158,7 +161,7 @@ export async function PUT(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return json(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan notifikasi.' },
         403
@@ -187,7 +190,7 @@ export async function PUT(req: Request) {
 
     const key = `${SETTING_PREFIX}${userId}`
 
-    await prisma.siteSetting.upsert({
+    await db.siteSetting.upsert({
       where: { key },
       create: {
         key,
@@ -211,4 +214,5 @@ export async function PUT(req: Request) {
       500
     )
   }
+  })
 }
