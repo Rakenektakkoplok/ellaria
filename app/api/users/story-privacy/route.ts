@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -20,8 +20,9 @@ const updateSchema = z.object({
 })
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -30,14 +31,14 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengakses pengaturan privasi Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const stories = await prisma.story.findMany({
+    const stories = await db.story.findMany({
       where: {
         userId: session.user.id,
         isArchived: false,
@@ -70,11 +71,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -83,7 +86,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengubah privasi Story.' },
         { status: 403, headers: { 'Cache-Control': 'no-store' } }
@@ -103,7 +106,7 @@ export async function PATCH(req: Request) {
 
     const body = updateSchema.parse(rawBody)
 
-    const result = await prisma.story.updateMany({
+    const result = await db.story.updateMany({
       where: {
         id: body.storyId,
         userId: session.user.id,
@@ -141,5 +144,6 @@ export async function PATCH(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
