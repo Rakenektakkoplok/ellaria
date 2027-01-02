@@ -114,8 +114,8 @@ export async function shouldSendNotification(
       dnd?.enabled === true &&
       typeof dnd.start === 'string' &&
       typeof dnd.end === 'string' &&
-      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(dnd.start) &&
-      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(dnd.end)
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(dnd.start) &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(dnd.end)
     ) {
       const timeZone = typeof preferences.timeZone === 'string'
         ? preferences.timeZone
