@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Role, SeriesStatus, SeriesType } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
@@ -26,7 +27,7 @@ const updateSchema = z.object({
   message: 'Tidak ada perubahan yang dikirim.',
 })
 
-async function getAccess(userId: string) {
+async function getAccess(userId: string, db: PrismaClient) {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
@@ -36,7 +37,7 @@ async function getAccess(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = Array.from(
@@ -69,7 +70,7 @@ export async function GET(
       )
     }
 
-    const access = await getAccess(session.user.id)
+    const access = await getAccess(session.user.id, db)
     if (!access?.canManage) {
       return NextResponse.json(
         { success: false, message: 'Forbidden' },
