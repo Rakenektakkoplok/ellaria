@@ -92,7 +92,7 @@ A second focused review of the core database-backed services found several migra
 
 - The wallet service exposes `addCoinsInTransaction(tx, ...)` and is called from mission completion. This is a useful existing pattern: transaction-owned helpers must continue accepting the caller's transaction client instead of silently opening another client.
 - Mission completion performs a multi-record atomic operation: it marks a mission complete, awards Coins/EXP, and grants inventory/cosmetic entitlements in one interactive transaction. A refactor must preserve that single atomic boundary.
-- The leaderboard reset also runs a long interactive transaction and invokes `shouldSendNotification` from inside it. That helper must be inspected for database access; if it uses the module-global client, it can escape the transaction boundary. The notification decision should either use the transaction client or be deliberately moved outside the transaction with an explicit consistency trade-off.
+- The leaderboard reset runs a long interactive transaction and invokes `shouldSendNotification` from inside it. The current helper accepts a transaction client, and the leaderboard caller passes `tx`, so the preference read now stays on the same transaction client. Preserve this explicit dependency when migrating the provider.
 - The messaging streak service uses an interactive transaction with retry handling for Prisma serialization conflicts. The adapter migration must preserve the transaction isolation/retry behavior and must not wrap the transaction callback in a way that loses the transaction-scoped client.
 - Brute-force protection uses PostgreSQL transaction-scoped advisory locks via `pg_advisory_xact_lock(hashtext(...))`. This is PostgreSQL-specific behavior that must be tested through Hyperdrive; replacing it with a non-atomic in-memory limiter would weaken login protection.
 - Payment service code imports `randomUUID` from `node:crypto` and performs database writes around external provider calls. Worker compatibility must be assessed separately from database changes, and payment operations must not be moved into long-lived database transactions around network requests.
@@ -114,9 +114,7 @@ This review remains source-only. It does not establish runtime compatibility, an
 
 ### Confirmed nested-client transaction escape
 
-The notification helper review confirms a concrete issue: `shouldSendNotification()` imports and queries the module-global Prisma singleton directly. It is called from inside the leaderboard reset transaction before the notification record is created. Consequently, that preference lookup currently runs outside the surrounding transaction client. This is already a transaction-boundary inconsistency and becomes a migration hazard if the global singleton is replaced with request-scoped clients.
-
-Implementation requirement: introduce a transaction-aware notification preference helper that accepts a Prisma transaction client (or read the preference before opening the transaction). Keep the existing non-transactional helper for other callers if needed. Do not make nested service helpers silently obtain a second request client when the caller already owns a transaction.
+The notification helper's current implementation has been corrected: `shouldSendNotification()` accepts either the normal Prisma client or a Prisma transaction client, and both the leaderboard reset and internal payment settlement pass their active `tx` client. This removes the previously identified nested-global-client escape for those two transactional call sites. Preserve this explicit transaction-client propagation during the provider migration; audit any additional call sites before changing the default.
 
 ## NextAuth v4 request-context assessment
 
