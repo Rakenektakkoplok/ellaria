@@ -8,7 +8,6 @@ import { uploadToCloudinary } from '@/lib/storage/Cloudinary'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { Role } from '@prisma/client'
 import { z } from 'zod'
-import { randomUUID } from 'crypto'
 
 const uploadSchema = z.object({
   file: z.string().min(1),
@@ -532,8 +531,8 @@ export async function POST(req: Request) {
 
     const storageKey =
       data.folder === 'chapters'
-        ? `chapters/${user.id}/${data.chapterId}/${randomUUID()}.${fileExt}`
-        : `${data.folder}/${user.id}-${randomUUID()}.${fileExt}`
+        ? `chapters/${user.id}/${data.chapterId}/${crypto.randomUUID()}.${fileExt}`
+        : `${data.folder}/${user.id}-${crypto.randomUUID()}.${fileExt}`
 
     const url = await getStorageProvider().upload(
       storageKey,
