@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
@@ -25,8 +25,8 @@ const contentSchema = z.object({
   ),
 })
 
-async function getAccess(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getAccess(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -37,7 +37,7 @@ async function getAccess(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = Array.from(
@@ -60,9 +60,10 @@ async function getAccess(userId: string) {
 async function getChapter(
   chapterId: string,
   userId: string,
-  admin: boolean
+  admin: boolean,
+  db: import('@prisma/client').PrismaClient
 ) {
-  return prisma.chapter.findFirst({
+  return db.chapter.findFirst({
     where: {
       id: chapterId,
       ...(admin
@@ -95,10 +96,11 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -107,7 +109,7 @@ export async function GET(
       )
     }
 
-    const access = await getAccess(session.user.id)
+    const access = await getAccess(session.user.id, db)
 
     if (!access?.allowed) {
       return privateJson(
@@ -119,7 +121,8 @@ export async function GET(
     const chapter = await getChapter(
       routeParams.chapterId,
       session.user.id,
-      access.admin
+      access.admin,
+      db,
     )
 
     if (!chapter) {
@@ -165,16 +168,18 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PUT(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -183,7 +188,7 @@ export async function PUT(
       )
     }
 
-    const access = await getAccess(session.user.id)
+    const access = await getAccess(session.user.id, db)
 
     if (!access?.allowed) {
       return privateJson(
@@ -195,7 +200,8 @@ export async function PUT(
     const chapter = await getChapter(
       routeParams.chapterId,
       session.user.id,
-      access.admin
+      access.admin,
+      db,
     )
 
     if (!chapter) {
@@ -252,7 +258,7 @@ export async function PUT(
       ? trimmedContent.split(/\s+/u).length
       : 0
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -368,4 +374,5 @@ export async function PUT(
       { status: 500 }
     )
   }
+  })
 }
