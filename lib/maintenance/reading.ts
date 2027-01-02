@@ -1,5 +1,5 @@
-
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 
 export const READING_MAINTENANCE_KEY = 'reading_maintenance'
 
@@ -17,9 +17,11 @@ const DEFAULT_SETTINGS: ReadingMaintenanceSettings = {
   updatedAt: null,
 }
 
-export async function getReadingMaintenance(): Promise<ReadingMaintenanceSettings> {
+export async function getReadingMaintenance(
+  db: PrismaClient = prisma
+): Promise<ReadingMaintenanceSettings> {
   try {
-    const setting = await prisma.siteSetting.findUnique({
+    const setting = await db.siteSetting.findUnique({
       where: { key: READING_MAINTENANCE_KEY },
       select: { value: true, updatedAt: true },
     })
@@ -55,4 +57,3 @@ export async function getReadingMaintenance(): Promise<ReadingMaintenanceSetting
     throw new Error('Gagal memeriksa status pemeliharaan pembacaan.')
   }
 }
-      
