@@ -93,6 +93,30 @@ This is a compatibility decision for the current stack, not a universal recommen
 - Keep Vercel's warm Node client separate and do not close it after every request.
 - All routes and indirect service calls must receive the correct runtime client; transaction callbacks must pass their transaction client to nested helpers.
 
+### ESM and repository-config migration gate (verified 2027-01-02)
+
+Prisma ORM 7 is ESM-first and its upgrade guide requires the application package to declare `"type": "module"`. Ellaria currently has no package-level module type and contains CommonJS configuration files:
+
+- `next.config.js` uses `require()` and `module.exports`.
+- `postcss.config.js` uses `module.exports`.
+- `scripts/deploy-migrations.cjs` is already explicitly CommonJS and can remain `.cjs`.
+- TypeScript already uses `module: "esnext"` and `moduleResolution: "bundler"`, so the main TypeScript compiler mode is already aligned with the ESM direction.
+
+Do not add `"type": "module"` by itself. Before the Prisma 7 package upgrade, convert the Next.js and PostCSS configs to supported ESM config formats (or another explicitly supported CommonJS format), review every remaining `.js` config/script that relies on CommonJS globals, and preserve the migration guard's execution semantics. Verify that Next.js 15.5.31 and OpenNext 1.21.2 accept the selected config filenames before changing them.
+
+Prisma 7.10.1 is the current stable patch surfaced by the package metadata at this checkpoint. The coordinated package set must be:
+- `prisma@7.10.1`
+- `@prisma/client@7.10.1`
+- `@prisma/adapter-pg@7.10.1`
+- `pg` pinned to a verified release at or above Hyperdrive's 8.16.3 minimum
+- `@types/pg` as a development dependency if required by the resolved driver typings
+
+No dependency has been upgraded yet. This gate is intentionally ahead of code changes because changing package module semantics without converting config files would break the existing Next.js/PostCSS configuration. Keep the existing migration script's Vercel-production-only guard and do not execute migrations during this work.
+
+References:
+- https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
+- https://www.npmjs.com/package/@prisma/adapter-pg
+
 ### 2. Runtime-specific database provider
 
 The current exported singleton cannot simply be replaced by a Cloudflare request-context client. Hundreds of route/service paths rely on the existing import, and some own interactive transactions.
