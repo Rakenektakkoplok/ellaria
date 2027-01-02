@@ -68,7 +68,7 @@ async function rateLimitFromRedisRest(
   }
   if (!isWorker) return null
 
-  const url = process.env.REDIS_REST_URL?.replace(/\\/+$/, '')
+  const url = process.env.REDIS_REST_URL?.replace(/\/+$/, '')
   const token = process.env.REDIS_REST_TOKEN
   if (!url || !token) return null
 
