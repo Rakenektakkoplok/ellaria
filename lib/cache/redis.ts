@@ -1,40 +1,67 @@
-import Redis from 'ioredis'
+import type Redis from 'ioredis'
 
-let redis: Redis | null = null
+let redisPromise: Promise<Redis | null> | null = null
 
-if (process.env.REDIS_URL) {
-  redis = new Redis(process.env.REDIS_URL)
+/**
+ * Redis is an optional cache, never a correctness dependency. Load the Node
+ * TCP client only when a cache operation actually needs it; importing this
+ * module must not open a socket during Next.js/Worker module initialization.
+ */
+async function getRedis(): Promise<Redis | null> {
+  if (!process.env.REDIS_URL) return null
+
+  if (!redisPromise) {
+    redisPromise = import('ioredis')
+      .then(({ default: RedisClient }) => {
+        const client = new RedisClient(process.env.REDIS_URL!, {
+          lazyConnect: true,
+          enableOfflineQueue: false,
+          maxRetriesPerRequest: 1,
+          retryStrategy: () => null,
+        })
+        return client.connect().then(() => client).catch(() => {
+          client.disconnect()
+          return null
+        })
+      })
+      .catch(() => null)
+  }
+
+  return redisPromise
 }
 
 export class CacheService {
   static async get(key: string): Promise<string | null> {
-    if (!redis) return null
+    const client = await getRedis()
+    if (!client) return null
     try {
-      return await redis.get(key)
+      return await client.get(key)
     } catch {
       return null
     }
   }
 
   static async set(key: string, value: string, ttl?: number): Promise<void> {
-    if (!redis) return
+    const client = await getRedis()
+    if (!client) return
     try {
       if (ttl) {
-        await redis.setex(key, ttl, value)
+        await client.setex(key, ttl, value)
       } else {
-        await redis.set(key, value)
+        await client.set(key, value)
       }
     } catch {
-      // Ignore cache errors
+      // Ignore cache errors; Redis is not a source of truth.
     }
   }
 
   static async delete(key: string): Promise<void> {
-    if (!redis) return
+    const client = await getRedis()
+    if (!client) return
     try {
-      await redis.del(key)
+      await client.del(key)
     } catch {
-      // Ignore cache errors
+      // Ignore cache errors; Redis is not a source of truth.
     }
   }
 
@@ -48,17 +75,12 @@ export class CacheService {
       try {
         return JSON.parse(cached)
       } catch {
-        // If parsing fails, ignore cache
+        // If parsing fails, ignore the cache and refresh from the source.
       }
     }
 
     const data = await fetchFn()
-    try {
-      await this.set(key, JSON.stringify(data), ttl)
-    } catch {
-      // Ignore cache errors
-    }
-
+    await this.set(key, JSON.stringify(data), ttl)
     return data
   }
 }
