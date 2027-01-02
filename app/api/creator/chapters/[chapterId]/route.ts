@@ -12,6 +12,7 @@ type Context = { params: Promise<{ chapterId: string }> }
 
 export async function DELETE(_req: Request, { params }: Context) {
   return withRuntimePrisma(async (db) => {
+  return withRuntimePrisma(async (db) => {
   try {
     const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
@@ -205,5 +206,6 @@ export async function DELETE(_req: Request, { params }: Context) {
     console.error('CREATOR_CHAPTER_DELETE_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal menghapus chapter.' }, { status: 500 })
   }
+  })
   })
 }
