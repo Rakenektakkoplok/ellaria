@@ -42,7 +42,7 @@ export async function canAccessChapterDiscussion(
   chapterId: string,
   userId?: string,
   roles: string[] = [],
-  db: PrismaClient = prisma
+  db: PrismaClient | Prisma.TransactionClient = prisma
 ) {
   const chapter = await db.chapter.findUnique({
     where: { id: chapterId },
