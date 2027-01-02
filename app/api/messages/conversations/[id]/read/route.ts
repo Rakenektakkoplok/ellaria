@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 
 export const dynamic = 'force-dynamic'
@@ -30,7 +31,8 @@ function jsonResponse(
 
 async function getConversationAccess(
   conversationId: string,
-  userId: string
+  userId: string,
+  db: PrismaClient
 ) {
   const [conversation, ownParticipant] = await Promise.all([
     db.conversation.findUnique({
@@ -102,7 +104,8 @@ export async function GET(_req: Request, { params }: Context) {
 
     const access = await getConversationAccess(
       conversationId,
-      session.user.id
+      session.user.id,
+      db
     )
 
     if (!access) {
@@ -189,7 +192,8 @@ export async function POST(_req: Request, { params }: Context) {
 
     const access = await getConversationAccess(
       conversationId,
-      userId
+      userId,
+      db
     )
 
     if (!access) {
