@@ -2,7 +2,7 @@
 
 Date: 2027-01-02  
 Branch: `feature/cloudflare-workers-compat`  
-Audited source head: `8f11ce0ee7474f8c311786d50d60d173afe9e6a8`
+Audited source head: `de096fa14648e550eea022a1eae30760d18e35c9`
 
 ## Scope and safety
 
