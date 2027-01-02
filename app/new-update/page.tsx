@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export default async function NewUpdatePage() {
-  const chapters = await prisma.chapter.findMany({
+  return withRuntimePrisma(async (db) => {
+  const chapters = await db.chapter.findMany({
     where: {
       isPublished: true,
       series: { published: true, is18Plus: false, OR: [{ releaseAt: null }, { releaseAt: { lte: new Date() } }] },
@@ -81,4 +82,5 @@ export default async function NewUpdatePage() {
       </div>
     </main>
   )
+  })
 }
