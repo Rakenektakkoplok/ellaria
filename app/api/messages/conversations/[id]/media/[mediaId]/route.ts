@@ -48,7 +48,7 @@ export async function GET(
 
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
     }
     const conversationId = routeParams.id
