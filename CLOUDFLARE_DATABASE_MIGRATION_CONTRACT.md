@@ -1,6 +1,6 @@
 # Cloudflare Database Migration Contract
 
-Status: Prisma 7 package/config migration and a request-scoped Hyperdrive client helper are committed; the helper is now wired into seven public read/tracking API handlers; authenticated routes, auth, server-rendered modules, metadata, server actions, and background jobs remain unmigrated.
+Status: Prisma 7 package/config migration and a request-scoped Hyperdrive client helper are committed; multiple public and authenticated API handlers now use the runtime provider, including protected storage authorization checks. Full API, server-rendered, metadata, server-action, background-job, and Worker service compatibility migration remains incomplete.
 
 Target branch: `feature/cloudflare-workers-compat`
 
@@ -352,3 +352,12 @@ Post mention notification fan-out now receives the same request-scoped client. T
 ## Post interaction API migration (2027-01-02)
 
 The runtime-aware inventory is now 75 of 169 API route files. Post comment trees, post likes, post bookmarks, and post sharing now use the request-scoped client. Post visibility/block/follow access checks use the same client, and share notification preferences are checked through that client as well.
+
+## Protected storage route migration checkpoint (2027-01-02)
+
+- `app/api/storage/[...key]/route.ts` no longer imports the Vercel Prisma singleton.
+- The route now runs its user, chapter-image, entitlement, and wait-unlock reads through `withRuntimePrisma`.
+- NextAuth session construction for this route uses `createAuthOptions(db)`, and active-user validation receives the same runtime client.
+- Existing proof ownership, role checks, unpublished chapter rules, premium entitlement checks, private no-store response headers, and watermark invocation remain in place.
+- This does **not** establish full Worker storage compatibility: the storage provider still uses environment-selected S3 clients, and chapter watermarking still imports native `sharp`. Those are separate blockers and must not be bypassed or weakened.
+- No storage objects, bindings, secrets, database records, migrations, builds, tests, previews, or deployments were changed or run.
