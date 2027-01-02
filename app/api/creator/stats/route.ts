@@ -1,12 +1,12 @@
 
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       isBanned: true,
@@ -15,7 +15,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   return Array.from(
@@ -27,8 +27,9 @@ async function getCurrentUserRoles(userId: string) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -77,20 +78,20 @@ export async function GET() {
       totalBookmarks,
       creatorProfile,
     ] = await Promise.all([
-      prisma.series.count({
+      db.series.count({
         where: managedSeriesWhere,
       }),
-      prisma.chapter.count({
+      db.chapter.count({
         where: { series: managedSeriesWhere },
       }),
-      prisma.series.aggregate({
+      db.series.aggregate({
         where: managedSeriesWhere,
         _sum: { views: true },
       }),
-      prisma.bookmark.count({
+      db.bookmark.count({
         where: { series: managedSeriesWhere },
       }),
-      prisma.creatorProfile.findUnique({
+      db.creatorProfile.findUnique({
         where: { userId },
         select: { id: true },
       }),
@@ -112,7 +113,7 @@ export async function GET() {
         pendingEarnings,
         reversedEarnings,
       ] = await Promise.all([
-        prisma.creatorEarning.aggregate({
+        db.creatorEarning.aggregate({
           where: {
             creatorProfileId: creatorProfile.id,
           },
@@ -122,21 +123,21 @@ export async function GET() {
             creatorCoins: true,
           },
         }),
-        prisma.creatorEarning.aggregate({
+        db.creatorEarning.aggregate({
           where: {
             creatorProfileId: creatorProfile.id,
             status: 'AVAILABLE',
           },
           _sum: { creatorCoins: true },
         }),
-        prisma.creatorEarning.aggregate({
+        db.creatorEarning.aggregate({
           where: {
             creatorProfileId: creatorProfile.id,
             status: 'PENDING',
           },
           _sum: { creatorCoins: true },
         }),
-        prisma.creatorEarning.aggregate({
+        db.creatorEarning.aggregate({
           where: {
             creatorProfileId: creatorProfile.id,
             status: 'REVERSED',
@@ -183,5 +184,6 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
     
