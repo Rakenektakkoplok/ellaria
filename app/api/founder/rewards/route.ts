@@ -2,25 +2,24 @@ import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-async function requireFounder() {
-  const session = await getServerSession(authOptions)
+async function requireFounder(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) {
     return { ok: false as const, status: 401, message: 'Silakan login terlebih dahulu.' }
   }
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) {
     return { ok: false as const, status: 403, message: 'Akses ditolak.' }
   }
@@ -86,17 +85,18 @@ function fail(message: string, status = 400) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
 
     const [missions, dailyRewards, inventoryItems, avatarFrames, titles, profileBanners] = await Promise.all([
-      prisma.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
-      prisma.dailyReward.findMany({ orderBy: [{ day: 'asc' }, { createdAt: 'asc' }] }),
-      prisma.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, price: true, isAvailable: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
-      prisma.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
-      prisma.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
-      prisma.profileBanner.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
+      db.mission.findMany({ orderBy: [{ type: 'asc' }, { createdAt: 'desc' }] }),
+      db.dailyReward.findMany({ orderBy: [{ day: 'asc' }, { createdAt: 'asc' }] }),
+      db.inventoryItem.findMany({ select: { id: true, name: true, description: true, type: true, price: true, isAvailable: true, isTransferable: true }, orderBy: { name: 'asc' }, take: 200 }),
+      db.avatarFrame.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
+      db.title.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
+      db.profileBanner.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
     ])
 
     return NextResponse.json(
@@ -107,11 +107,13 @@ export async function GET() {
     console.error('FOUNDER_REWARDS_GET_ERROR:', error)
     return fail('Gagal memuat pengaturan hadiah.', 500)
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
 
     let body: unknown
@@ -128,7 +130,7 @@ export async function POST(req: Request) {
       const parsed = inventoryItemSchema.safeParse(input.data)
       if (!parsed.success) return fail(parsed.error.issues[0]?.message || 'Data item tidak valid.')
       const data = parsed.data
-      const item = await prisma.$transaction(async (tx) => {
+      const item = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.inventoryItem.create({ data: {
           name: data.name,
@@ -154,17 +156,17 @@ export async function POST(req: Request) {
 
       const data = parsed.data
       if (data.rewardItem) {
-        const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
+        const item = await db.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
       const [frame, title, banner] = await Promise.all([
-        data.rewardFrame ? prisma.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
-        data.rewardTitle ? prisma.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
-        data.rewardBanner ? prisma.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
+        data.rewardFrame ? db.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
+        data.rewardTitle ? db.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
+        data.rewardBanner ? db.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
       ])
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
-      const mission = await prisma.$transaction(async (tx) => {
+      const mission = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const created = await tx.mission.create({
           data: {
@@ -202,16 +204,16 @@ export async function POST(req: Request) {
 
       const data = parsed.data
       if (data.item) {
-        const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
+        const item = await db.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
       const [frame, title, banner] = await Promise.all([
-        data.frame ? prisma.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
-        data.title ? prisma.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
-        data.banner ? prisma.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
+        data.frame ? db.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
+        data.title ? db.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
+        data.banner ? db.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
-      const reward = await prisma.$transaction(async (tx) => {
+      const reward = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const matchingRewards = await tx.dailyReward.findMany({
           where: { day: data.day },
@@ -254,11 +256,13 @@ export async function POST(req: Request) {
     console.error('FOUNDER_REWARDS_POST_ERROR:', error)
     return fail('Gagal menyimpan pengaturan hadiah.', 500)
   }
+  })
 }
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
     if (!auth.ok) return fail(auth.message, auth.status)
 
     let body: unknown
@@ -276,7 +280,7 @@ export async function PATCH(req: Request) {
       const parsed = inventoryItemSchema.safeParse(input.data)
       if (!id.success || !parsed.success) return fail('Data perubahan item tidak valid.')
       const data = parsed.data
-      const item = await prisma.$transaction(async (tx) => {
+      const item = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const updated = await tx.inventoryItem.update({ where: { id: id.data }, data: {
           name: data.name, description: data.description || null, type: data.type,
@@ -297,17 +301,17 @@ export async function PATCH(req: Request) {
 
       const data = parsed.data
       if (data.rewardItem) {
-        const item = await prisma.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
+        const item = await db.inventoryItem.findUnique({ where: { id: data.rewardItem }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
       const [frame, title, banner] = await Promise.all([
-        data.rewardFrame ? prisma.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
-        data.rewardTitle ? prisma.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
-        data.rewardBanner ? prisma.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
+        data.rewardFrame ? db.avatarFrame.findUnique({ where: { id: data.rewardFrame }, select: { id: true } }) : null,
+        data.rewardTitle ? db.title.findUnique({ where: { id: data.rewardTitle }, select: { id: true } }) : null,
+        data.rewardBanner ? db.profileBanner.findUnique({ where: { id: data.rewardBanner }, select: { id: true } }) : null,
       ])
       if ((data.rewardFrame && !frame) || (data.rewardTitle && !title) || (data.rewardBanner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
 
-      const mission = await prisma.$transaction(async (tx) => {
+      const mission = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const saved = await tx.mission.update({
           where: { id: id.data },
@@ -347,16 +351,16 @@ export async function PATCH(req: Request) {
 
       const data = parsed.data
       if (data.item) {
-        const item = await prisma.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
+        const item = await db.inventoryItem.findUnique({ where: { id: data.item }, select: { id: true } })
         if (!item) return fail('Item hadiah tidak ditemukan.')
       }
       const [frame, title, banner] = await Promise.all([
-        data.frame ? prisma.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
-        data.title ? prisma.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
-        data.banner ? prisma.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
+        data.frame ? db.avatarFrame.findUnique({ where: { id: data.frame }, select: { id: true } }) : null,
+        data.title ? db.title.findUnique({ where: { id: data.title }, select: { id: true } }) : null,
+        data.banner ? db.profileBanner.findUnique({ where: { id: data.banner }, select: { id: true } }) : null,
       ])
       if ((data.frame && !frame) || (data.title && !title) || (data.banner && !banner)) return fail('Kosmetik hadiah tidak ditemukan.')
-      const reward = await prisma.$transaction(async (tx) => {
+      const reward = await db.$transaction(async (tx) => {
         await assertFounderInTransaction(tx, auth.userId)
         const duplicateDay = await tx.dailyReward.findFirst({
           where: {
@@ -400,4 +404,5 @@ export async function PATCH(req: Request) {
     console.error('FOUNDER_REWARDS_PATCH_ERROR:', error)
     return fail('Gagal memperbarui pengaturan hadiah.', 500)
   }
+  })
 }
