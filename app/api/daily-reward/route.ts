@@ -1,9 +1,10 @@
 
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { WalletService } from '@/lib/coins/wallet.service'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
@@ -50,7 +51,7 @@ function getPreviousDate(date: Date): Date {
 async function getStreak(
   userId: string,
   referenceDate: Date,
-  client: typeof prisma | Prisma.TransactionClient = prisma
+  client: PrismaClient | Prisma.TransactionClient
 ): Promise<number> {
   const claims = await client.userDailyReward.findMany({
     where: {
@@ -91,8 +92,8 @@ async function getStreak(
   return streak + 1
 }
 
-async function getUserTimezone(userId: string): Promise<string> {
-  const user = await prisma.user.findUnique({
+async function getUserTimezone(userId: string, db: PrismaClient): Promise<string> {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { timezone: true },
   })
@@ -107,19 +108,20 @@ function isUniqueConstraintError(error: unknown): boolean {
   )
 }
 
-async function getRewardDetails(reward: { item: string | null; frame: string | null; title: string | null; banner: string | null }) {
+async function getRewardDetails(reward: { item: string | null; frame: string | null; title: string | null; banner: string | null }, db: PrismaClient | Prisma.TransactionClient) {
   const [item, frame, title, banner] = await Promise.all([
-    reward.item ? prisma.inventoryItem.findUnique({ where: { id: reward.item }, select: { name: true } }) : null,
-    reward.frame ? prisma.avatarFrame.findUnique({ where: { id: reward.frame }, select: { name: true } }) : null,
-    reward.title ? prisma.title.findUnique({ where: { id: reward.title }, select: { name: true } }) : null,
-    reward.banner ? prisma.profileBanner.findUnique({ where: { id: reward.banner }, select: { name: true } }) : null,
+    reward.item ? db.inventoryItem.findUnique({ where: { id: reward.item }, select: { name: true } }) : null,
+    reward.frame ? db.avatarFrame.findUnique({ where: { id: reward.frame }, select: { name: true } }) : null,
+    reward.title ? db.title.findUnique({ where: { id: reward.title }, select: { name: true } }) : null,
+    reward.banner ? db.profileBanner.findUnique({ where: { id: reward.banner }, select: { name: true } }) : null,
   ])
   return { item: item?.name ?? null, frame: frame?.name ?? null, title: title?.name ?? null, banner: banner?.name ?? null }
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -128,17 +130,17 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
       )
     }
 
-    const timezone = await getUserTimezone(session.user.id)
+    const timezone = await getUserTimezone(session.user.id, db)
     const today = getLocalClaimDate(timezone)
 
-    const existingClaim = await prisma.userDailyReward.findUnique({
+    const existingClaim = await db.userDailyReward.findUnique({
       where: {
         userId_claimDate: {
           userId: session.user.id,
@@ -152,24 +154,24 @@ export async function GET() {
 
     if (existingClaim) {
       // Include today's claim when calculating the current streak.
-      const streak = await getStreak(session.user.id, today)
+      const streak = await getStreak(session.user.id, today, db)
 
       return privateJson({
         success: true,
         data: {
           claimed: true,
           reward: existingClaim.reward,
-          rewardDetails: await getRewardDetails(existingClaim.reward),
+          rewardDetails: await getRewardDetails(existingClaim.reward, db),
           claimedAt: existingClaim.claimedAt,
           streak,
         },
       })
     }
 
-    const streak = await getStreak(session.user.id, today)
+    const streak = await getStreak(session.user.id, today, db)
     const day = ((streak - 1) % 7) + 1
 
-    const reward = await prisma.dailyReward.findFirst({
+    const reward = await db.dailyReward.findFirst({
       where: { day },
       orderBy: { createdAt: 'asc' },
     })
@@ -181,7 +183,7 @@ export async function GET() {
         streak,
         day,
         reward,
-        rewardDetails: reward ? await getRewardDetails(reward) : null,
+        rewardDetails: reward ? await getRewardDetails(reward, db) : null,
       },
     })
   } catch (error) {
@@ -192,11 +194,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -205,17 +209,17 @@ export async function POST() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
       )
     }
 
-    const timezone = await getUserTimezone(session.user.id)
+    const timezone = await getUserTimezone(session.user.id, db)
     const today = getLocalClaimDate(timezone)
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const account = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { isBanned: true },
@@ -322,13 +326,10 @@ export async function POST() {
 
     // Notification failure must not undo a successful reward claim.
     try {
-      const shouldNotify = await shouldSendNotification(
-        session.user.id,
-        'DAILY_REWARD'
-      )
+      const shouldNotify = await shouldSendNotification(session.user.id, 'DAILY_REWARD', new Date(), db)
 
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: session.user.id,
             type: 'DAILY_REWARD',
@@ -352,7 +353,7 @@ export async function POST() {
       data: {
         claimed: true,
         reward: result.reward,
-        rewardDetails: await getRewardDetails(result.reward),
+        rewardDetails: await getRewardDetails(result.reward, db),
         streak: result.streak,
         day: result.day,
       },
@@ -403,4 +404,5 @@ export async function POST() {
       { status: 500 }
     )
   }
+  })
 }
