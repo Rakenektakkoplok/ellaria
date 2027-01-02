@@ -1,11 +1,11 @@
 
 import Link from 'next/link'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export default async function TrendingPage() {
-  const series = await prisma.series.findMany({
+  const series = await withRuntimePrisma((db) => db.series.findMany({
     where: {
       published: true,
       is18Plus: false,
@@ -25,7 +25,7 @@ export default async function TrendingPage() {
       description: true,
       readingCount: true,
     },
-  })
+  }))
 
   return (
     <main className="ellaria-home-redesign min-h-screen bg-[#DFE6E9] px-3 py-5 text-[#34496f] sm:px-5">
