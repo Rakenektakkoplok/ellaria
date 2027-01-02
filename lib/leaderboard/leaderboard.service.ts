@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db/prisma'
 import { addDays } from 'date-fns'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -100,7 +100,7 @@ export class LeaderboardService {
     })
   }
 
-  static async getLeaderboard(category: string, limit = 20, db: PrismaClient = prisma) {
+  static async getLeaderboard(category: string, limit = 20, db: PrismaClient | Prisma.TransactionClient = prisma) {
     const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.floor(limit), 1), 1000) : 20
     const weekAgo = new Date(Date.now() - WEEK_MS)
     let scores: ScoreMap = new Map()
