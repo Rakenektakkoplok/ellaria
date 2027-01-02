@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getCoinBalance } from '@/lib/coins/wallet.service'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -28,7 +29,7 @@ export async function GET() {
     }
 
     const [items, frames, titles, banners, bannerEffects, chatBubbles, balance] = await Promise.all([
-      prisma.userInventory.findMany({
+      db.userInventory.findMany({
         where: { userId },
         select: {
           id: true,
@@ -49,7 +50,7 @@ export async function GET() {
         orderBy: { acquiredAt: 'desc' },
         take: 100,
       }),
-      prisma.userAvatarFrame.findMany({
+      db.userAvatarFrame.findMany({
         where: { userId },
         select: {
           id: true,
@@ -69,7 +70,7 @@ export async function GET() {
         orderBy: { awardedAt: 'desc' },
         take: 100,
       }),
-      prisma.userTitle.findMany({
+      db.userTitle.findMany({
         where: { userId },
         select: {
           id: true,
@@ -88,13 +89,13 @@ export async function GET() {
         orderBy: { awardedAt: 'desc' },
         take: 100,
       }),
-      prisma.userProfileBanner.findMany({
+      db.userProfileBanner.findMany({
         where: { userId },
         select: { id: true, bannerId: true, isActive: true, awardedAt: true, banner: { select: { id: true, name: true, image: true, description: true } } },
         orderBy: { awardedAt: 'desc' }, take: 100,
       }),
-      prisma.userBannerEffect.findMany({ where: { userId }, select: { id: true, effectId: true, isActive: true, awardedAt: true, effect: { select: { id: true, name: true, description: true, style: true } } }, orderBy: { awardedAt: 'desc' }, take: 100 }),
-      prisma.userChatBubble.findMany({ where: { userId }, select: { id: true, bubbleId: true, isActive: true, awardedAt: true, bubble: { select: { id: true, name: true, description: true, style: true } } }, orderBy: { awardedAt: 'desc' }, take: 100 }),
+      db.userBannerEffect.findMany({ where: { userId }, select: { id: true, effectId: true, isActive: true, awardedAt: true, effect: { select: { id: true, name: true, description: true, style: true } } }, orderBy: { awardedAt: 'desc' }, take: 100 }),
+      db.userChatBubble.findMany({ where: { userId }, select: { id: true, bubbleId: true, isActive: true, awardedAt: true, bubble: { select: { id: true, name: true, description: true, style: true } } }, orderBy: { awardedAt: 'desc' }, take: 100 }),
       getCoinBalance(userId),
     ])
     return NextResponse.json(
@@ -111,4 +112,5 @@ export async function GET() {
       { status: 500, headers: { 'Cache-Control': 'no-store' } }
     )
   }
+  })
 }
