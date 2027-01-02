@@ -436,7 +436,7 @@ export async function POST(req: Request, { params }: Context) {
         conversationId,
         senderId: userId,
         messageId: message.id,
-      })
+      }, db)
 
       if (streak.streakUpdated) {
         await publishConversationEvent(
