@@ -59,3 +59,12 @@ The OpenNext guide documents that the Prisma 7 `prisma-client` generator's WASM 
 - Prisma ORM 7 generator reference: https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
 - Cloudflare Hyperdrive PostgreSQL driver requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
 - OpenNext bindings and request/static context: https://opennext.js.org/cloudflare/bindings
+
+
+## Additional upgrade gate: ESM configuration (2027-01-02)
+
+Prisma ORM 7.10.1 is ESM-first. Its upgrade guide requires `"type": "module"` in the package manifest. Ellaria's current `next.config.js` and `postcss.config.js` are CommonJS, while `scripts/deploy-migrations.cjs` is explicitly CommonJS and can remain so.
+
+Therefore the package upgrade must not be performed independently. First convert and verify the Next.js/PostCSS config formats supported by the pinned Next.js 15.5.31 toolchain, audit other CommonJS `.js` files, then update the coordinated Prisma package set. The TypeScript config already uses `module: "esnext"` and `moduleResolution: "bundler"`.
+
+The exact Prisma package target identified at this checkpoint is 7.10.1 for `prisma`, `@prisma/client`, and `@prisma/adapter-pg`. The `pg` version must be pinned at or above Hyperdrive's documented 8.16.3 minimum. No dependencies or module semantics have been changed in this commit.
