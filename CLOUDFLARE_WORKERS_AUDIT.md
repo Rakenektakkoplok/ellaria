@@ -166,3 +166,56 @@ This is a dependency-selection gate, not a reason to upgrade Prisma across the a
 ### Updated implementation boundary
 
 No Prisma schema, package dependency, lockfile, database provider, auth handler, migration, or runtime code was changed during this review. The safe next implementation unit is still a complete database-provider migration plan and a full call-site map, not a one-file adapter patch.
+
+
+## Runtime integration source review (2027-01-02)
+
+The following implementation details were confirmed by re-reading the current branch files. These are source findings, not runtime test results.
+
+### Redis
+
+`lib/cache/redis.ts` imports `ioredis` and constructs `new Redis(process.env.REDIS_URL)` at module evaluation whenever the variable is present. Cache methods swallow Redis errors and fall back to uncached behavior, but that does not prevent the module import or connection initialization from affecting Worker startup.
+
+Implementation requirement: do not assume that `ioredis` is supported in Workers merely because Node.js compatibility is enabled. Verify the chosen Redis service's supported protocol/client and connection lifecycle. If the Worker runtime cannot support the current client, isolate the cache behind a Worker-compatible HTTP/REST implementation while preserving the existing no-cache fallback and Vercel behavior.
+
+### Image processing
+
+`lib/image/optimizer.ts` statically imports `sharp` and uses it for resize, format conversion, metadata, and image validation. This is a native Node image-processing dependency and is a high-confidence Worker incompatibility risk. It is imported at module load, so even code paths that do not call optimization may be affected if the module is included in a Worker bundle.
+
+Implementation requirement: identify every call site and route before choosing a replacement. Keep the existing Sharp implementation available to Vercel if needed; use a Worker-compatible image service/API or a compatible WebAssembly implementation for Cloudflare. Preserve format, resize, quality, and metadata behavior rather than silently bypassing image processing.
+
+### Ably realtime
+
+`lib/realtime/ably.ts` imports `@ably/pubsub-server`, lazily creates one module-level client from `ABLY_API_KEY`, and publishes through a private conversation channel. The key is read when the client is first requested, not during module import. This avoids eager network connection at import time, but does not establish that the package's transport, crypto dependencies, or cached client lifecycle are compatible with Workers.
+
+Implementation requirement: validate package support and a real isolated publish/subscribe flow. Do not expose the server API key to browser code. Preserve the existing private channel naming and server-side authorization model.
+
+### Storage provider
+
+`lib/storage/provider.ts` lazily caches one provider selected from `process.env.STORAGE_PROVIDER`. It deliberately rejects local filesystem storage in production/serverless environments and supports R2 or B2. This is safer than silently writing uploads to an ephemeral Worker filesystem, but the provider's process-environment configuration and SDK clients still need Worker-specific validation.
+
+Implementation requirement: resolve Cloudflare bindings/configuration from the runtime context where required, rather than assuming every binding is represented by a build-time process environment variable. Validate R2 and B2 independently; do not change the active storage backend or migrate existing objects during compatibility work.
+
+### Middleware and authentication route
+
+The current `middleware.ts` wraps NextAuth v4's `withAuth`, reads JWT claims, and applies the maintenance gate. It does not directly query Prisma in the middleware body. The NextAuth route still creates one module-level `NextAuth(authOptions)` handler for GET and POST, while the imported auth options retain the global Prisma dependencies described above.
+
+Implementation requirement: check the exact OpenNext/Workers middleware support for this Next.js version and adapter configuration. Even if middleware itself runs successfully, this does not solve the database calls made by Credentials authorization and the JWT callback.
+
+### Migration guard
+
+The current `scripts/deploy-migrations.cjs` explicitly exits successfully outside Vercel. On Vercel, it skips Preview, refuses unknown environments, and only runs `prisma migrate deploy` in Production after requiring `DATABASE_URL_UNPOOLED` or the legacy `DIRECT_URL`. This behavior is a production safety boundary and must not be broadened to Cloudflare builds as a shortcut.
+
+### Runtime risk disposition
+
+| Area | Confirmed source behavior | Current disposition |
+|---|---|---|
+| Redis | ioredis connection created during module evaluation when configured | Worker compatibility and lifecycle unverified; possible startup blocker |
+| Sharp | Native image package statically imported by optimizer | High-confidence incompatibility risk; requires alternate Cloudflare path |
+| Ably | Server client lazily cached in module scope | Package/runtime transport unverified |
+| R2/B2 | Provider lazily selected and cached; local storage rejected in production | Validate bindings, SDK, and upload/download flows independently |
+| NextAuth middleware | JWT-based withAuth wrapper and maintenance gate | Middleware support must be verified separately |
+| NextAuth route | Module-level GET/POST handler uses shared auth options | Must be redesigned/tested with request-aware DB access |
+| Migrations | Runs only on Vercel Production; skips other environments | Preserve unchanged |
+
+No code, dependency, environment variable, binding, database, migration, storage object, or deployment setting was changed as part of this review.
