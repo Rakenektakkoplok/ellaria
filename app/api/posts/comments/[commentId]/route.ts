@@ -198,7 +198,8 @@ export async function PATCH(req: Request, { params }: Context) {
 
     const result = await getOwnedComment(
       routeParams.commentId,
-      session.user.id
+      session.user.id,
+      db,
     )
 
     if (!result.ok) {
@@ -317,7 +318,8 @@ export async function DELETE(req: Request, { params }: Context) {
 
     const result = await getOwnedComment(
       routeParams.commentId,
-      session.user.id
+      session.user.id,
+      db,
     )
 
     if (!result.ok) {
