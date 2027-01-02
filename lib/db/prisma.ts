@@ -11,7 +11,22 @@ const globalForPrisma = globalThis as unknown as {
  * here rather than through Prisma-specific URL query parameters.
  */
 function getRuntimeDatabaseUrl() {
-  return process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.DIRECT_URL
+  const connectionString =
+    process.env.DATABASE_URL ??
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.DIRECT_URL
+  if (!connectionString) return undefined
+
+  try {
+    const url = new URL(connectionString)
+    // These are Prisma URL options, not node-postgres connection parameters.
+    url.searchParams.delete('connection_limit')
+    url.searchParams.delete('pool_timeout')
+    url.searchParams.delete('pgbouncer')
+    return url.toString()
+  } catch {
+    return connectionString
+  }
 }
 
 function createVercelPrismaClient() {
