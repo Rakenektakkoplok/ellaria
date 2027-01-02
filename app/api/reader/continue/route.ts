@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -11,8 +11,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -21,11 +22,11 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson({ success: false, message: 'Akun tidak dapat mengakses riwayat membaca.' }, { status: 403 })
     }
 
-    const history = await prisma.readingHistory.findMany({
+    const history = await db.readingHistory.findMany({
       where: {
         userId: session.user.id,
         series: {
@@ -79,4 +80,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
