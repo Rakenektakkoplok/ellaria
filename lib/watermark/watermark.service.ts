@@ -32,23 +32,11 @@ function escapeXml(value: string): string {
   })
 }
 
-function outputMimeType(format?: string) {
-  switch (format?.toLowerCase()) {
-    case 'jpeg':
-    case 'jpg': return 'image/jpeg'
-    case 'png': return 'image/png'
-    case 'webp': return 'image/webp'
-    case 'avif': return 'image/avif'
-    case 'gif': return 'image/webp'
-    default: return 'image/webp'
-  }
-}
 
 async function applyCloudflareWatermark(
   imageBuffer: Buffer,
   label: string,
-  timestamp: number,
-): Promise<Buffer> {
+ ): Promise<Buffer> {
   const context = await getCloudflareContext({ async: true })
   const images = (context.env as unknown as { IMAGES?: CloudflareImagesBinding }).IMAGES
   if (!images) throw new Error('Cloudflare Images binding is unavailable.')
@@ -62,7 +50,6 @@ async function applyCloudflareWatermark(
     .transform({ rotate: 336 })
   const footerText = images.text(label, { color: '#ffffff', size: fontSize })
 
-  const mimeType = outputMimeType(metadata.format)
   const response = await images.input(bytes)
     .draw(watermarkText, { repeat: true, opacity: 0.21 })
     .draw(footerText, {
@@ -70,7 +57,7 @@ async function applyCloudflareWatermark(
       bottom: Math.floor(metadata.height * 0.03),
       opacity: 0.55,
     })
-    .output({ format: mimeType, anim: metadata.format?.toLowerCase() === 'gif' })
+    .output({ format: 'image/webp', anim: metadata.format?.toLowerCase() === 'gif' })
     .response()
 
   if (!response.ok) throw new Error('Cloudflare Images watermark transformation failed.')
@@ -101,7 +88,7 @@ async function applyNodeWatermark(
     <text x="3%" y="97%" fill="#ffffff" fill-opacity="0.55" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700">${escapedLabel}</text>
   </svg>`
 
-  return image.composite([{ input: Buffer.from(svg), blend: 'over' }]).toBuffer()
+  return image.composite([{ input: Buffer.from(svg), blend: 'over' }]).webp({ quality: 88, animated: Boolean(metadata.pages && metadata.pages > 1) }).toBuffer()
 }
 
 export class WatermarkService {
@@ -120,7 +107,7 @@ export class WatermarkService {
     const label = this.generateWatermarkText(userId, username, timestamp)
 
     try {
-      return await applyCloudflareWatermark(imageBuffer, label, timestamp)
+      return await applyCloudflareWatermark(imageBuffer, label)
     } catch (error) {
       const isNodeRuntime =
         process.env.VERCEL === '1' ||
