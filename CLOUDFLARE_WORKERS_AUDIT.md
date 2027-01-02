@@ -432,3 +432,17 @@ Client IP resolution now prefers Cloudflare's `cf-connecting-ip`, then `x-real-i
 - ImageOptimizer now uses the Cloudflare Images binding on Workers and loads Sharp dynamically only on Node.
 - Redis Worker cache uses the HTTPS REST path; the shared rate limiter uses an atomic Redis Lua script when REST credentials are configured, otherwise it remains a bounded isolate-local best-effort fallback.
 - The app tree contains no dedicated `use server` action modules with direct Prisma imports; server mutations remain in API route handlers.
+
+
+## Full API route source inventory (2027-01-02)
+
+A fresh content-level scan of all 169 `app/api/**/route.ts` files is complete:
+
+- **168 route files** use `withRuntimePrisma` for request-scoped Cloudflare/Vercel database selection.
+- The remaining `/api/translator/chapters` route is an intentional HTTP 410 response and has no database access.
+- No API route file retains a static import from `@/lib/db/prisma` or a direct `prisma.` reference.
+- No API route declares `runtime = 'nodejs'`.
+- No API route statically imports Sharp, ioredis, Node filesystem/path modules, or AWS S3 SDK modules. Node-only storage and S3 helpers are loaded dynamically behind runtime selection.
+- A malformed duplicate closing brace in `app/api/messages/[messageId]/route.ts` was found during this scan and corrected.
+
+This confirms **source-level database-provider coverage for all API route files**, not successful Worker execution. The remaining verification risks are indirect package/runtime compatibility, R2 binding/secrets, Prisma package installation/lockfile, and transaction/runtime behavior. No build, test, lint, typecheck, preview, migration, or deployment was run.
