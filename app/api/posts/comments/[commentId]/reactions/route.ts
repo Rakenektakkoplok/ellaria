@@ -146,7 +146,8 @@ export async function POST(req: Request, { params }: Context) {
 
     const result = await getAccessibleComment(
       routeParams.commentId,
-      session.user.id
+      session.user.id,
+      db,
     )
 
     if (!result.ok) {
@@ -225,7 +226,8 @@ export async function DELETE(req: Request, { params }: Context) {
 
     const result = await getAccessibleComment(
       routeParams.commentId,
-      session.user.id
+      session.user.id,
+      db,
     )
 
     if (!result.ok) {
