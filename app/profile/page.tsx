@@ -25,7 +25,7 @@ export default async function ProfilePage() {
   _count:{select:{stories:{where:{isArchived:false,expiresAt:{gt:new Date()}}},postLikes:true}}
  }})
  if(!user) redirect('/login')
- const [unlimited,visitors,likesReceived,profileStories]=await Promise.all([hasUnlimitedCoins(user.id),prisma.profileView.count({where:{profileId:user.id}}),prisma.postLike.count({where:{post:{userId:user.id}}}),prisma.story.findMany({where:{userId:user.id,isArchived:false,expiresAt:{gt:new Date()}},select:{id:true,mediaUrl:true,mediaType:true,caption:true,visibility:true,createdAt:true,user:{select:{username:true,displayName:true,avatar:true}},_count:{select:{views:true}}},orderBy:{createdAt:'desc'},take:30})])
+ const [unlimited,likesReceived,profileStories]=await Promise.all([hasUnlimitedCoins(user.id),prisma.postLike.count({where:{post:{userId:user.id}}}),prisma.story.findMany({where:{userId:user.id,isArchived:false,expiresAt:{gt:new Date()}},select:{id:true,mediaUrl:true,mediaType:true,caption:true,visibility:true,createdAt:true,user:{select:{username:true,displayName:true,avatar:true}},_count:{select:{views:true}}},orderBy:{createdAt:'desc'},take:30})])
  const name=user.displayName?.trim()||user.username
  const roles=Array.from(new Set([user.role,...user.userRoles.map(x=>x.role)])).filter(x=>x!=='USER')
  const isFounder=roles.includes('FOUNDER')
