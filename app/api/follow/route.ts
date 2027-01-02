@@ -107,7 +107,7 @@ export async function POST(req: Request) {
       })
     }
 
-    const shouldNotify = await shouldSendNotification(followingId, 'FOLLOW', db)
+    const shouldNotify = await shouldSendNotification(followingId, 'FOLLOW', new Date(), db)
 
     const created = await db.$transaction(async (tx) => {
       const inserted = await tx.follow.createMany({
