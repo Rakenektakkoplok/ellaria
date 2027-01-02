@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 
-import { prisma } from '@/lib/db/prisma'
-import { authOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Params = {
@@ -16,9 +16,10 @@ export async function GET(
   _req: Request,
   { params }: Params
 ) {
+  return withRuntimePrisma(async (db) => {
   const { chapterId } = await params
   try {
-    const chapter = await prisma.chapter.findUnique({
+    const chapter = await db.chapter.findUnique({
       where: {
         id: chapterId,
       },
@@ -45,16 +46,16 @@ export async function GET(
       )
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
 
     const [account, activeAccount] = userId
       ? await Promise.all([
-          prisma.user.findUnique({
+          db.user.findUnique({
             where: { id: userId },
             select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
           }),
-          isActiveUser(userId),
+          isActiveUser(userId, db),
         ])
       : [null, false]
 
@@ -101,7 +102,7 @@ export async function GET(
         )
       }
 
-      const entitlement = await prisma.chapterEntitlement.findUnique({
+      const entitlement = await db.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
             userId,
@@ -139,5 +140,6 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
     
