@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
@@ -24,12 +24,12 @@ const selectionSchema = z.object({
   schemeKey: z.string().trim().min(1).max(40),
 })
 
-async function getAuthorizedUser() {
-  const session = await getServerSession(authOptions)
+async function getAuthorizedUser(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
@@ -58,8 +58,8 @@ async function getAuthorizedUser() {
   return user
 }
 
-async function getRevenuePolicy() {
-  const setting = await prisma.siteSetting.findUnique({
+async function getRevenuePolicy(db: import('@prisma/client').PrismaClient) {
+  const setting = await db.siteSetting.findUnique({
     where: { key: 'creator_revenue_policy' },
     select: { value: true },
   })
@@ -90,8 +90,9 @@ async function getRevenuePolicy() {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const user = await getAuthorizedUser()
+    const user = await getAuthorizedUser(db)
 
     if (!user) {
       return NextResponse.json(
@@ -101,14 +102,14 @@ export async function GET() {
     }
 
     const [profile, policy] = await Promise.all([
-      prisma.creatorProfile.findUnique({
+      db.creatorProfile.findUnique({
         where: { userId: user.id },
         select: {
           id: true,
           revenueSchemeKey: true,
         },
       }),
-      getRevenuePolicy(),
+      getRevenuePolicy(db),
     ])
 
     return NextResponse.json({
@@ -131,11 +132,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const user = await getAuthorizedUser()
+    const user = await getAuthorizedUser(db)
 
     if (!user) {
       return NextResponse.json(
@@ -154,7 +157,7 @@ export async function PUT(req: Request) {
       )
     }
 
-    const policy = await getRevenuePolicy()
+    const policy = await getRevenuePolicy(db)
 
     if (!policy || policy.schemes.length === 0) {
       return NextResponse.json(
@@ -184,7 +187,7 @@ export async function PUT(req: Request) {
     const ipAddress = forwardedFor?.split(',')[0]?.trim() || null
     const userAgent = req.headers.get('user-agent') || null
 
-    const result = await prisma.$transaction(async tx => {
+    const result = await db.$transaction(async tx => {
       const profile = await tx.creatorProfile.upsert({
         where: { userId: user.id },
         update: {},
@@ -258,5 +261,6 @@ export async function PUT(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
