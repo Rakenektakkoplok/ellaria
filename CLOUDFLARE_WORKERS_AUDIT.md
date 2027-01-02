@@ -111,3 +111,9 @@ The following constraints are now explicit for the implementation plan:
 7. No schema or migration change is justified by the current evidence. Do not change `prisma/migrations`, reset the database, or apply a live migration as part of this compatibility work.
 
 This review remains source-only. It does not establish runtime compatibility, and no build, test, preview, or deployment has been run.
+
+### Confirmed nested-client transaction escape
+
+The notification helper review confirms a concrete issue: `shouldSendNotification()` imports and queries the module-global Prisma singleton directly. It is called from inside the leaderboard reset transaction before the notification record is created. Consequently, that preference lookup currently runs outside the surrounding transaction client. This is already a transaction-boundary inconsistency and becomes a migration hazard if the global singleton is replaced with request-scoped clients.
+
+Implementation requirement: introduce a transaction-aware notification preference helper that accepts a Prisma transaction client (or read the preference before opening the transaction). Keep the existing non-transactional helper for other callers if needed. Do not make nested service helpers silently obtain a second request client when the caller already owns a transaction.
