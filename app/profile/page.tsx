@@ -81,7 +81,7 @@ export default async function ProfilePage() {
      <div className={`rounded-xl border p-3 ${isFounder?'border-[#D6A84F]/45 bg-gradient-to-br from-[#FFF8E8] to-[#EAD7A6]/35':'border-[#97A7D3]/30 bg-[#DFE6E9]/55'}`}><p className="text-[11px] text-[#7180a0]">Level</p><p className={`mt-1 text-base font-bold ${isFounder?'text-[#805D1C]':''}`}>{isFounder?<span className="inline-flex items-center gap-1"><Crown className="h-4 w-4 text-[#B58A36]"/>Unlimited</span>:user.level.toLocaleString('id-ID')}</p></div>
      <div className={`rounded-xl border p-3 ${isFounder?'border-[#D6A84F]/45 bg-gradient-to-br from-[#FFF8E8] to-[#EAD7A6]/35':'border-[#97A7D3]/30 bg-[#DFE6E9]/55'}`}><p className="text-[11px] text-[#7180a0]">EXP</p><p className={`mt-1 text-sm font-bold sm:text-base ${isFounder?'text-[#805D1C]':''}`}>{isFounder?<span className="inline-flex items-center gap-1"><Sparkles className="h-4 w-4 text-[#B58A36]"/>Unlimited</span>:user.exp.toLocaleString('id-ID')}</p></div>
     </div>
-    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#97A7D3]/20"><div className="h-full rounded-full bg-[#7185B8]" style={{width:`${expProgress}%`}}/></div>
+    {!isFounder&&<div className="mt-2 h-2 overflow-hidden rounded-full bg-[#97A7D3]/20"><div className="h-full rounded-full bg-[#7185B8]" style={{width:`${expProgress}%`}}/></div>}
     <div className="mt-5"><ProfileVisitorsPanel username={user.username}/></div>
    </div>
   </div>
