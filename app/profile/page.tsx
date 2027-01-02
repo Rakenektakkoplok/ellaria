@@ -76,7 +76,7 @@ export default async function ProfilePage() {
      <p className="mt-1 text-sm text-[#7180a0]">@{user.username}</p>
      <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-[#52638E]">{user.bio||'Belum ada bio.'}</p>
     </div>
-    <div className="mt-5"><FollowStats userId={user.id} followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username}/></div>
+    <div className="mt-5"><FollowStats followersCount={user.followersCount} followingCount={user.followingCount} likesCount={likesReceived} username={user.username}/></div>
     <div className="mt-4 grid grid-cols-3 gap-2">
      <div className={`rounded-xl border p-3 ${isFounder?'border-[#D6A84F]/45 bg-gradient-to-br from-[#FFF8E8] to-[#EAD7A6]/35':'border-[#97A7D3]/30 bg-[#DFE6E9]/55'}`}><p className="text-[11px] text-[#7180a0]">Coin</p><p className="mt-1 text-sm font-bold sm:text-base">{unlimited||isFounder?<span className="inline-flex items-center gap-1 text-[#805D1C]"><Coins className="h-4 w-4 text-[#B58A36]"/>Unlimited</span>:user.coins.toLocaleString('id-ID')}</p></div>
      <div className={`rounded-xl border p-3 ${isFounder?'border-[#D6A84F]/45 bg-gradient-to-br from-[#FFF8E8] to-[#EAD7A6]/35':'border-[#97A7D3]/30 bg-[#DFE6E9]/55'}`}><p className="text-[11px] text-[#7180a0]">Level</p><p className={`mt-1 text-base font-bold ${isFounder?'text-[#805D1C]':''}`}>{isFounder?<span className="inline-flex items-center gap-1"><Crown className="h-4 w-4 text-[#B58A36]"/>Unlimited</span>:user.level.toLocaleString('id-ID')}</p></div>
