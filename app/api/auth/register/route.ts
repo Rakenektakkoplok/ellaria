@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { BruteForceProtection } from '@/lib/security/bruteforce'
@@ -28,12 +28,13 @@ const registerSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   const forwardedFor = req.headers.get('x-forwarded-for')
   const clientIp = (req.headers.get('x-real-ip') || forwardedFor?.split(',')[0] || 'unknown').trim()
   const attemptIdentifier = `register:${clientIp}`
 
   try {
-    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp))) {
+    if (!(await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp, db))) {
       return NextResponse.json(
         { success: false, message: 'Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam 15 menit.' },
         { status: 429 }
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
 
     const data = parsed.data
 
-    const existingEmail = await prisma.user.findUnique({
+    const existingEmail = await db.user.findUnique({
       where: { email: data.email },
       select: { id: true },
     })
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existingUsername = await prisma.user.findFirst({
+    const existingUsername = await db.user.findFirst({
       where: {
         username: {
           equals: data.username,
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
 
     const passwordHash = await bcrypt.hash(data.password, 12)
 
-    const user = await prisma.$transaction(async (tx) => {
+    const user = await db.$transaction(async (tx) => {
       const newUser = await tx.user.create({
         data: {
           displayName: data.displayName,
@@ -152,4 +153,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
