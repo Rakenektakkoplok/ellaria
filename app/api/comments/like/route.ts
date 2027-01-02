@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const comment = await findAccessibleComment(
       commentId,
       session.user.id,
-      [session.user.role, ...(session.user.roles ?? [])]
+      [session.user.role, ...(session.user.roles ?? [])],
       db,
     )
 
