@@ -86,8 +86,11 @@ The current exported singleton cannot simply be replaced by a Cloudflare request
 
 Required target design:
 - Vercel continues using a cached native Prisma client with its existing URL/pool settings.
-- Cloudflare obtains Hyperdrive from the active Worker request context and creates a client scoped to that request or supported invocation lifecycle.
-- Never cache a request-bound Worker client in module-global state or reuse it across unrelated requests.
+- Cloudflare obtains `env.HYPERDRIVE.connectionString` from OpenNext's `getCloudflareContext()` only inside an incoming request; do not resolve bindings at module evaluation.
+- Create the PostgreSQL driver/client for the current Worker invocation. Cloudflare documents that Worker-side DB clients are invocation-scoped and are garbage-collected at request end; Hyperdrive retains and pools the origin connections. Do not call `end()`/disconnect as a request-finalizer unless the exact driver/adapter contract requires it.
+- Do not cache a request-bound Worker client in module-global state or reuse it across unrelated requests. OpenNext's documented React `cache()` pattern is only a per-render/request memoization option for Server Components, not a process-global client singleton.
+- Use `getCloudflareContext({ async: true })` only where the OpenNext static-generation API requires async context; if a page needs the incoming request's binding, force dynamic rendering before reading context. Build-time context must never be mistaken for request-time secrets or Hyperdrive.
+- Hyperdrive's recommended driver is `pg`; it provides connection pooling at the edge/origin boundary. Keep the Worker-side adapter client ephemeral and let Hyperdrive pool the origin connections.
 - Define a typed database contract for ordinary queries and transaction clients.
 - Propagate the active transaction client through nested service calls; do not silently open a second client or transaction inside an existing transaction.
 - Define cleanup/disconnect behavior that is correct for Workers and does not terminate a client before awaited work completes.
@@ -180,3 +183,9 @@ The migration is not complete until:
 - OpenNext Cloudflare local development: https://opennext.js.org/cloudflare/get-started
 - Cloudflare Hyperdrive local development: https://developers.cloudflare.com/hyperdrive/configuration/local-development/
 - Cloudflare Hyperdrive PostgreSQL requirements: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
+
+- OpenNext Cloudflare bindings and request/static context: https://opennext.js.org/cloudflare/bindings
+- OpenNext Cloudflare database lifecycle guidance: https://opennext.js.org/cloudflare/howtos/db
+- Prisma ORM 7 connection pool configuration: https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/databases-connections/connection-pool
+- Cloudflare Hyperdrive connection lifecycle: https://developers.cloudflare.com/hyperdrive/concepts/connection-lifecycle/
+- Cloudflare Hyperdrive connection pooling: https://developers.cloudflare.com/hyperdrive/concepts/connection-pooling/
