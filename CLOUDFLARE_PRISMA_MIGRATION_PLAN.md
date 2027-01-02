@@ -227,3 +227,14 @@ The migration is not complete until:
 - Cloudflare Hyperdrive connection lifecycle: https://developers.cloudflare.com/hyperdrive/concepts/connection-lifecycle/
 - Cloudflare Hyperdrive connection pooling: https://developers.cloudflare.com/hyperdrive/concepts/connection-pooling/
 - Prisma ORM 7 generator reference (runtime and moduleFormat): https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
+
+
+## Implementation progress update (2027-01-02)
+
+The original sequence above has been partially implemented on `feature/cloudflare-workers-compat`: Prisma 7 ESM/adapter migration, request-scoped Hyperdrive provider, API route migration, 15 DB-backed server-rendered modules, transaction-aware service injection, Worker REST cache/rate-limit paths, Cloudflare Images watermarking, native R2 provider source, and Web Crypto Direct Message presigning.
+
+Remaining gates before calling the migration complete:
+1. Confirm the existing R2 bucket name and obtain explicit approval to add the `ELLARIA_BUCKET` binding; configure R2 secrets separately through Cloudflare without exposing them in chat.
+2. Audit all API routes, indirect service imports, auth middleware, background jobs, and any remaining Node-only dependencies.
+3. Resolve the repository's package-lock strategy and installable Prisma 7 dependency graph.
+4. Finish source changes, then request authorization for build/test/typecheck and isolated Cloudflare preview. Do not merge or deploy production without separate approval.
