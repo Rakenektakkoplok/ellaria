@@ -1,6 +1,6 @@
 # Cloudflare Transaction Call-Graph Findings
 
-Status: transaction-aware notification preference lookup implemented for payment and leaderboard paths; remaining DB-provider migration is not yet complete.
+Status: initial runtime-client injection added to auth, brute-force, wallet, mission, leaderboard, VIP, payment, messaging-streak, and active-user service entry points; the request-bound DB provider and full caller migration remain incomplete.
 
 Branch: `feature/cloudflare-workers-compat`
 
@@ -98,3 +98,27 @@ Remaining blockers:
 - Types still reference Prisma 5's `@prisma/client`.
 - The Prisma 7 dual-client dependency upgrade and request-scoped provider are not implemented.
 - No build, test, lint, typecheck, preview, or deployment was run.
+
+
+## Runtime-client injection progress (source-only, not Worker activation)
+
+The following service entry points now accept an optional explicit Prisma client while preserving the existing module singleton as their default for current Vercel callers:
+
+- Wallet reads and writes: `getWallet`, `hasUnlimitedCoins`, `getCoinBalance`, `addCoins`, `removeCoins`, `transferCoins`, and `refundCoins`. The existing `addCoinsInTransaction(tx, ...)` remains transaction-client based.
+- Mission progression and completion, including the active-user check and post-commit notification preference lookup.
+- Leaderboard rebuild and reads. Its transaction continues to use the transaction client for all work inside the transaction.
+- VIP lookup, grant, and expiry operations. Serializable isolation remains unchanged.
+- Payment creation, webhook processing, status lookup, manual approval/rejection, and the internal payment-processing transaction. External provider calls remain outside the database transaction.
+- Conversation streak updates. Serializable isolation and the existing P2034 retry loop remain unchanged.
+- Active-user lookup and brute-force protection.
+- Auth options and handler factories described in the database contract.
+
+These optional parameters are compatibility groundwork only. Existing callers still omit the parameter and therefore still use the Vercel singleton. A Cloudflare request must not be routed through these methods until it can supply a correctly generated Worker client for that request.
+
+## Remaining high-risk migration work
+
+- Audit and migrate all call sites to pass the request-selected client; otherwise optional defaults silently continue using the Vercel singleton.
+- Replace Prisma 5 types with aligned Prisma 7 generated Node/Worker types after dependency compatibility is proven.
+- Ensure helpers called inside an interactive transaction receive the transaction client rather than the root client.
+- Migrate the rest of the direct Prisma consumers across API routes, shared services, pages, and metadata.
+- Implement the async Hyperdrive provider and request-bound route lifecycle before enabling any Worker database route.
