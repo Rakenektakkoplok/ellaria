@@ -336,5 +336,4 @@ export async function DELETE(_req: Request, { params }: Context) {
     )
   }
   })
-}}
-    
+}
