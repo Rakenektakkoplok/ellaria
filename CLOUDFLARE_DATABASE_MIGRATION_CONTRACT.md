@@ -159,3 +159,18 @@ The following groundwork is now committed on the target branch:
 This is deliberately **not** a Cloudflare-ready auth route yet. The current route still uses the Vercel singleton. A Worker route must wait until the request-bound provider exists, and must create its handler with that request's client. The explicit db type is still the current Prisma 5 client type and must be migrated to the selected Prisma 7 generated-client types during the aligned dependency upgrade.
 
 No login behavior, credential policy, advisory-lock SQL, or production session configuration was intentionally changed. These changes have not been build- or test-verified because verification remains held until the source-migration phase is complete.
+
+
+## Additional service entry points made database-injectable
+
+The optional-client pattern has now also been applied to:
+
+- `lib/coins/wallet.service.ts`: wallet reads, balance checks, add/remove/transfer/refund operations accept an explicit root client. Transactional coin ledger writes remain on the callback's `tx` client.
+- `lib/users/is-active-user.ts`: active-user lookup accepts an explicit client.
+- `lib/missions/mission.service.ts`: mission progression/completion accepts and propagates the same client to active-user checks and notification preference lookup. Rewards remain in the existing transaction.
+- `lib/leaderboard/leaderboard.service.ts`: rebuild and read entry points accept an explicit client. All rebuild mutations and VIP rewards remain on the transaction client.
+- `lib/vip/vip.service.ts`: lookup, grant, and expiry entry points accept an explicit client. VIP grants retain Serializable isolation; notification preference is checked with the supplied root client before the transaction as before.
+- `lib/messages/streak.ts`: streak update accepts an explicit client. Its Serializable transaction and bounded P2034 retry loop remain intact.
+- `lib/payments/payment.service.ts`: create, webhook, status, manual approval/rejection, and internal settlement paths accept and propagate an explicit client. Provider network calls remain outside interactive database transactions.
+
+The optional parameter is appended to public method signatures to preserve existing call sites. Existing callers still default to the Vercel singleton; these changes do not switch any request to Cloudflare automatically.
