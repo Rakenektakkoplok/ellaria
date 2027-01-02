@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -45,10 +45,11 @@ const messageUserSelect = {
 }
 
 export async function GET(req: Request, { params }: Params) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -57,14 +58,14 @@ export async function GET(req: Request, { params }: Params) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }
       )
     }
 
-    const membership = await prisma.communityMember.findUnique({
+    const membership = await db.communityMember.findUnique({
       where: {
         communityId_userId: {
           communityId: routeParams.id,
@@ -87,7 +88,7 @@ export async function GET(req: Request, { params }: Params) {
     )
     const before = searchParams.get('before')
     const cursorMessage = before
-      ? await prisma.chatMessage.findFirst({
+      ? await db.chatMessage.findFirst({
           where: { id: before, communityId: routeParams.id },
           select: { id: true },
         })
@@ -100,7 +101,7 @@ export async function GET(req: Request, { params }: Params) {
       )
     }
 
-    const latestMessages = await prisma.chatMessage.findMany({
+    const latestMessages = await db.chatMessage.findMany({
       where: { communityId: routeParams.id },
       include: {
         user: { select: messageUserSelect },
@@ -138,13 +139,15 @@ export async function GET(req: Request, { params }: Params) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request, { params }: Params) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -153,14 +156,14 @@ export async function POST(req: Request, { params }: Params) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }
       )
     }
 
-    const membership = await prisma.communityMember.findUnique({
+    const membership = await db.communityMember.findUnique({
       where: {
         communityId_userId: {
           communityId: routeParams.id,
@@ -181,7 +184,7 @@ export async function POST(req: Request, { params }: Params) {
     const data = messageSchema.parse(body)
 
     if (data.replyToId) {
-      const parent = await prisma.chatMessage.findFirst({
+      const parent = await db.chatMessage.findFirst({
         where: {
           id: data.replyToId,
           communityId: routeParams.id,
@@ -200,7 +203,7 @@ export async function POST(req: Request, { params }: Params) {
       ? `[sticker:${data.stickerId}]`
       : data.content!.trim()
 
-    const message = await prisma.chatMessage.create({
+    const message = await db.chatMessage.create({
       data: {
         communityId: routeParams.id,
         userId: session.user.id,
@@ -213,7 +216,7 @@ export async function POST(req: Request, { params }: Params) {
     })
 
     try {
-      const members = await prisma.communityMember.findMany({
+      const members = await db.communityMember.findMany({
         where: {
           communityId: routeParams.id,
           userId: { not: session.user.id },
@@ -223,10 +226,7 @@ export async function POST(req: Request, { params }: Params) {
 
       const eligibleMembers = await Promise.all(
         members.map(async member => {
-          const allowed = await shouldSendNotification(
-            member.userId,
-            'COMMUNITY_MESSAGE'
-          )
+          const allowed = await shouldSendNotification(member.userId, 'COMMUNITY_MESSAGE', new Date(), db)
 
           return allowed ? member.userId : null
         })
@@ -237,7 +237,7 @@ export async function POST(req: Request, { params }: Params) {
       )
 
       if (recipientIds.length > 0) {
-        await prisma.notification.createMany({
+        await db.notification.createMany({
           data: recipientIds.map(userId => ({
             userId,
             type: 'COMMUNITY_MESSAGE',
@@ -273,5 +273,6 @@ export async function POST(req: Request, { params }: Params) {
       { status: 500 }
     )
   }
+  })
 }
     
