@@ -13,7 +13,7 @@ function validateAmount(amount: number) {
   }
 }
 
-export async function getWallet(userId: string, db: PrismaClient | Prisma.TransactionClient?) {
+export async function getWallet(userId: string, db?: PrismaClient | Prisma.TransactionClient) {
   const read = (client: PrismaClient | Prisma.TransactionClient) => client.coinWallet.upsert({
     where: { userId },
     create: {
@@ -26,7 +26,7 @@ export async function getWallet(userId: string, db: PrismaClient | Prisma.Transa
   return withWalletDatabase(undefined, (client) => read(client))
 }
 
-export async function hasUnlimitedCoins(userId: string, db: PrismaClient | Prisma.TransactionClient?) {
+export async function hasUnlimitedCoins(userId: string, db?: PrismaClient | Prisma.TransactionClient) {
   const read = (client: PrismaClient | Prisma.TransactionClient) => client.user.findUnique({
     where: { id: userId },
     select: { role: true, userRoles: { select: { role: true } } },
@@ -35,7 +35,7 @@ export async function hasUnlimitedCoins(userId: string, db: PrismaClient | Prism
   return Boolean(user && (user.role === 'FOUNDER' || user.userRoles.some((item) => item.role === 'FOUNDER')))
 }
 
-export async function getCoinBalance(userId: string, db: PrismaClient | Prisma.TransactionClient?) {
+export async function getCoinBalance(userId: string, db?: PrismaClient | Prisma.TransactionClient) {
   const wallet = await getWallet(userId, db)
   return wallet.balance
 }
@@ -46,7 +46,7 @@ export async function addCoins(
   type: TransactionType = 'BONUS',
   description?: string,
   referenceId?: string,
-  db: PrismaClient?
+  db?: PrismaClient
 ) {
   validateAmount(amount)
 
@@ -92,7 +92,7 @@ export async function removeCoins(
   type: TransactionType = 'PURCHASE',
   description?: string,
   referenceId?: string,
-  db: PrismaClient?
+  db?: PrismaClient
 ) {
   validateAmount(amount)
 
@@ -174,7 +174,7 @@ export async function transferCoins(
   amount: number,
   description?: string,
   referenceId?: string,
-  db: PrismaClient?
+  db?: PrismaClient
 ) {
   return removeCoins(
     userId,
@@ -191,7 +191,7 @@ export async function refundCoins(
   amount: number,
   description?: string,
   referenceId?: string,
-  db: PrismaClient?
+  db?: PrismaClient
 ) {
   return addCoins(
     userId,
