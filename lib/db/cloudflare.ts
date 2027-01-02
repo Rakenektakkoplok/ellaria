@@ -2,23 +2,31 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 
-type CloudflareDatabaseEnvironment = {
+ type CloudflareDatabaseEnvironment = {
   HYPERDRIVE: {
     connectionString: string
   }
 }
 
 /**
- * Run one request's database work with a request-scoped Hyperdrive client.
- * The callback must pass this client into every nested service/helper and use
- * transaction clients inside transaction callbacks. Do not store the client
- * outside this callback or in module/global state.
+ * Execute database work with the runtime-appropriate client.
+ * Cloudflare receives a request-scoped Hyperdrive client. Vercel dynamically
+ * loads and reuses its existing bounded Node singleton only when no Worker
+ * request context is available. The callback must pass db into nested helpers.
  */
-export async function withCloudflarePrisma<T>(
+export async function withRuntimePrisma<T>(
   operation: (db: PrismaClient) => Promise<T>,
 ): Promise<T> {
-  const { env, ctx } = await getCloudflareContext({ async: true })
-  const databaseEnvironment = env as unknown as CloudflareDatabaseEnvironment
+  let cloudflareContext: Awaited<ReturnType<typeof getCloudflareContext>>
+
+  try {
+    cloudflareContext = await getCloudflareContext({ async: true })
+  } catch {
+    const { prisma } = await import('./prisma')
+    return operation(prisma)
+  }
+
+  const databaseEnvironment = cloudflareContext.env as unknown as CloudflareDatabaseEnvironment
   const connectionString = databaseEnvironment.HYPERDRIVE?.connectionString
 
   if (!connectionString) {
@@ -33,8 +41,6 @@ export async function withCloudflarePrisma<T>(
   try {
     return await operation(db)
   } finally {
-    // Defer pool cleanup until the request work has completed without blocking
-    // the response on the adapter's disconnect operation.
-    ctx.waitUntil(db.$disconnect())
+    cloudflareContext.ctx.waitUntil(db.$disconnect())
   }
 }
