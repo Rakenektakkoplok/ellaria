@@ -300,3 +300,26 @@ Voucher redemption still performs voucher claim, redemption creation, wallet upd
 ## Route inventory correction (2027-01-02)
 
 The migration inventory counts route files, not individual HTTP methods. There are 169 `route.ts` files under `app/api`; 32 route files currently use the runtime database provider. Some migrated files export multiple methods (for example GET/POST or GET/PUT). This count is not a claim that only 32 individual HTTP methods exist or that the remaining 137 files all directly use Prisma.
+
+
+## Admin, account, and community-comment migration (2027-01-02)
+
+The runtime-aware set has expanded to 54 API route files. This batch adds:
+
+- Account roles.
+- Admin announcement and banner management.
+- Admin series, user, voucher, coin-package, coin-transaction, genre, and site-settings routes.
+- Analytics and audit-log routes.
+- Registration and change-password routes.
+- Bookmark operations.
+- Chapter detail and premium unlock.
+- Comment create/list/delete, edit, reply, like, report, and reaction routes.
+
+Shared service changes:
+- AuditService now resolves the runtime provider lazily and accepts injected root/transaction clients.
+- Comment access helpers accept a client and resolve the runtime provider only when omitted.
+- The comment reaction and reply routes pass the request client into comment access checks and notification preference lookups.
+- Registration and password changes pass the request client into brute-force protection.
+- Admin helpers now verify sessions with `createAuthOptions(db)`, query roles using the same client, and retain their existing in-transaction authorization rechecks.
+
+Routes with Node-only storage dependencies or a forced Node runtime have not been moved in this batch. Their Worker compatibility needs a separate implementation rather than a database-only wrapper.
