@@ -10,15 +10,15 @@ export const dynamic = 'force-dynamic'
 export default async function ProfileVisitorsPage() {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) redirect('/login')
-  const owner = await prisma.user.findUnique({ where: { id: session.user.id }, select: { username: true } })
+  const owner = await prisma.user.findUnique({ where: { id: session.user.id }, select: { username: true, profileViewHistoryEnabled: true } })
   if (!owner) redirect('/login')
 
-  const visits = await prisma.profileView.findMany({
-    where: { profileId: session.user.id, viewer: { isBanned: false } },
+  const visits = owner.profileViewHistoryEnabled ? await prisma.profileView.findMany({
+    where: { profileId: session.user.id, viewer: { isBanned: false, profileViewHistoryEnabled: true } },
     orderBy: { lastVisitedAt: 'desc' },
     take: 100,
     select: { lastVisitedAt: true, viewer: { select: { id: true, username: true, displayName: true, avatar: true, role: true } } },
-  })
+  }) : []
 
   return (
     <main className="min-h-screen bg-[#DFE6E9] px-3 pb-24 pt-20 text-[#263653] sm:px-5">
