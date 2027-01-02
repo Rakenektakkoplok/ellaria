@@ -100,10 +100,10 @@ async function createPresignedUrl(
     `${encodeRfc3986(name)}=${encodeRfc3986(query[name])}`,
   ).join('&')
   const canonicalHeaders = contentType
-    ? `content-type:${contentType}\\nhost:${host}\\n`
-    : `host:${host}\\n`
-  const canonicalRequest = [method, uri, canonicalQuery, canonicalHeaders, signedHeaders, 'UNSIGNED-PAYLOAD'].join('\\n')
-  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonicalRequest)].join('\\n')
+    ? `content-type:${contentType}\nhost:${host}\n`
+    : `host:${host}\n`
+  const canonicalRequest = [method, uri, canonicalQuery, canonicalHeaders, signedHeaders, 'UNSIGNED-PAYLOAD'].join('\n')
+  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonicalRequest)].join('\n')
   const signingKey = await deriveSigningKey(config.secretAccessKey, dateStamp)
   const signature = toHex(await hmac(signingKey, stringToSign))
   return `${url}?${canonicalQuery}&X-Amz-Signature=${signature}`
@@ -126,8 +126,8 @@ async function signedR2Request(method: 'HEAD' | 'GET' | 'DELETE', key: string, r
     ? 'host;range;x-amz-content-sha256;x-amz-date'
     : 'host;x-amz-content-sha256;x-amz-date'
   const scope = `${dateStamp}/auto/s3/aws4_request`
-  const canonicalRequest = [method, uri, '', `${canonicalHeaderLines.join('\\n')}\\n`, signedHeaders, payloadHash].join('\\n')
-  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonicalRequest)].join('\\n')
+  const canonicalRequest = [method, uri, '', `${canonicalHeaderLines.join('\n')}\n`, signedHeaders, payloadHash].join('\n')
+  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sha256(canonicalRequest)].join('\n')
   const signingKey = await deriveSigningKey(config.secretAccessKey, dateStamp)
   const signature = toHex(await hmac(signingKey, stringToSign))
   headers.Authorization = `AWS4-HMAC-SHA256 Credential=${config.accessKeyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
