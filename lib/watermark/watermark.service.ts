@@ -34,7 +34,7 @@ function getImageFormat(buffer: Buffer): 'image/jpeg' | 'image/png' | 'image/web
 type ImagesTextHandle = unknown
 type ImagesHandle = {
   draw(overlay: ImagesTextHandle, options?: { repeat?: boolean; opacity?: number; bottom?: number; left?: number }): ImagesHandle
-  output(options: { format: string; quality?: number }): Promise<{ response(): Response }>
+  output(options: { format: string; quality?: number; anim?: boolean }): Promise<{ response(): Response }>
 }
 type ImagesBinding = {
   input(input: ArrayBuffer | ArrayBufferView): ImagesHandle
@@ -98,7 +98,7 @@ export class WatermarkService {
       const result = await binding.input(new Uint8Array(imageBuffer))
         .draw(repeatedText, { repeat: true, opacity: 0.23 })
         .draw(cornerText, { bottom: 3, left: 3, opacity: 0.55 })
-        .output({ format, quality: 90 })
+        .output({ format, quality: 90, anim: metadata.format.toLowerCase() === 'gif' })
       const response = result.response()
       if (!response.ok) throw new Error('Cloudflare Images watermark processing failed.')
       return Buffer.from(await response.arrayBuffer())
@@ -127,8 +127,10 @@ export class WatermarkService {
       <text x="3%" y="97%" fill="#ffffff" fill-opacity="0.55" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700">${safeLabel}</text>
     </svg>`
 
-    return image
-      .composite([{ input: Buffer.from(svg), blend: 'over' }])
-      .toBuffer()
+    const watermarked = image.composite([{ input: Buffer.from(svg), blend: 'over' }])
+    if (getImageFormat(imageBuffer) === 'image/webp') {
+      return watermarked.webp({ quality: 90, animated: Boolean(metadata.pages && metadata.pages > 1) }).toBuffer()
+    }
+    return watermarked.toBuffer()
   }
 }
