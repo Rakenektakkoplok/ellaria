@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -13,12 +13,13 @@ function respond(body: Record<string, unknown>, status = 200) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return respond({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(session.user.id))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(session.user.id, db))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const items = await prisma.conversation.findMany({
+    const items = await db.conversation.findMany({
       where: {
         requestStatus: 'PENDING',
         requesterId: { not: session.user.id },
@@ -56,13 +57,15 @@ export async function GET() {
     console.error('GET_DM_REQUESTS_ERROR:', error)
     return respond({ success: false, message: 'Gagal memuat permintaan pesan.' }, 500)
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return respond({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(session.user.id))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(session.user.id, db))) return respond({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
     let body: unknown
     try { body = await req.json() } catch { return respond({ success: false, message: 'Format JSON tidak valid.' }, 400) }
@@ -78,7 +81,7 @@ export async function POST(req: Request) {
     }
 
     const nextStatus = action === 'accept' ? 'ACCEPTED' : 'DECLINED'
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: { isBanned: true },
@@ -158,4 +161,5 @@ export async function POST(req: Request) {
     console.error('UPDATE_DM_REQUEST_ERROR:', error)
     return respond({ success: false, message: 'Gagal memperbarui permintaan pesan.' }, 500)
   }
+  })
 }
