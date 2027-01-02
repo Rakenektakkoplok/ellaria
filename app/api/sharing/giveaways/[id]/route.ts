@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 type RouteContext = {
@@ -21,10 +21,11 @@ export async function PATCH(
   req: Request,
   { params }: RouteContext
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -49,7 +50,7 @@ export async function PATCH(
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: {
         id: userId,
       },
@@ -72,7 +73,7 @@ export async function PATCH(
     const body = await req.json()
     const data = actionSchema.parse(body)
 
-    const result = await prisma.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const giveaway = await tx.sharingGiveaway.findUnique({
           where: {
@@ -242,7 +243,7 @@ export async function PATCH(
           continue
         }
 
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: claim.userId,
             type: notificationType,
@@ -347,5 +348,6 @@ export async function PATCH(
       { status: 500 }
     )
   }
+  })
 }
     
