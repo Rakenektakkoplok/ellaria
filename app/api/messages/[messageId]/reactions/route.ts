@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -29,7 +30,7 @@ function jsonResponse(
   })
 }
 
-async function getMessageAccess(messageId: string, userId: string) {
+async function getMessageAccess(messageId: string, userId: string, db: PrismaClient) {
   const message = await db.directMessage.findUnique({
     where: { id: messageId },
     select: {
@@ -126,7 +127,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getMessageAccess(routeParams.messageId, userId)
+    const message = await getMessageAccess(routeParams.messageId, userId, db)
 
     if (!message) {
       return jsonResponse(
