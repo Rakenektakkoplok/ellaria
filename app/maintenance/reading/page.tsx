@@ -8,10 +8,11 @@ import { getReadingMaintenance } from '@/lib/maintenance/reading'
 export const dynamic = 'force-dynamic'
 
 export default async function ReadingMaintenancePage() {
+  return withRuntimePrisma(async (db) => {
   let settings
 
   try {
-    settings = await getReadingMaintenance()
+    settings = await getReadingMaintenance(db)
   } catch {
     return (
       <main className="flex min-h-[70vh] items-center justify-center px-5 py-12">
@@ -104,5 +105,6 @@ export default async function ReadingMaintenancePage() {
       </section>
     </main>
   )
+  })
 }
     
