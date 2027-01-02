@@ -1,11 +1,12 @@
 
 import Link from 'next/link'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
 export default async function NewSeriesPage() {
-  const series = await prisma.series.findMany({
+  return withRuntimePrisma(async (db) => {
+  const series = await db.series.findMany({
     where: {
       published: true,
       is18Plus: false,
@@ -95,4 +96,5 @@ export default async function NewSeriesPage() {
       </div>
     </main>
   )
+  })
 }
