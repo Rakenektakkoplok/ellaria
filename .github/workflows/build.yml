@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - feature/cloudflare-workers-compat
   workflow_dispatch:
 
 jobs:
@@ -39,3 +40,6 @@ jobs:
 
       - name: Next.js Build
         run: npm run build
+
+      - name: Cloudflare OpenNext Build
+        run: npm run cf:build
