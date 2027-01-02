@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 const CATEGORY_BY_TYPE: Record<string, string> = {
   FOLLOW: 'communityActivity',
@@ -73,16 +74,19 @@ function isWithinDoNotDisturb(
     : currentMinutes >= startMinutes || currentMinutes < endMinutes
 }
 
+type NotificationSettingsClient = Pick<PrismaClient, 'siteSetting'> | Prisma.TransactionClient
+
 export async function shouldSendNotification(
   userId: string,
   type: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  db: NotificationSettingsClient = prisma
 ): Promise<boolean> {
   try {
     const category = CATEGORY_BY_TYPE[type]
     if (!category) return false
 
-    const setting = await prisma.siteSetting.findUnique({
+    const setting = await db.siteSetting.findUnique({
       where: { key: `notification_preferences:${userId}` },
       select: { value: true },
     })
@@ -110,8 +114,8 @@ export async function shouldSendNotification(
       dnd?.enabled === true &&
       typeof dnd.start === 'string' &&
       typeof dnd.end === 'string' &&
-      /^([01]\d|2[0-3]):[0-5]\d$/.test(dnd.start) &&
-      /^([01]\d|2[0-3]):[0-5]\d$/.test(dnd.end)
+      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(dnd.start) &&
+      /^([01]\\d|2[0-3]):[0-5]\\d$/.test(dnd.end)
     ) {
       const timeZone = typeof preferences.timeZone === 'string'
         ? preferences.timeZone
