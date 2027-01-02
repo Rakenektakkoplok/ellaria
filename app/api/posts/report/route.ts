@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 const reportSchema = z.object({
@@ -23,8 +23,9 @@ const reportSchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengirim laporan.' },
         { status: 403 }
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
 
     const data = reportSchema.parse(body)
 
-    const reportResult = await prisma.$transaction(async (tx) => {
+    const reportResult = await db.$transaction(async (tx) => {
       const targetExists = data.targetType === 'POST'
         ? await tx.post.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
         : await tx.postComment.findUnique({ where: { id: data.targetId }, select: { id: true, userId: true } })
@@ -137,4 +138,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
