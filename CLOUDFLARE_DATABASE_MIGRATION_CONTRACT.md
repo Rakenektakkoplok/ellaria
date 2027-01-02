@@ -231,3 +231,22 @@ The first API slice also required removing indirect eager imports of the Vercel 
 - The leaderboard API passes the request-selected client into `LeaderboardService.getLeaderboard`.
 
 This prevents the migrated leaderboard route from accidentally constructing a module-global Node pool merely by importing its service module. Other services still require the same audit before they can be imported by Worker routes.
+
+
+## Expanded public endpoint migration (2027-01-02)
+
+The runtime-aware provider now covers eleven API handlers:
+
+- `GET /api/announcements`
+- `GET /api/banners`
+- `GET /api/search`
+- `GET /api/series`
+- `GET /api/series/[slug]`
+- `POST /api/series/[slug]/view`
+- `GET /api/leaderboard`
+- `GET /api/vip/plans`
+- `GET /api/profile/[username]`
+- `GET /api/profile/highlights/[username]`
+- `POST /api/chapters/[chapterId]/view`
+
+The added profile and chapter-view routes are public reads/tracking operations and do not import NextAuth. Their original filters, selected fields, ordering, response data, cache headers, and error responses are retained. The remaining authenticated routes are intentionally not mechanically rewritten because the active NextAuth handler still binds the Vercel singleton; auth and database request-context propagation must be migrated together.
