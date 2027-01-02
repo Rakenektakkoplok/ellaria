@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import type { Prisma, SeriesStatus, SeriesType } from '@prisma/client'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { searchParams } = new URL(req.url)
 
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
     }
 
     const [series, total] = await Promise.all([
-      prisma.series.findMany({
+      db.series.findMany({
         where,
         include: {
           genres: {
@@ -105,7 +106,7 @@ export async function GET(req: Request) {
         take: limit,
       }),
 
-      prisma.series.count({
+      db.series.count({
         where,
       }),
     ])
@@ -131,4 +132,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
