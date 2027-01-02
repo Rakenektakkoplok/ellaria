@@ -61,7 +61,7 @@ async function hmac(key: Uint8Array, value: string) {
 
 function getSigningDate() {
   const now = new Date()
-  const iso = now.toISOString().replace(/[:-]|\\.\\d{3}/g, '')
+  const iso = now.toISOString().replace(/[:-]|\.\d{3}/g, '')
   return { amzDate: iso, dateStamp: iso.slice(0, 8) }
 }
 
