@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { z } from 'zod'
 import { Role, SeriesType, SeriesStatus, ContentLabel } from '@prisma/client'
 import { getStorageProvider } from '@/lib/storage/provider'
@@ -26,10 +26,10 @@ const updateSchema = z.object({
 })
 
 async function getAdminRoles() {
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -38,7 +38,7 @@ async function getAdminRoles() {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
 
   return new Set<Role>([
@@ -59,6 +59,7 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return withRuntimePrisma(async (db) => {
   const { id } = await params
   try {
     if (!(await isAdmin())) {
@@ -68,7 +69,7 @@ export async function GET(
       )
     }
 
-    const series = await prisma.series.findUnique({
+    const series = await db.series.findUnique({
       where: { id: id },
       include: {
         genres: { include: { genre: true } },
@@ -103,12 +104,14 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return withRuntimePrisma(async (db) => {
   const { id } = await params
   try {
     if (!(await isAdmin())) {
@@ -129,7 +132,7 @@ export async function PUT(
     }
     const validated = updateSchema.parse(body)
 
-    const actorSession = await getServerSession(authOptions)
+    const actorSession = await getServerSession(createAuthOptions(db))
     if (!actorSession?.user?.id) {
       return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     }
@@ -162,7 +165,7 @@ export async function PUT(
 
     if (uniqueGenreIds) {
       const activeGenres = uniqueGenreIds.length
-        ? await prisma.genre.findMany({
+        ? await db.genre.findMany({
             where: { id: { in: uniqueGenreIds }, isActive: true },
             select: { id: true },
           })
@@ -175,7 +178,7 @@ export async function PUT(
       }
     }
 
-    const series = await prisma.$transaction(async (tx) => {
+    const series = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: actorSession.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -257,15 +260,17 @@ export async function PUT(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return withRuntimePrisma(async (db) => {
   const { id } = await params
   try {
-    const actorSession = await getServerSession(authOptions)
+    const actorSession = await getServerSession(createAuthOptions(db))
     if (!actorSession?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -273,7 +278,7 @@ export async function DELETE(
       )
     }
 
-    const deletion = await prisma.$transaction(async (tx) => {
+    const deletion = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: actorSession.user.id },
         select: {
@@ -409,4 +414,5 @@ export async function DELETE(
       { status: 500 }
     )
   }
+  })
 }
