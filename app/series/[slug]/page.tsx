@@ -266,7 +266,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
                           alt={series.owner.frames[0].frame.name}
                           title={series.owner.frames[0].frame.name}
                           draggable={false}
-                          className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[46px] w-[46px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
+                          className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[46px] w-[46px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain mix-blend-multiply"
                         />
                       )}
                     </span>
