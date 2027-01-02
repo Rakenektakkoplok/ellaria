@@ -57,7 +57,8 @@ export async function GET(
     const comment = await getComment(
       commentId,
       userId,
-      [session?.user?.role ?? '', ...(session?.user?.roles ?? [])]
+      [session?.user?.role ?? '', ...(session?.user?.roles ?? [])],
+      db,
     )
 
     if (!comment) {
