@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
@@ -12,6 +12,7 @@ const ratingSchema = z.object({
 })
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { searchParams } = new URL(req.url)
     const seriesId = searchParams.get('seriesId')
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: { id: seriesId, published: true, is18Plus: false },
       select: { id: true },
     })
@@ -35,9 +36,9 @@ export async function GET(req: Request) {
       )
     }
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
-    const rows = await prisma.$queryRaw<
+    const rows = await db.$queryRaw<
       Array<{
         average: number | null
         total: bigint
@@ -76,11 +77,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -89,7 +92,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi rating' },
         { status: 403 }
@@ -98,7 +101,7 @@ export async function POST(req: Request) {
 
     const body = ratingSchema.parse(await req.json())
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         id: body.seriesId,
         published: true,
@@ -114,7 +117,7 @@ export async function POST(req: Request) {
       )
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       await tx.$executeRaw`
         INSERT INTO "SeriesRating"
           ("id", "userId", "seriesId", "rating", "createdAt", "updatedAt")
@@ -146,7 +149,7 @@ export async function POST(req: Request) {
       `
     })
 
-    const rows = await prisma.$queryRaw<
+    const rows = await db.$queryRaw<
       Array<{ average: number | null; total: bigint }>
     >`
       SELECT
@@ -180,5 +183,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
