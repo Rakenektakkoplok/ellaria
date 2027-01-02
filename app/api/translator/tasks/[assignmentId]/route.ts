@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -22,7 +22,7 @@ const updateSchema = z.object({
 })
 
 async function hasTranslatorAccess(userId: string) {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -40,7 +40,7 @@ async function hasTranslatorAccess(userId: string) {
 }
 
 async function getAssignment(assignmentId: string, userId: string, canManageAll = false) {
-  return prisma.translationAssignment.findFirst({
+  return db.translationAssignment.findFirst({
     where: {
       id: assignmentId,
       ...(canManageAll ? {} : { translatorId: userId }),
@@ -73,10 +73,11 @@ async function getAssignment(assignmentId: string, userId: string, canManageAll 
 }
 
 export async function GET(_request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -85,7 +86,7 @@ export async function GET(_request: Request, { params }: Context) {
       )
     }
 
-    const accessResult = await prisma.$transaction(async (tx) => {
+    const accessResult = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -188,13 +189,15 @@ export async function GET(_request: Request, { params }: Context) {
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
+  })
 }
 
 export async function PUT(request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -213,7 +216,7 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
-    const userRoles = await prisma.user.findUnique({
+    const userRoles = await db.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, userRoles: { select: { role: true } } },
     })
@@ -291,7 +294,7 @@ export async function PUT(request: Request, { params }: Context) {
       )
     }
 
-    const updateResult = await prisma.$transaction(async (tx) => {
+    const updateResult = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: session.user.id },
         select: {
@@ -424,7 +427,7 @@ export async function PUT(request: Request, { params }: Context) {
           'TRANSLATION_SUBMITTED'
         )
         if (shouldNotify) {
-          await prisma.notification.create({
+          await db.notification.create({
             data: {
               userId: notificationRecipientId,
               type: 'TRANSLATION_SUBMITTED',
@@ -472,4 +475,5 @@ export async function PUT(request: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
