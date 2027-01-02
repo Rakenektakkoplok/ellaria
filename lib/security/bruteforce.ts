@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
+import type { PrismaClient } from '@prisma/client'
 
 export class BruteForceProtection {
   private static readonly MAX_ATTEMPTS = 5
@@ -9,8 +10,12 @@ export class BruteForceProtection {
    * The transaction-scoped advisory lock serializes concurrent requests
    * for the same identifier across serverless instances.
    */
-  static async consumeAttempt(identifier: string, ipAddress = 'unknown'): Promise<boolean> {
-    return prisma.$transaction(async (tx) => {
+  static async consumeAttempt(
+    identifier: string,
+    ipAddress = 'unknown',
+    db: PrismaClient = prisma
+  ): Promise<boolean> {
+    return db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${identifier}))) AS advisory_lock`
 
       const windowStart = new Date(Date.now() - this.WINDOW_MS)
@@ -40,13 +45,17 @@ export class BruteForceProtection {
    * Successful authentication clears attempts while holding the same lock,
    * preventing a concurrent failed attempt from being erased accidentally.
    */
-  static async recordAttempt(identifier: string, success: boolean): Promise<void> {
+  static async recordAttempt(
+    identifier: string,
+    success: boolean,
+    db: PrismaClient = prisma
+  ): Promise<void> {
     if (!success) {
-      await this.consumeAttempt(identifier)
+      await this.consumeAttempt(identifier, 'unknown', db)
       return
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtext(${identifier}))) AS advisory_lock`
       await tx.loginAttempt.deleteMany({
         where: { identifier },
@@ -54,11 +63,14 @@ export class BruteForceProtection {
     })
   }
 
-  static async getRemainingAttempts(identifier: string): Promise<number> {
+  static async getRemainingAttempts(
+    identifier: string,
+    db: PrismaClient = prisma
+  ): Promise<number> {
     const now = new Date()
     const windowStart = new Date(now.getTime() - this.WINDOW_MS)
 
-    const attempts = await prisma.loginAttempt.count({
+    const attempts = await db.loginAttempt.count({
       where: {
         identifier,
         lastAttempt: { gte: windowStart },
