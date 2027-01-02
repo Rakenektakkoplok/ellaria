@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 
@@ -29,10 +29,11 @@ function jsonResponse(
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -41,14 +42,14 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse({ success: false, message: 'Akun Anda dibatasi.' }, 403)
     }
 
     const userId = session.user.id
     const conversationId = routeParams.id
 
-    const participant = await prisma.conversationParticipant.findFirst({
+    const participant = await db.conversationParticipant.findFirst({
       where: {
         conversationId,
         userId,
@@ -66,7 +67,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const otherParticipants =
-      await prisma.conversationParticipant.findMany({
+      await db.conversationParticipant.findMany({
         where: {
           conversationId,
           userId: { not: userId },
@@ -77,7 +78,7 @@ export async function POST(req: Request, { params }: Context) {
         take: 2,
       })
 
-    const conversation = await prisma.conversation.findUnique({
+    const conversation = await db.conversation.findUnique({
       where: { id: conversationId },
       select: { isGroup: true },
     })
@@ -89,7 +90,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const blocked = conversation.isGroup ? null : await prisma.userBlock.findFirst({
+    const blocked = conversation.isGroup ? null : await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: otherParticipants[0].userId },
@@ -130,7 +131,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     const isTyping = (body as Record<string, boolean>).isTyping
-    const typingUser = await prisma.user.findUnique({
+    const typingUser = await db.user.findUnique({
       where: { id: userId },
       select: { username: true, displayName: true },
     })
@@ -159,5 +160,6 @@ export async function POST(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
