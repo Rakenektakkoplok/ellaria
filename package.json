@@ -53,5 +53,6 @@
     "eslint-config-next": "15.5.31",
     "vitest": "2.1.9",
     "wrangler": "4.177.0"
-  }
+  },
+  "type": "module"
 }
