@@ -355,6 +355,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const session = await getServerSession(createAuthOptions(db))
 
@@ -443,5 +444,12 @@ export async function DELETE(req: Request) {
       },
       { status: 500 }
     )
+  } catch (error) {
+    console.error('HISTORY_DELETE_ERROR:', error)
+    return privateJson(
+      { success: false, message: 'Gagal menghapus riwayat' },
+      { status: 500 }
+    )
   }
+  })
 }
