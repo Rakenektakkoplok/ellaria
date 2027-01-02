@@ -75,7 +75,14 @@ export async function PATCH(req: Request, { params }: Context) {
     if (!owner || owner.username !== username) return NextResponse.json({ success: false, message: 'Tidak diizinkan.' }, { status: 403, headers: noStore })
     const body = await req.json().catch(() => null)
     if (typeof body?.enabled !== 'boolean') return NextResponse.json({ success: false, message: 'Pengaturan tidak valid.' }, { status: 400, headers: noStore })
-    await prisma.user.update({ where: { id: ownerId }, data: { profileViewHistoryEnabled: body.enabled } })
+    if (!body.enabled) {
+      await prisma.$transaction([
+        prisma.profileView.deleteMany({ where: { viewerId: ownerId } }),
+        prisma.user.update({ where: { id: ownerId }, data: { profileViewHistoryEnabled: false } }),
+      ])
+    } else {
+      await prisma.user.update({ where: { id: ownerId }, data: { profileViewHistoryEnabled: true } })
+    }
     return NextResponse.json({ success: true, enabled: body.enabled }, { headers: noStore })
   } catch (error) {
     console.error('PROFILE VIEW PRIVACY UPDATE ERROR:', error)
