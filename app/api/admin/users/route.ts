@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import type { Session } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Role, Prisma } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 type AdminCheckResult = {
   authorized: boolean
@@ -21,14 +22,14 @@ function privateJson(body: unknown, init?: ResponseInit) {
   return NextResponse.json(body, { ...init, headers })
 }
 
-async function checkAdmin(): Promise<AdminCheckResult> {
-  const session = await getServerSession(authOptions)
+async function checkAdmin(db: PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) {
     return { authorized: false, isFounder: false, isAdmin: false, session: null }
   }
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -43,7 +44,7 @@ async function checkAdmin(): Promise<AdminCheckResult> {
   ])
 
   const isFounder = roles.has(Role.FOUNDER)
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
 
   return {
     authorized: Boolean(
@@ -63,8 +64,9 @@ function normalizeRoles(role: Role, userRoles: { role: Role }[]) {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await checkAdmin()
+    const auth = await checkAdmin(db)
 
     if (!auth.authorized) {
       return privateJson({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
@@ -100,8 +102,8 @@ export async function GET(req: Request) {
       }]
     }
 
-    const [users, total] = await prisma.$transaction([
-      prisma.user.findMany({
+    const [users, total] = await db.$transaction([
+      db.user.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
@@ -125,7 +127,7 @@ export async function GET(req: Request) {
           },
         },
       }),
-      prisma.user.count({ where }),
+      db.user.count({ where }),
     ])
 
     const normalizedUsers = users.map((user) => ({
@@ -145,11 +147,13 @@ export async function GET(req: Request) {
     console.error('ADMIN USERS GET ERROR:', error)
     return privateJson({ success: false, message: 'Gagal mengambil data user' }, { status: 500 })
   }
+  })
 }
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await checkAdmin()
+    const auth = await checkAdmin(db)
 
     if (!auth.authorized || !auth.session?.user?.id) {
       return privateJson({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
@@ -186,7 +190,7 @@ export async function PATCH(req: Request) {
       )
     }
 
-    const target = await prisma.user.findUnique({
+    const target = await db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -239,7 +243,7 @@ export async function PATCH(req: Request) {
       return privateJson({ success: false, message: 'Gunakan prosedur khusus untuk memindahkan kepemilikan Founder' }, { status: 403 })
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: auth.session!.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
@@ -436,4 +440,5 @@ export async function PATCH(req: Request) {
     console.error('ADMIN USERS PATCH ERROR:', error)
     return privateJson({ success: false, message: 'Gagal memperbarui user' }, { status: 500 })
   }
+  })
 }
