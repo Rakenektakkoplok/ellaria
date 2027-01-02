@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
@@ -12,8 +12,9 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -39,6 +40,7 @@ export async function POST(req: Request) {
       commentId,
       session.user.id,
       [session.user.role, ...(session.user.roles ?? [])]
+      db,
     )
 
     if (!comment) {
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existingLike = await prisma.commentLike.findUnique({
+    const existingLike = await db.commentLike.findUnique({
       where: {
         userId_commentId: {
           userId: session.user.id,
@@ -58,11 +60,11 @@ export async function POST(req: Request) {
     })
 
     if (existingLike) {
-      await prisma.commentLike.delete({
+      await db.commentLike.delete({
         where: { id: existingLike.id },
       })
 
-      const count = await prisma.commentLike.count({
+      const count = await db.commentLike.count({
         where: { commentId },
       })
 
@@ -73,7 +75,7 @@ export async function POST(req: Request) {
       })
     }
 
-    await prisma.commentLike.create({
+    await db.commentLike.create({
       data: {
         userId: session.user.id,
         commentId,
@@ -81,13 +83,10 @@ export async function POST(req: Request) {
     })
 
     if (comment.userId !== session.user.id) {
-      const shouldNotify = await shouldSendNotification(
-        comment.userId,
-        'COMMENT_LIKE'
-      )
+      const shouldNotify = await shouldSendNotification(comment.userId, 'COMMENT_LIKE', new Date(), db)
 
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: comment.userId,
             type: 'COMMENT_LIKE',
@@ -102,7 +101,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const count = await prisma.commentLike.count({
+    const count = await db.commentLike.count({
       where: { commentId },
     })
 
@@ -126,4 +125,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
