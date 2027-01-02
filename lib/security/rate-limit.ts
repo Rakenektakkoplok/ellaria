@@ -54,6 +54,59 @@ export function rateLimit(
   return { allowed: true }
 }
 
+async function rateLimitFromRedisRest(
+  ip: string,
+  config: RateLimitConfig
+): Promise<{ allowed: boolean; resetAt?: number } | null> {
+  let isWorker = false
+  try {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    getCloudflareContext()
+    isWorker = true
+  } catch {
+    return null
+  }
+  if (!isWorker) return null
+
+  const url = process.env.REDIS_REST_URL?.replace(/\\/+$/, '')
+  const token = process.env.REDIS_REST_TOKEN
+  if (!url || !token) return null
+
+  const key = `ellaria:rate-limit:${config.window}:${config.max}:${ip}`
+  const script = "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]); end; local ttl=redis.call('PTTL',KEYS[1]); return {n,ttl}"
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(['EVAL', script, '1', key, String(config.window * 1000)]),
+      cache: 'no-store',
+    })
+    if (!response.ok) return null
+    const payload = await response.json() as { result?: unknown }
+    if (!Array.isArray(payload.result) || payload.result.length < 2) return null
+    const count = Number(payload.result[0])
+    const ttl = Number(payload.result[1])
+    if (!Number.isFinite(count) || !Number.isFinite(ttl) || ttl < 0) return null
+    return {
+      allowed: count <= config.max,
+      resetAt: Date.now() + ttl,
+    }
+  } catch {
+    return null
+  }
+}
+
+async function checkRateLimit(
+  ip: string,
+  config: RateLimitConfig
+): Promise<{ allowed: boolean; resetAt?: number }> {
+  const shared = await rateLimitFromRedisRest(ip, config)
+  return shared ?? rateLimit(ip, config)
+}
+
 export function withRateLimit<Args extends unknown[]>(
   handler: (req: Request, ...args: Args) => Response | Promise<Response>,
   config?: RateLimitConfig
@@ -65,7 +118,7 @@ export function withRateLimit<Args extends unknown[]>(
       req.headers.get('x-real-ip') ||
       forwardedFor?.split(',')[0]?.trim() ||
       'unknown'
-    const result = rateLimit(ip, config)
+    const result = await checkRateLimit(ip, config ?? { max: 10, window: 60 })
 
     if (!result.allowed) {
       return NextResponse.json(
