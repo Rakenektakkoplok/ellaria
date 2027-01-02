@@ -8,7 +8,7 @@ function validateAmount(amount: number) {
   }
 }
 
-export async function getWallet(userId: string, db: PrismaClient = prisma) {
+export async function getWallet(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
   return db.coinWallet.upsert({
     where: { userId },
     create: {
@@ -19,7 +19,7 @@ export async function getWallet(userId: string, db: PrismaClient = prisma) {
   })
 }
 
-export async function hasUnlimitedCoins(userId: string, db: PrismaClient = prisma) {
+export async function hasUnlimitedCoins(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { role: true, userRoles: { select: { role: true } } },
@@ -27,7 +27,7 @@ export async function hasUnlimitedCoins(userId: string, db: PrismaClient = prism
   return Boolean(user && (user.role === 'FOUNDER' || user.userRoles.some((item) => item.role === 'FOUNDER')))
 }
 
-export async function getCoinBalance(userId: string, db: PrismaClient = prisma) {
+export async function getCoinBalance(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
   const wallet = await getWallet(userId, db)
   return wallet.balance
 }
