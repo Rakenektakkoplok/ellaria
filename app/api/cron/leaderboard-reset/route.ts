@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { LeaderboardService } from '@/lib/leaderboard/leaderboard.service'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const cronSecret = process.env.CRON_SECRET
     const authHeader = req.headers.get('authorization')
@@ -12,7 +14,7 @@ export async function GET(req: Request) {
       )
     }
 
-    await LeaderboardService.calculateAndResetLeaderboard()
+    await LeaderboardService.calculateAndResetLeaderboard(db)
 
     return NextResponse.json({
       success: true,
@@ -24,4 +26,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
