@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -21,10 +21,11 @@ const shareSchema = z.object({
 })
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -36,7 +37,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat membagikan postingan.' },
         { status: 403 }
@@ -84,7 +85,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const post = await prisma.post.findUnique({
+    const post = await db.post.findUnique({
       where: { id: routeParams.id },
       select: {
         id: true,
@@ -115,7 +116,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     if (post.userId !== senderId) {
-      const senderBlock = await prisma.userBlock.findFirst({
+      const senderBlock = await db.userBlock.findFirst({
         where: {
           OR: [
             {
@@ -142,7 +143,7 @@ export async function POST(req: Request, { params }: Context) {
       }
 
       if (post.visibility === 'FOLLOWERS') {
-        const senderFollow = await prisma.follow.findUnique({
+        const senderFollow = await db.follow.findUnique({
           where: {
             followerId_followingId: {
               followerId: senderId,
@@ -164,7 +165,7 @@ export async function POST(req: Request, { params }: Context) {
       }
     }
 
-    const recipients = await prisma.user.findMany({
+    const recipients = await db.user.findMany({
       where: {
         id: { in: recipientIds },
         isBanned: false,
@@ -188,7 +189,7 @@ export async function POST(req: Request, { params }: Context) {
     let eligibleRecipients = recipients
 
     if (post.visibility === 'FOLLOWERS') {
-      const recipientFollows = await prisma.follow.findMany({
+      const recipientFollows = await db.follow.findMany({
         where: {
           followingId: post.userId,
           followerId: {
@@ -222,7 +223,7 @@ export async function POST(req: Request, { params }: Context) {
     const eligibleRecipientIds = eligibleRecipients.map((user) => user.id)
     const eligibleRecipientIdSet = new Set(eligibleRecipientIds)
 
-    const blocks = await prisma.userBlock.findMany({
+    const blocks = await db.userBlock.findMany({
       where: {
         OR: [
           {
@@ -276,10 +277,7 @@ export async function POST(req: Request, { params }: Context) {
 
     const notificationChecks = await Promise.all(
       eligibleRecipients.map(async (user) => {
-        const allowed = await shouldSendNotification(
-          user.id,
-          'POST_SHARE'
-        )
+        const allowed = await shouldSendNotification(user.id, 'POST_SHARE', new Date(), db)
 
         return allowed ? user.id : null
       })
@@ -308,7 +306,7 @@ export async function POST(req: Request, { params }: Context) {
       ? post.content.trim().slice(0, 120)
       : 'Lihat postingan yang dibagikan kepadamu.'
 
-    const result = await prisma.notification.createMany({
+    const result = await db.notification.createMany({
       data: allowedRecipientIds.map((userId) => ({
         userId,
         type: 'POST_SHARE',
@@ -337,5 +335,6 @@ export async function POST(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
