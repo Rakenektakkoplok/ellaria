@@ -16,12 +16,6 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>()
 const MAX_RATE_LIMIT_KEYS = 10_000
 
-function pruneExpiredEntries(now: number) {
-  for (const [key, entry] of rateLimitStore) {
-    if (now > entry.resetAt) rateLimitStore.delete(key)
-  }
-}
-
 export function rateLimit(
   ip: string,
   config: RateLimitConfig = { max: 10, window: 60 }
@@ -29,9 +23,9 @@ export function rateLimit(
   const now = Date.now()
   const key = ip
 
-  // Workers do not support arbitrary long-lived timers in module scope.
-  // Opportunistic cleanup keeps this cache bounded without setInterval().
-  pruneExpiredEntries(now)
+  // Expired entries are replaced when their key is requested. The hard
+  // capacity bound below evicts the oldest key, avoiding a full-map scan on
+  // every request while keeping this isolate-local fallback memory-bounded.
 
   const entry = rateLimitStore.get(key)
 
@@ -65,7 +59,12 @@ export function withRateLimit<Args extends unknown[]>(
   config?: RateLimitConfig
 ) {
   return async (req: Request, ...args: Args): Promise<Response> => {
-    const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown'
+    const forwardedFor = req.headers.get('x-forwarded-for')
+    const ip =
+      req.headers.get('cf-connecting-ip') ||
+      req.headers.get('x-real-ip') ||
+      forwardedFor?.split(',')[0]?.trim() ||
+      'unknown'
     const result = rateLimit(ip, config)
 
     if (!result.allowed) {
