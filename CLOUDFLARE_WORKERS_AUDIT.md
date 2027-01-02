@@ -404,3 +404,11 @@ References:
 - Cloudflare Hyperdrive supported driver matrix: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/
 - Cloudflare node-postgres setup: https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/
 - Prisma adapter package listing: https://www.npmjs.com/package/@prisma/adapter-pg?activeTab=versions
+
+## Rate-limit fallback hardening (2027-01-02)
+
+The isolate-local in-memory fallback in `lib/security/rate-limit.ts` now avoids scanning the entire key map on every request. Expired entries are replaced when the same key is seen again; when the 10,000-key capacity is reached, the oldest key is evicted. This bounds memory and makes per-request cleanup work constant-time rather than performing a full-map scan.
+
+Client IP resolution now prefers Cloudflare's `cf-connecting-ip`, then `x-real-ip`, then the first address in `x-forwarded-for`. This improves the Worker-facing header preference while retaining fallback compatibility for the existing Node deployment.
+
+**Security boundary remains unchanged:** the map is isolate-local and is not a distributed rate-limit authority. Limits can diverge across isolates and instances and reset when an isolate is replaced. Authentication, abuse prevention, and other security-critical limits must use a shared atomic provider (for example, a Durable Object) before relying on these limits in Cloudflare production. No Durable Object binding or production routing was added in this pass.
