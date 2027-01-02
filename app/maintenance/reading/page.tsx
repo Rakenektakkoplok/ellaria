@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { BookOpen, Compass, MessageCircle, Wrench } from 'lucide-react'
 import { ROUTES } from '@/lib/routes'
 import { getReadingMaintenance } from '@/lib/maintenance/reading'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 export const dynamic = 'force-dynamic'
 
