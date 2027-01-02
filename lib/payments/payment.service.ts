@@ -674,7 +674,7 @@ export class PaymentService {
     adminUserId: string,
     note?: string,
     db?: PrismaClient
-  ): Promise<Prisma.PaymentGetPayload<{}>> {
+  ): Promise<Prisma.PaymentGetPayload<Prisma.PaymentDefaultArgs>> {
     if (!db) return withPaymentDatabase(undefined, (client) => this.manualReject(paymentId, adminUserId, note, client))
     return db.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
