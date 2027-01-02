@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 const createGiveawaySchema = z.object({
@@ -24,8 +24,9 @@ const creatorSelect = {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const viewerId = session?.user?.id
 
     const { searchParams } = new URL(req.url)
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
     const cursor = searchParams.get('cursor')
 
     const blocks = viewerId
-      ? await prisma.userBlock.findMany({
+      ? await db.userBlock.findMany({
           where: {
             OR: [
               { blockerId: viewerId },
@@ -58,7 +59,7 @@ export async function GET(req: Request) {
         )
       : []
 
-    const giveaways = await prisma.sharingGiveaway.findMany({
+    const giveaways = await db.sharingGiveaway.findMany({
       where: {
         status: 'OPEN',
         creatorId: { notIn: blockedUserIds },
@@ -162,11 +163,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -196,7 +199,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -214,7 +217,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const result = await prisma.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         const inventoryItem = await tx.inventoryItem.findFirst({
           where: {
@@ -370,5 +373,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
