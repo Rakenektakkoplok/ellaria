@@ -9,7 +9,7 @@ import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
-async function requireAdmin(db: PrismaClient): Promise<boolean> {
+async function requireAdmin(db: PrismaClient) {
   const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
