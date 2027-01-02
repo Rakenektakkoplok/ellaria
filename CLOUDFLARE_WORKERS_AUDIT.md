@@ -219,3 +219,87 @@ The current `scripts/deploy-migrations.cjs` explicitly exits successfully outsid
 | Migrations | Runs only on Vercel Production; skips other environments | Preserve unchanged |
 
 No code, dependency, environment variable, binding, database, migration, storage object, or deployment setting was changed as part of this review.
+
+
+## Direct Prisma call-site inventory across server-rendered app and shared code (2027-01-02)
+
+A further pass was completed against the current branch tree at commit `eb3bf7df253b015bf3c135f72a9a973c2b6127ef`. It covered all 40 TypeScript/JavaScript files under `lib/`, all 107 non-API TypeScript/JavaScript files under `app/`, and all 56 files under `components/`, `hooks/`, and `src/`. The component/hook/source scan found no direct Prisma singleton imports or direct Prisma delegate calls in those 56 files. The API route inventory remains the previously completed 170-file inspection.
+
+### Shared library modules with direct Prisma usage
+
+The following 16 library modules directly import or use the current Prisma singleton:
+
+- `lib/audit/audit.service.ts`
+- `lib/auth/auth.ts`
+- `lib/coins/wallet.service.ts`
+- `lib/comments/access.ts`
+- `lib/leaderboard/leaderboard.service.ts`
+- `lib/maintenance/reading.ts`
+- `lib/messages/streak.ts`
+- `lib/missions/mission.service.ts`
+- `lib/notifications/shouldSendNotification.ts`
+- `lib/payments/ManualQRIS.ts`
+- `lib/payments/payment.service.ts`
+- `lib/posts/ensure-active-user.ts`
+- `lib/security/bruteforce.ts`
+- `lib/settings/telegram.ts`
+- `lib/users/is-active-user.ts`
+- `lib/vip/vip.service.ts`
+
+This confirms that the migration boundary is not limited to route handlers. The library layer contains both ordinary delegate access and transaction-owning services; the latter must accept a request client or transaction client explicitly.
+
+### Server-rendered app modules with direct Prisma usage
+
+The scan found direct Prisma imports/usages in these 15 app modules:
+
+- `app/admin/dashboard/page.tsx`
+- `app/founder/layout.tsx`
+- `app/moderator/page.tsx`
+- `app/new-series/page.tsx`
+- `app/new-update/page.tsx`
+- `app/page.tsx`
+- `app/profile/[username]/connections/page.tsx`
+- `app/profile/[username]/page.tsx`
+- `app/profile/page.tsx`
+- `app/profile/views/page.tsx`
+- `app/reader/[slug]/[chapterId]/page.tsx`
+- `app/series/[slug]/page.tsx`
+- `app/sitemap.ts`
+- `app/trending/page.tsx`
+- `app/vip/page.tsx`
+
+Most UI components do not import Prisma directly; they receive rendered data or call API routes. This is a useful separation to preserve: data access should remain in server route/page/service boundaries rather than leaking into client components.
+
+### Rendering-context distinctions
+
+The direct Prisma call sites have different execution contexts and cannot all use one synchronous request getter:
+
+- `app/page.tsx`, `app/reader/[slug]/[chapterId]/page.tsx`, `app/new-series/page.tsx`, `app/new-update/page.tsx`, `app/trending/page.tsx`, and `app/vip/page.tsx` explicitly export `dynamic = 'force-dynamic'`. Their database access is request-time and can be considered for a request-context provider.
+- Profile, founder, moderator, admin dashboard, series, and connection pages are server-rendered modules with authentication or route-dependent data. Their actual Next.js rendering mode and context behavior must be verified in the final migration, rather than inferred from the presence of Prisma.
+- `app/sitemap.ts` queries the database from a metadata route and does not explicitly declare `dynamic = 'force-dynamic'`. It needs a deliberate strategy: build-time database access on the existing Vercel path, an explicitly dynamic Worker metadata route if supported, or a separately generated sitemap. It must not blindly call a request-only Cloudflare context from a build-time/static invocation.
+
+### Migration inventory summary
+
+| Source area | Files inspected in this pass or prior audit | Direct Prisma finding |
+|---|---:|---|
+| API routes/routers | 170 | Existing inventory confirms broad direct/shared DB usage across route groups |
+| Non-API app modules | 107 | 15 modules directly import/use Prisma |
+| Shared `lib/` modules | 40 | 16 modules directly import/use Prisma |
+| Components/hooks/src | 56 | No direct Prisma imports/delegate calls found |
+| **Total scoped source files** | **373** | **Not a complete count of every indirect DB call** |
+
+This inventory is a source map, not a claim that only 31 files need changes. API routes and modules that call database-backed services also require migration even when they do not import Prisma themselves. Type-only Prisma imports, generated client types, and indirect service calls must be tracked separately during implementation.
+
+## Required migration sequencing
+
+The implementation should be split into complete, reviewable units in this order:
+
+1. **Provider contract and runtime detection:** define how Vercel obtains its current native Prisma client and how Cloudflare obtains a per-request Hyperdrive-backed client. Do not expose a Cloudflare client as a module-global singleton.
+2. **Transaction contract:** type and propagate the active transaction client through wallet, missions, leaderboard, messaging streak, payment, VIP, and brute-force flows. Fix the nested notification-preference lookup so it uses the caller's transaction client where required.
+3. **Authentication:** refactor Credentials authorization, brute-force checks, JWT refresh, NextAuth adapter construction, and the GET/POST route lifecycle together. Validate login, logout, session refresh, banned-user handling, and sessionVersion invalidation.
+4. **API and service call sites:** migrate all direct route imports and indirect service consumers. Preserve route authorization, response formats, and existing transaction boundaries.
+5. **Server-rendered pages and metadata:** migrate the 15 direct page/layout/metadata call sites with explicit treatment for request-time versus build-time rendering.
+6. **External runtime integrations:** resolve Redis, Sharp, Ably, storage, and crypto compatibility without changing the Vercel production behavior or moving existing storage data.
+7. **Isolated verification:** only after all source changes are committed, run the agreed build and tests, then a non-production Cloudflare preview with read-only database checks and representative auth/storage/realtime/image tests.
+
+No application source or dependency was changed in this inventory pass. The provider contract remains intentionally unimplemented until the complete migration can be made without leaving mixed global and request-scoped database access.
