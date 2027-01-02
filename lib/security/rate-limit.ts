@@ -5,7 +5,22 @@ interface RateLimitConfig {
   window: number // in seconds
 }
 
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>()
+interface RateLimitEntry {
+  count: number
+  resetAt: number
+}
+
+// This store is intentionally isolate-local. It is a best-effort fallback,
+// not a distributed security boundary; use a shared rate-limit provider for
+// limits that must be consistent across serverless/Worker instances.
+const rateLimitStore = new Map<string, RateLimitEntry>()
+const MAX_RATE_LIMIT_KEYS = 10_000
+
+function pruneExpiredEntries(now: number) {
+  for (const [key, entry] of rateLimitStore) {
+    if (now > entry.resetAt) rateLimitStore.delete(key)
+  }
+}
 
 export function rateLimit(
   ip: string,
@@ -13,9 +28,20 @@ export function rateLimit(
 ) {
   const now = Date.now()
   const key = ip
+
+  // Workers do not support arbitrary long-lived timers in module scope.
+  // Opportunistic cleanup keeps this cache bounded without setInterval().
+  pruneExpiredEntries(now)
+
   const entry = rateLimitStore.get(key)
 
   if (!entry || now > entry.resetAt) {
+    // Bound memory if an attacker supplies many distinct IP identifiers.
+    if (rateLimitStore.size >= MAX_RATE_LIMIT_KEYS) {
+      const oldestKey = rateLimitStore.keys().next().value
+      if (oldestKey !== undefined) rateLimitStore.delete(oldestKey)
+    }
+
     rateLimitStore.set(key, {
       count: 1,
       resetAt: now + config.window * 1000,
@@ -60,13 +86,3 @@ export function withRateLimit<Args extends unknown[]>(
     return handler(req, ...args)
   }
 }
-
-// Clean up expired entries every 5 minutes
-setInterval(() => {
-  const now = Date.now()
-  for (const [key, entry] of rateLimitStore) {
-    if (now > entry.resetAt) {
-      rateLimitStore.delete(key)
-    }
-  }
-}, 5 * 60 * 1000)
