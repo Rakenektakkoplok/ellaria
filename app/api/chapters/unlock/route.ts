@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
@@ -21,8 +21,9 @@ const policySchema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -56,14 +57,14 @@ export async function POST(req: Request) {
 
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat membuka chapter.' },
         { status: 403 }
       )
     }
 
-    const chapter = await prisma.chapter.findUnique({
+    const chapter = await db.chapter.findUnique({
       where: { id: chapterId },
       include: {
         series: {
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const currentAccount = await prisma.user.findUnique({
+    const currentAccount = await db.user.findUnique({
       where: { id: userId },
       select: {
         isBanned: true,
@@ -129,7 +130,7 @@ export async function POST(req: Request) {
     }
 
     const existingEntitlement =
-      await prisma.chapterEntitlement.findUnique({
+      await db.chapterEntitlement.findUnique({
         where: {
           userId_chapterId: {
             userId,
@@ -150,7 +151,7 @@ export async function POST(req: Request) {
     const cost = Math.max(0, chapter.coinPrice)
 
     if ((!chapter.isPremium && !chapter.isLocked) || cost === 0) {
-      const unlocked = await prisma.$transaction(async (tx) => {
+      const unlocked = await db.$transaction(async (tx) => {
         const account = await tx.user.findUnique({
           where: { id: userId },
           select: { isBanned: true },
@@ -203,7 +204,7 @@ export async function POST(req: Request) {
       })
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const currentChapter = await tx.chapter.findUnique({
         where: { id: chapterId },
         select: {
@@ -459,5 +460,6 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
     
