@@ -3,8 +3,9 @@ import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
-async function getCurrentUserRoles(userId: string) {
+async function getCurrentUserRoles(userId: string, db: PrismaClient) {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
@@ -33,7 +34,7 @@ export async function GET() {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     if (!roles) {
       return NextResponse.json(
