@@ -12,5 +12,6 @@ export interface StorageProvider {
   getSignedUrl(key: string, expiresIn?: number): Promise<string>
 
   readPrivateFile?(key: string): Promise<Buffer>
+  readObject?(key: string): Promise<Buffer>
   list?(prefix: string): Promise<StorageFile[]>
 }
