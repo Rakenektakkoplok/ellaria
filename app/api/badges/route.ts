@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session) {
       return NextResponse.json(
@@ -16,11 +17,11 @@ export async function GET() {
       )
     }
 
-    if (!session.user?.id || !(await isActiveUser(session.user.id))) {
+    if (!session.user?.id || !(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses badge.' }, { status: 403 })
     }
 
-    const badges = await prisma.userBadge.findMany({
+    const badges = await db.userBadge.findMany({
       where: { userId: session.user.id },
       include: { badge: true },
       orderBy: { awardedAt: 'desc' },
@@ -36,11 +37,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session) {
       return NextResponse.json(
@@ -53,11 +56,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
     const [actor, active] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: session.user.id },
         select: { role: true, isBanned: true, userRoles: { select: { role: true } } },
       }),
-      isActiveUser(session.user.id),
+      isActiveUser(session.user.id, db),
     ])
     const roles = new Set(actor ? [actor.role, ...actor.userRoles.map((item) => item.role)] : [])
     if (!actor || actor.isBanned || !active || (!roles.has('ADMIN') && !roles.has('FOUNDER'))) {
@@ -81,11 +84,11 @@ export async function POST(req: Request) {
     }
 
     const [user, badge] = await Promise.all([
-      prisma.user.findUnique({
+      db.user.findUnique({
         where: { id: userId },
         select: { id: true },
       }),
-      prisma.badge.findUnique({
+      db.badge.findUnique({
         where: { id: badgeId },
       }),
     ])
@@ -104,7 +107,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const created = await prisma.userBadge.createMany({
+    const created = await db.userBadge.createMany({
       data: {
         userId,
         badgeId,
@@ -112,7 +115,7 @@ export async function POST(req: Request) {
       skipDuplicates: true,
     })
 
-    const userBadge = await prisma.userBadge.findUnique({
+    const userBadge = await db.userBadge.findUnique({
       where: {
         userId_badgeId: {
           userId,
@@ -122,13 +125,10 @@ export async function POST(req: Request) {
     })
 
     if (created.count > 0) {
-      const canNotify = await shouldSendNotification(
-        userId,
-        'BADGE_EARNED'
-      )
+      const canNotify = await shouldSendNotification(userId, 'BADGE_EARNED', db)
 
       if (canNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId,
             type: 'BADGE_EARNED',
@@ -152,4 +152,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
