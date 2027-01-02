@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/db/prisma'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export async function isActivePostUser(
   userId: string,
-  db: PrismaClient = prisma
+  db: PrismaClient | Prisma.TransactionClient = prisma
 ) {
   const user = await db.user.findUnique({
     where: { id: userId },
