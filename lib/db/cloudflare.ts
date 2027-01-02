@@ -26,7 +26,8 @@ export async function withRuntimePrisma<T>(
       process.env.VERCEL === '1' ||
       process.env.VERCEL === 'true' ||
       process.env.NETLIFY === 'true' ||
-      process.env.NODE_ENV === 'development'
+      process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'test'
     if (!isNodeRuntime) {
       // Never hide a missing Worker request context by falling back to a
       // module-global Node client inside Cloudflare.
