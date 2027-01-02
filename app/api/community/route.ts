@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -13,19 +13,20 @@ const createSchema = z.object({
 })
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
     // Ensure the official Global Chat exists without requiring a manual
     // Founder setup step. Creation is idempotent for normal requests.
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (session?.user?.id) {
-      if (!(await isActiveUser(session.user.id))) {
+      if (!(await isActiveUser(session.user.id, db))) {
         return NextResponse.json(
           { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
           { status: 403 }
         )
       }
 
-      const globalRoom = await prisma.$transaction(async (tx) => {
+      const globalRoom = await db.$transaction(async (tx) => {
         // Serialize first-time creation so simultaneous visitors cannot
         // create duplicate official Global Chat rooms.
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ellaria-global-community')) IS NULL AS locked`
@@ -45,7 +46,7 @@ export async function GET() {
         })
       })
 
-      await prisma.communityMember.upsert({
+      await db.communityMember.upsert({
         where: {
           communityId_userId: {
             communityId: globalRoom.id,
@@ -62,7 +63,7 @@ export async function GET() {
     }
 
     const currentUser = session?.user?.id
-      ? await prisma.user.findUnique({
+      ? await db.user.findUnique({
           where: { id: session.user.id },
           select: {
             role: true,
@@ -77,7 +78,7 @@ export async function GET() {
       ['ADMIN', 'FOUNDER'].includes(role)
     )
 
-    const communities = await prisma.community.findMany({
+    const communities = await db.community.findMany({
       where: {
         isActive: true,
         OR: [
@@ -118,11 +119,13 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -131,7 +134,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat membuat komunitas.' },
         { status: 403 }
@@ -145,7 +148,7 @@ export async function POST(req: Request) {
     // Global Chat adalah ruang resmi Ellaria: hanya ADMIN/FOUNDER
     // yang boleh membuatnya, dan endpoint ini tidak membuat duplikat.
     if (data.type === 'global') {
-      const currentUser = await prisma.user.findUnique({
+      const currentUser = await db.user.findUnique({
         where: { id: session.user.id },
         select: {
           role: true,
@@ -164,7 +167,7 @@ export async function POST(req: Request) {
         )
       }
 
-      const existingGlobal = await prisma.community.findFirst({
+      const existingGlobal = await db.community.findFirst({
         where: { type: 'global', isActive: true },
         include: {
           _count: {
@@ -183,7 +186,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const community = await prisma.community.create({
+    const community = await db.community.create({
       data: {
         name: data.name,
         description: data.description,
@@ -230,4 +233,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
