@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 type Params = {
   params: Promise<{ chapterId: string }>
 }
 
 export async function POST(_request: Request, { params }: Params) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { chapterId } = await params
 
-    const chapter = await prisma.chapter.findFirst({
+    const chapter = await db.chapter.findFirst({
       where: {
         id: chapterId,
         isPublished: true,
@@ -28,7 +29,7 @@ export async function POST(_request: Request, { params }: Params) {
       )
     }
 
-    await prisma.chapter.update({
+    await db.chapter.update({
       where: { id: chapter.id },
       data: { views: { increment: 1 } },
       select: { id: true },
@@ -45,4 +46,5 @@ export async function POST(_request: Request, { params }: Params) {
       { status: 500 }
     )
   }
+  })
 }
