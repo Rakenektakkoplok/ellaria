@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db/prisma'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
-export async function isActiveUser(userId: string, db: PrismaClient = prisma) {
+export async function isActiveUser(userId: string, db: PrismaClient | Prisma.TransactionClient = prisma) {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { isBanned: true },
