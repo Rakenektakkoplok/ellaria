@@ -2,19 +2,18 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import {
   getReadingMaintenance,
   READING_MAINTENANCE_KEY,
 } from '@/lib/maintenance/reading'
 
-export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-async function requireFounder() {
-  const session = await getServerSession(authOptions)
+async function requireFounder(db: import('@prisma/client').PrismaClient) {
+  const session = await getServerSession(createAuthOptions(db))
 
   if (!session?.user?.id) {
     return {
@@ -24,7 +23,7 @@ async function requireFounder() {
     }
   }
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -33,7 +32,7 @@ async function requireFounder() {
     },
   })
 
-  const active = user ? await isActiveUser(session.user.id) : false
+  const active = user ? await isActiveUser(session.user.id, db) : false
   if (!user || user.isBanned || !active) {
     return {
       ok: false as const,
@@ -59,8 +58,9 @@ async function requireFounder() {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
 
     if (!auth.ok) {
       return NextResponse.json(
@@ -69,7 +69,7 @@ export async function GET() {
       )
     }
 
-    const data = await getReadingMaintenance()
+    const data = await getReadingMaintenance(db)
 
     return NextResponse.json(
       { success: true, data },
@@ -83,7 +83,8 @@ export async function GET() {
       { status: 500 },
     )
   }
-}
+  })
+}}
 
 const updateSchema = z.object({
   enabled: z.boolean(),
@@ -92,8 +93,9 @@ const updateSchema = z.object({
 })
 
 export async function PATCH(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const auth = await requireFounder()
+    const auth = await requireFounder(db)
 
     if (!auth.ok) {
       return NextResponse.json(
@@ -145,7 +147,7 @@ export async function PATCH(req: Request) {
       estimatedEndAt: data.estimatedEndAt,
     }
 
-    const saved = await prisma.$transaction(async (tx) => {
+    const saved = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: auth.userId },
         select: { isBanned: true, role: true, userRoles: { select: { role: true } } },
@@ -209,5 +211,6 @@ export async function PATCH(req: Request) {
       { status: 500 },
     )
   }
-}
+  })
+}}
       
