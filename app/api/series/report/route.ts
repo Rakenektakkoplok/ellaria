@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { z } from 'zod'
 
@@ -12,8 +12,9 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengirim laporan.' },
         { status: 403 }
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     }
     const data = schema.parse(body)
 
-    const series = await prisma.series.findFirst({
+    const series = await db.series.findFirst({
       where: {
         id: data.seriesId,
         published: true,
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const reportResult = await prisma.$transaction(async (tx) => {
+    const reportResult = await db.$transaction(async (tx) => {
       const currentSeries = await tx.series.findFirst({
         where: { id: data.seriesId, published: true },
         select: { id: true, ownerId: true, creator: { select: { userId: true } } },
@@ -144,4 +145,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
