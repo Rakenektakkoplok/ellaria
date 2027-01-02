@@ -275,7 +275,7 @@ export async function GET(_request: Request, context: RouteContext) {
       return new NextResponse(new Uint8Array(deliveredFile), {
         status: 200,
         headers: {
-          'Content-Type': isChapterImage ? 'image/webp' : getMimeType(key),
+          'Content-Type': isChapterImage ? WatermarkService.getOutputMimeType(key) : getMimeType(key),
           'Content-Length': String(deliveredFile.length),
           'Cache-Control': 'private, no-store, max-age=0',
           'X-Content-Type-Options': 'nosniff',
