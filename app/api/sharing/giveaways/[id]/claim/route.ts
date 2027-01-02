@@ -34,7 +34,7 @@ export async function POST(
     }
 
     const userId = session.user.id
-    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengikuti giveaway.' }, { status: 403 })
+    if (!(await isActiveUser(userId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengikuti giveaway.' }, { status: 403 })
     const giveawayId = routeParams.id
 
     if (!giveawayId) {
@@ -184,10 +184,7 @@ export async function POST(
     )
 
     try {
-      const shouldNotify = await shouldSendNotification(
-        result.creatorId,
-        'SHARING_CLAIM'
-      )
+      const shouldNotify = await shouldSendNotification(result.creatorId, 'SHARING_CLAIM', new Date(), db)
 
       if (shouldNotify) {
         await db.notification.create({
