@@ -22,7 +22,10 @@ import type {
 export class PaymentService {
   private static provider?: PaymentProvider
 
-  private static createProvider(providerName: string): PaymentProvider {
+  private static createProvider(
+    providerName: string,
+    db: PrismaClient = prisma
+  ): PaymentProvider {
     switch (providerName.toLowerCase()) {
       case 'midtrans':
         return new MidtransProvider()
@@ -34,19 +37,22 @@ export class PaymentService {
         return new DuitkuProvider()
       case 'manual':
       default:
-        return new ManualQRISProvider()
+        return new ManualQRISProvider(db)
     }
   }
 
-  static getProvider(): PaymentProvider {
-    if (this.provider) return this.provider
+  static getProvider(db: PrismaClient = prisma): PaymentProvider {
+    // Keep the warm-instance cache only for the existing Vercel singleton.
+    // Explicit request-scoped clients must never be captured by module state.
+    if (db === prisma && this.provider) return this.provider
 
     const providerName = (
       process.env.PAYMENT_PROVIDER || 'manual'
     ).toLowerCase()
+    const provider = this.createProvider(providerName, db)
 
-    this.provider = this.createProvider(providerName)
-    return this.provider
+    if (db === prisma) this.provider = provider
+    return provider
   }
 
   static async createPayment(
@@ -55,7 +61,7 @@ export class PaymentService {
     metadata?: Record<string, unknown>,
     db: PrismaClient = prisma
   ) {
-    const provider = this.getProvider()
+    const provider = this.getProvider(db)
 
     const packageData = await db.coinPackage.findUnique({
       where: { id: packageId },
@@ -201,7 +207,7 @@ export class PaymentService {
       throw new Error('Provider webhook tidak didukung')
     }
 
-    const providerInstance = this.createProvider(normalizedProvider)
+    const providerInstance = this.createProvider(normalizedProvider, db)
 
     if (providerInstance.name.toLowerCase() !== normalizedProvider) {
       throw new Error('Provider webhook tidak cocok')
@@ -501,7 +507,7 @@ export class PaymentService {
       return payment
     }
 
-    const provider = this.createProvider(payment.provider.toLowerCase())
+    const provider = this.createProvider(payment.provider.toLowerCase(), db)
 
     try {
       let result:
