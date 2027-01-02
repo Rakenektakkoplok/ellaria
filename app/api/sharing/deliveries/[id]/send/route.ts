@@ -31,7 +31,7 @@ export async function POST(
     }
 
     const senderId = session.user.id
-    if (!(await isActiveUser(senderId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengirim hadiah.' }, { status: 403 })
+    if (!(await isActiveUser(senderId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengirim hadiah.' }, { status: 403 })
     const deliveryId = routeParams.id
 
     if (!deliveryId) {
@@ -222,10 +222,7 @@ export async function POST(
     let notificationSent = false
 
     try {
-      const shouldNotify = await shouldSendNotification(
-        result.recipientId,
-        'SHARING_SENT'
-      )
+      const shouldNotify = await shouldSendNotification(result.recipientId, 'SHARING_SENT', new Date(), db)
 
       if (shouldNotify) {
         await db.notification.create({
