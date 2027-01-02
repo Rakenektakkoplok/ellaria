@@ -63,6 +63,10 @@ export class CloudflareR2StorageProvider implements StorageProvider {
     return Buffer.from(await object.arrayBuffer())
   }
 
+  async readObject(key: string): Promise<Buffer> {
+    return this.read(key)
+  }
+
   async readPrivateFile(key: string): Promise<Buffer> {
     const safeKey = validateKey(key)
     if (!safeKey.startsWith('proofs/') && !safeKey.startsWith('chapters/')) {
