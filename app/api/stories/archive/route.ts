@@ -1,51 +1,52 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   let stage = 'SESSION'
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return NextResponse.json({ success: false, message: 'Silakan login terlebih dahulu' }, { status: 401, headers: privateHeaders })
-    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses arsip Story.' }, { status: 403, headers: privateHeaders })
+    if (!(await isActiveUser(userId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses arsip Story.' }, { status: 403, headers: privateHeaders })
 
     const params = new URL(req.url).searchParams
     const limit = Math.min(Math.max(Number(params.get('limit')) || 30, 1), 50)
     const cursor = params.get('cursor')
     stage = 'USER_SETTINGS'
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { storyArchiveEnabled: true } })
+    const user = await db.user.findUnique({ where: { id: userId }, select: { storyArchiveEnabled: true } })
     if (!user) return NextResponse.json({ success: false, message: 'Akun tidak ditemukan' }, { status: 404, headers: privateHeaders })
     // The setting controls automatic archiving only. Existing and manually
     // archived stories remain visible and manageable when it is disabled.
     if (user.storyArchiveEnabled) {
       stage = 'ARCHIVE_EXPIRED_STORIES'
-      await prisma.story.updateMany({
+      await db.story.updateMany({
         where: { userId, isArchived: false, expiresAt: { lte: new Date() } },
         data: { isArchived: true },
       })
     }
     if (cursor) {
       stage = 'VALIDATE_CURSOR'
-      const cursorStory = await prisma.story.findFirst({ where: { id: cursor, userId, isArchived: true }, select: { id: true } })
+      const cursorStory = await db.story.findFirst({ where: { id: cursor, userId, isArchived: true }, select: { id: true } })
       if (!cursorStory) return NextResponse.json({ success: false, message: 'Penanda halaman arsip tidak valid.' }, { status: 400, headers: privateHeaders })
     }
 
     stage = 'FETCH_ARCHIVED_STORIES'
     const where = { userId, isArchived: true }
     const [rows, total] = await Promise.all([
-      prisma.story.findMany({
+      db.story.findMany({
         where, take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         include: { _count: { select: { views: true, saves: true } } },
       }),
-      prisma.story.count({ where }),
+      db.story.count({ where }),
     ])
     const hasMore = rows.length > limit
     const stories = hasMore ? rows.slice(0, limit) : rows
@@ -56,4 +57,5 @@ export async function GET(req: Request) {
     console.error('[GET STORY ARCHIVE ERROR]', { stage, diagnosticError })
     return NextResponse.json({ success: false, message: 'Gagal mengambil arsip Story' }, { status: 500, headers: privateHeaders })
   }
+  })
 }
