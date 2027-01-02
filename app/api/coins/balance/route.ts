@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { getCoinBalance, hasUnlimitedCoins } from '@/lib/coins/wallet.service'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -18,13 +20,13 @@ export async function GET() {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses saldo Coin.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
     const [balance, isUnlimited] = await Promise.all([
-      getCoinBalance(session.user.id),
-      hasUnlimitedCoins(session.user.id),
+      getCoinBalance(session.user.id, db),
+      hasUnlimitedCoins(session.user.id, db),
     ])
 
     return NextResponse.json({
@@ -43,4 +45,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
