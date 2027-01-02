@@ -143,19 +143,16 @@ export class LocalStorageProvider implements StorageProvider {
     return readFile(fullPath)
   }
 
+  async read(key: string): Promise<Buffer> {
+    const safeKey = this.validateKey(key)
+    const baseDir = this.isPrivateKey(safeKey) ? this.privateDir : this.baseDir
+    return readFile(this.resolvePath(baseDir, safeKey))
+  }
+
   async readPrivateFile(key: string): Promise<Buffer> {
     const safeKey = this.validateKey(key)
-
-    if (!this.isPrivateKey(safeKey)) {
-      throw new Error('Private file access denied')
-    }
-
-    const fullPath = this.resolvePath(
-      this.privateDir,
-      safeKey
-    )
-
-    return readFile(fullPath)
+    if (!this.isPrivateKey(safeKey)) throw new Error('Private file access denied')
+    return this.read(safeKey)
   }
 
   async exists(key: string): Promise<boolean> {
