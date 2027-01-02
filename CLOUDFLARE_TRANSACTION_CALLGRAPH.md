@@ -44,8 +44,6 @@ The helper remains fail-closed on invalid/missing preferences, unknown categorie
 Remaining call-site boundaries:
 - Missions: preference check and notification still happen after the reward transaction commits. Preserve this post-commit behavior unless product semantics explicitly change.
 - VIP: preference check still happens before the transaction. This avoids nested global-client access; consistency semantics remain an explicit decision.
-- Missions: preference check and notification currently happen after the reward transaction commits. Preserve this post-commit behavior unless product semantics explicitly change.
-- VIP: preference check currently happens before transaction. Preserve that boundary unless a deliberate consistency decision is made.
 
 ## Authentication boundary
 
