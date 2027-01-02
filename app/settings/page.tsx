@@ -14,6 +14,7 @@ import {
   ChevronRight,
   ShieldCheck,
   Loader2,
+  Eye,
 } from 'lucide-react'
 
 const SETTINGS_ITEMS = [
@@ -34,6 +35,12 @@ const SETTINGS_ITEMS = [
     description: 'Atur kategori pemberitahuan dan mode Jangan Ganggu.',
     href: '/settings/notifications',
     icon: Bell,
+  },
+  {
+    title: 'Riwayat Kunjungan Profil',
+    description: 'Atur apakah riwayat kunjungan profil ditampilkan atau disembunyikan.',
+    href: '/settings/profile-views',
+    icon: Eye,
   },
   {
     title: 'Arsip Story',
