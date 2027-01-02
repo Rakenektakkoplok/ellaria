@@ -77,3 +77,15 @@ The exact Prisma package target identified at this checkpoint is 7.10.1 for `pri
 - `withCloudflarePrisma(operation)` now creates a request-scoped Prisma client from OpenNext's Hyperdrive binding and schedules cleanup with the request context.
 - This factory is groundwork only. No existing API route, auth handler, page, metadata function, or server action has been switched to it. The global Vercel singleton remains active for legacy imports.
 - Build/test/typecheck/preview/deploy and database migrations remain intentionally unrun.
+
+
+## Runtime migration update (2027-01-02)
+
+The earlier source checkpoint above is superseded by subsequent implementation commits:
+
+- Prisma 7.10.1, `@prisma/adapter-pg`, and `pg` are now committed with ESM config and Prisma Config.
+- Vercel keeps its bounded Node adapter singleton; Cloudflare uses `withRuntimePrisma` with a per-request Hyperdrive client.
+- The request-scoped provider is wired into the API route slices and all 15 DB-backed server-rendered modules identified by the audit.
+- Auth, wallet, transaction-sensitive services, notification preferences, rate-limit REST, storage abstraction, chapter watermark, and direct-message media paths have received runtime-specific implementations.
+- Worker storage remains non-operational until the `ELLARIA_BUCKET` binding and R2 credentials are explicitly approved and configured. No binding or secret has been changed.
+- No build, install, lockfile generation, typecheck, test, preview, deployment, or database migration has been run. The source migration still requires a fresh content-level audit and an authorized verification stage.
