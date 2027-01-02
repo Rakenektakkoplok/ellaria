@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -13,7 +13,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  if (!user || !(await isActiveUser(userId))) return null
+  if (!user || !(await isActiveUser(userId, db))) return null
 
   return Array.from(new Set([
     user.role,
@@ -22,8 +22,9 @@ async function getCurrentUserRoles(userId: string) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -60,7 +61,7 @@ export async function GET() {
       ? {}
       : { ownerId: session.user.id }
 
-    const series = await prisma.series.findMany({
+    const series = await db.series.findMany({
       where,
       include: {
         chapters: {
@@ -84,4 +85,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
