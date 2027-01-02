@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { createAuthOptions } from '@/lib/auth/auth'
 import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,7 @@ function json(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status, headers })
 }
 
-async function getGroup(id: string, userId: string) {
+async function getGroup(id: string, userId: string, db: PrismaClient) {
   return db.conversation.findFirst({
     where: {
       id,
@@ -61,9 +62,9 @@ export async function GET(_req: Request, { params }: Context) {
     const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) return json({ success: false, message: 'Silakan login terlebih dahulu.' }, 401)
-    if (!(await isActiveUser(userId))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
+    if (!(await isActiveUser(userId, db))) return json({ success: false, message: 'Akun Anda dibatasi.' }, 403)
 
-    const group = await getGroup(routeParams.id, userId)
+    const group = await getGroup(routeParams.id, userId, db)
     if (!group) return json({ success: false, message: 'Grup tidak ditemukan atau akses ditolak.' }, 404)
 
     return json({
