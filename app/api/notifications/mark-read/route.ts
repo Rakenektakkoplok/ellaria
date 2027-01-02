@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 function privateJson(body: unknown, init?: ResponseInit) {
@@ -11,8 +11,9 @@ function privateJson(body: unknown, init?: ResponseInit) {
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return privateJson({ success: false, message: 'Akun tidak dapat mengubah notifikasi.' }, { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } })
     }
 
@@ -61,7 +62,7 @@ export async function POST(req: Request) {
         )
       }
 
-      const result = await prisma.notification.updateMany({
+      const result = await db.notification.updateMany({
         where: {
           id: notificationId,
           userId: session.user.id,
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
       })
 
       if (result.count === 0) {
-        const exists = await prisma.notification.findFirst({
+        const exists = await db.notification.findFirst({
           where: {
             id: notificationId,
             userId: session.user.id,
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
       })
     }
 
-    await prisma.notification.updateMany({
+    await db.notification.updateMany({
       where: {
         userId: session.user.id,
         isRead: false,
@@ -125,4 +126,5 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
