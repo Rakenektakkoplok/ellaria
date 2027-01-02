@@ -58,18 +58,15 @@ Therefore the database provider migration must include auth options construction
 
 ## Dependency findings
 
-Repository package manifest currently pins:
-- `prisma`: `5.14.0`
-- `@prisma/client`: `5.14.0`
+Repository package manifest has now been updated on the feature branch:
+- `prisma`: `7.10.1`
+- `@prisma/client`: `7.10.1`
+- `@prisma/adapter-pg`: `7.10.1`
+- `pg`: `8.16.3`
+- `@types/pg`: `^8.15.5`
+- `dotenv`: `17.2.2`
 
-It does not declare:
-- `@prisma/adapter-pg`
-- `pg`
-- `@types/pg`
-
-The current Prisma adapter documentation says PostgreSQL driver support begins at Prisma 5.4.2, so Prisma 5.14.0 is within the broad supported version range. However, exact package metadata and peer/dependency requirements for `@prisma/adapter-pg@5.14.0` were not confirmed in this inspection. A historical release page confirms a 5.14.0 release announcement, but it does not prove installable package metadata or exact transitive dependency constraints.
-
-**Decision:** do not add the adapter, `pg`, or type packages yet. Verify exact npm package metadata, Hyperdrive's minimum supported pg version, and OpenNext bundling behavior before editing the manifest. There is no lockfile in the inspected repository tree, so package-manager/lockfile policy must also be established before dependency installation.
+The matching Prisma packages are aligned, and the pg version meets Hyperdrive's documented 8.16.3 minimum. The package upgrade is source-committed only: packages have not been installed, and no build/typecheck/test has been run. The repository still has no lockfile.
 
 ## Next implementation gates
 
@@ -177,3 +174,13 @@ This change does not activate a Cloudflare database provider or alter Prisma gen
 ## Brute-force status read propagation (2027-01-02)
 
 `BruteForceProtection.getRemainingAttempts` now accepts a root or transaction Prisma client because it performs only a count query. The reservation and successful-login clearing methods intentionally remain root-client-only: both acquire a PostgreSQL transaction-scoped advisory lock and own the transaction that protects the operation.
+
+
+## Prisma 7 and Hyperdrive source checkpoint (2027-01-02)
+
+- Prisma CLI, client, and adapter are now aligned at 7.10.1; `pg` is pinned at 8.16.3.
+- The schema datasource URLs moved into `prisma.config.ts`; the schema models and migration history were not changed.
+- The Vercel client and seed script now use the PostgreSQL adapter.
+- `lib/db/cloudflare.ts` adds a callback-based request-scoped Hyperdrive client factory and defers disconnect using the request execution context.
+- The helper is not wired into any API route yet. No Worker route should be considered database-ready.
+- No package install, lockfile generation, build, test, lint, typecheck, preview, deployment, or migration has been run.
