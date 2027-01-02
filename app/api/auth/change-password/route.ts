@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { BruteForceProtection } from '@/lib/security/bruteforce'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 const schema = z.object({
   currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
@@ -23,8 +24,9 @@ const schema = z.object({
 })
 
 export async function POST(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     if (!userId) {
       return NextResponse.json({ success: false, message: 'Silakan login kembali.' }, { status: 401 })
@@ -49,11 +51,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' }, { status: 429 })
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true },
     })
-    if (!user || !(await isActiveUser(userId))) {
+    if (!user || !(await isActiveUser(userId, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat melakukan tindakan ini.' }, { status: 403 })
     }
     if (!user.passwordHash) {
@@ -66,7 +68,7 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12)
-    await prisma.user.update({
+    await db.user.update({
       where: { id: user.id },
       data: {
         passwordHash,
@@ -84,4 +86,5 @@ export async function POST(request: Request) {
     console.error('CHANGE_PASSWORD_ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengganti password.' }, { status: 500 })
   }
+  })
 }
