@@ -1,4 +1,3 @@
-
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import type { Adapter } from 'next-auth/adapters'
 import type { NextAuthOptions } from 'next-auth'
@@ -15,80 +14,89 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
     pages: { signIn: '/login', error: '/login' },
     providers: [
       CredentialsProvider({
-      name: 'credentials',
-      credentials: {
-        email: { label: 'Email', type: 'email' },
-        password: { label: 'Password', type: 'password' },
-      },
-      async authorize(credentials, request) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email dan password diperlukan')
-        }
+        name: 'credentials',
+        credentials: {
+          email: { label: 'Email', type: 'email' },
+          password: { label: 'Password', type: 'password' },
+        },
+        async authorize(credentials, request) {
+          if (!credentials?.email || !credentials?.password) {
+            throw new Error('Email dan password diperlukan')
+          }
 
-        const normalizedEmail = credentials.email.toLowerCase().trim()
-        const forwardedFor = request.headers?.['x-forwarded-for']
-        const clientIp = request.headers?.['x-real-ip'] || (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : '') || 'unknown'
-        const attemptIdentifier = `${normalizedEmail}:${clientIp}`
+          const normalizedEmail = credentials.email.toLowerCase().trim()
+          const forwardedFor = request.headers?.['x-forwarded-for']
+          const clientIp =
+            request.headers?.['x-real-ip'] ||
+            (typeof forwardedFor === 'string'
+              ? forwardedFor.split(',')[0]?.trim()
+              : '') ||
+            'unknown'
+          const attemptIdentifier = `${normalizedEmail}:${clientIp}`
 
-        const canAttempt = await BruteForceProtection.consumeAttempt(attemptIdentifier, clientIp, db)
-        if (!canAttempt) {
-          throw new Error('Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.')
-        }
+          const canAttempt = await BruteForceProtection.consumeAttempt(
+            attemptIdentifier,
+            clientIp,
+            db
+          )
+          if (!canAttempt) {
+            throw new Error(
+              'Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.'
+            )
+          }
 
-        const user = await db.user.findUnique({
-          where: {
-            email: normalizedEmail,
-          },
-          include: {
-            userRoles: {
-              select: { role: true },
+          const user = await db.user.findUnique({
+            where: { email: normalizedEmail },
+            include: {
+              userRoles: {
+                select: { role: true },
+              },
             },
-          },
-        })
+          })
 
-        if (!user) {
-          throw new Error('Email atau password salah')
-        }
-        if (user.isBanned) throw new Error('Akun Anda telah diblokir')
-        if (!user.passwordHash) throw new Error('Akun belum memiliki password')
+          if (!user) {
+            throw new Error('Email atau password salah')
+          }
+          if (user.isBanned) throw new Error('Akun Anda telah diblokir')
+          if (!user.passwordHash) throw new Error('Akun belum memiliki password')
 
-        const validPassword = await bcrypt.compare(
-          credentials.password,
-          user.passwordHash
-        )
+          const validPassword = await bcrypt.compare(
+            credentials.password,
+            user.passwordHash
+          )
 
-        if (!validPassword) {
-          throw new Error('Email atau password salah')
-        }
+          if (!validPassword) {
+            throw new Error('Email atau password salah')
+          }
 
-        await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
+          await BruteForceProtection.recordAttempt(attemptIdentifier, true, db)
 
-        await db.user.update({
-          where: { id: user.id },
-          data: { lastActiveAt: new Date() },
-        })
+          await db.user.update({
+            where: { id: user.id },
+            data: { lastActiveAt: new Date() },
+          })
 
-        const roles = Array.from(
-          new Set([
-            user.role,
-            ...user.userRoles.map((item) => item.role),
-          ])
-        )
+          const roles = Array.from(
+            new Set([
+              user.role,
+              ...user.userRoles.map((item) => item.role),
+            ])
+          )
 
-        return {
-          id: user.id,
-          email: user.email,
-          username: user.username,
-          role: user.role,
-          roles,
-          avatar: user.avatar,
-          coins: user.coins,
-          exp: user.exp,
-          level: user.level,
-          isBanned: user.isBanned,
-          sessionVersion: user.sessionVersion,
-        }
-      },
+          return {
+            id: user.id,
+            email: user.email,
+            username: user.username,
+            role: user.role,
+            roles,
+            avatar: user.avatar,
+            coins: user.coins,
+            exp: user.exp,
+            level: user.level,
+            isBanned: user.isBanned,
+            sessionVersion: user.sessionVersion,
+          }
+        },
       }),
     ],
     callbacks: {
@@ -161,11 +169,11 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
         }
 
         return token
-    },
+      },
 
-          async session({ session, token }) {
+      async session({ session, token }) {
         if (session.user) {
-          session.user.id = token.sessionInvalid ? '' : token.id as string
+          session.user.id = token.sessionInvalid ? '' : (token.id as string)
           session.user.username = token.username as string
           session.user.role = token.role as import('@prisma/client').Role
           session.user.roles =
@@ -180,10 +188,10 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
         }
 
         return session
-    },
+      },
     },
     secret: process.env.NEXTAUTH_SECRET,
-    }
+  }
 }
 
 export const authOptions = createAuthOptions()
