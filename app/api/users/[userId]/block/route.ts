@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
@@ -12,10 +12,11 @@ type Context = {
 }
 
 export async function POST(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -24,7 +25,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengubah pengaturan blokir.' },
         { status: 403 }
@@ -41,7 +42,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    const target = await prisma.user.findUnique({
+    const target = await db.user.findUnique({
       where: { id: blockedId },
       select: { id: true },
     })
@@ -53,7 +54,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    const existingBlock = await prisma.userBlock.findUnique({
+    const existingBlock = await db.userBlock.findUnique({
       where: {
         blockerId_blockedId: {
           blockerId,
@@ -70,7 +71,7 @@ export async function POST(_req: Request, { params }: Context) {
       })
     }
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({ where: { id: blockerId }, select: { isBanned: true } })
       if (!actor || actor.isBanned) throw new Error('BLOCK_ACCESS_REVOKED')
 
@@ -193,13 +194,15 @@ export async function POST(_req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -208,14 +211,14 @@ export async function DELETE(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat mengubah pengaturan blokir.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const result = await prisma.userBlock.deleteMany({
+    const result = await db.userBlock.deleteMany({
       where: {
         blockerId: session.user.id,
         blockedId: routeParams.userId,
@@ -237,13 +240,15 @@ export async function DELETE(_req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function GET(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -252,14 +257,14 @@ export async function GET(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memeriksa pengaturan blokir.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const block = await prisma.userBlock.findUnique({
+    const block = await db.userBlock.findUnique({
       where: {
         blockerId_blockedId: {
           blockerId: session.user.id,
@@ -284,4 +289,5 @@ export async function GET(_req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
