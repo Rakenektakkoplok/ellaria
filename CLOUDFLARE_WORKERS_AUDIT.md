@@ -96,7 +96,7 @@ A second focused review of the core database-backed services found several migra
 - The messaging streak service uses an interactive transaction with retry handling for Prisma serialization conflicts. The adapter migration must preserve the transaction isolation/retry behavior and must not wrap the transaction callback in a way that loses the transaction-scoped client.
 - Brute-force protection uses PostgreSQL transaction-scoped advisory locks via `pg_advisory_xact_lock(hashtext(...))`. This is PostgreSQL-specific behavior that must be tested through Hyperdrive; replacing it with a non-atomic in-memory limiter would weaken login protection.
 - Payment service code imports `randomUUID` from `node:crypto` and performs database writes around external provider calls. Worker compatibility must be assessed separately from database changes, and payment operations must not be moved into long-lived database transactions around network requests.
-- Redis, Ably, and storage provider modules cache clients/providers in module-level variables. These are not automatically equivalent to a Prisma client: their Worker support and lifecycle need independent validation. The current Redis implementation also imports `ioredis` and opens a connection during module initialization when `REDIS_URL` is configured.
+- Redis, Ably, and storage provider modules cache clients/providers in module-level variables. These are not automatically equivalent to a Prisma client: their Worker support and lifecycle need independent validation. The current Redis implementation dynamically imports `ioredis` and attempts connection only on first cache use; Worker TCP compatibility remains unverified.
 
 ### Safe refactor constraints
 
@@ -174,7 +174,7 @@ The following implementation details were confirmed by re-reading the current br
 
 ### Redis
 
-`lib/cache/redis.ts` imports `ioredis` and constructs `new Redis(process.env.REDIS_URL)` at module evaluation whenever the variable is present. Cache methods swallow Redis errors and fall back to uncached behavior, but that does not prevent the module import or connection initialization from affecting Worker startup.
+`lib/cache/redis.ts` imports only the `ioredis` type at module scope. It dynamically imports the runtime package and attempts a connection on first cache use. Cache methods swallow Redis errors and fall back to uncached behavior. This avoids module-evaluation socket initialization but does not establish that ioredis TCP works in Workers.
 
 Implementation requirement: do not assume that `ioredis` is supported in Workers merely because Node.js compatibility is enabled. Verify the chosen Redis service's supported protocol/client and connection lifecycle. If the Worker runtime cannot support the current client, isolate the cache behind a Worker-compatible HTTP/REST implementation while preserving the existing no-cache fallback and Vercel behavior.
 
@@ -381,7 +381,7 @@ The following source-level review was completed after the Prisma/provider audit.
 
 | Integration | Current Worker readiness | Safe next step |
 |---|---|---|
-| Redis | Unverified; module-level ioredis client | Inspect supported provider transport and preserve fail-open uncached fallback |
+| Redis | Lazy ioredis TCP client; Worker transport unverified | Preserve fail-open behavior; use uncached fallback on Worker unless a supported HTTP transport is configured |
 | Sharp | Native dependency blocks direct Worker bundling/runtime | Design a Worker image adapter with equivalent semantics; retain Sharp on Vercel |
 | Ably | HTTP transport promising, package runtime unverified | Verify package/runtime behavior and channel publishing in isolated preview |
 | R2/B2 | S3 SDK path unverified in Workerd; no native R2 bucket binding | Verify fetch transport/streaming/presigning without touching stored objects |
