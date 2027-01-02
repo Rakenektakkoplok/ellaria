@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { randomUUID } from 'crypto'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { findAccessibleComment } from '@/lib/comments/access'
 
@@ -25,12 +25,12 @@ const schema = z.object({
   ]),
 })
 
-async function getComment(commentId: string, userId?: string, roles: string[] = []) {
-  return findAccessibleComment(commentId, userId, roles)
+async function getComment(commentId: string, userId: string | undefined, roles: string[], db: import('@prisma/client').PrismaClient) {
+  return findAccessibleComment(commentId, userId, roles, db)
 }
 
-async function getCounts(commentId: string) {
-  const rows = await prisma.$queryRaw<
+async function getCounts(commentId: string, db: import('@prisma/client').PrismaClient) {
+  const rows = await db.$queryRaw<
     Array<{ reaction: string; count: number }>
   >`
     SELECT "reaction", COUNT(*)::int AS "count"
@@ -49,9 +49,10 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const { commentId } = await params
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     const userId = session?.user?.id
     const comment = await getComment(
       commentId,
@@ -66,12 +67,12 @@ export async function GET(
       )
     }
 
-    const counts = await getCounts(comment.id)
+    const counts = await getCounts(comment.id, db)
 
     let myReaction: string | null = null
 
     if (userId) {
-      const mine = await prisma.$queryRaw<
+      const mine = await db.$queryRaw<
         Array<{ reaction: string }>
       >`
         SELECT "reaction"
@@ -97,15 +98,17 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(
   req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const { commentId } = await params
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -114,14 +117,14 @@ export async function POST(
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi reaksi.' },
         { status: 403 }
       )
     }
 
-    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])])
+    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])], db)
 
     if (!comment) {
       return NextResponse.json(
@@ -132,7 +135,7 @@ export async function POST(
 
     const data = schema.parse(await req.json())
 
-    const activeReaction = await prisma.$transaction(async tx => {
+    const activeReaction = await db.$transaction(async tx => {
       const existing = await tx.$queryRaw<
         Array<{ reaction: string }>
       >`
@@ -175,7 +178,7 @@ export async function POST(
     return NextResponse.json({
       success: true,
       myReaction: activeReaction,
-      counts: await getCounts(comment.id),
+      counts: await getCounts(comment.id, db),
     })
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -192,15 +195,17 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const { commentId } = await params
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -209,14 +214,14 @@ export async function DELETE(
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi reaksi.' },
         { status: 403 }
       )
     }
 
-    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])])
+    const comment = await getComment(commentId, session.user.id, [session.user.role, ...(session.user.roles ?? [])], db)
 
     if (!comment) {
       return NextResponse.json(
@@ -225,7 +230,7 @@ export async function DELETE(
       )
     }
 
-    await prisma.$executeRaw`
+    await db.$executeRaw`
       DELETE FROM "CommentReaction"
       WHERE "commentId" = ${comment.id}
         AND "userId" = ${session.user.id}
@@ -234,7 +239,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       myReaction: null,
-      counts: await getCounts(comment.id),
+      counts: await getCounts(comment.id, db),
     })
   } catch (error) {
     console.error('DELETE COMMENT REACTION ERROR:', error)
@@ -244,5 +249,6 @@ export async function DELETE(
       { status: 500 }
     )
   }
+  })
 }
     
