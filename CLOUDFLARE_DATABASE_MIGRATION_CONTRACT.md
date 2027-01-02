@@ -277,3 +277,19 @@ Auth refactor details:
 - Migrated routes pass the same request client into `getServerSession(createAuthOptions(db))` and their account guards.
 
 These are source changes only. The authentication and route paths have not been typechecked or tested, and the remaining route handlers and transitive service imports still need migration.
+
+
+## Wallet, inventory, and Shop runtime migration (2027-01-02)
+
+The runtime-aware API set has expanded to 28 handlers. The additional migrated endpoints are:
+
+- Shop cosmetics catalogue and purchase.
+- Coin balance.
+- Coin transaction history.
+- Inventory.
+- VIP status.
+- Voucher redemption.
+
+The wallet service no longer eagerly imports the Vercel Prisma singleton. Read helpers accept a supplied root/transaction client; root-client mutations resolve through `withRuntimePrisma` when no client is supplied. The Shop route passes the request client through the wallet helpers and keeps its existing Serializable purchase transaction, ownership checks, founder-unlimited behavior, balance/ledger writes, and error mapping.
+
+Voucher redemption still performs voucher claim, redemption creation, wallet update, and ledger write inside one transaction. No wallet logic or DB transaction was moved outside that atomic boundary.
