@@ -199,7 +199,8 @@ export async function GET(
 
     const access = await getAccess(
       session.user.id,
-      routeParams.chapterId
+      routeParams.chapterId,
+      db
     )
 
     if (!access.allowed) {
@@ -263,7 +264,8 @@ export async function POST(
 
     const access = await getAccess(
       session.user.id,
-      routeParams.chapterId
+      routeParams.chapterId,
+      db
     )
 
     if (!access.allowed) {
@@ -462,7 +464,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
     }
 
-    const access = await getAccess(session.user.id, routeParams.chapterId)
+    const access = await getAccess(session.user.id, routeParams.chapterId, db)
     if (!access.allowed) {
       return NextResponse.json({ success: false, message: 'Akses ditolak atau chapter tidak ditemukan.' }, { status: 403 })
     }
@@ -588,7 +590,8 @@ export async function DELETE(
 
     const access = await getAccess(
       session.user.id,
-      routeParams.chapterId
+      routeParams.chapterId,
+      db
     )
 
     if (!access.allowed) {
