@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { MissionService } from '@/lib/missions/mission.service'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -17,17 +18,17 @@ export async function GET(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak dapat mengakses misi.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
     }
 
-    await MissionService.checkAndCompleteMissions(session.user.id)
+    await MissionService.checkAndCompleteMissions(session.user.id, db)
 
     const url = new URL(req.url)
     const requestedType = url.searchParams.get('type')
     const type = requestedType?.trim().slice(0, 40)
 
-    const missions = await prisma.mission.findMany({
+    const missions = await db.mission.findMany({
       where: {
         isActive: true,
         ...(type && type !== 'ALL' ? { type } : {}),
@@ -52,10 +53,10 @@ export async function GET(req: Request) {
     const titleIds = [...new Set(missions.map((mission) => mission.rewardTitle).filter((id): id is string => Boolean(id)))]
     const bannerIds = [...new Set(missions.map((mission) => mission.rewardBanner).filter((id): id is string => Boolean(id)))]
     const [items, frames, titles, banners] = await Promise.all([
-      prisma.inventoryItem.findMany({ where: { id: { in: itemIds } }, select: { id: true, name: true } }),
-      prisma.avatarFrame.findMany({ where: { id: { in: frameIds } }, select: { id: true, name: true } }),
-      prisma.title.findMany({ where: { id: { in: titleIds } }, select: { id: true, name: true } }),
-      prisma.profileBanner.findMany({ where: { id: { in: bannerIds } }, select: { id: true, name: true } }),
+      db.inventoryItem.findMany({ where: { id: { in: itemIds } }, select: { id: true, name: true } }),
+      db.avatarFrame.findMany({ where: { id: { in: frameIds } }, select: { id: true, name: true } }),
+      db.title.findMany({ where: { id: { in: titleIds } }, select: { id: true, name: true } }),
+      db.profileBanner.findMany({ where: { id: { in: bannerIds } }, select: { id: true, name: true } }),
     ])
     const itemNames = new Map(items.map((item) => [item.id, item.name]))
     const frameNames = new Map(frames.map((item) => [item.id, item.name]))
@@ -82,4 +83,5 @@ export async function GET(req: Request) {
       { status: 500, headers: { 'Cache-Control': 'no-store' } }
     )
   }
+  })
 }
