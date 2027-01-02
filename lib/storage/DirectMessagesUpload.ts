@@ -17,7 +17,7 @@ function required(name: string): string {
 }
 
 function validateKey(key: string): string {
-  if (!key || !key.startsWith('dm/') || key.startsWith('/') || key.includes('\\\\') ||
+  if (!key || !key.startsWith('dm/') || key.startsWith('/') || key.includes('\\') ||
     key.split('/').some((part) => !part || part === '.' || part === '..')) {
     throw new Error('Storage key DM tidak valid')
   }
