@@ -264,7 +264,7 @@ export async function DELETE(req: Request, { params }: Context) {
     }
 
     const userId = session.user.id
-    const message = await getMessageAccess(routeParams.messageId, userId)
+    const message = await getMessageAccess(routeParams.messageId, userId, db)
 
     if (!message) {
       return jsonResponse(
