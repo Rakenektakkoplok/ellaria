@@ -43,7 +43,6 @@ async function requireAdmin(db: import('@prisma/client').PrismaClient) {
   }
 
   return user
-  })
 }
 
 export async function GET(request: NextRequest) {
