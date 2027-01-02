@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { publishConversationEvent } from '@/lib/realtime/ably'
 import { updateConversationStreak } from '@/lib/messages/streak'
@@ -31,7 +31,7 @@ function jsonResponse(
 }
 
 async function getAccess(conversationId: string, userId: string) {
-  const participant = await prisma.conversationParticipant.findFirst({
+  const participant = await db.conversationParticipant.findFirst({
     where: {
       conversationId,
       userId,
@@ -44,7 +44,7 @@ async function getAccess(conversationId: string, userId: string) {
 
   if (!participant) return null
 
-  const conversationState = await prisma.conversation.findUnique({
+  const conversationState = await db.conversation.findUnique({
     where: { id: conversationId },
     select: { requestStatus: true, isGroup: true },
   })
@@ -53,7 +53,7 @@ async function getAccess(conversationId: string, userId: string) {
   if (conversationState.isGroup) return participant
 
   const otherParticipants =
-    await prisma.conversationParticipant.findMany({
+    await db.conversationParticipant.findMany({
       where: {
         conversationId,
         userId: { not: userId },
@@ -64,7 +64,7 @@ async function getAccess(conversationId: string, userId: string) {
 
   if (otherParticipants.length !== 1) return null
 
-  const blocked = await prisma.userBlock.findFirst({
+  const blocked = await db.userBlock.findFirst({
     where: {
       OR: [
         {
@@ -86,10 +86,11 @@ async function getAccess(conversationId: string, userId: string) {
 }
 
 export async function GET(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -98,7 +99,7 @@ export async function GET(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -138,7 +139,7 @@ export async function GET(req: Request, { params }: Context) {
     }
 
     if (cursor) {
-      const cursorMessage = await prisma.directMessage.findFirst({
+      const cursorMessage = await db.directMessage.findFirst({
         where: {
           id: cursor,
           conversationId,
@@ -154,7 +155,7 @@ export async function GET(req: Request, { params }: Context) {
       }
     }
 
-    const messages = await prisma.directMessage.findMany({
+    const messages = await db.directMessage.findMany({
       where: { conversationId },
       orderBy: { createdAt: 'desc' },
       take: limit + 1,
@@ -218,13 +219,15 @@ export async function GET(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return jsonResponse(
@@ -233,7 +236,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return jsonResponse(
         { success: false, message: 'Akun Anda dibatasi dan tidak dapat menggunakan pesan pribadi' },
         403
@@ -262,7 +265,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const requestState = await prisma.conversation.findUnique({
+    const requestState = await db.conversation.findUnique({
       where: { id: conversationId },
       select: { requestStatus: true, requesterId: true, isGroup: true, _count: { select: { messages: true } } },
     })
@@ -324,7 +327,7 @@ export async function POST(req: Request, { params }: Context) {
     }
 
     if (replyToId) {
-      const repliedMessage = await prisma.directMessage.findFirst({
+      const repliedMessage = await db.directMessage.findFirst({
         where: {
           id: replyToId,
           conversationId,
@@ -341,7 +344,7 @@ export async function POST(req: Request, { params }: Context) {
       }
     }
 
-    const message = await prisma.$transaction(async (tx) => {
+    const message = await db.$transaction(async (tx) => {
       const [currentConversation, currentParticipant] = await Promise.all([
         tx.conversation.findUnique({
           where: { id: conversationId },
@@ -493,5 +496,6 @@ export async function POST(req: Request, { params }: Context) {
       500
     )
   }
+  })
 }
     
