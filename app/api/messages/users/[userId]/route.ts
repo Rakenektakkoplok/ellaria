@@ -2,8 +2,8 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 type Context = {
@@ -13,10 +13,11 @@ type Context = {
 }
 
 export async function POST(_req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -25,7 +26,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun Anda dibatasi.' }, { status: 403 })
     }
 
@@ -39,7 +40,7 @@ export async function POST(_req: Request, { params }: Context) {
       )
     }
 
-    const targetUser = await prisma.user.findUnique({
+    const targetUser = await db.user.findUnique({
       where: { id: targetUserId },
       select: {
         id: true,
@@ -62,7 +63,7 @@ export async function POST(_req: Request, { params }: Context) {
 
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        conversation = await prisma.$transaction(
+        conversation = await db.$transaction(
           async (tx) => {
             const blocked = await tx.userBlock.findFirst({
               where: {
@@ -210,5 +211,6 @@ export async function POST(_req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
