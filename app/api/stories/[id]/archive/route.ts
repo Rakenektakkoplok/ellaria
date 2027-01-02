@@ -1,8 +1,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
@@ -23,10 +23,11 @@ export async function POST(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -40,7 +41,7 @@ export async function POST(
 
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat menerbitkan ulang Story.' },
         { status: 403 }
@@ -59,7 +60,7 @@ export async function POST(
       )
     }
 
-    const newStory = await prisma.$transaction(async (tx) => {
+    const newStory = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true },
@@ -140,16 +141,18 @@ export async function POST(
       { status: 500 }
     )
   }
+  })
 }
 
 export async function PATCH(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) {
       return privateJson(
         { success: false, message: 'Silakan login terlebih dahulu' },
@@ -158,14 +161,14 @@ export async function PATCH(
     }
 
     const userId = session.user.id
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengelola Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
       )
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true },
@@ -208,16 +211,18 @@ export async function PATCH(
       { status: 500, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     )
   }
+  })
 }
 
 export async function DELETE(
   _req: Request,
   { params }: Context
 ) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return privateJson(
@@ -231,7 +236,7 @@ export async function DELETE(
 
     const userId = session.user.id
 
-    if (!(await isActiveUser(userId))) {
+    if (!(await isActiveUser(userId, db))) {
       return privateJson(
         { success: false, message: 'Akun tidak dapat mengelola arsip Story.' },
         { status: 403, headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
@@ -250,7 +255,7 @@ export async function DELETE(
       )
     }
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const actor = await tx.user.findUnique({
         where: { id: userId },
         select: { isBanned: true },
@@ -298,5 +303,6 @@ export async function DELETE(
       { status: 500 }
     )
   }
+  })
 }
     
