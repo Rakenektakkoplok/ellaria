@@ -304,7 +304,7 @@ The migration inventory counts route files, not individual HTTP methods. There a
 
 ## Admin, account, and community-comment migration (2027-01-02)
 
-The runtime-aware set has expanded to 105 API route files. This batch adds:
+The runtime-aware set has expanded to 124 API route files. This batch adds:
 
 - Account roles.
 - Admin announcement and banner management.
@@ -387,3 +387,13 @@ The runtime-aware inventory is now 105 of 169 API route files. Added:
 - Direct/group conversation list, group management, message list/send, read-state, typing, streak, and message reaction routes.
 
 The conversation streak helper no longer eagerly imports the Vercel singleton. It accepts the request client and retains the Serializable transaction and bounded P2034 retry loop. Message routes also retain Ably event publication; the Ably HTTP client is still a separate Worker-runtime compatibility item and has not been verified by a Worker build.
+
+
+## Sharing, user safety, and post-comment API migration (2027-01-02)
+
+The runtime-aware API inventory is now 124 of 169 route files. Added:
+- Sharing delivery list, prepare/send/complete, giveaway create/list/edit/claim/claim review/detail, and sharing inventory.
+- User block/unblock/list, user report, and profile update.
+- Post-comment like/unlike, reactions, edit/delete, and post reporting.
+
+Sharing notification preferences and active-account checks receive the same request client. Post-comment visibility checks now use the same request client for post visibility, user blocks, and follow relationships. No image-storage route was included in this batch.
