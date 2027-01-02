@@ -1,24 +1,25 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export const dynamic = 'force-dynamic'
 
 export async function PUT(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     const userId = session.user.id
-    if (!(await isActiveUser(userId))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah banner.' }, { status: 403 })
+    if (!(await isActiveUser(userId, db))) return NextResponse.json({ success: false, message: 'Akun tidak dapat mengubah banner.' }, { status: 403 })
     let body: Record<string, unknown>
     try { body = await req.json() } catch { return NextResponse.json({ success: false, message: 'Format permintaan tidak valid.' }, { status: 400 }) }
     const bannerId = body?.bannerId
     if (bannerId !== null && (typeof bannerId !== 'string' || !bannerId.trim() || bannerId.length > 191)) {
       return NextResponse.json({ success: false, message: 'Banner tidak valid.' }, { status: 400 })
     }
-    await prisma.$transaction(async (tx) => {
+    await db.$transaction(async (tx) => {
       if (typeof bannerId === 'string') {
         const owned = await tx.userProfileBanner.findUnique({ where: { userId_bannerId: { userId, bannerId } }, select: { id: true } })
         if (!owned) throw new Error('BANNER_NOT_OWNED')
@@ -36,4 +37,5 @@ export async function PUT(req: Request) {
     console.error('PROFILE_BANNER_EQUIP:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengubah banner profil.' }, { status: 500 })
   }
+  })
 }
