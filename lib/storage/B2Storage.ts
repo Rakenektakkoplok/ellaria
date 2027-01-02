@@ -36,7 +36,7 @@ function validateKey(key: string): string {
 }
 
 function validatePrefix(prefix: string): string {
-  const normalized = prefix.replace(/\\/+$/, '')
+  const normalized = prefix.replace(/\/+$/, '')
   return `${validateKey(normalized)}/`
 }
 
