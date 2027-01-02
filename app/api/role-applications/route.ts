@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { Role } from '@prisma/client'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -18,9 +18,9 @@ const schema = z.object({
 
 const privateHeaders = { 'Cache-Control': 'private, no-store, max-age=0' }
 
-async function currentRoles(userId: string) {
-  if (!(await isActiveUser(userId))) return null
-  const user = await prisma.user.findUnique({
+async function currentRoles(userId: string, db: import('@prisma/client').PrismaClient) {
+  if (!(await isActiveUser(userId, db))) return null
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: { role: true, userRoles: { select: { role: true } } },
   })
@@ -29,14 +29,15 @@ async function currentRoles(userId: string) {
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403, headers: privateHeaders })
     }
 
-    const applications = await prisma.roleApplication.findMany({
+    const applications = await db.roleApplication.findMany({
       where: { userId: session.user.id },
       orderBy: { createdAt: 'desc' },
       take: 20,
@@ -47,13 +48,15 @@ export async function GET() {
     console.error('ROLE_APPLICATION_GET:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat riwayat pengajuan.' }, { status: 500, headers: privateHeaders })
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
-    const roles = await currentRoles(session.user.id)
+    const roles = await currentRoles(session.user.id, db)
     if (!roles) return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
 
     let body: unknown
@@ -71,13 +74,13 @@ export async function POST(req: Request) {
     if (roles.has('ADMIN') || roles.has('FOUNDER')) return NextResponse.json({ success: false, message: 'Akun staf tidak perlu mengajukan role ini.' }, { status: 409 })
     if (requestedRole === 'TRANSLATOR' && data.languages.length === 0) return NextResponse.json({ success: false, message: 'Pilih minimal satu bahasa yang kamu kuasai.' }, { status: 400 })
 
-    const pending = await prisma.roleApplication.findFirst({
+    const pending = await db.roleApplication.findFirst({
       where: { userId: session.user.id, requestedRole, status: 'PENDING' },
       select: { id: true },
     })
     if (pending) return NextResponse.json({ success: false, message: 'Pengajuan role ini masih sedang diperiksa.' }, { status: 409 })
 
-    const application = await prisma.roleApplication.create({
+    const application = await db.roleApplication.create({
       data: {
         userId: session.user.id,
         requestedRole,
@@ -93,4 +96,5 @@ export async function POST(req: Request) {
     console.error('ROLE_APPLICATION_POST:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengirim pengajuan.' }, { status: 500 })
   }
+  })
 }
