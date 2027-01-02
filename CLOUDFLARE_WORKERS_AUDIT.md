@@ -446,3 +446,12 @@ A fresh content-level scan of all 169 `app/api/**/route.ts` files is complete:
 - A malformed duplicate closing brace in `app/api/messages/[messageId]/route.ts` was found during this scan and corrected.
 
 This confirms **source-level database-provider coverage for all API route files**, not successful Worker execution. The remaining verification risks are indirect package/runtime compatibility, R2 binding/secrets, Prisma package installation/lockfile, and transaction/runtime behavior. No build, test, lint, typecheck, preview, migration, or deployment was run.
+
+
+## Authentication and scheduled-route audit (2027-01-02)
+
+- Every API route that calls `getServerSession` now uses `createAuthOptions(db)`; no route retains the legacy module-level `authOptions` call.
+- The four cron API routes (backup, leaderboard reset, payment expiry, VIP expiry) use the runtime database provider. They are still HTTP endpoints; Cloudflare Cron Triggers have not been added to `wrangler.jsonc`.
+- No API route explicitly selects the Node.js runtime. The sole no-database route remains the intentional translator-chapters 410 response.
+- The repository has no package lockfile. Dependency resolution and Prisma 7 installation remain unverified.
+- Redis REST atomic rate limiting is implemented, but shared rate-limit guarantees require `REDIS_REST_URL` and `REDIS_REST_TOKEN` to be configured in Cloudflare. Without them, the bounded isolate-local fallback is best-effort only.
