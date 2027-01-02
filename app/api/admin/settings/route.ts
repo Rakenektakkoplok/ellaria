@@ -111,7 +111,7 @@ async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: st
 export async function GET() {
   return withRuntimePrisma(async (db) => {
   try {
-    const access = await getCurrentUser()
+    const access = await getCurrentUser(db)
 
     if (!access?.isAdmin) {
       return NextResponse.json(
@@ -162,7 +162,7 @@ export async function GET() {
 export async function POST(req: Request) {
   return withRuntimePrisma(async (db) => {
   try {
-    const access = await getCurrentUser()
+    const access = await getCurrentUser(db)
 
     if (!access?.isAdmin) {
       return NextResponse.json(
