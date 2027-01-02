@@ -83,7 +83,7 @@ function isSerializationConflict(error: unknown) {
   )
 }
 
-export async function updateConversationStreak(input: UpdateStreakInput, db?: PrismaClient) {
+export async function updateConversationStreak(input: UpdateStreakInput, db?: PrismaClient): Promise<{ qualified: boolean; reason?: string; streakUpdated?: boolean; currentStreak?: number; longestStreak?: number; isActive?: boolean }> {
   if (!db) {
     const { withRuntimePrisma } = await import('@/lib/db/cloudflare')
     return withRuntimePrisma((client) => updateConversationStreak(input, client))
