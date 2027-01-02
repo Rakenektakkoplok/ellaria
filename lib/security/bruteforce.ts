@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export class BruteForceProtection {
   private static readonly MAX_ATTEMPTS = 5
@@ -65,7 +65,7 @@ export class BruteForceProtection {
 
   static async getRemainingAttempts(
     identifier: string,
-    db: PrismaClient = prisma
+    db: PrismaClient | Prisma.TransactionClient = prisma
   ): Promise<number> {
     const now = new Date()
     const windowStart = new Date(now.getTime() - this.WINDOW_MS)
