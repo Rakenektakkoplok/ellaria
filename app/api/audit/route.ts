@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
+import { createAuthOptions } from '@/lib/auth/auth'
 import { AuditService } from '@/lib/audit/audit.service'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
-async function getCurrentUserRoles(userId: string) {
-  const user = await prisma.user.findUnique({
+async function getCurrentUserRoles(userId: string, db: PrismaClient) {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       role: true,
@@ -15,7 +16,7 @@ async function getCurrentUserRoles(userId: string) {
     },
   })
 
-  const active = await isActiveUser(userId)
+  const active = await isActiveUser(userId, db)
   if (!user || user.isBanned || !active) return null
 
   return Array.from(new Set([
@@ -25,8 +26,9 @@ async function getCurrentUserRoles(userId: string) {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session) {
       return NextResponse.json(
         { success: false, message: 'Unauthorized' },
@@ -34,7 +36,7 @@ export async function GET(req: Request) {
       )
     }
 
-    const roles = await getCurrentUserRoles(session.user.id)
+    const roles = await getCurrentUserRoles(session.user.id, db)
 
     // Only admin and founder
     if (!roles || !roles.some((role) => ['ADMIN', 'FOUNDER'].includes(role))) {
@@ -56,7 +58,7 @@ export async function GET(req: Request) {
     const userId = url.searchParams.get('userId') || undefined
     const action = url.searchParams.get('action') || undefined
 
-    const result = await AuditService.getLogs(page, limit, userId, action)
+    const result = await AuditService.getLogs(page, limit, userId, action, db)
 
     return NextResponse.json(
       {
@@ -71,4 +73,5 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
