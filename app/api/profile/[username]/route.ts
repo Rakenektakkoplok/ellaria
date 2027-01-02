@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db/prisma'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 
 interface Context {
   params: Promise<{
@@ -11,11 +11,12 @@ export async function GET(
   _req: Request,
   { params }: Context
 ) {
-  const routeParams = await params
+  return withRuntimePrisma(async (db) => {
+    const routeParams = await params
 
-  try {
+    try {
     const user =
-      await prisma.user.findUnique({
+      await db.user.findUnique({
         where: {
           username: routeParams.username,
         },
@@ -102,4 +103,5 @@ export async function GET(
       { status: 500 }
     )
   }
+  })
 }
