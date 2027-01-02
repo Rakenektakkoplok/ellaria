@@ -68,7 +68,7 @@ Because Ellaria is currently on Prisma 5.14.0, do not jump directly to Prisma 7.
 
 - Vercel's configured Node.js runtime is 22.x, which meets Prisma 7's Node 20.19+ minimum and recommended Node 22 line.
 - The repository currently pins TypeScript 5.4.5, which meets Prisma 7's minimum 5.4.0, but is below Prisma's recommended 5.9.x. Do not silently upgrade TypeScript together with the ORM; review its separate Next.js/React type impact.
-- Prisma 7 is ESM-first. The current application uses CommonJS conventions (`next.config.js` with `require/module.exports`) and has no `"type": "module"`. A repository-wide module-format change is a significant risk. Before editing package/module settings, verify the exact Prisma 7 generator/module-format option supported by the selected version and prove that Next.js, scripts, seed, Wrangler/OpenNext config, and Vercel migration script remain compatible.
+- Prisma 7's `prisma-client` generator supports both ESM and CommonJS through its `moduleFormat` field. The current application uses CommonJS conventions (`next.config.js` with `require/module.exports`) and has no `"type": "module"`. Prefer evaluating `moduleFormat = "cjs"` for the generated client rather than converting the entire repository to ESM. This avoids an unnecessary global module-format migration, but still requires review of generated import extensions and every build/runtime consumer.
 - Prisma 7 requires the `prisma-client` generator with an explicit output path for the Worker target, plus updating every `@prisma/client` import to the generated entry point. The Cloudflare guide specifies `runtime = "cloudflare"` (or `workerd`) and a PostgreSQL driver adapter.
 - Prisma 7 requires a driver adapter for PostgreSQL. The current Prisma 5 singleton has no adapter. The adapter's underlying `pg` pool defaults differ from Prisma 6 and the existing Vercel connection limit. Explicitly configure pool size, connection timeout, idle timeout, and error handling to preserve the existing Vercel connection budget; separately configure Hyperdrive-backed Worker usage.
 - Prisma 7 moves CLI connection configuration from schema datasource URL/directUrl fields to root `prisma.config.ts`; environment loading is no longer implicit. Preserve the distinction between pooled runtime `DATABASE_URL` and unpooled migration `DATABASE_URL_UNPOOLED`/legacy `DIRECT_URL`. The existing production-only migration guard must remain unchanged in behavior.
@@ -79,6 +79,14 @@ Prisma 7 remains maintained with bug and security fixes until 2028-06-22. Prisma
 Prisma 8 remains a possible later modernization project, but it is explicitly out of scope for the initial Cloudflare compatibility work. Reconsider it only after the Prisma 7 path is stable, or if a separate cost/benefit review shows the full query and schema migration is justified.
 
 Do not combine generator syntax from different major versions. Keep the Vercel migration tooling and Cloudflare runtime generation strategy coordinated and version-aligned.
+
+### Generated clients for two runtimes
+
+The same Ellaria source tree must continue to run on Vercel Node.js while also supporting Cloudflare Workerd. The Prisma 7 generator exposes a runtime target (`nodejs` or `workerd`/`cloudflare`) and allows multiple generator blocks in one schema. Before implementing the provider, verify whether two generated clients should be emitted from the same schema into separate output folders:
+- Node.js generated client for the Vercel path (`runtime = "nodejs"`);
+- Workerd generated client for Cloudflare (`runtime = "cloudflare"`).
+
+Do not assume a Workerd-targeted generated client is interchangeable with a Node.js-targeted client. Keep generated outputs separate until the exact bundling/runtime behavior is proven. Both runtime clients will use the PostgreSQL adapter in Prisma 7; configure Vercel's adapter pool explicitly to preserve its current one-connection budget. Use `moduleFormat = "cjs"` if required to preserve the repository's current CommonJS setup, and explicitly set compatible generated/import file extensions after checking the selected Prisma 7 release.
 
 ### 2. Runtime-specific database provider
 
@@ -189,3 +197,4 @@ The migration is not complete until:
 - Prisma ORM 7 connection pool configuration: https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/databases-connections/connection-pool
 - Cloudflare Hyperdrive connection lifecycle: https://developers.cloudflare.com/hyperdrive/concepts/connection-lifecycle/
 - Cloudflare Hyperdrive connection pooling: https://developers.cloudflare.com/hyperdrive/concepts/connection-pooling/
+- Prisma ORM 7 generator reference (runtime and moduleFormat): https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators
