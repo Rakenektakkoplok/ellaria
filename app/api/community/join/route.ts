@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { z } from 'zod'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
@@ -10,8 +10,9 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia atau dibatasi.' },
         { status: 403 }
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     }
     const { communityId } = schema.parse(body)
 
-    const community = await prisma.community.findFirst({
+    const community = await db.community.findFirst({
       where: {
         id: communityId,
         isActive: true,
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
     }
 
     const existingMember =
-      await prisma.communityMember.findUnique({
+      await db.communityMember.findUnique({
         where: {
           communityId_userId: {
             communityId,
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
       )
     }
 
-    await prisma.communityMember.create({
+    await db.communityMember.create({
       data: {
         communityId,
         userId: session.user.id,
@@ -114,11 +115,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -130,7 +133,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json({ success: false, message: 'Akun tidak tersedia atau dibatasi.' }, { status: 403 })
     }
 
@@ -148,7 +151,7 @@ export async function DELETE(req: Request) {
     }
 
     const membership =
-      await prisma.communityMember.findUnique({
+      await db.communityMember.findUnique({
         where: {
           communityId_userId: {
             communityId,
@@ -178,7 +181,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const removal = await prisma.communityMember.deleteMany({
+    const removal = await db.communityMember.deleteMany({
       where: { id: membership.id, role: { not: 'OWNER' } },
     })
     if (removal.count === 0) {
@@ -203,4 +206,5 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
