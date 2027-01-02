@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 import { Role, SeriesType, Prisma } from '@prisma/client'
 
-async function requireAdmin(): Promise<boolean> {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient): Promise<boolean> {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return false
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: {
       role: true,
@@ -18,7 +19,7 @@ async function requireAdmin(): Promise<boolean> {
     },
   })
 
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return false
 
   const roles = new Set<Role>([
@@ -51,8 +52,9 @@ function isValidSeriesType(v: string): v is SeriesType {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    if (!(await requireAdmin(db))) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
 
     const { searchParams } = new URL(req.url)
     const search = searchParams.get('search')?.trim() || ''
@@ -82,15 +84,15 @@ export async function GET(req: Request) {
       where.type = type as SeriesType
     }
 
-    const [series, total] = await prisma.$transaction([
-      prisma.series.findMany({
+    const [series, total] = await db.$transaction([
+      db.series.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
         include: { _count: { select: { chapters: true, bookmarks: true } } },
       }),
-      prisma.series.count({ where }),
+      db.series.count({ where }),
     ])
 
     return NextResponse.json({
@@ -102,13 +104,15 @@ export async function GET(req: Request) {
     console.error('ADMIN SERIES GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal mengambil data series' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    if (!(await requireAdmin())) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
+    if (!(await requireAdmin(db))) return NextResponse.json({ success: false, message: 'Tidak memiliki akses' }, { status: 403 })
 
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
     if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Silakan login.' }, { status: 401 })
     let body: unknown
     try {
@@ -138,10 +142,10 @@ export async function POST(req: Request) {
     if (!isValidSeriesType(typeStr)) return NextResponse.json({ success: false, message: 'Tipe series tidak valid' }, { status: 400 })
     if (releaseAt && !Number.isFinite(releaseAt.getTime())) return NextResponse.json({ success: false, message: 'Jadwal rilis tidak valid.' }, { status: 400 })
 
-    const existing = await prisma.series.findUnique({ where: { slug } })
+    const existing = await db.series.findUnique({ where: { slug } })
     if (existing) return NextResponse.json({ success: false, message: 'Slug series sudah digunakan' }, { status: 409 })
 
-    const series = await prisma.$transaction(async (tx) => {
+    const series = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, session.user.id)
       const created = await tx.series.create({ data: { title, slug, type: typeStr as SeriesType, description, cover, releaseAt } })
       await tx.auditLog.create({
@@ -166,4 +170,5 @@ export async function POST(req: Request) {
     console.error('ADMIN SERIES POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat series' }, { status: 500 })
   }
+  })
 }
