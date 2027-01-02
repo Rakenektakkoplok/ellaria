@@ -121,17 +121,23 @@ class RuntimeStorageProvider implements StorageProvider {
     return target.provider.delete(safe)
   }
 
-  async readPrivateFile(key: string): Promise<Buffer> {
+  async readObject(key: string): Promise<Buffer> {
     const safe = validateKey(key)
-    if (!isProtected(safe)) throw new Error('Private file access denied')
     const target = await this.resolve()
     if ('bucket' in target) {
       const object = await target.bucket.get(safe)
-      if (!object) throw new Error('Private file not found')
+      if (!object) throw new Error('Stored file not found')
       return Buffer.from(await object.arrayBuffer())
     }
-    if (target.provider.readPrivateFile) return target.provider.readPrivateFile(safe)
-    throw new Error('Private file read is unavailable for this storage provider')
+    if (target.provider.readObject) return target.provider.readObject(safe)
+    if (isProtected(safe) && target.provider.readPrivateFile) return target.provider.readPrivateFile(safe)
+    throw new Error('Direct object read is unavailable for this storage provider')
+  }
+
+  async readPrivateFile(key: string): Promise<Buffer> {
+    const safe = validateKey(key)
+    if (!isProtected(safe)) throw new Error('Private file access denied')
+    return this.readObject(safe)
   }
 
   async list(prefix: string): Promise<StorageFile[]> {
