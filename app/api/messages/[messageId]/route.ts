@@ -254,7 +254,7 @@ export async function PATCH(req: Request, { params }: Context) {
     )
   }
   })
-}}
+}
 
 export async function DELETE(_req: Request, { params }: Context) {
   const routeParams = await params
