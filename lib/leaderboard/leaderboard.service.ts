@@ -79,7 +79,12 @@ export class LeaderboardService {
           create: { userId: entries[i].userId, planId: plan.id, startedAt, expiresAt },
         })
 
-        const canNotify = await shouldSendNotification(entries[i].userId, 'LEADERBOARD_REWARD')
+        const canNotify = await shouldSendNotification(
+          entries[i].userId,
+          'LEADERBOARD_REWARD',
+          new Date(),
+          tx
+        )
         if (canNotify) {
           await tx.notification.create({
             data: {
