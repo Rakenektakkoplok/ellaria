@@ -1,13 +1,14 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -16,7 +17,7 @@ export async function GET() {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         role: true,
@@ -25,7 +26,7 @@ export async function GET() {
       },
     })
 
-    const active = await isActiveUser(session.user.id)
+    const active = await isActiveUser(session.user.id, db)
     if (!user || user.isBanned || !active) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak diizinkan.' },
@@ -49,7 +50,7 @@ export async function GET() {
       )
     }
 
-    const genres = await prisma.genre.findMany({
+    const genres = await db.genre.findMany({
       where: { isActive: true },
       select: {
         id: true,
@@ -71,4 +72,5 @@ export async function GET() {
       { status: 500 }
     )
   }
+  })
 }
