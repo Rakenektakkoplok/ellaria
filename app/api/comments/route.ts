@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 import { z } from 'zod'
@@ -28,6 +28,7 @@ const commentUserSelect = {
 }
 
 export async function GET(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
     const { searchParams } = new URL(req.url)
     const seriesId = searchParams.get('seriesId')
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
     }
 
     if (seriesId) {
-      const series = await prisma.series.findUnique({
+      const series = await db.series.findUnique({
         where: { id: seriesId },
         select: { published: true, is18Plus: true },
       })
@@ -55,7 +56,7 @@ export async function GET(req: Request) {
     }
 
     if (chapterId) {
-      const chapter = await prisma.chapter.findUnique({
+      const chapter = await db.chapter.findUnique({
         where: { id: chapterId },
         select: {
           isPublished: true,
@@ -79,11 +80,12 @@ export async function GET(req: Request) {
     }
 
     if (chapterId) {
-      const viewer = await getServerSession(authOptions)
+      const viewer = await getServerSession(createAuthOptions(db))
       const canViewDiscussion = await canAccessChapterDiscussion(
         chapterId,
         viewer?.user?.id,
-        [viewer?.user?.role ?? '', ...(viewer?.user?.roles ?? [])]
+        [viewer?.user?.role ?? '', ...(viewer?.user?.roles ?? [])],
+        db,
       )
 
       if (!canViewDiscussion) {
@@ -94,7 +96,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const comments = await prisma.comment.findMany({
+    const comments = await db.comment.findMany({
       where: {
         ...(seriesId ? { seriesId } : {}),
         ...(chapterId ? { chapterId } : {}),
@@ -127,11 +129,13 @@ export async function GET(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function POST(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -143,7 +147,7 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -170,7 +174,7 @@ export async function POST(req: Request) {
     let creatorId: string | null = null
 
     if (data.seriesId) {
-      const series = await prisma.series.findUnique({
+      const series = await db.series.findUnique({
         where: { id: data.seriesId },
         select: {
           id: true,
@@ -191,7 +195,7 @@ export async function POST(req: Request) {
     }
 
     if (data.chapterId) {
-      const chapter = await prisma.chapter.findUnique({
+      const chapter = await db.chapter.findUnique({
         where: { id: data.chapterId },
         select: {
           id: true,
@@ -237,7 +241,7 @@ export async function POST(req: Request) {
         Number(chapter.coinPrice || 0) > 0
 
       if (requiresUnlock && !isOwner && !isPrivileged) {
-        const entitlement = await prisma.chapterEntitlement.findUnique({
+        const entitlement = await db.chapterEntitlement.findUnique({
           where: {
             userId_chapterId: {
               userId: session.user.id,
@@ -259,7 +263,7 @@ export async function POST(req: Request) {
       creatorId = chapter.series.ownerId
     }
 
-    const comment = await prisma.comment.create({
+    const comment = await db.comment.create({
       data: {
         userId: session.user.id,
         seriesId,
@@ -275,13 +279,10 @@ export async function POST(req: Request) {
     })
 
     if (creatorId && creatorId !== session.user.id) {
-      const shouldNotify = await shouldSendNotification(
-        creatorId,
-        'COMMENT'
-      )
+      const shouldNotify = await shouldSendNotification(creatorId, 'COMMENT', new Date(), db)
 
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: creatorId,
             type: 'COMMENT',
@@ -324,11 +325,13 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -340,7 +343,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    if (!(await isActiveUser(session.user.id))) {
+    if (!(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat melakukan tindakan ini.' },
         { status: 403 }
@@ -357,7 +360,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    const comment = await prisma.comment.findUnique({
+    const comment = await db.comment.findUnique({
       where: { id: commentId },
       select: {
         id: true,
@@ -387,7 +390,7 @@ export async function DELETE(req: Request) {
       )
     }
 
-    await prisma.comment.delete({
+    await db.comment.delete({
       where: { id: commentId },
     })
 
@@ -403,4 +406,5 @@ export async function DELETE(req: Request) {
       { status: 500 }
     )
   }
+  })
 }
