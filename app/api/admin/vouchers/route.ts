@@ -2,21 +2,22 @@
 import { NextResponse } from 'next/server'
 import { Prisma, Role } from '@prisma/client'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
+import type { PrismaClient } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions)
+async function requireAdmin(db: PrismaClient): Promise<boolean> {
+  const session = await getServerSession(createAuthOptions(db))
   if (!session?.user?.id) return null
 
-  const user = await prisma.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { id: true, role: true, isBanned: true, userRoles: { select: { role: true } } },
   })
-  const active = await isActiveUser(session.user.id)
+  const active = await isActiveUser(session.user.id, db)
   if (!user || user.isBanned || !active) return null
 
   const roles = new Set<Role>([user.role, ...user.userRoles.map((item) => item.role)])
@@ -38,11 +39,12 @@ async function assertAdminInTransaction(tx: Prisma.TransactionClient, userId: st
 }
 
 export async function GET() {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
-    const vouchers = await prisma.voucher.findMany({
+    const vouchers = await db.voucher.findMany({
       select: {
         id: true, code: true, type: true, value: true, maxUses: true,
         usedCount: true, expiresAt: true, isActive: true, createdAt: true,
@@ -59,11 +61,13 @@ export async function GET() {
     console.error('ADMIN VOUCHERS GET ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memuat kode redeem.' }, { status: 500 })
   }
+  })
 }
 
 export async function POST(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
     let parsedBody: unknown
@@ -94,7 +98,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Tanggal kedaluwarsa harus berada di masa depan.' }, { status: 400 })
     }
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const voucher = await tx.voucher.create({
         data: { code, type: 'COINS', value: { coins }, maxUses, expiresAt },
@@ -122,11 +126,13 @@ export async function POST(request: Request) {
     console.error('ADMIN VOUCHERS POST ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal membuat kode redeem.' }, { status: 500 })
   }
+  })
 }
 
 export async function PATCH(request: Request) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const admin = await requireAdmin()
+    const admin = await requireAdmin(db)
     if (!admin) return NextResponse.json({ success: false, message: 'Tidak memiliki akses.' }, { status: 403 })
 
     let parsedBody: unknown
@@ -142,7 +148,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, message: 'Data perubahan tidak valid.' }, { status: 400 })
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       await assertAdminInTransaction(tx, admin.id)
       const voucher = await tx.voucher.update({
         where: { id },
@@ -170,4 +176,5 @@ export async function PATCH(request: Request) {
     console.error('ADMIN VOUCHERS PATCH ERROR:', error)
     return NextResponse.json({ success: false, message: 'Gagal memperbarui kode redeem.' }, { status: 500 })
   }
+  })
 }
