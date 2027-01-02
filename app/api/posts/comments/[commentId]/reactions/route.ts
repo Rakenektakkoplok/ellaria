@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 import { randomUUID } from 'crypto'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActivePostUser } from '@/lib/posts/ensure-active-user'
 
 type Context = {
@@ -35,8 +35,8 @@ const reactionSchema = z.object({
   ]),
 })
 
-async function canAccessPost(postId: string, userId: string) {
-  const post = await prisma.post.findUnique({
+async function canAccessPost(postId: string, userId: string, db: import('@prisma/client').PrismaClient) {
+  const post = await db.post.findUnique({
     where: { id: postId },
     select: {
       userId: true,
@@ -47,7 +47,7 @@ async function canAccessPost(postId: string, userId: string) {
   if (!post) return false
 
   if (post.userId !== userId) {
-    const block = await prisma.userBlock.findFirst({
+    const block = await db.userBlock.findFirst({
       where: {
         OR: [
           { blockerId: userId, blockedId: post.userId },
@@ -64,7 +64,7 @@ async function canAccessPost(postId: string, userId: string) {
   if (post.userId === userId) return true
   if (post.visibility === 'PRIVATE') return false
 
-  const follow = await prisma.follow.findUnique({
+  const follow = await db.follow.findUnique({
     where: {
       followerId_followingId: {
         followerId: userId,
@@ -77,11 +77,8 @@ async function canAccessPost(postId: string, userId: string) {
   return Boolean(follow)
 }
 
-async function getAccessibleComment(
-  commentId: string,
-  userId: string
-): Promise<AccessibleCommentResult> {
-  const comment = await prisma.postComment.findUnique({
+async function getAccessibleComment(commentId: string, userId: string, db: import('@prisma/client').PrismaClient): Promise<AccessibleCommentResult> {
+  const comment = await db.postComment.findUnique({
     where: { id: commentId },
     select: {
       id: true,
@@ -96,7 +93,7 @@ async function getAccessibleComment(
     }
   }
 
-  const allowed = await canAccessPost(comment.postId, userId)
+  const allowed = await canAccessPost(comment.postId, userId, db)
 
   if (!allowed) {
     return {
@@ -124,10 +121,11 @@ function accessError(error: 'NOT_FOUND' | 'UNAVAILABLE') {
 }
 
 export async function POST(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -136,7 +134,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi reaksi.' },
         { status: 403 }
@@ -155,7 +153,7 @@ export async function POST(req: Request, { params }: Context) {
       return accessError(result.error)
     }
 
-    const reaction = await prisma.postCommentReaction.upsert({
+    const reaction = await db.postCommentReaction.upsert({
       where: {
         commentId_userId: {
           commentId: result.comment.id,
@@ -173,7 +171,7 @@ export async function POST(req: Request, { params }: Context) {
       },
     })
 
-    const counts = await prisma.postCommentReaction.groupBy({
+    const counts = await db.postCommentReaction.groupBy({
       by: ['reaction'],
       where: { commentId: result.comment.id },
       _count: { reaction: true },
@@ -201,13 +199,15 @@ export async function POST(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
 
 export async function DELETE(req: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -216,7 +216,7 @@ export async function DELETE(req: Request, { params }: Context) {
       )
     }
 
-    if (!(await isActivePostUser(session.user.id))) {
+    if (!(await isActivePostUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak dapat memberi reaksi.' },
         { status: 403 }
@@ -232,14 +232,14 @@ export async function DELETE(req: Request, { params }: Context) {
       return accessError(result.error)
     }
 
-    await prisma.postCommentReaction.deleteMany({
+    await db.postCommentReaction.deleteMany({
       where: {
         commentId: result.comment.id,
         userId: session.user.id,
       },
     })
 
-    const counts = await prisma.postCommentReaction.groupBy({
+    const counts = await db.postCommentReaction.groupBy({
       by: ['reaction'],
       where: { commentId: result.comment.id },
       _count: { reaction: true },
@@ -260,5 +260,6 @@ export async function DELETE(req: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
     
