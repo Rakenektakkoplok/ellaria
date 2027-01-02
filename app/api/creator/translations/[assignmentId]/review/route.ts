@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { z } from 'zod'
 
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 import { shouldSendNotification } from '@/lib/notifications/shouldSendNotification'
 
@@ -22,10 +22,11 @@ const reviewSchema = z.object({
 })
 
 export async function PATCH(request: Request, { params }: Context) {
+  return withRuntimePrisma(async (db) => {
   const routeParams = await params
 
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -34,7 +35,7 @@ export async function PATCH(request: Request, { params }: Context) {
       )
     }
 
-    const user = await prisma.user.findUnique({
+    const user = await db.user.findUnique({
       where: { id: session.user.id },
       select: {
         role: true,
@@ -42,7 +43,7 @@ export async function PATCH(request: Request, { params }: Context) {
       },
     })
 
-    if (!user || !(await isActiveUser(session.user.id))) {
+    if (!user || !(await isActiveUser(session.user.id, db))) {
       return NextResponse.json(
         { success: false, message: 'Akun tidak tersedia.' },
         { status: 403 }
@@ -95,7 +96,7 @@ export async function PATCH(request: Request, { params }: Context) {
       )
     }
 
-    const assignment = await prisma.translationAssignment.findFirst({
+    const assignment = await db.translationAssignment.findFirst({
       where: {
         id: routeParams.assignmentId,
         ...(isAdmin
@@ -141,7 +142,7 @@ export async function PATCH(request: Request, { params }: Context) {
       )
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await db.$transaction(async (tx) => {
       // Recheck the actor's current roles and assignment ownership in the same
       // transaction; an earlier ADMIN/FOUNDER session must not retain access.
       const currentActor = await tx.user.findUnique({
@@ -238,12 +239,9 @@ export async function PATCH(request: Request, { params }: Context) {
     }
 
     try {
-      const shouldNotify = await shouldSendNotification(
-        assignment.translatorId,
-        'TRANSLATION_REVIEWED'
-      )
+      const shouldNotify = await shouldSendNotification(assignment.translatorId, 'TRANSLATION_REVIEWED', new Date(), db)
       if (shouldNotify) {
-        await prisma.notification.create({
+        await db.notification.create({
           data: {
             userId: assignment.translatorId,
             type: 'TRANSLATION_REVIEWED',
@@ -298,4 +296,5 @@ export async function PATCH(request: Request, { params }: Context) {
       { status: 500 }
     )
   }
+  })
 }
