@@ -30,7 +30,7 @@ function jsonResponse(
   })
 }
 
-async function getAccess(conversationId: string, userId: string) {
+async function getAccess(conversationId: string, userId: string, db: import('@prisma/client').PrismaClient) {
   const participant = await db.conversationParticipant.findFirst({
     where: {
       conversationId,
@@ -116,7 +116,7 @@ export async function GET(req: Request, { params }: Context) {
       )
     }
 
-    const access = await getAccess(conversationId, userId)
+    const access = await getAccess(conversationId, userId, db)
 
     if (!access) {
       return jsonResponse(
@@ -253,7 +253,7 @@ export async function POST(req: Request, { params }: Context) {
       )
     }
 
-    const access = await getAccess(conversationId, userId)
+    const access = await getAccess(conversationId, userId, db)
 
     if (!access) {
       return jsonResponse(
