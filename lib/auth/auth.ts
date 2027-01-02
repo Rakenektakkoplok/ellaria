@@ -14,7 +14,7 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
     session: { strategy: 'jwt' },
     pages: { signIn: '/login', error: '/login' },
     providers: [
-    CredentialsProvider({
+      CredentialsProvider({
       name: 'credentials',
       credentials: {
         email: { label: 'Email', type: 'email' },
@@ -89,97 +89,97 @@ export function createAuthOptions(db: PrismaClient = prisma): NextAuthOptions {
           sessionVersion: user.sessionVersion,
         }
       },
-    }),
+      }),
     ],
     callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        if ('id' in user) token.id = user.id
-        if ('username' in user) token.username = user.username
-        if ('role' in user) token.role = user.role
-        if ('roles' in user && user.roles) {
-          token.roles = user.roles
+      async jwt({ token, user }) {
+        if (user) {
+          if ('id' in user) token.id = user.id
+          if ('username' in user) token.username = user.username
+          if ('role' in user) token.role = user.role
+          if ('roles' in user && user.roles) {
+            token.roles = user.roles
+          }
+          if ('avatar' in user) token.avatar = user.avatar
+          if ('coins' in user) token.coins = user.coins
+          if ('exp' in user) token.userExp = user.exp
+          if ('level' in user) token.level = user.level
+          if ('isBanned' in user) token.isBanned = user.isBanned
+          if ('sessionVersion' in user) token.sessionVersion = user.sessionVersion
         }
-        if ('avatar' in user) token.avatar = user.avatar
-        if ('coins' in user) token.coins = user.coins
-        if ('exp' in user) token.userExp = user.exp
-        if ('level' in user) token.level = user.level
-        if ('isBanned' in user) token.isBanned = user.isBanned
-        if ('sessionVersion' in user) token.sessionVersion = user.sessionVersion
-      }
 
-      // Sinkronisasi data akun terbaru dari database.
-      const userId =
-        typeof token.id === 'string'
-          ? token.id
-          : token.sub
+        // Sinkronisasi data akun terbaru dari database.
+        const userId =
+          typeof token.id === 'string'
+            ? token.id
+            : token.sub
 
-      if (userId) {
-        const currentUser = await db.user.findUnique({
-          where: { id: userId },
-          select: {
-            username: true,
-            avatar: true,
-            role: true,
-            coins: true,
-            exp: true,
-            level: true,
-            isBanned: true,
-            sessionVersion: true,
-            userRoles: {
-              select: { role: true },
+        if (userId) {
+          const currentUser = await db.user.findUnique({
+            where: { id: userId },
+            select: {
+              username: true,
+              avatar: true,
+              role: true,
+              coins: true,
+              exp: true,
+              level: true,
+              isBanned: true,
+              sessionVersion: true,
+              userRoles: {
+                select: { role: true },
+              },
             },
-          },
-        })
+          })
 
-        // Cabut sesi jika akun sudah dihapus atau sessionVersion berubah.
-        if (
-          !currentUser ||
-          (typeof token.sessionVersion === 'number' &&
-            token.sessionVersion !== currentUser.sessionVersion)
-        ) {
-          token.id = ''
-          token.sub = ''
-          token.sessionInvalid = true
-          return token
+          // Cabut sesi jika akun sudah dihapus atau sessionVersion berubah.
+          if (
+            !currentUser ||
+            (typeof token.sessionVersion === 'number' &&
+              token.sessionVersion !== currentUser.sessionVersion)
+          ) {
+            token.id = ''
+            token.sub = ''
+            token.sessionInvalid = true
+            return token
+          }
+
+          token.sessionVersion = currentUser.sessionVersion
+          token.username = currentUser.username
+          token.avatar = currentUser.avatar
+          token.role = currentUser.role
+          token.roles = Array.from(
+            new Set([
+              currentUser.role,
+              ...currentUser.userRoles.map((item) => item.role),
+            ])
+          )
+          token.coins = currentUser.coins
+          token.userExp = currentUser.exp
+          token.level = currentUser.level
+          token.isBanned = currentUser.isBanned
         }
 
-        token.sessionVersion = currentUser.sessionVersion
-        token.username = currentUser.username
-        token.avatar = currentUser.avatar
-        token.role = currentUser.role
-        token.roles = Array.from(
-          new Set([
-            currentUser.role,
-            ...currentUser.userRoles.map((item) => item.role),
-          ])
-        )
-        token.coins = currentUser.coins
-        token.userExp = currentUser.exp
-        token.level = currentUser.level
-        token.isBanned = currentUser.isBanned
-      }
-
-      return token
+        return token
     },
 
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.sessionInvalid ? '' : token.id as string
-        session.user.username = token.username as string
-        session.user.role = token.role as import('@prisma/client').Role
-        session.user.roles =
-          (token.roles as import('@prisma/client').Role[] | undefined) ?? [
-            token.role as import('@prisma/client').Role,
-          ]
-        session.user.avatar = token.avatar as string | null
-        session.user.coins = token.coins as number
-        session.user.exp = token.userExp as number
-        session.user.level = token.level as number
-        session.user.isBanned = token.isBanned as boolean
-      }
+          async session({ session, token }) {
+        if (session.user) {
+          session.user.id = token.sessionInvalid ? '' : token.id as string
+          session.user.username = token.username as string
+          session.user.role = token.role as import('@prisma/client').Role
+          session.user.roles =
+            (token.roles as import('@prisma/client').Role[] | undefined) ?? [
+              token.role as import('@prisma/client').Role,
+            ]
+          session.user.avatar = token.avatar as string | null
+          session.user.coins = token.coins as number
+          session.user.exp = token.userExp as number
+          session.user.level = token.level as number
+          session.user.isBanned = token.isBanned as boolean
+        }
 
-      return session
+        return session
     },
     },
     secret: process.env.NEXTAUTH_SECRET,
