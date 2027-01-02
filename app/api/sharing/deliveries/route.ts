@@ -1,15 +1,16 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth/auth'
-import { prisma } from '@/lib/db/prisma'
+import { createAuthOptions } from '@/lib/auth/auth'
+import { withRuntimePrisma } from '@/lib/db/cloudflare'
 import { isActiveUser } from '@/lib/users/is-active-user'
 
 const MAX_LIMIT = 50
 
 export async function GET(req: NextRequest) {
+  return withRuntimePrisma(async (db) => {
   try {
-    const session = await getServerSession(authOptions)
+    const session = await getServerSession(createAuthOptions(db))
 
     if (!session?.user?.id) {
       return NextResponse.json(
@@ -58,7 +59,7 @@ export async function GET(req: NextRequest) {
             }
 
     if (cursor) {
-      const cursorDelivery = await prisma.sharingDelivery.findFirst({
+      const cursorDelivery = await db.sharingDelivery.findFirst({
         where: {
           id: cursor,
           ...ownershipFilter,
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const deliveries = await prisma.sharingDelivery.findMany({
+    const deliveries = await db.sharingDelivery.findMany({
       where: ownershipFilter,
       orderBy: [
         { createdAt: 'desc' },
@@ -198,5 +199,6 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     )
   }
+  })
 }
     
